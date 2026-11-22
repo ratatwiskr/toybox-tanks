@@ -75,23 +75,23 @@ export async function openTitleScreen(page: Page, path = './'): Promise<void> {
   const response = await page.goto(path);
   expect(response?.ok()).toBe(true);
   await expect(page).toHaveTitle(/Toybox Tanks/);
-  await expect(page.locator('#dialogTitle')).toContainText('Small tanks.');
+  await expect(page.locator('#dialogTitle')).toContainText('TOYBOX');
   await expect(page.locator('#game')).toBeVisible();
 }
 
 export async function playCoopAndPause(page: Page): Promise<void> {
-  await page.getByRole('button', { name: 'Start two-player co-op', exact: true }).click();
+  await page.getByRole('button', { name: 'Co-op 2 players', exact: true }).click();
   await page.getByRole('button', { name: /Roll out!/ }).click();
   await expect(page.locator('#overlay')).toBeHidden();
   await expect(page.locator('#modeInfo')).toContainText('Local co-op');
   await page.keyboard.press('Escape');
-  await expect(page.locator('#dialogTitle')).toContainText('Tabletop timeout');
+  await expect(page.locator('#dialogTitle')).toContainText('Pause');
   await page.keyboard.press('Escape');
   await expect(page.locator('#overlay')).toBeHidden();
 }
 
 export async function playSolo(page: Page): Promise<void> {
-  await page.getByRole('button', { name: 'Solo practice', exact: true }).click();
+  await page.getByRole('button', { name: 'Solo', exact: true }).click();
   await page.getByRole('button', { name: /Roll out!/ }).click();
   await expect(page.locator('#overlay')).toBeHidden();
   await expect(page.locator('#modeInfo')).toContainText('Solo practice');

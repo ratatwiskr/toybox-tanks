@@ -133,7 +133,6 @@
 .compact .eyebrow,
 .compact .foot,
 .compact .status,
-.compact .keys,
 .compact #debugBtn,
 .compact #device1,
 .compact #aim1,
@@ -185,27 +184,34 @@
 }
 .compact .overlay {
   z-index: 10;
-  padding: 6px;
+  padding: 4px;
+  place-items: start center;
+  overflow: auto;
+}
+.compact {
+  --fs-btn: 14px;
+  --fs-h: 20px;
+  --fs-sign: 11px;
+  --fs-logo: min(10vw, 48px);
 }
 .compact .dialog {
-  max-width: min(95%, 620px);
-  padding: 10px 16px;
+  padding: 8px 10px;
   border-radius: 12px;
+  gap: 5px;
+  margin: auto 0;
 }
-.compact .dialog h1 {
-  font-size: 24px;
-  margin: 4px 0;
-}
-.compact .dialog p {
-  margin: 6px 0;
-  font-size: 12px;
+.compact .sign {
+  font-size: 11px;
+  padding: 4px 8px;
 }
 .compact .buttons {
-  margin: 8px 0;
-  gap: 8px;
+  width: min(92vw, 340px);
+  gap: 5px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
 }
-.compact .buttons button {
-  min-height: 44px;
+.compact .buttons .wood-btn {
+  padding: 0.35em 0.6em;
 }
 .app:fullscreen {
   background: #dfcbaa;
