@@ -1,7 +1,7 @@
 import { CONFIG } from '../config';
 import { bodyHeading } from '../presentation/body-heading';
 import { firstTerrain, isSolidCork, reflect } from '../sim/collision';
-import { KINDS, MINE } from '../sim/kinds';
+import { KINDS, MINE, type EnemyKindSpec } from '../sim/kinds';
 import type { Cork, Effect, Shell, Tank, Wall, World } from '../sim/types';
 import { ASSET_MANIFEST } from './asset-manifest';
 import { computeCanvasSize } from './canvas-size';
@@ -33,6 +33,7 @@ export type RenderContext = Pick<
   | 'roundRect'
   | 'translate'
   | 'rotate'
+  | 'scale'
   | 'setTransform'
   | 'setLineDash'
   | 'createPattern'
@@ -50,6 +51,23 @@ export interface RenderCanvas {
 export type CorkImageId = 'cork-3' | 'cork-2' | 'cork-1';
 export type CorkImages = Partial<Record<CorkImageId, CanvasImageSource>>;
 
+export type TankArtId =
+  | 'tank-p1'
+  | 'tank-p2'
+  | 'tank-sentry'
+  | 'tank-roamer'
+  | 'tank-bruiser'
+  | 'tank-lobber'
+  | 'tank-prankster';
+
+export type TankLayers = {
+  readonly hull: CanvasImageSource;
+  readonly turret: CanvasImageSource | null;
+  readonly key: CanvasImageSource | null;
+};
+
+export type TankImages = Partial<Record<TankArtId, TankLayers>>;
+
 export interface Renderer {
   resize(): void;
   render(world: World, debug?: boolean): void;
@@ -59,6 +77,23 @@ export interface Renderer {
   setWallImage(image: CanvasImageSource): void;
   /** Supplies decoded cork SVGs; stages absent here keep procedural drawing. */
   setCorkImages(images: CorkImages): void;
+  /** Supplies split tank SVGs; tanks without a full layer set keep procedural drawing. */
+  setTankImages(images: TankImages): void;
+}
+
+const ENEMY_ART_IDS = {
+  sentry: 'tank-sentry',
+  roamer: 'tank-roamer',
+  bruiser: 'tank-bruiser',
+  lobber: 'tank-lobber',
+  prankster: 'tank-prankster',
+} as const satisfies Record<Exclude<Tank['kind'], null>, TankArtId>;
+
+function tankArtId(tank: Tank): TankArtId | null {
+  if (tank.faction === 'player') {
+    return tank.id === 'p1' ? 'tank-p1' : 'tank-p2';
+  }
+  return tank.kind === null ? null : ENEMY_ART_IDS[tank.kind];
 }
 
 const ENEMY_LABEL = {
@@ -89,6 +124,7 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
   let floorPattern: CanvasPattern | null = null;
   let wallImage: CanvasImageSource | null = null;
   let corkImages: CorkImages = {};
+  let tankImages: TankImages = {};
 
   const rounded = (
     x: number,
@@ -362,6 +398,80 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
     ctx.setLineDash([]);
   };
 
+  const drawSvgTank = (
+    tank: Tank,
+    world: World,
+    hull: CanvasImageSource,
+    turret: CanvasImageSource,
+    key: CanvasImageSource | null,
+    bodyAngle: number,
+    dark: string,
+    light: string,
+    spec: EnemyKindSpec | null,
+  ): void => {
+    const artId = tankArtId(tank);
+    if (artId === null) {
+      return;
+    }
+    const size = ASSET_MANIFEST[artId].sizeTiles * CONFIG.tile;
+    const half = size / 2;
+    const isPlayer = tank.faction === 'player';
+
+    ctx.save();
+    ctx.rotate(bodyAngle);
+    ctx.drawImage(hull, -half, -half, size, size);
+    if (key !== null) {
+      ctx.save();
+      const winding = isPlayer ? tank.cooldown > 0 : tank.charge > 0;
+      ctx.scale(winding ? Math.cos(world.time * 22) : 1, 1);
+      ctx.drawImage(key, -half, -half, size, size);
+      ctx.restore();
+    }
+    ctx.restore();
+
+    ctx.save();
+    ctx.rotate(tank.angle + Math.PI / 2);
+    ctx.drawImage(turret, -half, -half, size, size);
+    ctx.restore();
+
+    if (tank.charge > 0) {
+      const telegraph = spec === null || spec.tele <= 0 ? CONFIG.enemyTelegraph : spec.tele;
+      const charge = tank.charge / telegraph;
+      ctx.save();
+      ctx.rotate(tank.angle);
+      ctx.fillStyle = `rgba(255, 238, 138, ${String(0.35 + charge * 0.65)})`;
+      ctx.beginPath();
+      ctx.arc(25, 0, 5 + charge * 7, 0, 7);
+      ctx.fill();
+      ctx.strokeStyle = '#fff0ad';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, 19 + charge * 3, 0, 7);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    if (!isPlayer && tank.maxHp > 1) {
+      const pipWidth = 4;
+      const pipGap = 1.5;
+      const totalWidth = tank.maxHp * pipWidth + (tank.maxHp - 1) * pipGap;
+      const start = -totalWidth / 2;
+      for (let index = 0; index < tank.maxHp; index += 1) {
+        ctx.fillStyle = index < tank.hp ? light : dark;
+        ctx.fillRect(start + index * (pipWidth + pipGap), -35, pipWidth, 2.5);
+      }
+    }
+
+    ctx.fillStyle = isPlayer ? '#263d46' : dark;
+    ctx.font = '800 9px system-ui';
+    ctx.textAlign = 'center';
+    ctx.fillText(
+      isPlayer ? tank.id.toUpperCase() : tank.kind === null ? 'S' : ENEMY_LABEL[tank.kind],
+      0,
+      -23,
+    );
+  };
+
   const drawTank = (tank: Tank, world: World): void => {
     if (!tank.alive && tank.faction === 'enemy') {
       return;
@@ -419,6 +529,24 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
       ctx.arc(0, 0, 21, 0, 7);
       ctx.stroke();
       ctx.setLineDash([]);
+    }
+
+    const artId = tankArtId(tank);
+    const layers = artId === null ? undefined : tankImages[artId];
+    if (layers !== undefined && layers.turret !== null) {
+      drawSvgTank(
+        tank,
+        world,
+        layers.hull,
+        layers.turret,
+        layers.key,
+        bodyAngle,
+        dark,
+        light,
+        spec,
+      );
+      ctx.restore();
+      return;
     }
 
     // The shadow keeps its world-space offset while its footprint turns.
@@ -879,6 +1007,10 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
 
     setCorkImages(images: CorkImages): void {
       corkImages = { ...images };
+    },
+
+    setTankImages(images: TankImages): void {
+      tankImages = { ...images };
     },
 
     render(world: World, debug = false): void {

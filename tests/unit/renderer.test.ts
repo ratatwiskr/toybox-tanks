@@ -2,8 +2,9 @@ import { describe, expect, it } from 'vitest';
 
 import { CONFIG } from '../../src/config';
 import { bodyHeading, updateBodyHeading } from '../../src/presentation/body-heading';
+import { ASSET_MANIFEST } from '../../src/render/asset-manifest';
 import { createRenderer } from '../../src/render/renderer';
-import type { RenderCanvas, RenderContext } from '../../src/render/renderer';
+import type { RenderCanvas, RenderContext, TankImages } from '../../src/render/renderer';
 import { KINDS, MINE } from '../../src/sim/kinds';
 import { MAPS } from '../../src/sim/maps';
 import type { Cork, Mine, Pom, Tank, World } from '../../src/sim/types';
@@ -44,6 +45,7 @@ class StubContext implements RenderContext {
   roundRect(_x: number, _y: number, _w: number, _h: number, _r?: number): void {}
   translate(): void {}
   rotate(_angle: number): void {}
+  scale(_x: number, _y: number): void {}
   setTransform(): void {}
   setLineDash(): void {}
   createPattern(_image: CanvasImageSource, _repetition: string | null): CanvasPattern | null {
@@ -113,6 +115,12 @@ interface RecordedImage {
   readonly height: number;
 }
 
+interface RecordedImageTransform {
+  readonly image: CanvasImageSource;
+  readonly rotation: number;
+  readonly scaleX: number;
+}
+
 class RecordingContext extends StubContext {
   readonly strokes: RecordedPath[] = [];
   readonly fills: RecordedPath[] = [];
@@ -120,12 +128,15 @@ class RecordingContext extends StubContext {
   readonly fillRects: RecordedFillRect[] = [];
   readonly arcs: RecordedArc[] = [];
   readonly drawImages: RecordedImage[] = [];
+  readonly drawImageTransforms: RecordedImageTransform[] = [];
   readonly createdPattern = {} as unknown as CanvasPattern;
   patternAvailable = true;
   private points: Array<{ x: number; y: number }> = [];
   private rect: RecordedRect | null = null;
   private rotation = 0;
+  private currentScaleX = 1;
   private readonly savedRotations: number[] = [];
+  private readonly savedScales: number[] = [];
 
   override fillRect(x: number, y: number, width: number, height: number): void {
     this.fillRects.push({ x, y, width, height, style: this.fillStyle });
@@ -162,18 +173,29 @@ class RecordingContext extends StubContext {
       width: dWidth ?? 0,
       height: dHeight ?? 0,
     });
+    this.drawImageTransforms.push({
+      image,
+      rotation: this.rotation,
+      scaleX: this.currentScaleX,
+    });
   }
 
   override save(): void {
     this.savedRotations.push(this.rotation);
+    this.savedScales.push(this.currentScaleX);
   }
 
   override restore(): void {
     this.rotation = this.savedRotations.pop() ?? 0;
+    this.currentScaleX = this.savedScales.pop() ?? 1;
   }
 
   override rotate(angle: number): void {
     this.rotation += angle;
+  }
+
+  override scale(x: number, _y: number): void {
+    this.currentScaleX *= x;
   }
 
   override beginPath(): void {
@@ -362,6 +384,17 @@ function textOf(context: RecordingContext, text: string): RecordedText {
   const found = context.texts.find((entry) => entry.text === text);
   if (found === undefined) {
     throw new Error(`Expected text ${text} not recorded`);
+  }
+  return found;
+}
+
+function imageTransformOf(
+  context: RecordingContext,
+  image: CanvasImageSource,
+): RecordedImageTransform {
+  const found = context.drawImageTransforms.find((entry) => entry.image === image);
+  if (found === undefined) {
+    throw new Error('Expected image transform not recorded');
   }
   return found;
 }
@@ -704,6 +737,137 @@ describe('tank body and turret rendering', () => {
 
     expect(bodyHeading(tank)).toBe(heading);
     expect(snapshot(world)).toEqual(before);
+  });
+});
+
+describe('SVG tank layer rendering', () => {
+  const layerSet = () => {
+    const hull = {} as unknown as CanvasImageSource;
+    const turret = {} as unknown as CanvasImageSource;
+    const key = {} as unknown as CanvasImageSource;
+    return { hull, turret, key };
+  };
+
+  it('draws hull, key and turret at manifest size with separate rotations', () => {
+    const world = createWorld(0, 'solo');
+    const tank = firstPlayer(world);
+    tank.angle = 1.2;
+    updateBodyHeading(tank, 1, 0);
+    const layers = layerSet();
+    const canvas = new RecordingCanvas();
+    const renderer = createRenderer(canvas);
+    const before = snapshot(world);
+
+    renderer.setTankImages({ 'tank-p1': layers });
+    renderer.render(world);
+
+    expect(snapshot(world)).toEqual(before);
+    const size = ASSET_MANIFEST['tank-p1'].sizeTiles * CONFIG.tile;
+    const half = size / 2;
+    expect(canvas.recording.drawImages).toEqual([
+      { image: layers.hull, x: -half, y: -half, width: size, height: size },
+      { image: layers.key, x: -half, y: -half, width: size, height: size },
+      { image: layers.turret, x: -half, y: -half, width: size, height: size },
+    ]);
+    expect(imageTransformOf(canvas.recording, layers.hull).rotation).toBeCloseTo(Math.PI / 2, 9);
+    expect(imageTransformOf(canvas.recording, layers.key).rotation).toBeCloseTo(Math.PI / 2, 9);
+    expect(imageTransformOf(canvas.recording, layers.turret).rotation).toBeCloseTo(
+      1.2 + Math.PI / 2,
+      9,
+    );
+  });
+
+  it('keeps invulnerability, charge and label overlays with SVG art', () => {
+    const world = createWorld(0, 'solo');
+    const tank = firstPlayer(world);
+    tank.invuln = 1;
+    tank.charge = 0.25;
+    const layers = layerSet();
+    const canvas = new RecordingCanvas();
+    const renderer = createRenderer(canvas);
+    renderer.setTankImages({ 'tank-p1': layers });
+
+    renderer.render(world);
+
+    expect(textOf(canvas.recording, 'P1').rotation).toBe(0);
+    expect(
+      canvas.recording.arcs.some(
+        (arc) => arc.style === '#fff9dd' && arc.radius === 21 && arc.lineWidth === 2.5,
+      ),
+    ).toBe(true);
+    expect(canvas.recording.arcs.some((arc) => arc.style === '#fff0ad' && arc.radius > 19)).toBe(
+      true,
+    );
+  });
+
+  it('scales a windup key only while its tank is winding', () => {
+    const windingWorld = createWorld(0, 'solo');
+    windingWorld.time = 0.25;
+    firstPlayer(windingWorld).cooldown = 0.4;
+    const windingCanvas = new RecordingCanvas();
+    const windingLayers = layerSet();
+    const windingRenderer = createRenderer(windingCanvas);
+    windingRenderer.setTankImages({ 'tank-p1': windingLayers });
+    windingRenderer.render(windingWorld);
+
+    const restingWorld = createWorld(0, 'solo');
+    const restingCanvas = new RecordingCanvas();
+    const restingLayers = layerSet();
+    const restingRenderer = createRenderer(restingCanvas);
+    restingRenderer.setTankImages({ 'tank-p1': restingLayers });
+    restingRenderer.render(restingWorld);
+
+    expect(imageTransformOf(windingCanvas.recording, windingLayers.key).scaleX).toBeCloseTo(
+      Math.cos(0.25 * 22),
+      9,
+    );
+    expect(imageTransformOf(restingCanvas.recording, restingLayers.key).scaleX).toBe(1);
+  });
+
+  it('falls back procedurally when a tank has no turret layer', () => {
+    const world = createWorld(0, 'solo');
+    const layers = layerSet();
+    const canvas = new RecordingCanvas();
+    const renderer = createRenderer(canvas);
+
+    renderer.setTankImages({
+      'tank-p1': { hull: layers.hull, turret: null, key: layers.key },
+    });
+    renderer.render(world);
+
+    expect(canvas.recording.drawImages).toEqual([]);
+    expect(fillOf(canvas.recording, HULL, P1_BLUE).rotation).toBe(0);
+  });
+
+  it('selects art for all seven tank ids', () => {
+    const world = createWorld(0, 'coop');
+    world.enemies = (['sentry', 'roamer', 'bruiser', 'lobber', 'prankster'] as const).map(
+      (kind, index) => createTank(`e${index}`, 'enemy', 200 + index * 80, 180, kind),
+    );
+    const allLayers: TankImages = {
+      'tank-p1': layerSet(),
+      'tank-p2': layerSet(),
+      'tank-sentry': layerSet(),
+      'tank-roamer': layerSet(),
+      'tank-bruiser': layerSet(),
+      'tank-lobber': layerSet(),
+      'tank-prankster': layerSet(),
+    };
+    const canvas = new RecordingCanvas();
+    const renderer = createRenderer(canvas);
+    renderer.setTankImages(allLayers);
+
+    renderer.render(world);
+
+    const layersList = Object.values(allLayers);
+    for (const layers of layersList) {
+      expect(canvas.recording.drawImages.some((draw) => draw.image === layers.hull)).toBe(true);
+    }
+    expect(
+      canvas.recording.drawImages.filter((draw) =>
+        layersList.some((layers) => layers.hull === draw.image),
+      ),
+    ).toHaveLength(7);
   });
 });
 

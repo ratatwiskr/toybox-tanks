@@ -56,6 +56,30 @@ describe('svg loader', () => {
     }
   });
 
+  it('keeps checked-in tank art in the documented split-layer contract', () => {
+    const ids = [
+      'tank-p1',
+      'tank-p2',
+      'tank-sentry',
+      'tank-roamer',
+      'tank-bruiser',
+      'tank-lobber',
+      'tank-prankster',
+    ] as const;
+
+    for (const id of ids) {
+      const svg = readFileSync(
+        fileURLToPath(new URL(`../../src/assets/svg/${id}.svg`, import.meta.url)),
+        'utf8',
+      );
+      expect(validateSvg(svg), id).toEqual([]);
+      expect(svg.replace(/\s+/g, ' '), id).toContain('viewBox="0 0 128 128"');
+      expect(svg, id).toContain('<g id="turret">');
+      expect(svg, id).toContain('<g id="hull">');
+      expect(svg.includes('<g id="windup-key">'), id).toBe(id === 'tank-p1' || id === 'tank-p2');
+    }
+  });
+
   it('accepts a valid sample SVG', () => {
     expect(validateSvg(TANK_SVG)).toEqual([]);
     expect(validateSvg(WALL_SVG)).toEqual([]);

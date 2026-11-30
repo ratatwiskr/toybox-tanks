@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <g id="hull">
+    <rect x="16" y="24" width="20" height="80" rx="7" fill="#273e3b" stroke="#102725" stroke-width="4" />
+    <rect x="92" y="24" width="20" height="80" rx="7" fill="#273e3b" stroke="#102725" stroke-width="4" />
+    <path d="M19 42h14M19 58h14M19 74h14M19 90h14M95 42h14M95 58h14M95 74h14M95 90h14" stroke="#102725" stroke-width="3" />
+    <rect x="28" y="30" width="72" height="68" rx="16" fill="#46b3a4" stroke="#1d5a52" stroke-width="4" />
+    <rect x="36" y="38" width="56" height="52" rx="12" fill="#9be4da" opacity="0.3" />
+    <ellipse cx="64" cy="52" rx="12" ry="8" fill="#ffffff55" />
+    <path d="M42 84h44" stroke="#facc15" stroke-width="6" stroke-dasharray="8 6" />
+  </g>
+  <g id="turret">
+    <rect x="50" y="18" width="28" height="40" rx="6" fill="#46b3a4" stroke="#1d5a52" stroke-width="4" />
+    <ellipse cx="64" cy="18" rx="14" ry="6" fill="#1d5a52" />
+    <circle cx="64" cy="68" r="20" fill="#46b3a4" stroke="#1d5a52" stroke-width="4" />
+    <circle cx="64" cy="68" r="8" fill="#facc15" stroke="#1d5a52" stroke-width="3" />
+  </g>
+</svg>

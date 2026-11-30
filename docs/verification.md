@@ -137,10 +137,11 @@ survive later suites. CI uploads the whole `test-results/` tree.
 - WebKit: passes the e2e suite, including the synthetic-gamepad flow. WebKit throttles
   `requestAnimationFrame` under Playwright, so specs wait on real frames rather than fixed
   sleeps when the adapter must observe a neutral sample or a Start release.
-- Firefox: blocked before page launch by the nono sandbox with
+- Firefox: passes locally when the sandbox permits browser namespaces. Earlier
+  sessions failed before page launch with
   `Sandbox: CanCreateUserNamespace() unshare(CLONE_NEWPID): EPERM` /
-  `Could not find profile folder.` This is an environment blocker and is never reported
-  as a pass. CI runs Firefox on a normal runner.
+  `Could not find profile folder.` That failure is an environment blocker and is never
+  reported as a pass. CI runs Firefox on a normal runner.
 
 Automated WebKit is not physical Safari/iOS verification. Synthetic gamepad tests are not
 physical controller verification.

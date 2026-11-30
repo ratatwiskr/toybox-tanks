@@ -110,4 +110,57 @@ test.describe('svg loader DOM path', () => {
       { id: 'cork-1', split: false, isImage: true, naturalWidth: 128 },
     ]);
   });
+
+  test('loads all checked-in tank SVGs through the real raw glob', async ({ page }) => {
+    const results = await page.evaluate(async () => {
+      const moduleUrl = '/src/render/svg-loader.ts';
+      const loader = (await import(/* @vite-ignore */ moduleUrl)) as SvgLoaderModule;
+      const ids = [
+        'tank-p1',
+        'tank-p2',
+        'tank-sentry',
+        'tank-roamer',
+        'tank-bruiser',
+        'tank-lobber',
+        'tank-prankster',
+      ];
+      const isDecoded = (value: unknown): boolean =>
+        value instanceof HTMLImageElement && value.naturalWidth === 128;
+      return Promise.all(
+        ids.map(async (id) => {
+          const layers = await loader.svgAssets.prepare(id);
+          const split = loader.isSplitSvgLayers(layers);
+          const splitLayers =
+            split && typeof layers === 'object' && layers !== null ? layers : null;
+          const hull = splitLayers !== null && 'hull' in splitLayers ? splitLayers.hull : null;
+          const turret =
+            splitLayers !== null && 'turret' in splitLayers ? splitLayers.turret : null;
+          const key = splitLayers !== null && 'key' in splitLayers ? splitLayers.key : null;
+          return {
+            id,
+            split,
+            hull: isDecoded(hull),
+            turret: isDecoded(turret),
+            keyPresent: key !== null,
+            keyDecoded: isDecoded(key),
+          };
+        }),
+      );
+    });
+
+    expect(results.map((result) => [result.id, result.split, result.hull, result.turret])).toEqual([
+      ['tank-p1', true, true, true],
+      ['tank-p2', true, true, true],
+      ['tank-sentry', true, true, true],
+      ['tank-roamer', true, true, true],
+      ['tank-bruiser', true, true, true],
+      ['tank-lobber', true, true, true],
+      ['tank-prankster', true, true, true],
+    ]);
+    expect(results.filter((result) => result.keyPresent).map((result) => result.id)).toEqual([
+      'tank-p1',
+      'tank-p2',
+    ]);
+    expect(results.every((result) => !result.keyPresent || result.keyDecoded)).toBe(true);
+  });
 });
