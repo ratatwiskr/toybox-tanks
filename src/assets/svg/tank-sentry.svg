@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <g id="hull">
+    <rect x="16" y="24" width="18" height="80" rx="5" fill="#3e3038" stroke="#24181f" stroke-width="4" />
+    <rect x="94" y="24" width="18" height="80" rx="5" fill="#3e3038" stroke="#24181f" stroke-width="4" />
+    <path d="M19 40h12M19 56h12M19 72h12M19 88h12M97 40h12M97 56h12M97 72h12M97 88h12" stroke="#24181f" stroke-width="3" />
+    <path d="M38 26h52l10 16v44l-10 16H38l-10-16V42Z" fill="#b86280" stroke="#78384e" stroke-width="4" />
+    <path d="M44 36h40l6 10v28l-6 10H44l-6-10V46Z" fill="#e4a2b9" opacity="0.3" />
+    <path d="M42 88h44" stroke="#e4a2b9" stroke-width="3" />
+  </g>
+  <g id="turret">
+    <rect x="58" y="6" width="12" height="50" rx="3" fill="#b86280" stroke="#78384e" stroke-width="4" />
+    <rect x="55" y="2" width="18" height="10" rx="2" fill="#e4a2b9" stroke="#78384e" stroke-width="3" />
+    <circle cx="64" cy="64" r="17" fill="#b86280" stroke="#78384e" stroke-width="4" />
+    <circle cx="64" cy="64" r="6" fill="#e4a2b9" stroke="#78384e" stroke-width="2.5" />
+  </g>
+</svg>

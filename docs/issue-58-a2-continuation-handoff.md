@@ -4,6 +4,12 @@ Prepared: 2026-11-30
 Status: A2 implementation, cork footprint correction, owner visual approval, and local verification complete; locally committed, no push, PR, or GitHub write  
 Purpose: record the finished A2 state for the owner and a fresh agent, then continue A3/A4 after A2 is accepted.
 
+A3 continuation (2026-11-30): A2 merged as PR #64 at `cdbc984`. A3 is locally
+committed on `feature/58-a3-svg-tanks`; the owner reported playtesting
+successful. No push, PR, CI run, or GitHub write has happened for A3. See
+“A3 local handoff” below. `docs/progress.md` is the current local-state note;
+never use it or a branch name as merge-state authority.
+
 ## Read first
 
 Use these as authority, in this order:
@@ -14,7 +20,7 @@ Use these as authority, in this order:
 4. `docs/adr/0002-destructible-cork.md` — current cork gameplay and presentation decision.
 5. `docs/adr/0004-asset-integration-approach.md` — asset adapter decisions.
 6. `docs/verification.md` and `docs/development-workflow.md` — verification and visual evidence procedure.
-7. Live GitHub PR/issue state and CI on exact head SHAs; `docs/progress.md` is stale and is not merge-state authority.
+7. Live GitHub PR/issue state and CI on exact head SHAs; `docs/progress.md` records current local state and is not merge-state authority.
 
 Do not overwrite `docs/handoff.md`, `docs/session-handoff.md`, or `toybox-tanks-opencode-handoff.md`. Do not create `docs/handoffs/current-issue.md` or `current-pr.md`.
 
@@ -236,6 +242,43 @@ Continue in issue #58 order, one PR per slice from clean `main`:
 - **A4 remaining art**: shells, mines (`mine-armed`/`mine-unarmed` only), poms, effects, optional scorch decal; keep all effect timing and gameplay logic unchanged.
 
 Do not start A3 before A2 is accepted. Do not implement backlog or asset-plan items beyond #58. Do not change simulation, guardrails, CI, dependencies, lockfiles, or formal visual references without explicit approval.
+
+## A3 local handoff
+
+A2 was merged to `main` as PR #64 at
+`cdbc984406d084c3346b97e3031be5f8b16488e2`. A3 was implemented from that base
+on `feature/58-a3-svg-tanks` and locally committed with the message
+`Add layered SVG tank art for #58 A3`. The exact head SHA is
+`git rev-parse HEAD`; the branch is not pushed and has no PR or check runs.
+
+Scope: seven checked-in tank SVGs, split hull/turret/key renderer support,
+preloading in `src/main.ts`, renderer/loader/E2E tests, refreshed development
+catalogue, and the current-state/history/verification documentation updates.
+Untracked `reference/26-11-*` owner work and git-ignored `.tmp/github/` drafts
+are excluded. Simulation, collision, muzzle geometry, timing, gameplay,
+guardrails, CI, dependencies, lockfiles, and formal visual references are
+unchanged.
+
+Verification recorded before the local commit (no source changed afterward):
+
+- `npm run test:unit -- tests/unit/renderer.test.ts tests/unit/svg-loader.test.ts` — 45 passed.
+- `npm run test:visual:compare` before refresh — exit 1, 48 failed / 3 passed, all expected image differences; checkpoint not overwritten.
+- `npm run capture:visual:baseline`, Prettier normalization of generated files, then `npm run test:visual:compare` — exit 0, 51 passed.
+- `PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/ms-playwright" npm run verify` — exit 0: 386 unit tests, 33 Chromium E2E, 1 visual candidate, 7 release tests.
+- Browser suites sequentially with the same browser path override: Chromium, WebKit, and Firefox each passed 3 hosted release smoke tests.
+- After final docs-only edits: `npm run format:check` and `npm run verify:fast` passed.
+
+The owner reported playtesting successful on 2026-11-30. No scene ID was added;
+48 of 50 scene captures changed, while `ui-level-select` and
+`touch-portrait-paused` were unchanged. The catalogue remains development
+evidence, not a formal visual regression baseline. The implementing model could
+not inspect the images itself.
+
+Ready state: push `feature/58-a3-svg-tanks`, open one PR into `main`, and let CI
+run on the exact pushed head SHA. Merge remains an owner decision after PR
+review and green CI. PR #63 should be closed without merging. No GitHub write
+has been attempted; an exact proposed A3 PR body was prepared in the git-ignored
+file `.tmp/github/issue-58-a3-pr.md` for the owner to apply.
 
 ## Suggested skills
 

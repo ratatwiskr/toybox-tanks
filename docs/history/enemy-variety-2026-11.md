@@ -100,3 +100,14 @@ authoritative for the merged commit.
 The owner previously playtested the added maps. Exact tested SHA, browser, and
 exhaustive room-by-room scenarios were not supplied. Release/browser-matrix
 suites were not run for this update; CI remains authoritative.
+
+## PR #47 final local snapshot (superseded)
+
+The stale `docs/progress.md` snapshot from 2026-11-17 recorded PR #47 open
+against `main` with head `c4e56fe` ("Add touch secondary mine button"), eight
+commits, and `mergeable_state: clean`. CI `verify` and `artifact` succeeded;
+`deploy-pages` and `pages-smoke` were skipped on the PR. The owner planned to
+squash-merge manually. At that time a local documentation refactor of
+`AGENTS.md`, `docs/progress.md`, `docs/backlog.md`, and
+`docs/asset-integration-plan.md` was uncommitted; no source or test files
+changed. Live GitHub state supersedes this snapshot.

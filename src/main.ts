@@ -12,7 +12,7 @@ import { levelSelectMarkup, type MenuScreen } from './presentation/level-select'
 import { AssetLoadError } from './render/assets';
 import { FLOOR_WOOD_WARM } from './render/floor-data';
 import { prepareFloorImage } from './render/floor';
-import { createRenderer, type CorkImages } from './render/renderer';
+import { createRenderer, type CorkImages, type TankImages } from './render/renderer';
 import { isSplitSvgLayers, preloadSvgAssets, svgAssets } from './render/svg-loader';
 import { MAPS } from './sim/maps';
 import type { Command, GameState, Mode, World } from './sim/types';
@@ -812,7 +812,16 @@ async function preloadFloorArtwork(): Promise<void> {
 
 async function preloadSvgArtwork(): Promise<void> {
   const corkIds = ['cork-3', 'cork-2', 'cork-1'] as const;
-  const report = await preloadSvgAssets(['wall', ...corkIds]);
+  const tankIds = [
+    'tank-p1',
+    'tank-p2',
+    'tank-sentry',
+    'tank-roamer',
+    'tank-bruiser',
+    'tank-lobber',
+    'tank-prankster',
+  ] as const;
+  const report = await preloadSvgAssets(['wall', ...corkIds, ...tankIds]);
   if (report.warning !== null) {
     showAssetWarning(report.warning);
   }
@@ -830,6 +839,15 @@ async function preloadSvgArtwork(): Promise<void> {
     }
   }
   renderer.setCorkImages(corkImages);
+
+  const tankImages: TankImages = {};
+  for (const id of tankIds) {
+    const layers = svgAssets.get(id);
+    if (layers !== null && isSplitSvgLayers(layers) && layers.turret !== null) {
+      tankImages[id] = { hull: layers.hull, turret: layers.turret, key: layers.key };
+    }
+  }
+  renderer.setTankImages(tankImages);
 }
 
 // Preload before the first frame so captures and gameplay never race the decode.
