@@ -41,8 +41,8 @@ branch name, a handoff title, or this file.
 - Do not create `docs/migration-handoff.md`; `docs/handoff.md` is the original
   migration contract and `toybox-tanks-opencode-handoff.md` its archive.
 - Do not implement backlog or asset-plan items without a separate assignment.
-- Follow ADRs. ADR 0002 accepts procedural cork; do not implement its superseded
-  SVG proposal.
+- Follow ADRs. ADR 0005 supersedes ADR 0002's procedural-only cork presentation
+  decision for #58 A2; preserve the ADR 0002 cork gameplay contract.
 
 ## Product invariants
 

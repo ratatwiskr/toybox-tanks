@@ -1,7 +1,8 @@
 # ADR 0002: Destructible cork and a fourth campaign room
 
 Date: 2026-11-08
-Status: Accepted; procedural rendering decision supersedes the original SVG plan.
+Status: Accepted; the procedural-only presentation decision below was superseded
+for #58 A2 by ADR 0005. The gameplay contract remains in force.
 
 ## Decision and scope
 
@@ -49,10 +50,11 @@ previous cork damage. Pause and rendering must not advance durability.
 
 ## Presentation decision
 
-Retain procedural Canvas cork rendering in `src/render/renderer.ts`. The owner
-chose this approach after the original SVG integration proposal. This section
-supersedes that proposal; agents must not implement an SVG adapter as unfinished
-work for this feature.
+Status note (2026-11-30): ADR 0005 supersedes this procedural-only presentation
+decision for #58 A2. The gameplay contract above remains in force. Cork now uses
+`cork-3`, `cork-2`, and `cork-1` SVG damage states, selected by remaining hits,
+with the procedural drawing below retained as the per-asset fallback. The rest
+of this section records the historical procedural baseline.
 
 - Three remaining hits: intact cork. Two: cracked. One: heavily cracked.
 - Zero remaining hits or destroyed cork: no cork and no cork shadow.
