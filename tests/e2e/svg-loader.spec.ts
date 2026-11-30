@@ -163,4 +163,59 @@ test.describe('svg loader DOM path', () => {
     ]);
     expect(results.every((result) => !result.keyPresent || result.keyDecoded)).toBe(true);
   });
+
+  test('loads all checked-in A4 art through the real raw glob', async ({ page }) => {
+    const results = await page.evaluate(async () => {
+      const moduleUrl = '/src/render/svg-loader.ts';
+      const loader = (await import(/* @vite-ignore */ moduleUrl)) as SvgLoaderModule;
+      const ids = [
+        'mine-armed',
+        'mine-unarmed',
+        'pom',
+        'pom-marker',
+        'shell-player',
+        'shell-enemy',
+        'fx-spark',
+        'fx-poof',
+        'fx-confetti',
+        'fx-jack',
+        'fx-explosion',
+      ];
+      return Promise.all(
+        ids.map(async (id) => {
+          const layers = await loader.svgAssets.prepare(id);
+          const full =
+            typeof layers === 'object' && layers !== null && 'full' in layers ? layers.full : null;
+          return {
+            id,
+            split: loader.isSplitSvgLayers(layers),
+            isImage: full instanceof HTMLImageElement,
+            naturalWidth: full instanceof HTMLImageElement ? full.naturalWidth : 0,
+          };
+        }),
+      );
+    });
+
+    const expectedWidths: Readonly<Record<string, number>> = {
+      'mine-armed': 64,
+      'mine-unarmed': 64,
+      pom: 64,
+      'pom-marker': 100,
+      'shell-player': 64,
+      'shell-enemy': 64,
+      'fx-spark': 160,
+      'fx-poof': 160,
+      'fx-confetti': 160,
+      'fx-jack': 160,
+      'fx-explosion': 160,
+    };
+    expect(results).toEqual(
+      Object.entries(expectedWidths).map(([id, naturalWidth]) => ({
+        id,
+        split: false,
+        isImage: true,
+        naturalWidth,
+      })),
+    );
+  });
 });

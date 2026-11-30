@@ -1,14 +1,20 @@
 # Issue #58 A2 continuation handoff
 
 Prepared: 2026-11-30  
-Status: A2 implementation, cork footprint correction, owner visual approval, and local verification complete; locally committed, no push, PR, or GitHub write  
-Purpose: record the finished A2 state for the owner and a fresh agent, then continue A3/A4 after A2 is accepted.
+Status: historical A2/A3 continuation note; A2 and A3 are merged. A4 is locally committed, owner-playtested, and awaiting push/PR.  
+Purpose: preserve the A2 handoff and its A3 continuation, then point to current state without treating this document as a task queue.
 
-A3 continuation (2026-11-30): A2 merged as PR #64 at `cdbc984`. A3 is locally
-committed on `feature/58-a3-svg-tanks`; the owner reported playtesting
-successful. No push, PR, CI run, or GitHub write has happened for A3. See
-“A3 local handoff” below. `docs/progress.md` is the current local-state note;
-never use it or a branch name as merge-state authority.
+A4 current state (2026-11-30): `feature/58-a4-svg-effects` contains the shell,
+mine, pom, and effect SVG slice based on `main` at `99d2913`. The work is
+committed locally (see “A4 local handoff” below); the owner reported playtesting
+successful. It has not been pushed and has no PR, CI run, or GitHub write. See
+`docs/progress.md` for current evidence and limitations.
+
+Historical A3 continuation: A2 merged as PR #64 at `cdbc984`; A3 merged as PR
+#65 at `99d2913` with `verify` green on head `f8febf3`. The owner reported
+playtesting successful. See “A3 local handoff” below for the pre-merge snapshot.
+Live GitHub state remains the merge authority; never infer it from a branch name
+or this document.
 
 ## Read first
 
@@ -24,9 +30,10 @@ Use these as authority, in this order:
 
 Do not overwrite `docs/handoff.md`, `docs/session-handoff.md`, or `toybox-tanks-opencode-handoff.md`. Do not create `docs/handoffs/current-issue.md` or `current-pr.md`.
 
-## Current repository state
+## Historical repository state (A2 planning session)
 
-Verified at the end of the planning session:
+Verified at the end of the planning session; the SHA and push notes below are
+frozen evidence, not current state. See `docs/progress.md` and live GitHub:
 
 - Branch: `feature/58-a2-svg-art`.
 - Branch head and remote ref: `a40b4dfc3ccb847cbd7e4d05e6ee2425bc379844` (“Draw walls from SVG art for #58 A2”).
@@ -34,7 +41,7 @@ Verified at the end of the planning session:
 - Local `main`: stale at `c8322ee`; do not infer merge state from it.
 - A2 branch has **no PR** and **no check runs**.
 - A1 was pushed directly to `origin/main`, not via a PR. Its check runs are green. Do not rewrite history to recreate an A1 PR; note the process discrepancy in the A2 PR description.
-- PR #63 (`spike/58-s3-svg-build`) is open but explicitly a throwaway evidence branch. S3 was answered in issue #58; it should be closed **without merging**, by the owner.
+- PR #63 (`spike/58-s3-svg-build`) was the throwaway S3 evidence branch. S3 was answered in issue #58; the PR is now closed without merging.
 - PR #61 is unrelated open work; do not touch.
 - A2 implementation work was committed locally on top of `a40b4df...`; the exact
   commit is recorded in “A2 local commit” below. It has not been pushed.
@@ -243,13 +250,61 @@ Continue in issue #58 order, one PR per slice from clean `main`:
 
 Do not start A3 before A2 is accepted. Do not implement backlog or asset-plan items beyond #58. Do not change simulation, guardrails, CI, dependencies, lockfiles, or formal visual references without explicit approval.
 
-## A3 local handoff
+## A4 local handoff (current, locally committed)
+
+A3 was merged to `main` as PR #65 at
+`99d2913c4ebc5e700e9fc0680343c8f8eb7749df`. A4 was implemented from that base
+on `feature/58-a4-svg-effects` and committed locally with the message
+`Add SVG art for shells, mines, poms, and effects (#58 A4)`. The branch is not
+pushed; use `git rev-parse HEAD` for its exact local SHA. No PR, CI run, comment,
+label, merge, deploy, or other GitHub write has been made.
+
+Scope: eleven checked-in SVGs (`shell-player`, `shell-enemy`, `mine-armed`,
+`mine-unarmed`, `pom`, `pom-marker`, `fx-spark`, `fx-poof`, `fx-confetti`,
+`fx-jack`, `fx-explosion`), `Renderer.setSpriteImages` with per-id draw branches
+and procedural fallback, preloading in `src/main.ts`, the `effects-atlas` visual
+fixture, renderer/loader/E2E/visual-fixture tests, the refreshed development
+catalogue, and current-state/history documentation updates. Untracked
+`reference/26-11-*` owner work and git-ignored `.tmp/github/` drafts are
+excluded. Simulation, collision radii, muzzle geometry, timing, gameplay,
+overlays, effect timing, guardrails, CI, dependencies, lockfiles, and formal
+visual references are unchanged.
+
+Verification recorded before the local commit (no source changed afterward):
+
+- Focused unit tests (`renderer`, `svg-loader`, `visual-scenes`) — 62 passed.
+- `xml.etree.ElementTree` parse of all eleven SVGs — passed.
+- `npm run verify:fast` — exit 0: format, lint, typecheck, 43 files / 394 unit tests. An earlier attempt failed on a test stub's `translate` signature; the stub was fixed without weakening a test.
+- `npm run test:visual:compare` before refresh — exit 1: 9 failed / 43 passed (new-scene coverage plus eight expected image differences); checkpoint not overwritten.
+- `npm run capture:visual:baseline`, Prettier normalization of generated files, then `npm run test:visual:compare` — exit 0: 52 passed.
+- `PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/ms-playwright" npm run verify` — exit 0: coverage 89.81% statements / 82.79% branches / 95.37% functions / 90.71% lines; 34 Chromium E2E, 1 visual candidate, 7 release tests.
+- Browser suites sequentially with the same browser path override: Chromium, WebKit, and Firefox each passed 3 hosted release smoke tests.
+- After final docs-only edits: `npm run format:check` and `npm run verify:fast` passed.
+
+The owner reported playtesting successful on 2026-11-30. One scene ID was added:
+`effects-atlas`. Eight existing scenes changed (shells, mines, poms, effects).
+The catalogue is development evidence, not a formal visual regression baseline;
+the implementing model could not inspect the images itself.
+
+Deliberate limits: `fx-explosion` is preloaded and decode-tested but not drawn
+because the world has no `explosion` effect variant; `decal-scorch` stays an
+optional manifest id with no asset and no renderer use because there is no
+scorch state. Adding either to the world contract is outside this slice.
+
+Ready state: push `feature/58-a4-svg-effects`, open one PR into `main`, and let
+CI run on the exact pushed head SHA. The proposed PR body is in the git-ignored
+file `.tmp/github/issue-58-a4-pr.md` for the owner to apply. Formal visual
+regression remains deferred (ADR 0001).
+
+## A3 local handoff (historical, superseded by PR #65)
 
 A2 was merged to `main` as PR #64 at
 `cdbc984406d084c3346b97e3031be5f8b16488e2`. A3 was implemented from that base
 on `feature/58-a3-svg-tanks` and locally committed with the message
-`Add layered SVG tank art for #58 A3`. The exact head SHA is
-`git rev-parse HEAD`; the branch is not pushed and has no PR or check runs.
+`Add layered SVG tank art for #58 A3`. That local head was later pushed as PR
+#65 head `f8febf383107ecec7dc1a046a2448dfb7b1b7ad0` and squash-merged at
+`99d2913c4ebc5e700e9fc0680343c8f8eb7749df`. The text below records the
+pre-merge working tree, not current branch state.
 
 Scope: seven checked-in tank SVGs, split hull/turret/key renderer support,
 preloading in `src/main.ts`, renderer/loader/E2E tests, refreshed development
@@ -274,11 +329,10 @@ The owner reported playtesting successful on 2026-11-30. No scene ID was added;
 evidence, not a formal visual regression baseline. The implementing model could
 not inspect the images itself.
 
-Ready state: push `feature/58-a3-svg-tanks`, open one PR into `main`, and let CI
-run on the exact pushed head SHA. Merge remains an owner decision after PR
-review and green CI. PR #63 should be closed without merging. No GitHub write
-has been attempted; an exact proposed A3 PR body was prepared in the git-ignored
-file `.tmp/github/issue-58-a3-pr.md` for the owner to apply.
+Historical ready state: push `feature/58-a3-svg-tanks`, open one PR into `main`,
+and let CI run on the exact pushed head SHA. The owner completed those steps as
+PR #65; PR #63 was closed without merging. The proposed A3 PR body remains in
+the git-ignored file `.tmp/github/issue-58-a3-pr.md` as historical evidence.
 
 ## Suggested skills
 

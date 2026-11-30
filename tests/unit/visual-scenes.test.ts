@@ -108,6 +108,18 @@ describe('curated visual fixtures', () => {
     expect(interior.map((wall) => wall.y)).toEqual([250, 250, 250]);
   });
 
+  it('freezes every effect kind for the SVG effect atlas', () => {
+    const world = createVisualWorld('effects-atlas');
+
+    expect(world.effects.map((effect) => effect.type)).toEqual([
+      'spark',
+      'poof',
+      'confetti',
+      'jack',
+    ]);
+    expect(world.effects.every((effect) => effect.age > 0 && effect.age < effect.life)).toBe(true);
+  });
+
   it('shows a real lobber pom in flight with its landing point', () => {
     const world = createVisualWorld('lobber-pom');
     const pom = world.poms[0];

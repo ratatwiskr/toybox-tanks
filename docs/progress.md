@@ -13,78 +13,92 @@ a convenience, not permission to infer merge state.
 
 ## Active work
 
-Issue #58 A3 (tank SVG art) is implemented and locally committed on branch
-`feature/58-a3-svg-tanks`, based on `main` at
-`cdbc984406d084c3346b97e3031be5f8b16488e2`. A2 was merged to `main` as PR
-[#64](https://github.com/ratatwiskr/toybox-tanks/pull/64) at the same commit.
-The branch has not been pushed and has no A3 PR, check runs, comments, labels,
-merge, or other GitHub write. The owner reported playtesting successful on
-2026-11-30; formal visual regression and CI on the pushed head remain open.
-PR [#63](https://github.com/ratatwiskr/toybox-tanks/pull/63) remains open; the
-owner should close it without merging.
+Issue #58 A4 (shell, mine, pom, and effect SVG art) is implemented and
+**committed locally** on `feature/58-a4-svg-effects`, based on `main` at
+`99d2913c4ebc5e700e9fc0680343c8f8eb7749df` (the A3 squash merge). The owner
+reported playtesting successful. The branch has not been pushed and has no PR,
+comment, label, merge, deploy, or other GitHub write; CI on the eventual pushed
+head remains open. Use `git rev-parse HEAD` for the exact local A4 commit SHA.
 
-The A2 and earlier merged-work evidence lives on GitHub and in
+A3 merged as PR [#65](https://github.com/ratatwiskr/toybox-tanks/pull/65) at
+`99d2913`; PR [#64](https://github.com/ratatwiskr/toybox-tanks/pull/64) was the A2
+merge, and PR [#63](https://github.com/ratatwiskr/toybox-tanks/pull/63) is closed
+without merging. The owner reported A3 playtesting successful. Detailed A1–A3
+evidence is archived in
+[`docs/history/issue-58-art-svgs-2026-11.md`](history/issue-58-art-svgs-2026-11.md).
+
+The A2 and earlier merged-work evidence also lives on GitHub and in
 `docs/history/`. The former PR #47 progress snapshot is archived in
 `docs/history/enemy-variety-2026-11.md`.
 
 ## Feature summary
 
-Seven checked-in SVGs supply tank art: `tank-p1`, `tank-p2`, `tank-sentry`,
-`tank-roamer`, `tank-bruiser`, `tank-lobber`, and `tank-prankster`. The renderer
-receives decoded `hull`, `turret`, and optional `windup-key` layers through
-`setTankImages`. Hull is drawn at `bodyHeading(tank) + PI/2`, turret at
-`tank.angle + PI/2`, and the key uses `scaleX(cos(time * 22))` while winding
-(player cooldown or enemy charge). HP pips, charge ring, invulnerability flicker,
-OUT marker, and P1/P2 labels remain code-drawn overlays. Each tank falls back
-independently to the procedural drawing when its asset is missing or invalid,
-using the existing single asset warning. Simulation, collision radii, muzzle
-geometry, timing, gameplay, overlays, and release behavior are unchanged; there
-is no runtime fetch, external resource, user-input SVG loading, or new dependency.
+Eleven checked-in SVGs now supply A4 art: `shell-player`, `shell-enemy`,
+`mine-armed`, `mine-unarmed`, `pom`, `pom-marker`, `fx-spark`, `fx-poof`,
+`fx-confetti`, `fx-jack`, and `fx-explosion`. `src/main.ts` preloads those ids with
+the existing raw glob and passes decoded single images through the new
+`Renderer.setSpriteImages`. The renderer selects shell art by faction, mine art by
+armed state, pom/marker art from world state, and effect art by `EffectType`; all
+draw at `ASSET_MANIFEST.sizeTiles` and keep their existing transforms. Procedural
+drawing remains the fallback for each id independently and still produces one
+aggregated warning when a batch fails.
+
+Shell rotation, bounce rings, mine arming pulses/rings, pom lift and marker alpha,
+effect alpha and seed rotation, simulation state, collision radii, muzzle geometry,
+timing, gameplay, and overlays are unchanged. There is no runtime fetch, external
+resource, user-input SVG loading, or new dependency.
+
+Two deliberate limits: `fx-explosion` is preloaded and decode-tested but not drawn,
+because the world has no `explosion` effect variant; adding one would change the
+presentation/state contract outside this slice. `decal-scorch` remains an optional
+manifest id with no checked-in asset and no renderer use, because the world has no
+scorch state. Neither gap weakens the per-asset procedural fallback.
 
 ## Verification
 
-Recorded on the A3 working tree based on `cdbc984` before the local commit; no
-source changed afterward. The source diff contains `src/main.ts`, `src/render/renderer.ts`,
-`tests/unit/renderer.test.ts`, `tests/unit/svg-loader.test.ts`,
-`tests/e2e/svg-loader.spec.ts`, the seven new tank SVGs, and the refreshed
-development catalogue. Pre-existing untracked `reference/26-11-*` directories
-were left untouched. Node `24.22.2` and npm `11.19.1` came from the pinned
-toolchain; raw browser commands used `PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/ms-playwright"`.
+Recorded on the current A4 working tree before the final documentation-only edits;
+the source tree did not change afterward. The diff contains `src/main.ts`,
+`src/render/asset-manifest.ts`, `src/render/renderer.ts`, `src/visual-scenes.ts`,
+the eleven new SVGs, renderer/loader/E2E/visual-fixture tests, and the refreshed
+development catalogue. Pre-existing untracked `reference/26-11-*` directories were
+left untouched. Node `24.22.2` and npm `11.19.1` came from the pinned toolchain;
+raw browser commands used
+`PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/ms-playwright"`.
 
-| Command                                                                                             | Result                                                                                                       |
-| --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `npm run test:unit -- tests/unit/renderer.test.ts tests/unit/svg-loader.test.ts`                    | passed: 45 tests                                                                                             |
-| Python `xml.etree.ElementTree` parse of the seven SVGs                                              | passed: all seven parsed                                                                                     |
-| `npm run test:visual:compare` before refresh                                                        | exit 1: 48 failed / 3 passed; all failures were expected image differences; checkpoint was not overwritten   |
-| `npm run test:visual:report`                                                                        | served the candidate report on loopback port 9323; later stopped (exit 143/SIGTERM)                          |
-| `npm run capture:visual:baseline`                                                                   | exit 0; development catalogue refreshed; generated `index.html` and `manifest.json` normalized with Prettier |
-| `npm run test:visual:compare` after refresh                                                         | exit 0: 51 passed                                                                                            |
-| `npm run verify:fast`                                                                               | exit 0: format, lint, typecheck, 43 files / 386 unit tests                                                   |
-| `PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/ms-playwright" npm run verify`                              | exit 0: coverage, 33 Chromium E2E, 1 visual candidate, 7 release tests                                       |
-| `PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/ms-playwright" npm run test:browsers -- --project=chromium` | exit 0: 3 hosted release smoke tests                                                                         |
-| `PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/ms-playwright" npm run test:browsers -- --project=webkit`   | exit 0: 3 hosted release smoke tests                                                                         |
-| `PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/ms-playwright" npm run test:browsers -- --project=firefox`  | exit 0: 3 hosted release smoke tests                                                                         |
-
-The full `verify` and browser suites ran before the final documentation-only
-edits. After those edits, `npm run format:check` and `npm run verify:fast` were
-rerun on the exact final working tree and passed.
+| Command                                                                                                           | Result                                                                                                                                       |
+| ----------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run test:unit -- tests/unit/renderer.test.ts tests/unit/svg-loader.test.ts tests/unit/visual-scenes.test.ts` | passed: 62 tests                                                                                                                             |
+| Python `xml.etree.ElementTree` parse of the eleven SVGs                                                           | passed: all eleven parsed                                                                                                                    |
+| `npm run verify:fast` (first attempt)                                                                             | exit 2: `RecordingContext.translate` fixture signature did not accept the renderer's two arguments; fixed in the test stub, no test weakened |
+| `npm run verify:fast` (final source tree)                                                                         | exit 0: format, lint, typecheck, 43 files / 394 unit tests                                                                                   |
+| `npm run test:visual:compare` before refresh                                                                      | exit 1: 9 failed / 43 passed; coverage change plus eight expected image differences; checkpoint was not overwritten                          |
+| `npm run test:visual:report`                                                                                      | served the candidate report on loopback port 9323; stopped after 12s (exit 124)                                                              |
+| `npm run capture:visual:baseline`                                                                                 | exit 0; development catalogue refreshed; generated `index.html` and `manifest.json` normalized with Prettier                                 |
+| `npm run test:visual:compare` after refresh                                                                       | exit 0: 52 passed                                                                                                                            |
+| `PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/ms-playwright" npm run verify`                                            | exit 0: coverage, 34 Chromium E2E, 1 visual candidate, 7 release tests                                                                       |
+| `PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/ms-playwright" npm run test:browsers -- --project=chromium`               | exit 0: 3 hosted release smoke tests                                                                                                         |
+| `PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/ms-playwright" npm run test:browsers -- --project=webkit`                 | exit 0: 3 hosted release smoke tests                                                                                                         |
+| `PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/ms-playwright" npm run test:browsers -- --project=firefox`                | exit 0: 3 hosted release smoke tests                                                                                                         |
 
 Coverage from the full gate: 89.81% statements, 82.79% branches, 95.37% functions,
-90.71% lines. The first `verify` attempt failed because a stale non-test Vite
-server on port 5173 was reused, so `__TEST_BUILD__` was false and 20 E2E tests
-could not find the test bridge. After stopping that server and the old visual
-report server, a clean rerun passed; no test or guardrail was weakened. No CI
-run has occurred for the uncommitted A3 work.
+90.71% lines. The full `verify` and browser suites ran before the documentation
+edits in this file and the handoff/history notes. Those edits are documentation
+only; `npm run format:check` and `npm run verify:fast` were rerun afterward on the
+exact final working tree and passed. No CI run has occurred for the uncommitted A4
+work.
 
 ## Visual evidence and limitations
 
-The development gallery is `docs/visual-catalogue/current/index.html`. No scene
-ID was added. The pre-refresh comparison showed image changes in 48 of the 50
-scene captures; `ui-level-select` and `touch-portrait-paused` were unchanged.
-The implementation model cannot inspect images, so the refreshed catalogue is
-candidate evidence only. The owner reported playtesting successful on
-2026-11-30; automated captures alone do not prove aesthetics, control feel, or
-cooperation and are not a formal visual regression approval.
+The development gallery is `docs/visual-catalogue/current/index.html`. One scene
+ID was added: `effects-atlas`, a frozen four-kind effect view using the shared
+registry and production renderer. The pre-refresh comparison failed the coverage
+contract for that new scene and showed image changes in `ui-active-shot`,
+`combat-feedback`, `mines-armed`, `lobber-pom`, and three `shell-head-on-*`
+scenes. After the deliberate refresh, all 52 comparisons passed. The
+implementation model cannot inspect images, so the refreshed catalogue remains
+candidate evidence only. The owner reported playtesting successful; formal
+visual approval of the gallery remains owner-owned. Automated captures do not
+prove aesthetics and are not a formal visual regression approval.
 
 Automated WebKit is not physical Safari/iOS verification, and synthetic
 gamepads are not hardware verification. Firefox passed in this session; if a
@@ -93,10 +107,13 @@ sandbox.
 
 ## Open items
 
-- Owner: push `feature/58-a3-svg-tanks` and open one PR into `main`; CI must run
-  on the exact pushed head SHA.
-- Owner: close PR #63 without merging.
-- Formal visual regression remains deferred (ADR 0001); local playtesting passed.
+- Owner: push `feature/58-a4-svg-effects` and open one PR into `main`; CI must run
+  on the exact pushed head SHA. The proposed PR body is in the git-ignored
+  `.tmp/github/issue-58-a4-pr.md`.
+- Owner: review the `effects-atlas` and A4-affected candidate captures for formal
+  visual approval. Playtesting already passed.
+- Formal visual regression remains deferred (ADR 0001); local visual approval is
+  still owner-owned.
 
 ## Environment
 

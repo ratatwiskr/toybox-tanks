@@ -43,7 +43,7 @@ class StubContext implements RenderContext {
   arc(_x: number, _y: number, _radius: number, _start: number, _end: number): void {}
   ellipse(): void {}
   roundRect(_x: number, _y: number, _w: number, _h: number, _r?: number): void {}
-  translate(): void {}
+  translate(_x: number, _y: number): void {}
   rotate(_angle: number): void {}
   scale(_x: number, _y: number): void {}
   setTransform(): void {}
@@ -121,6 +121,12 @@ interface RecordedImageTransform {
   readonly scaleX: number;
 }
 
+interface RecordedDrawPosition {
+  readonly image: CanvasImageSource;
+  readonly x: number;
+  readonly y: number;
+}
+
 class RecordingContext extends StubContext {
   readonly strokes: RecordedPath[] = [];
   readonly fills: RecordedPath[] = [];
@@ -129,14 +135,18 @@ class RecordingContext extends StubContext {
   readonly arcs: RecordedArc[] = [];
   readonly drawImages: RecordedImage[] = [];
   readonly drawImageTransforms: RecordedImageTransform[] = [];
+  readonly drawImageWorldPositions: RecordedDrawPosition[] = [];
   readonly createdPattern = {} as unknown as CanvasPattern;
   patternAvailable = true;
   private points: Array<{ x: number; y: number }> = [];
   private rect: RecordedRect | null = null;
   private rotation = 0;
   private currentScaleX = 1;
+  private translateX = 0;
+  private translateY = 0;
   private readonly savedRotations: number[] = [];
   private readonly savedScales: number[] = [];
+  private readonly savedTranslations: Array<{ readonly x: number; readonly y: number }> = [];
 
   override fillRect(x: number, y: number, width: number, height: number): void {
     this.fillRects.push({ x, y, width, height, style: this.fillStyle });
@@ -178,16 +188,30 @@ class RecordingContext extends StubContext {
       rotation: this.rotation,
       scaleX: this.currentScaleX,
     });
+    this.drawImageWorldPositions.push({
+      image,
+      x: this.translateX + dx,
+      y: this.translateY + dy,
+    });
   }
 
   override save(): void {
     this.savedRotations.push(this.rotation);
     this.savedScales.push(this.currentScaleX);
+    this.savedTranslations.push({ x: this.translateX, y: this.translateY });
   }
 
   override restore(): void {
     this.rotation = this.savedRotations.pop() ?? 0;
     this.currentScaleX = this.savedScales.pop() ?? 1;
+    const translation = this.savedTranslations.pop();
+    this.translateX = translation?.x ?? 0;
+    this.translateY = translation?.y ?? 0;
+  }
+
+  override translate(x: number, y: number): void {
+    this.translateX += x;
+    this.translateY += y;
   }
 
   override rotate(angle: number): void {
@@ -868,6 +892,295 @@ describe('SVG tank layer rendering', () => {
         layersList.some((layers) => layers.hull === draw.image),
       ),
     ).toHaveLength(7);
+  });
+});
+
+describe('sprite and effect art rendering', () => {
+  it('draws shell art by faction at manifest size and keeps the bounce ring', () => {
+    const world = createWorld(0, 'coop');
+    world.players = [];
+    world.enemies = [];
+    world.shells = [
+      {
+        id: 1,
+        owner: 'p1',
+        faction: 'player',
+        x: 300,
+        y: 200,
+        vx: 330,
+        vy: 0,
+        bounces: 0,
+        dead: false,
+      },
+      {
+        id: 2,
+        owner: 'e1',
+        faction: 'enemy',
+        x: 500,
+        y: 200,
+        vx: -200,
+        vy: 0,
+        bounces: 1,
+        dead: false,
+      },
+    ];
+    const images = {
+      'shell-player': {} as unknown as CanvasImageSource,
+      'shell-enemy': {} as unknown as CanvasImageSource,
+    };
+    const canvas = new RecordingCanvas();
+    const renderer = createRenderer(canvas);
+    const before = snapshot(world);
+
+    renderer.setSpriteImages(images);
+    renderer.render(world);
+
+    expect(snapshot(world)).toEqual(before);
+    const half = (ASSET_MANIFEST['shell-player'].sizeTiles * CONFIG.tile) / 2;
+    expect(canvas.recording.drawImageWorldPositions).toEqual([
+      { image: images['shell-player'], x: 300 - half, y: 200 - half },
+      { image: images['shell-enemy'], x: 500 - half, y: 200 - half },
+    ]);
+    expect(canvas.recording.drawImages).toEqual([
+      {
+        image: images['shell-player'],
+        x: -half,
+        y: -half,
+        width: half * 2,
+        height: half * 2,
+      },
+      {
+        image: images['shell-enemy'],
+        x: -half,
+        y: -half,
+        width: half * 2,
+        height: half * 2,
+      },
+    ]);
+    expect(imageTransformOf(canvas.recording, images['shell-player']).rotation).toBeCloseTo(0, 9);
+    expect(imageTransformOf(canvas.recording, images['shell-enemy']).rotation).toBeCloseTo(
+      Math.PI,
+      9,
+    );
+    expect(canvas.recording.arcs.some((arc) => arc.style === '#fff' && arc.radius === 5)).toBe(
+      true,
+    );
+  });
+
+  it('falls back procedurally for a shell faction without an image', () => {
+    const world = createWorld(0, 'coop');
+    world.players = [];
+    world.enemies = [];
+    world.shells = [
+      {
+        id: 1,
+        owner: 'e1',
+        faction: 'enemy',
+        x: 500,
+        y: 200,
+        vx: -200,
+        vy: 0,
+        bounces: 0,
+        dead: false,
+      },
+    ];
+    const canvas = new RecordingCanvas();
+    const renderer = createRenderer(canvas);
+
+    renderer.setSpriteImages({ 'shell-player': {} as unknown as CanvasImageSource });
+    renderer.render(world);
+
+    expect(canvas.recording.drawImages).toEqual([]);
+    expect(canvas.recording.fills.some((path) => path.style === '#f589ac')).toBe(true);
+  });
+
+  it('draws armed and unarmed mine art while keeping their timed overlays', () => {
+    const world = createWorld(0, 'coop');
+    world.players = [];
+    world.enemies = [];
+    const owner = createTank('p1', 'player', 300, 200);
+    const armed: Mine = {
+      id: 0,
+      owner,
+      x: 300,
+      y: 200,
+      faction: 'player',
+      armed: MINE.armPlayer + 0.2,
+      dead: false,
+    };
+    const unarmed: Mine = {
+      id: 1,
+      owner,
+      x: 500,
+      y: 200,
+      faction: 'player',
+      armed: 0,
+      dead: false,
+    };
+    world.mines = [armed, unarmed];
+    const images = {
+      'mine-armed': {} as unknown as CanvasImageSource,
+      'mine-unarmed': {} as unknown as CanvasImageSource,
+    };
+    const canvas = new RecordingCanvas();
+    const renderer = createRenderer(canvas);
+    const before = snapshot(world);
+
+    renderer.setSpriteImages(images);
+    renderer.render(world);
+
+    expect(snapshot(world)).toEqual(before);
+    const half = (ASSET_MANIFEST['mine-armed'].sizeTiles * CONFIG.tile) / 2;
+    expect(canvas.recording.drawImageWorldPositions).toEqual([
+      { image: images['mine-armed'], x: 300 - half, y: 200 - half },
+      { image: images['mine-unarmed'], x: 500 - half, y: 200 - half },
+    ]);
+    expect(canvas.recording.drawImages).toEqual([
+      {
+        image: images['mine-armed'],
+        x: -half,
+        y: -half,
+        width: half * 2,
+        height: half * 2,
+      },
+      {
+        image: images['mine-unarmed'],
+        x: -half,
+        y: -half,
+        width: half * 2,
+        height: half * 2,
+      },
+    ]);
+    expect(canvas.recording.arcs.some((arc) => arc.radius === 13 && arc.style === '#c43b3b')).toBe(
+      true,
+    );
+    expect(canvas.recording.arcs.some((arc) => arc.radius === 12 && arc.style === '#fff4c4')).toBe(
+      true,
+    );
+  });
+
+  it('draws pom and landing-marker art from world state at manifest sizes', () => {
+    const world = createWorld(0, 'coop');
+    world.players = [];
+    world.enemies = [];
+    const pom: Pom = {
+      id: 1,
+      faction: 'enemy',
+      sx: 300,
+      sy: 200,
+      x: 400,
+      y: 260,
+      tx: 500,
+      ty: 300,
+      flight: 0.6,
+      life: 1.1,
+      blast: 46,
+      dead: false,
+    };
+    world.poms = [pom];
+    const images = {
+      pom: {} as unknown as CanvasImageSource,
+      'pom-marker': {} as unknown as CanvasImageSource,
+    };
+    const canvas = new RecordingCanvas();
+    const renderer = createRenderer(canvas);
+    const before = snapshot(world);
+
+    renderer.setSpriteImages(images);
+    renderer.render(world);
+
+    expect(snapshot(world)).toEqual(before);
+    const markerHalf = (ASSET_MANIFEST['pom-marker'].sizeTiles * CONFIG.tile) / 2;
+    const pomHalf = (ASSET_MANIFEST.pom.sizeTiles * CONFIG.tile) / 2;
+    const progress = 1 - pom.flight / pom.life;
+    const lift = Math.sin(progress * Math.PI) * 18;
+    expect(canvas.recording.drawImageWorldPositions).toEqual([
+      { image: images['pom-marker'], x: 500 - markerHalf, y: 300 - markerHalf },
+      { image: images.pom, x: 400 - pomHalf, y: 260 - lift - pomHalf },
+    ]);
+    expect(canvas.recording.drawImages).toEqual([
+      {
+        image: images['pom-marker'],
+        x: -markerHalf,
+        y: -markerHalf,
+        width: markerHalf * 2,
+        height: markerHalf * 2,
+      },
+      {
+        image: images.pom,
+        x: -pomHalf,
+        y: -pomHalf,
+        width: pomHalf * 2,
+        height: pomHalf * 2,
+      },
+    ]);
+  });
+
+  it('draws each effect kind from its own SVG and rotates it by the effect seed', () => {
+    const world = createWorld(0, 'coop');
+    world.players = [];
+    world.enemies = [];
+    world.effects = [
+      { x: 220, y: 300, type: 'spark', age: 0.08, life: 0.22, seed: 0.4 },
+      { x: 360, y: 300, type: 'poof', age: 0.18, life: 0.52, seed: 1.1 },
+      { x: 500, y: 300, type: 'confetti', age: 0.24, life: 0.7, seed: 2.2 },
+      { x: 640, y: 300, type: 'jack', age: 0.2, life: 0.6, seed: 3.3 },
+    ];
+    const images = {
+      'fx-spark': {} as unknown as CanvasImageSource,
+      'fx-poof': {} as unknown as CanvasImageSource,
+      'fx-confetti': {} as unknown as CanvasImageSource,
+      'fx-jack': {} as unknown as CanvasImageSource,
+    };
+    const canvas = new RecordingCanvas();
+    const renderer = createRenderer(canvas);
+    const before = snapshot(world);
+
+    renderer.setSpriteImages(images);
+    renderer.render(world);
+
+    expect(snapshot(world)).toEqual(before);
+    const half = (ASSET_MANIFEST['fx-spark'].sizeTiles * CONFIG.tile) / 2;
+    expect(canvas.recording.drawImageWorldPositions).toEqual(
+      world.effects.map((effect) => ({
+        image: images[`fx-${effect.type}`],
+        x: effect.x - half,
+        y: effect.y - half,
+      })),
+    );
+    expect(canvas.recording.drawImages).toEqual(
+      world.effects.map((effect) => ({
+        image: images[`fx-${effect.type}`],
+        x: -half,
+        y: -half,
+        width: half * 2,
+        height: half * 2,
+      })),
+    );
+    for (const effect of world.effects) {
+      expect(imageTransformOf(canvas.recording, images[`fx-${effect.type}`]).rotation).toBeCloseTo(
+        effect.seed,
+        9,
+      );
+    }
+  });
+
+  it('falls back procedurally for an effect kind without an image', () => {
+    const world = createWorld(0, 'coop');
+    world.players = [];
+    world.enemies = [];
+    world.effects = [
+      { x: 220, y: 300, type: 'spark', age: 0.08, life: 0.22, seed: 0.4 },
+      { x: 500, y: 300, type: 'confetti', age: 0.24, life: 0.7, seed: 2.2 },
+    ];
+    const canvas = new RecordingCanvas();
+    const renderer = createRenderer(canvas);
+
+    renderer.setSpriteImages({ 'fx-spark': {} as unknown as CanvasImageSource });
+    renderer.render(world);
+
+    expect(canvas.recording.drawImages).toHaveLength(1);
+    expect(canvas.recording.fillRects.some((fill) => fill.style === '#f26d6d')).toBe(true);
   });
 });
 

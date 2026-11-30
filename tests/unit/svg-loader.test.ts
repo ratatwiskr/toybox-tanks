@@ -80,6 +80,31 @@ describe('svg loader', () => {
     }
   });
 
+  it('keeps checked-in A4 art in the documented viewBox contract', () => {
+    const viewBoxes = {
+      'mine-armed': '0 0 64 64',
+      'mine-unarmed': '0 0 64 64',
+      pom: '0 0 64 64',
+      'pom-marker': '0 0 100 100',
+      'shell-player': '0 0 64 64',
+      'shell-enemy': '0 0 64 64',
+      'fx-spark': '0 0 160 160',
+      'fx-poof': '0 0 160 160',
+      'fx-confetti': '0 0 160 160',
+      'fx-jack': '0 0 160 160',
+      'fx-explosion': '0 0 160 160',
+    } as const;
+
+    for (const [id, viewBox] of Object.entries(viewBoxes)) {
+      const svg = readFileSync(
+        fileURLToPath(new URL(`../../src/assets/svg/${id}.svg`, import.meta.url)),
+        'utf8',
+      );
+      expect(validateSvg(svg), id).toEqual([]);
+      expect(svg.replace(/\s+/g, ' '), id).toContain(`viewBox="${viewBox}"`);
+    }
+  });
+
   it('accepts a valid sample SVG', () => {
     expect(validateSvg(TANK_SVG)).toEqual([]);
     expect(validateSvg(WALL_SVG)).toEqual([]);
