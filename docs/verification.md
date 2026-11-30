@@ -124,8 +124,21 @@ PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/ms-playwright" npm run test:e2e
   full-frame scene; it is not part of `verify`.
 - `test:release` — rebuilds both releases, serves `dist/` through Vite preview, and opens
   `dist-single/index.html` through `file://` in Chromium. Each artifact runs a normal smoke
-  test plus a `?test=1` check proving `window.__TOYBOX_TEST__` is absent.
+  test plus a `?test=1` check proving `window.__TOYBOX_TEST__` is absent. The hosted build
+  also runs `tests/release/journey.spec.ts` (Chromium only): co-op, pause, a reload, solo,
+  and the `?test=1` check on one page, failing on page errors, console errors, and 4xx/5xx
+  responses, then fetching every same-origin asset the page requested and requiring HTTP 200,
+  a non-empty body, and a matching content type for JavaScript, CSS, and audio files.
+  Requests the browser cancels on navigation are not errors. Because `test:release` is part
+  of `verify`, this journey runs on every pull request before merge.
 - `test:browsers` — hosted release smoke in Chromium, Firefox, and WebKit.
+- `test:pages` — post-deploy smoke of the published GitHub Pages site. It needs
+  `PAGES_BASE_URL` and `PAGES_EXPECTED_SHA`, so it runs only in the `pages-smoke` job after
+  `main` is deployed and is not part of `verify`. It polls `deployed-commit.txt` until the
+  expected commit is served, then runs co-op, solo, and `?test=1` on separate fresh pages
+  without navigating away from a running game, and checks every requested same-origin asset
+  the same way as `journey.spec.ts`. It does not verify audible playback or browsers other
+  than Chromium.
 
 Playwright artifacts use namespaced output directories (`test-results/e2e` and
 `test-results/release`) so the unapproved candidates in `test-results/visual-candidates/`
@@ -171,6 +184,12 @@ It is not part of `verify` or CI and does not constitute the pending approval ga
 5. `npm run verify`;
 6. `npm run test:browsers`;
 7. upload `playwright-report/` and `test-results/` on every outcome.
+
+On pushes to `main` only, the workflow then deploys the verified `dist/` to GitHub Pages and
+runs `npm run test:pages` against the published site. That job runs after the merge, so a
+failure there reports a broken live site but cannot block the merge. Anything that must stop
+a bad change from reaching `main` has to run in `verify` on the pull request, which is why
+the release journey lives in `test:release`.
 
 Retries remain at zero. Browser installation or sandbox failures are environment
 blockers, not passes. The workflow file alone does not enable branch protection or
