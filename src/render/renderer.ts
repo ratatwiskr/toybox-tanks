@@ -3,6 +3,7 @@ import { bodyHeading } from '../presentation/body-heading';
 import { firstTerrain, isSolidCork, reflect } from '../sim/collision';
 import { KINDS, MINE } from '../sim/kinds';
 import type { Cork, Effect, Shell, Tank, Wall, World } from '../sim/types';
+import { ASSET_MANIFEST } from './asset-manifest';
 import { computeCanvasSize } from './canvas-size';
 
 // Rendering only needs this narrow slice of the Canvas API. Keeping the surface
@@ -46,6 +47,9 @@ export interface RenderCanvas {
   getBoundingClientRect(): { readonly width: number; readonly height: number };
 }
 
+export type CorkImageId = 'cork-3' | 'cork-2' | 'cork-1';
+export type CorkImages = Partial<Record<CorkImageId, CanvasImageSource>>;
+
 export interface Renderer {
   resize(): void;
   render(world: World, debug?: boolean): void;
@@ -53,6 +57,8 @@ export interface Renderer {
   setFloorPattern(image: CanvasImageSource): boolean;
   /** Supplies the decoded wall SVG; rendering falls back to canvas walls until set. */
   setWallImage(image: CanvasImageSource): void;
+  /** Supplies decoded cork SVGs; stages absent here keep procedural drawing. */
+  setCorkImages(images: CorkImages): void;
 }
 
 const ENEMY_LABEL = {
@@ -82,6 +88,7 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
   let scaleY = 1;
   let floorPattern: CanvasPattern | null = null;
   let wallImage: CanvasImageSource | null = null;
+  let corkImages: CorkImages = {};
 
   const rounded = (
     x: number,
@@ -150,9 +157,18 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
 
   const drawWall = (wall: Wall): void => {
     // The SVG is decoded once by the loader; the existing canvas transform
-    // scales it to the backing store. No per-wall caching is built in A2.
+    // scales it to the backing store. Tiling keeps one manifest-sized face per
+    // cell even when a fixture supplies a rectangular wall. No per-wall cache
+    // is built in A2.
     if (wallImage !== null) {
-      ctx.drawImage(wallImage, wall.x, wall.y, wall.w, wall.h);
+      const size = ASSET_MANIFEST.wall.sizeTiles * CONFIG.tile;
+      const columns = Math.ceil(wall.w / size);
+      const rows = Math.ceil(wall.h / size);
+      for (let row = 0; row < rows; row += 1) {
+        for (let column = 0; column < columns; column += 1) {
+          ctx.drawImage(wallImage, wall.x + column * size, wall.y + row * size, size, size);
+        }
+      }
       return;
     }
 
@@ -184,6 +200,14 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
 
   const drawCork = (cork: Cork): void => {
     const damage = cork.hitsRemaining >= 3 ? 0 : cork.hitsRemaining === 2 ? 1 : 2;
+    const imageId: CorkImageId = damage === 0 ? 'cork-3' : damage === 1 ? 'cork-2' : 'cork-1';
+    const image = corkImages[imageId];
+
+    if (image !== undefined) {
+      const size = ASSET_MANIFEST[imageId].sizeTiles * CONFIG.tile;
+      ctx.drawImage(image, cork.x, cork.y, size, size);
+      return;
+    }
 
     // Cork outlines must not inherit the previous tile's crack stroke width.
     ctx.lineWidth = 1;
@@ -851,6 +875,10 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
 
     setWallImage(image: CanvasImageSource): void {
       wallImage = image;
+    },
+
+    setCorkImages(images: CorkImages): void {
+      corkImages = { ...images };
     },
 
     render(world: World, debug = false): void {

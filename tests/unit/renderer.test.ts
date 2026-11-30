@@ -420,7 +420,7 @@ describe('renderer contract', () => {
     expect(snapshot(world)).toEqual(before);
   });
 
-  it('draws a supplied SVG wall image once per wall at its logical tile bounds', () => {
+  it('draws a supplied SVG wall image once per normal wall tile', () => {
     const world = createWorld(0, 'coop');
     const canvas = new RecordingCanvas();
     const renderer = createRenderer(canvas);
@@ -437,10 +437,33 @@ describe('renderer contract', () => {
         image,
         x: wall.x,
         y: wall.y,
-        width: wall.w,
-        height: wall.h,
+        width: CONFIG.tile,
+        height: CONFIG.tile,
       });
     }
+  });
+
+  it('tiles a supplied SVG wall image across a rectangular wall without stretching it', () => {
+    const world = createWorld(0, 'coop');
+    world.walls = [{ x: 340, y: 200, w: CONFIG.tile, h: CONFIG.tile * 4 }];
+    const canvas = new RecordingCanvas();
+    const renderer = createRenderer(canvas);
+    const image = {} as unknown as CanvasImageSource;
+    const before = snapshot(world);
+
+    renderer.setWallImage(image);
+    renderer.render(world);
+
+    expect(snapshot(world)).toEqual(before);
+    expect(canvas.recording.drawImages).toEqual(
+      Array.from({ length: 4 }, (_, index) => ({
+        image,
+        x: 340,
+        y: 200 + index * CONFIG.tile,
+        width: CONFIG.tile,
+        height: CONFIG.tile,
+      })),
+    );
   });
 
   it('keeps procedural wall drawing when no SVG image is supplied', () => {
@@ -463,6 +486,80 @@ describe('renderer contract', () => {
           path.rect.y === wall.y + 1,
       ),
     ).toBe(true);
+  });
+
+  it('draws cork images by remaining hits at manifest tile size', () => {
+    const world = createWorld(CORK_KEEP_ROOM, 'coop');
+    world.corks = corkKeepCorks([3, 2, 1]);
+    const canvas = new RecordingCanvas();
+    const renderer = createRenderer(canvas);
+    const images = {
+      'cork-3': {} as unknown as CanvasImageSource,
+      'cork-2': {} as unknown as CanvasImageSource,
+      'cork-1': {} as unknown as CanvasImageSource,
+    };
+    const [intact, cracked, heavilyCracked] = world.corks;
+    if (intact === undefined || cracked === undefined || heavilyCracked === undefined) {
+      throw new Error('Expected three cork stages');
+    }
+    const before = snapshot(world);
+
+    renderer.setCorkImages(images);
+    renderer.render(world);
+
+    expect(snapshot(world)).toEqual(before);
+    expect(canvas.recording.drawImages).toEqual([
+      {
+        image: images['cork-3'],
+        x: intact.x,
+        y: intact.y,
+        width: CONFIG.tile,
+        height: CONFIG.tile,
+      },
+      {
+        image: images['cork-2'],
+        x: cracked.x,
+        y: cracked.y,
+        width: CONFIG.tile,
+        height: CONFIG.tile,
+      },
+      {
+        image: images['cork-1'],
+        x: heavilyCracked.x,
+        y: heavilyCracked.y,
+        width: CONFIG.tile,
+        height: CONFIG.tile,
+      },
+    ]);
+  });
+
+  it('falls back procedurally for cork stages without a supplied image', () => {
+    const world = createWorld(CORK_KEEP_ROOM, 'coop');
+    world.corks = corkKeepCorks([3, 2, 1]);
+    const canvas = new RecordingCanvas();
+    const renderer = createRenderer(canvas);
+    const intactImage = {} as unknown as CanvasImageSource;
+    const intact = world.corks[0];
+    if (intact === undefined) {
+      throw new Error('Cork Keep cork missing');
+    }
+    const before = snapshot(world);
+
+    renderer.setCorkImages({ 'cork-3': intactImage });
+    renderer.render(world);
+
+    expect(snapshot(world)).toEqual(before);
+    expect(canvas.recording.drawImages).toEqual([
+      {
+        image: intactImage,
+        x: intact.x,
+        y: intact.y,
+        width: CONFIG.tile,
+        height: CONFIG.tile,
+      },
+    ]);
+    expect(crackPaths(canvas.recording).length).toBeGreaterThan(0);
+    expect(chipPaths(canvas.recording).length).toBeGreaterThan(0);
   });
 
   it('keeps crack and chip paths inside the cork face at both damaged stages', () => {

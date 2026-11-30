@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <rect x="6.4" y="16" width="118.4" height="118.4" rx="16" fill="#826c472a" />
+  <rect
+    x="3.2"
+    y="3.2"
+    width="121.6"
+    height="118.4"
+    rx="16"
+    fill="#bea374"
+    stroke="#826c47"
+    stroke-width="3.2"
+  />
+  <rect
+    x="9.6"
+    y="6.4"
+    width="108.8"
+    height="99.2"
+    rx="12.8"
+    fill="none"
+    stroke="#e2cca0"
+    stroke-width="3.2"
+  />
+  <path
+    d="M25.6 38.4h76.8 M25.6 60.8h76.8 M25.6 83.2h76.8"
+    fill="none"
+    stroke="#a88455"
+    stroke-width="4.16"
+    opacity="0.5"
+  />
+  <path
+    d="M94.72 35.84L110.08 69.12L87.04 87.04L102.4 107.52L92.16 112.64 M110.08 69.12L117.76 43.52 M87.04 87.04L53.76 94.72"
+    fill="none"
+    stroke="#705a40"
+    stroke-width="9.6"
+  />
+  <path
+    d="M115.2 33.28L104.96 66.56L115.2 87.04L99.84 104.96L112.64 112.64 M28.16 81.92L56.32 97.28L43.52 110.08 M115.2 30.72L110.08 51.2L117.76 61.44"
+    fill="none"
+    stroke="#705a40"
+    stroke-width="9.6"
+  />
+  <path d="M51.2 94.72L69.12 102.4L56.32 110.08z M94.72 74.24L110.08 79.36L99.84 92.16z" fill="#a2875e" />
+</svg>

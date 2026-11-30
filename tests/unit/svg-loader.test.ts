@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 import { ASSET_MANIFEST } from '../../src/render/asset-manifest';
@@ -29,13 +31,28 @@ const WALL_ASSET = {
 
 describe('svg loader', () => {
   it('keeps the manifest data-driven and sized from presentation rules', () => {
-    expect(Object.keys(ASSET_MANIFEST)).toContain('tank-p1');
-    expect(Object.keys(ASSET_MANIFEST)).toContain('fx-explosion');
+    expect(Object.keys(ASSET_MANIFEST)).toEqual(
+      expect.arrayContaining(['tank-p1', 'wall', 'cork-3', 'cork-2', 'cork-1', 'fx-explosion']),
+    );
 
     for (const [id, definition] of Object.entries(ASSET_MANIFEST)) {
       expect(definition.id, id).toBe(id);
       expect(definition.file, id).toMatch(/\.svg$/);
       expect(definition.sizeTiles, id).toBeGreaterThan(0);
+    }
+  });
+
+  it('keeps cork SVG faces at the procedural tile footprint', () => {
+    for (const id of ['cork-3', 'cork-2', 'cork-1'] as const) {
+      const svg = readFileSync(
+        fileURLToPath(new URL(`../../src/assets/svg/${id}.svg`, import.meta.url)),
+        'utf8',
+      );
+
+      expect(validateSvg(svg), id).toEqual([]);
+      expect(svg.replace(/\s+/g, ' '), id).toContain(
+        'x="3.2" y="3.2" width="121.6" height="118.4" rx="16" fill="#bea374"',
+      );
     }
   });
 

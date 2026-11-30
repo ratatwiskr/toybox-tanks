@@ -83,4 +83,31 @@ test.describe('svg loader DOM path', () => {
     expect(result.isImage).toBe(true);
     expect(result.naturalWidth).toBe(128);
   });
+
+  test('loads the checked-in cork SVGs through the real raw glob', async ({ page }) => {
+    const results = await page.evaluate(async () => {
+      const moduleUrl = '/src/render/svg-loader.ts';
+      const loader = (await import(/* @vite-ignore */ moduleUrl)) as SvgLoaderModule;
+      const ids = ['cork-3', 'cork-2', 'cork-1'];
+      return Promise.all(
+        ids.map(async (id) => {
+          const layers = await loader.svgAssets.prepare(id);
+          const full =
+            typeof layers === 'object' && layers !== null && 'full' in layers ? layers.full : null;
+          return {
+            id,
+            split: loader.isSplitSvgLayers(layers),
+            isImage: full instanceof HTMLImageElement,
+            naturalWidth: full instanceof HTMLImageElement ? full.naturalWidth : 0,
+          };
+        }),
+      );
+    });
+
+    expect(results).toEqual([
+      { id: 'cork-3', split: false, isImage: true, naturalWidth: 128 },
+      { id: 'cork-2', split: false, isImage: true, naturalWidth: 128 },
+      { id: 'cork-1', split: false, isImage: true, naturalWidth: 128 },
+    ]);
+  });
 });
