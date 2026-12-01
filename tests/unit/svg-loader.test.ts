@@ -135,6 +135,23 @@ describe('svg loader', () => {
 
   it('allows local fragment references', () => {
     expect(validateSvg('<svg><use href="#shape"/><use xlink:href="#other"/></svg>')).toEqual([]);
+    expect(validateSvg('<svg><rect fill="url(#local-grad)"/></svg>')).toEqual([]);
+    expect(validateSvg('<svg><use href=#ok /></svg>')).toEqual([]);
+  });
+
+  it('rejects external references in CSS url() and @import', () => {
+    expect(validateSvg('<svg><rect style="fill:url(https://evil.com/a)"/></svg>')).toEqual([
+      'external url reference is not allowed: https://evil.com/a',
+    ]);
+    expect(
+      validateSvg('<svg><style>rect{fill:url(https://evil.com/a.svg#x)}</style></svg>'),
+    ).toEqual(['external url reference is not allowed: https://evil.com/a.svg#x']);
+    expect(validateSvg('<svg><style>@import url(https://evil.com/a.css);</style></svg>')).toContain(
+      'css @import is not allowed',
+    );
+    expect(validateSvg('<svg><style>@import "https://evil.com/a.css";</style></svg>')).toContain(
+      'css @import is not allowed',
+    );
   });
 
   it('decodes a non-tank asset once and reuses the cached result', async () => {

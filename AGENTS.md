@@ -31,6 +31,10 @@ branch name, a handoff title, or this file.
   instead of guessing.
 - Apart from current-state evidence in `docs/progress.md`, update docs only when a
   durable rule or contract changes; do not add dev logs.
+- Always use progressive disclosure when writing docs, handoffs, plans, and similar
+  durable notes: lead with current state and the next decision, keep supporting
+  detail in short sections, and link to authoritative sources or history instead
+  of duplicating long historical material.
 - When extending this file, merge durable non-inferable rules into existing sections
   and link to live issues/config for volatile detail instead of duplicating it.
 - Keep `docs/progress.md` current-state only. When work merges or is superseded,

@@ -49,8 +49,14 @@ export type SvgAssetAdapter = {
 
 const SCRIPT_ELEMENT = /<script\b/i;
 const FOREIGN_OBJECT = /<foreignObject\b/i;
-const HREF_ATTRIBUTE = /(?:\s|^)(?:xlink:)?href\s*=\s*(["'])(.*?)\1/gis;
+const HREF_ATTRIBUTE = /(?:\s|^)(?:xlink:)?href\s*=\s*(?:(["'])(.*?)\1|([^\s>"']+))/gis;
+const CSS_URL = /url\(\s*(?:(["'])(.*?)\1|([^\s)"']+))\s*\)/gis;
+const CSS_IMPORT = /@import\b/i;
 const EVENT_HANDLER_ATTRIBUTE = /\son[a-z]+\s*=/i;
+
+function isAllowedReference(value: string): boolean {
+  return value.trimStart().startsWith('#');
+}
 
 /** Returns string-level problems that would make an SVG unsafe to decode. */
 export function validateSvg(src: string): string[] {
@@ -66,10 +72,19 @@ export function validateSvg(src: string): string[] {
     issues.push('foreignObject elements are not allowed');
   }
   for (const match of src.matchAll(HREF_ATTRIBUTE)) {
-    const value = match[2] ?? '';
-    if (!value.trimStart().startsWith('#')) {
+    const value = match[2] ?? match[3] ?? '';
+    if (!isAllowedReference(value)) {
       issues.push(`external href is not allowed: ${value}`);
     }
+  }
+  for (const match of src.matchAll(CSS_URL)) {
+    const value = match[2] ?? match[3] ?? '';
+    if (!isAllowedReference(value)) {
+      issues.push(`external url reference is not allowed: ${value}`);
+    }
+  }
+  if (CSS_IMPORT.test(src)) {
+    issues.push('css @import is not allowed');
   }
   if (EVENT_HANDLER_ATTRIBUTE.test(src)) {
     issues.push('event handler attributes are not allowed');
