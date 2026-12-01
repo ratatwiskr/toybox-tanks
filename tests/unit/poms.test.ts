@@ -77,6 +77,20 @@ describe('lobber poms', () => {
     expect(blockedPlayer.hp).toBe(CONFIG.playerHealth);
   });
 
+  it('damages nearby players and enemies with a mortar blast', () => {
+    const world = createEmptyWorld('coop');
+    const player = createTank('p1', 'player', 330, 300);
+    const ally = createTank('l1', 'enemy', 340, 300, 'lobber');
+    world.players = [player];
+    world.enemies = [ally];
+    world.poms = [pomAt(300, 300)];
+
+    updatePoms(world, KINDS.lobber.flight + 1e-9);
+
+    expect(player.hp).toBe(CONFIG.playerHealth - 1);
+    expect(ally.hp).toBe(KINDS.lobber.hp - 1);
+  });
+
   it('chips a cork under the landing blast', () => {
     const world = createEmptyWorld('coop');
     world.corks = [{ id: 'c1', x: 280, y: 280, w: 40, h: 40, hitsRemaining: 3, destroyed: false }];

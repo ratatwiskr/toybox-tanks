@@ -5,6 +5,7 @@ import {
   activeShells,
   advanceShell,
   altWeapon,
+  blastCanHurt,
   boom,
   damage,
   layMine,
@@ -298,6 +299,19 @@ describe('jack-in-the-box mines', () => {
     expect(second.dead).toBe(true);
   });
 
+  it('damages the partner and the owner with a player mine blast', () => {
+    const world = createEmptyWorld('coop');
+    const owner = createTank('p1', 'player', 300, 300);
+    const partner = createTank('p2', 'player', 330, 300);
+    world.players = [owner, partner];
+    const mine = layMine(world, owner, 300, 300);
+
+    boom(world, mine);
+
+    expect(owner.hp).toBe(CONFIG.playerHealth - 1);
+    expect(partner.hp).toBe(CONFIG.playerHealth - 1);
+  });
+
   it('blocks ground blast damage with a wall but still chips a cork', () => {
     const open = mineWorld();
     const openMine = layMine(open.world, open.enemy, 300, 300);
@@ -368,5 +382,66 @@ describe('jack-in-the-box mines', () => {
 
     altWeapon(world, player);
     expect(mine?.dead).toBe(true);
+  });
+});
+
+describe('blast eligibility', () => {
+  interface BlastCase {
+    readonly name: string;
+    readonly tankFaction: 'player' | 'enemy';
+    readonly sourceFaction: 'player' | 'enemy';
+    readonly alive: boolean;
+    readonly friendlyFire: boolean;
+    readonly expected: boolean;
+  }
+
+  const cases: readonly BlastCase[] = [
+    {
+      name: 'never hurts a dead tank',
+      tankFaction: 'player',
+      sourceFaction: 'enemy',
+      alive: false,
+      friendlyFire: true,
+      expected: false,
+    },
+    {
+      name: 'hurts an opposing tank',
+      tankFaction: 'player',
+      sourceFaction: 'enemy',
+      alive: true,
+      friendlyFire: true,
+      expected: true,
+    },
+    {
+      name: 'hurts the source faction with friendly fire',
+      tankFaction: 'player',
+      sourceFaction: 'player',
+      alive: true,
+      friendlyFire: true,
+      expected: true,
+    },
+    {
+      name: 'skips the source faction without friendly fire',
+      tankFaction: 'enemy',
+      sourceFaction: 'enemy',
+      alive: true,
+      friendlyFire: false,
+      expected: false,
+    },
+    {
+      name: 'still hurts the opposing faction without friendly fire',
+      tankFaction: 'player',
+      sourceFaction: 'enemy',
+      alive: true,
+      friendlyFire: false,
+      expected: true,
+    },
+  ];
+
+  it.each(cases)('$name', ({ tankFaction, sourceFaction, alive, friendlyFire, expected }) => {
+    const tank = createTank('t1', tankFaction, 100, 100);
+    tank.alive = alive;
+
+    expect(blastCanHurt(tank, sourceFaction, { friendlyFire })).toBe(expected);
   });
 });

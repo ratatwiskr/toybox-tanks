@@ -1,6 +1,6 @@
 import { CONFIG } from '../config';
 import { hasLineOfSight } from './collision';
-import { damage } from './combat';
+import { blastCanHurt, damage } from './combat';
 import { poof } from './feedback';
 import { KINDS } from './kinds';
 import { cellOf, passable } from './nav';
@@ -66,7 +66,7 @@ function explode(world: World, pom: Pom, events?: SimulationEvent[]): void {
   poof(world, pom.tx, pom.ty, 'confetti');
 
   for (const target of [...world.players, ...world.enemies]) {
-    if (!target.alive || target.faction === pom.faction) {
+    if (!blastCanHurt(target, pom.faction)) {
       continue;
     }
     if (Math.hypot(target.x - pom.tx, target.y - pom.ty) >= pom.blast + target.r * 0.4) {
