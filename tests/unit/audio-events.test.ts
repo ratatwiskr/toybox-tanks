@@ -15,6 +15,7 @@ function shell(): Shell {
     vx: 100,
     vy: 0,
     bounces: 0,
+    age: 0,
     dead: false,
   };
 }
@@ -48,13 +49,16 @@ describe('authoritative simulation audio events', () => {
   it('preserves historical feedback while emitting applied damage once', () => {
     const { world, player } = arena();
     const events: SimulationEvent[] = [];
-    damage(world, player, events);
-    damage(world, player, events);
-    player.invuln = 0;
-    damage(world, player, events);
-    damage(world, player, events);
+    for (let hit = 0; hit < CONFIG.playerHealth; hit += 1) {
+      player.invuln = 0;
+      expect(damage(world, player, events)).toBe(true);
+    }
     expect(events).toEqual([
-      { type: 'damage', faction: 'player', destroyed: false },
+      ...Array.from({ length: CONFIG.playerHealth - 1 }, () => ({
+        type: 'damage' as const,
+        faction: 'player' as const,
+        destroyed: false,
+      })),
       { type: 'damage', faction: 'player', destroyed: true },
     ]);
     expect(world.events[0]).toContain('Disabled · p1');

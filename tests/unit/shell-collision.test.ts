@@ -13,7 +13,7 @@ function makeShell(
   faction: Shell['faction'],
   owner: string,
 ): Shell {
-  return { id, owner, faction, x, y, vx, vy, bounces: 0, dead: false };
+  return { id, owner, faction, x, y, vx, vy, bounces: 0, age: 0, dead: false };
 }
 
 describe('shell-shell collision', () => {

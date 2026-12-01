@@ -103,6 +103,7 @@ export interface Shell {
   vx: number;
   vy: number;
   bounces: number;
+  age: number;
   dead: boolean;
 }
 

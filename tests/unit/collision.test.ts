@@ -16,6 +16,7 @@ function makeShell(x = 80, y = 100, vx = 100, vy = 0): Shell {
     vx,
     vy,
     bounces: 0,
+    age: 0,
     dead: false,
   };
 }

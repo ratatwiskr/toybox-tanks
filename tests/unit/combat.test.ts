@@ -25,6 +25,7 @@ function makeShell(x = 60, y = 100, vx = 100, vy = 0, faction: Shell['faction'] 
     vx,
     vy,
     bounces: 0,
+    age: 0,
     dead: false,
   };
 }
@@ -65,8 +66,10 @@ describe('friendly fire and damage', () => {
     expect(player.hp).toBe(CONFIG.playerHealth - 1);
     expect(player.invuln).toBe(CONFIG.postHitInvulnerability);
 
-    player.invuln = 0;
-    expect(damage(world, player)).toBe(true);
+    for (let hit = 1; hit < CONFIG.playerHealth; hit += 1) {
+      player.invuln = 0;
+      expect(damage(world, player)).toBe(true);
+    }
     expect(player.hp).toBe(0);
     expect(player.alive).toBe(false);
   });
@@ -75,19 +78,22 @@ describe('friendly fire and damage', () => {
     const world = createEmptyWorld('coop');
     const player = createTank('p1', 'player', 50, 50);
 
-    damage(world, player);
-    player.invuln = 0;
-    damage(world, player);
+    for (let hit = 0; hit < CONFIG.playerHealth; hit += 1) {
+      player.invuln = 0;
+      expect(damage(world, player)).toBe(true);
+    }
 
     expect(world.events[0]).toContain('Disabled · p1');
     expect(world.events[1]).toContain('Hit · p1 · HP 0');
-    expect(world.effects.filter((effect) => effect.type === 'poof')).toHaveLength(2);
+    expect(world.effects.filter((effect) => effect.type === 'poof')).toHaveLength(
+      CONFIG.playerHealth,
+    );
     expect(world.effects[0]?.life).toBe(0.52);
   });
 });
 
 describe('firing limits and muzzle sweep', () => {
-  it('caps three active shells per player independently', () => {
+  it('caps active shells per player independently', () => {
     const world = createEmptyWorld('coop');
     const player = createTank('p1', 'player', 500, 250);
     const ally = createTank('p2', 'player', 600, 250);

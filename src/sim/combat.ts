@@ -203,6 +203,7 @@ export function shoot(world: World, tank: Tank, events?: SimulationEvent[]): boo
     vx: Math.cos(tank.angle) * speed,
     vy: Math.sin(tank.angle) * speed,
     bounces: 0,
+    age: 0,
     dead: false,
   };
 

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { CONFIG } from '../../src/config';
 import { KINDS } from '../../src/sim/kinds';
 import { spawnPom, updatePoms } from '../../src/sim/poms';
 import { createEmptyWorld, createTank } from '../../src/sim/world';
@@ -37,12 +38,12 @@ describe('lobber poms', () => {
 
     updatePoms(world, KINDS.lobber.flight / 2);
     expect(pom.dead).toBe(false);
-    expect(player.hp).toBe(2);
+    expect(player.hp).toBe(CONFIG.playerHealth);
     expect(pom.x).toBeCloseTo(200, 6);
 
     updatePoms(world, KINDS.lobber.flight / 2 + 1e-9);
     expect(pom.dead).toBe(true);
-    expect(player.hp).toBe(1);
+    expect(player.hp).toBe(CONFIG.playerHealth - 1);
   });
 
   it('leads a moving target by 60% of the flight time', () => {
@@ -65,7 +66,7 @@ describe('lobber poms', () => {
     open.players = [openPlayer];
     open.poms = [pomAt(300, 300)];
     updatePoms(open, KINDS.lobber.flight + 1e-9);
-    expect(openPlayer.hp).toBe(1);
+    expect(openPlayer.hp).toBe(CONFIG.playerHealth - 1);
 
     const blocked = createEmptyWorld('coop');
     const blockedPlayer = createTank('p1', 'player', 350, 300);
@@ -73,7 +74,7 @@ describe('lobber poms', () => {
     blocked.walls = [{ x: 320, y: 260, w: 20, h: 80 }];
     blocked.poms = [pomAt(300, 300)];
     updatePoms(blocked, KINDS.lobber.flight + 1e-9);
-    expect(blockedPlayer.hp).toBe(2);
+    expect(blockedPlayer.hp).toBe(CONFIG.playerHealth);
   });
 
   it('chips a cork under the landing blast', () => {

@@ -19,11 +19,13 @@ describe('gameplay configuration', () => {
     expect(CONFIG.playerSpeed).toBe(185);
     expect(CONFIG.turretRotationSpeed).toBe(2.8);
     expect(CONFIG.shellSpeed).toBe(330);
-    expect(CONFIG.firingCooldown).toBe(0.28);
-    expect(CONFIG.activeShellLimit).toBe(3);
+    expect(CONFIG.firingCooldown).toBe(0.22);
+    expect(CONFIG.activeShellLimit).toBe(4);
     expect(CONFIG.enemyFiringInterval).toBe(2.7);
-    expect(CONFIG.playerHealth).toBe(2);
+    expect(CONFIG.playerHealth).toBe(3);
     expect(CONFIG.postHitInvulnerability).toBe(1.25);
+    expect(CONFIG.friendlyFire).toBe(true);
+    expect(CONFIG.ownerGrace).toBe(0.15);
     expect(CONFIG.tankRadius).toBe(15);
     expect(CONFIG.shellRadius).toBe(3);
     expect(CONFIG.enemyShellSpeedFactor).toBe(0.72);

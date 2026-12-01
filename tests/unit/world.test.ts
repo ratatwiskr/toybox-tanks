@@ -105,10 +105,10 @@ describe('simulation', () => {
     expect(activeShells(world, player.id)).toBe(1);
     expect(shoot(world, player)).toBe(false);
 
-    player.cooldown = 0;
-    expect(shoot(world, player)).toBe(true);
-    player.cooldown = 0;
-    expect(shoot(world, player)).toBe(true);
+    for (let shell = 1; shell < CONFIG.activeShellLimit; shell += 1) {
+      player.cooldown = 0;
+      expect(shoot(world, player)).toBe(true);
+    }
     expect(activeShells(world, player.id)).toBe(CONFIG.activeShellLimit);
 
     player.cooldown = 0;
@@ -127,8 +127,10 @@ describe('simulation', () => {
     expect(player.invuln).toBe(CONFIG.postHitInvulnerability);
     expect(damage(world, player)).toBe(false);
 
-    player.invuln = 0;
-    expect(damage(world, player)).toBe(true);
+    for (let hit = 1; hit < CONFIG.playerHealth; hit += 1) {
+      player.invuln = 0;
+      expect(damage(world, player)).toBe(true);
+    }
     expect(player.hp).toBe(0);
     expect(player.alive).toBe(false);
   });
@@ -212,6 +214,7 @@ describe('simulation', () => {
       vx: 100,
       vy: 0,
       bounces: 0,
+      age: 0,
       dead: false,
     });
 
@@ -254,6 +257,7 @@ describe('simulation', () => {
       vx: 100,
       vy: 0,
       bounces: 0,
+      age: 0,
       dead: false,
     });
 
@@ -343,6 +347,7 @@ describe('simulation', () => {
       vx: 100,
       vy: 0,
       bounces: 1,
+      age: 0.4,
       dead: false,
     });
     dirty.effects.push({ x: 0, y: 0, type: 'spark', age: 0, life: 0.22, seed: 0 });

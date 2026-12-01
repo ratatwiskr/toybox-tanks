@@ -35,6 +35,7 @@ function projectile(id = 1, faction: Faction = 'player'): Shell {
     vx: CONFIG.shellSpeed,
     vy: 0,
     bounces: 0,
+    age: 0,
     dead: false,
   };
 }

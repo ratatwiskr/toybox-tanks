@@ -93,6 +93,7 @@ export function createMotionWorld(name: MotionSceneId): World {
           vx: 330,
           vy: 0,
           bounces: 0,
+          age: 0,
           dead: false,
         },
         {
@@ -104,6 +105,7 @@ export function createMotionWorld(name: MotionSceneId): World {
           vx: -330,
           vy: 0,
           bounces: 0,
+          age: 0,
           dead: false,
         },
       ];

@@ -280,6 +280,9 @@ export function stepWorld(
 
   for (const shell of world.shells) {
     if (!shell.dead) {
+      // Age advances once per fixed step so the shooter grace is independent
+      // of how far the muzzle sweep or a catch-up step travels.
+      shell.age += dt;
       advanceShell(world, shell, Math.hypot(shell.vx, shell.vy) * dt, events);
     }
   }
