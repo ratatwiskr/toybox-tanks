@@ -55,16 +55,17 @@ branch name, a handoff title, or this file.
   direction after release, and fixed logical coordinates with aspect/DPR handling.
   The logical arena is letterboxed; never reveal extra area on wide screens
   (dimensions in `src/config.ts`).
-- Player shells hit enemies only; enemy shells hit players only. No friendly
-  fire or tank-tank blocking/pushing. Any two shells that touch mid-air are
-  both removed, regardless of faction.
+- All shells and blasts can hurt every living tank, including the shooter after
+  the 0.15 s owner grace and allies of the same faction. No tank-tank
+  blocking/pushing. Any two shells that touch mid-air are both removed,
+  regardless of faction.
 - Bruiser's configured HP and one-bounce behavior are not retuned by roadmap #49.
 - Ordinary shells get one permanent-wall bounce; the next contact removes them.
   Sweep complete paths and muzzle travel, resolve earliest impact, preserve
   remaining travel and surface separation, and bound processing. Keep conservative
   ambiguous-corner termination. Cork absorbs qualifying contacts instead of
   reflecting; preserve its separate three-hit contract from ADR 0002.
-- Preserve default shell limits, cooldowns, two HP per room, invulnerability,
+- Preserve default shell limits, cooldown, three HP per room, invulnerability,
   visible feedback, and original invulnerable-tank contact behavior.
 - Disabled players stay visible; one survivor can finish; next room restores both.
 - Same-tick defeat wins over victory. Commit outcomes once, stop combat, and

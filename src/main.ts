@@ -247,7 +247,7 @@ function overlayContent(state: GameState): OverlayContent {
           : button('Start two-player co-op', 'coop', true) + button('Solo practice', 'solo'),
         extra:
           controlsHTML() +
-          '<p class="tiny">Two hits per player · three active shells each · no friendly fire.<br>Dashed paths show your aim and first bounce. Muzzle glow means an enemy is about to fire.<br>Roamers chase, Bruisers bank shots, Lobbers arc poms, Pranksters plant mines.<br>Mines: P1 <kbd>G</kbd> / P2 <kbd>/</kbd> lay one, press again to detonate; touch uses the button above the aim pad.</p>',
+          '<p class="tiny">Three hits per player · four active shells each · friendly fire hurts everyone.<br>Dashed paths show your aim and first bounce. Muzzle glow means an enemy is about to fire.<br>Roamers chase, Bruisers bank shots, Lobbers arc poms, Pranksters plant mines.<br>Mines: P1 <kbd>G</kbd> / P2 <kbd>/</kbd> lay one, press again to detonate; touch uses the button above the aim pad.</p>',
       };
     case 'paused':
       return {
