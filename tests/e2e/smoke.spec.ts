@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
+import { CONFIG } from '../../src/config';
 import { MAPS } from '../../src/sim/maps';
 
 interface Point {
@@ -65,6 +66,13 @@ test.describe('Toybox Tanks smoke', () => {
     await expect(page.locator('#dialogTitle')).toContainText('Select a stage blueprint');
     await page.getByRole('button', { name: /Roll out!/ }).click();
     await expect(page.locator('#overlay')).toBeHidden();
+
+    const hearts = Array.from({ length: CONFIG.playerHealth }, () => '♥').join(' ');
+    await expect(page.locator('#hp1')).toHaveText(hearts);
+    await expect(page.locator('#hp2')).toHaveText(hearts);
+    await expect(page.locator('#aim1')).toContainText(
+      `shells 0/${String(CONFIG.activeShellLimit)}`,
+    );
 
     await page.keyboard.press('Backquote');
     await expect(page.locator('#debug')).toBeVisible();
