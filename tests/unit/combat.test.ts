@@ -12,7 +12,7 @@ import {
   updateMines,
 } from '../../src/sim/combat';
 import { KINDS, MINE } from '../../src/sim/kinds';
-import type { Shell } from '../../src/sim/types';
+import type { Shell, SimulationEvent } from '../../src/sim/types';
 import { createEmptyWorld, createTank, createWorld, stepWorld } from '../../src/sim/world';
 
 function makeShell(x = 60, y = 100, vx = 100, vy = 0, faction: Shell['faction'] = 'player'): Shell {
@@ -31,30 +31,73 @@ function makeShell(x = 60, y = 100, vx = 100, vy = 0, faction: Shell['faction'] 
 }
 
 describe('friendly fire and damage', () => {
-  it('player shells ignore both players and hit an enemy', () => {
+  it('damages the partner and starts their invulnerability', () => {
     const world = createEmptyWorld('coop');
-    world.players = [createTank('p1', 'player', 100, 100), createTank('p2', 'player', 140, 100)];
-    world.enemies = [createTank('s0', 'enemy', 190, 100)];
-    const shell = makeShell();
+    const shooter = createTank('p1', 'player', 100, 100);
+    const partner = createTank('p2', 'player', 200, 100);
+    world.players = [shooter, partner];
+    const shell = makeShell(100, 100, 100, 0);
 
     advanceShell(world, shell, 180);
 
-    expect(world.players.every((player) => player.hp === CONFIG.playerHealth)).toBe(true);
-    expect(world.enemies[0]?.alive).toBe(false);
+    expect(shooter.hp).toBe(CONFIG.playerHealth);
+    expect(partner.hp).toBe(CONFIG.playerHealth - 1);
+    expect(partner.invuln).toBe(CONFIG.postHitInvulnerability);
     expect(shell.dead).toBe(true);
   });
 
-  it('enemy shells ignore enemies and hit a player', () => {
+  it('lets enemy shells damage another enemy with victim-side feedback', () => {
     const world = createEmptyWorld('coop');
-    world.enemies = [createTank('s0', 'enemy', 100, 100), createTank('s1', 'enemy', 140, 100)];
-    world.players = [createTank('p1', 'player', 190, 100)];
-    const shell = makeShell(60, 100, 100, 0, 'enemy');
+    const shooter = createTank('s0', 'enemy', 100, 100);
+    const ally = createTank('s1', 'enemy', 200, 100, 'bruiser');
+    world.enemies = [shooter, ally];
+    const shell = makeShell(100, 100, 100, 0, 'enemy');
+    const events: SimulationEvent[] = [];
 
-    advanceShell(world, shell, 180);
+    advanceShell(world, shell, 180, events);
 
-    expect(world.enemies.every((enemy) => enemy.alive)).toBe(true);
-    expect(world.players[0]?.hp).toBe(CONFIG.playerHealth - 1);
+    expect(ally.hp).toBe(KINDS.bruiser.hp - 1);
+    expect(ally.stun).toBe(0.3);
+    expect(ally.invuln).toBe(0.2);
+    expect(events).toContainEqual({ type: 'damage', faction: 'enemy', destroyed: false });
     expect(shell.dead).toBe(true);
+  });
+
+  it('keeps the own shell inert for the first owner grace and hits after it', () => {
+    const world = createEmptyWorld('coop');
+    const shooter = createTank('p1', 'player', 100, 100);
+    world.players = [shooter];
+
+    const early = makeShell(80, 100, 100, 0);
+    early.age = CONFIG.ownerGrace - 0.001;
+    advanceShell(world, early, 40);
+    expect(shooter.hp).toBe(CONFIG.playerHealth);
+    expect(early.dead).toBe(false);
+
+    const late = makeShell(80, 100, 100, 0);
+    late.age = CONFIG.ownerGrace;
+    advanceShell(world, late, 40);
+    expect(shooter.hp).toBe(CONFIG.playerHealth - 1);
+    expect(late.dead).toBe(true);
+  });
+
+  it('bounces a fired shell back into its shooter after the grace window', () => {
+    const world = createEmptyWorld('coop');
+    const shooter = createTank('p1', 'player', 300, 200);
+    shooter.angle = Math.PI;
+    const enemy = createTank('s0', 'enemy', 900, 500);
+    enemy.cooldown = 999;
+    world.players = [shooter];
+    world.enemies = [enemy];
+    world.walls = [{ x: 227, y: 180, w: 10, h: 40 }];
+
+    expect(shoot(world, shooter)).toBe(true);
+    for (let tick = 0; tick < 40; tick += 1) {
+      stepWorld(world, CONFIG.fixedStep);
+    }
+
+    expect(shooter.hp).toBe(CONFIG.playerHealth - 1);
+    expect(world.shells).toHaveLength(0);
   });
 
   it('invulnerability prevents repeated damage', () => {

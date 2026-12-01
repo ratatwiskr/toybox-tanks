@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import { CONFIG } from '../../src/config';
 import { advanceShell } from '../../src/sim/combat';
-import { firstWall, moveTank, reflect } from '../../src/sim/collision';
-import type { Shell } from '../../src/sim/types';
+import { canHit, firstWall, moveTank, reflect } from '../../src/sim/collision';
+import type { Faction, Shell } from '../../src/sim/types';
 import { createEmptyWorld, createTank } from '../../src/sim/world';
 
 function makeShell(x = 80, y = 100, vx = 100, vy = 0): Shell {
@@ -118,4 +118,153 @@ describe('collision and reflection', () => {
 
     expect(shell.dead).toBe(true);
   });
+});
+
+describe('shell hit eligibility', () => {
+  interface HitCase {
+    readonly name: string;
+    readonly shellOwner: string;
+    readonly shellFaction: Faction;
+    readonly age: number;
+    readonly tankId: string;
+    readonly tankFaction: Faction;
+    readonly alive: boolean;
+    readonly friendlyFire: boolean;
+    readonly expected: boolean;
+  }
+
+  const cases: readonly HitCase[] = [
+    {
+      name: 'never hits a dead tank',
+      shellOwner: 'p1',
+      shellFaction: 'player',
+      age: 1,
+      tankId: 's0',
+      tankFaction: 'enemy',
+      alive: false,
+      friendlyFire: true,
+      expected: false,
+    },
+    {
+      name: 'skips the own shooter before the owner grace',
+      shellOwner: 'p1',
+      shellFaction: 'player',
+      age: CONFIG.ownerGrace - 0.001,
+      tankId: 'p1',
+      tankFaction: 'player',
+      alive: true,
+      friendlyFire: true,
+      expected: false,
+    },
+    {
+      name: 'allows the own shooter at the owner grace boundary',
+      shellOwner: 'p1',
+      shellFaction: 'player',
+      age: CONFIG.ownerGrace,
+      tankId: 'p1',
+      tankFaction: 'player',
+      alive: true,
+      friendlyFire: true,
+      expected: true,
+    },
+    {
+      name: 'player shells hit enemies',
+      shellOwner: 'p1',
+      shellFaction: 'player',
+      age: 0,
+      tankId: 's0',
+      tankFaction: 'enemy',
+      alive: true,
+      friendlyFire: true,
+      expected: true,
+    },
+    {
+      name: 'enemy shells hit players',
+      shellOwner: 's0',
+      shellFaction: 'enemy',
+      age: 0,
+      tankId: 'p1',
+      tankFaction: 'player',
+      alive: true,
+      friendlyFire: true,
+      expected: true,
+    },
+    {
+      name: 'player shells hit the other player',
+      shellOwner: 'p1',
+      shellFaction: 'player',
+      age: 0,
+      tankId: 'p2',
+      tankFaction: 'player',
+      alive: true,
+      friendlyFire: true,
+      expected: true,
+    },
+    {
+      name: 'enemy shells hit another enemy',
+      shellOwner: 's0',
+      shellFaction: 'enemy',
+      age: 0,
+      tankId: 's1',
+      tankFaction: 'enemy',
+      alive: true,
+      friendlyFire: true,
+      expected: true,
+    },
+    {
+      name: 'disabled friendly fire skips the own shooter even past grace',
+      shellOwner: 'p1',
+      shellFaction: 'player',
+      age: 1,
+      tankId: 'p1',
+      tankFaction: 'player',
+      alive: true,
+      friendlyFire: false,
+      expected: false,
+    },
+    {
+      name: 'disabled friendly fire skips the other player',
+      shellOwner: 'p1',
+      shellFaction: 'player',
+      age: 1,
+      tankId: 'p2',
+      tankFaction: 'player',
+      alive: true,
+      friendlyFire: false,
+      expected: false,
+    },
+    {
+      name: 'disabled friendly fire skips another enemy',
+      shellOwner: 's0',
+      shellFaction: 'enemy',
+      age: 1,
+      tankId: 's1',
+      tankFaction: 'enemy',
+      alive: true,
+      friendlyFire: false,
+      expected: false,
+    },
+    {
+      name: 'disabled friendly fire still hits the opposing faction',
+      shellOwner: 's0',
+      shellFaction: 'enemy',
+      age: 0,
+      tankId: 'p1',
+      tankFaction: 'player',
+      alive: true,
+      friendlyFire: false,
+      expected: true,
+    },
+  ];
+
+  it.each(cases)(
+    '$name',
+    ({ shellOwner, shellFaction, age, tankId, tankFaction, alive, friendlyFire, expected }) => {
+      const shell: Shell = { ...makeShell(), owner: shellOwner, faction: shellFaction, age };
+      const tank = createTank(tankId, tankFaction, 100, 100);
+      tank.alive = alive;
+
+      expect(canHit(shell, tank, { friendlyFire, ownerGrace: CONFIG.ownerGrace })).toBe(expected);
+    },
+  );
 });
