@@ -35,6 +35,7 @@ function projectile(id = 1, faction: Faction = 'player'): Shell {
     vx: CONFIG.shellSpeed,
     vy: 0,
     bounces: 0,
+    age: 0,
     dead: false,
   };
 }
@@ -219,19 +220,21 @@ describe('cork terrain', () => {
   it('makes muzzle destruction visible to later movement and sight in that step', () => {
     const world = fixture();
     firstCork(world).hitsRemaining = 1;
-    const p1 = createTank('p1', 'player', 100, 120);
-    p1.angle = 0;
-    const p2 = createTank('p2', 'player', 105, 120);
+    const p1 = createTank('p1', 'player', 140, 160);
+    p1.angle = -Math.PI / 2;
+    const p2 = createTank('p2', 'player', 115, 150);
     world.players = [p1, p2];
-    const enemy = createTank('s0', 'enemy', 220, 120);
+    const enemy = createTank('s0', 'enemy', 160, 30);
     enemy.cooldown = 999;
     world.enemies = [enemy];
+
     stepWorld(world, CONFIG.fixedStep, [
       { x: 0, y: 0, turn: 0, fire: true },
-      { x: 1, y: 0, turn: 0, fire: false },
+      { x: 0, y: -1, turn: 0, fire: false },
     ]);
+
     expect(firstCork(world).destroyed).toBe(true);
-    expect(p2.x).toBeGreaterThan(120 - CONFIG.tankRadius);
+    expect(p2.y).toBeLessThan(150);
     expect(enemy.targetId).toBe('p2');
   });
 

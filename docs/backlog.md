@@ -22,7 +22,7 @@ scope until a separate task explicitly requests them. Current work is in
 - Distinguish material appearance from collision behavior.
 - Keep one authoritative terrain update for movement, projectiles, line of sight,
   and navigation.
-- No friendly fire across new weapons.
+- Keep friendly fire consistent across new weapons.
 - Bound explosions and chain reactions.
 
 ## Not authorized without a separate assignment

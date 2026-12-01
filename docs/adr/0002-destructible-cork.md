@@ -2,7 +2,8 @@
 
 Date: 2026-11-08
 Status: Accepted; the procedural-only presentation decision below was superseded
-for #58 A2 by ADR 0005. The gameplay contract remains in force.
+for #58 A2 by ADR 0005, and the no-friendly-fire clause was superseded for #54.
+The remaining gameplay contract is in force.
 
 ## Decision and scope
 
@@ -32,8 +33,9 @@ separate. This record does not automatically close any issue.
 - Cork deterioration and disappearance provide hit feedback. No new cork-hit
   particles, sound, damage numbers, or feedback events are required.
 - Preserve solid-wall reflection, remaining travel, tank-hit behavior, targeting
-  and telegraph rules, shell limits, cooldowns, no friendly fire, and defeat
-  priority. Aim guides stop at intact cork without a reflected continuation.
+  and telegraph rules, shell limits, cooldowns, and defeat priority. Shell and
+  blast eligibility follow #54's full friendly-fire rules. Aim guides stop at
+  intact cork without a reflected continuation.
 
 ## Map validation and reset
 

@@ -141,6 +141,7 @@ export function createVisualWorld(name: VisualSceneId): World {
           vx: 330,
           vy: 0,
           bounces: 0,
+          age: 0.3,
           dead: false,
         },
         {
@@ -152,6 +153,7 @@ export function createVisualWorld(name: VisualSceneId): World {
           vx: 0,
           vy: -330,
           bounces: 1,
+          age: 0.5,
           dead: false,
         },
         {
@@ -163,6 +165,7 @@ export function createVisualWorld(name: VisualSceneId): World {
           vx: -200,
           vy: 0,
           bounces: 0,
+          age: 0.8,
           dead: false,
         },
       ];

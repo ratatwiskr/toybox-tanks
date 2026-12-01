@@ -177,8 +177,25 @@ export function rayCircle(
   return hit >= 0 && hit <= 1 ? hit : null;
 }
 
-export function canHit(shell: Shell, tank: Tank): boolean {
-  return tank.alive && shell.faction !== tank.faction;
+export interface FriendlyFireRules {
+  readonly friendlyFire: boolean;
+  readonly ownerGrace: number;
+}
+
+// Damage eligibility is shared by shell sweeps and shell/shell priority checks.
+// The shooter's own shell is inert until its owner grace has elapsed; every
+// other living tank is a valid target when friendly fire is enabled.
+export function canHit(shell: Shell, tank: Tank, cfg: FriendlyFireRules = CONFIG): boolean {
+  if (!tank.alive) {
+    return false;
+  }
+  if (tank.id === shell.owner) {
+    return cfg.friendlyFire && shell.age >= cfg.ownerGrace;
+  }
+  if (tank.faction === shell.faction) {
+    return cfg.friendlyFire;
+  }
+  return true;
 }
 
 export function reflect(

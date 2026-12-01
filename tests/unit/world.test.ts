@@ -105,10 +105,10 @@ describe('simulation', () => {
     expect(activeShells(world, player.id)).toBe(1);
     expect(shoot(world, player)).toBe(false);
 
-    player.cooldown = 0;
-    expect(shoot(world, player)).toBe(true);
-    player.cooldown = 0;
-    expect(shoot(world, player)).toBe(true);
+    for (let shell = 1; shell < CONFIG.activeShellLimit; shell += 1) {
+      player.cooldown = 0;
+      expect(shoot(world, player)).toBe(true);
+    }
     expect(activeShells(world, player.id)).toBe(CONFIG.activeShellLimit);
 
     player.cooldown = 0;
@@ -127,72 +127,52 @@ describe('simulation', () => {
     expect(player.invuln).toBe(CONFIG.postHitInvulnerability);
     expect(damage(world, player)).toBe(false);
 
-    player.invuln = 0;
-    expect(damage(world, player)).toBe(true);
+    for (let hit = 1; hit < CONFIG.playerHealth; hit += 1) {
+      player.invuln = 0;
+      expect(damage(world, player)).toBe(true);
+    }
     expect(player.hp).toBe(0);
     expect(player.alive).toBe(false);
   });
 
-  it('lets player shells damage enemies but not players', () => {
-    const world = createWorld(0, 'coop');
-    const shooter = world.players[0];
-    const ally = world.players[1];
-    const enemy = world.enemies[0];
-    if (shooter === undefined || ally === undefined || enemy === undefined) {
-      throw new Error('Fixture entities missing');
-    }
-
-    for (const sentry of world.enemies) {
-      sentry.cooldown = 999;
-    }
-
-    shooter.x = 80;
-    shooter.y = 430;
+  it('lets player shells damage the partner in the line of fire', () => {
+    const world = createEmptyWorld('coop');
+    const shooter = createTank('p1', 'player', 100, 300);
+    const ally = createTank('p2', 'player', 220, 300);
     shooter.angle = 0;
-    ally.x = 180;
-    ally.y = 430;
-    enemy.x = 300;
-    enemy.y = 430;
+    const enemy = createTank('s0', 'enemy', 900, 300);
+    enemy.cooldown = 999;
+    world.players = [shooter, ally];
+    world.enemies = [enemy];
 
-    shooter.cooldown = 0;
     expect(shoot(world, shooter)).toBe(true);
-    for (let tick = 0; tick < 240; tick += 1) {
+    for (let tick = 0; tick < 60; tick += 1) {
       stepWorld(world, CONFIG.fixedStep);
     }
 
-    expect(ally.hp).toBe(CONFIG.playerHealth);
-    expect(enemy.alive).toBe(false);
+    expect(ally.hp).toBe(CONFIG.playerHealth - 1);
+    expect(shooter.hp).toBe(CONFIG.playerHealth);
+    expect(enemy.alive).toBe(true);
   });
 
-  it('lets enemy shells damage players but not enemies', () => {
-    const world = createWorld(0, 'coop');
-    const player = world.players[0];
-    const shooter = world.enemies[0];
-    const ally = world.enemies[1];
-    if (player === undefined || shooter === undefined || ally === undefined) {
-      throw new Error('Fixture entities missing');
-    }
-
-    for (const sentry of world.enemies) {
-      sentry.cooldown = 999;
-    }
-
-    player.x = 100;
-    player.y = 430;
-    shooter.x = 300;
-    shooter.y = 430;
+  it('lets enemy shells damage another enemy in the line of fire', () => {
+    const world = createEmptyWorld('coop');
+    const player = createTank('p1', 'player', 900, 300);
+    const shooter = createTank('s0', 'enemy', 300, 300);
     shooter.angle = Math.PI;
+    const ally = createTank('s1', 'enemy', 180, 300, 'bruiser');
     shooter.cooldown = 0;
-    ally.x = 200;
-    ally.y = 430;
+    ally.cooldown = 999;
+    world.players = [player];
+    world.enemies = [shooter, ally];
 
     expect(shoot(world, shooter)).toBe(true);
-    for (let tick = 0; tick < 240; tick += 1) {
+    for (let tick = 0; tick < 60; tick += 1) {
       stepWorld(world, CONFIG.fixedStep);
     }
 
-    expect(ally.alive).toBe(true);
-    expect(player.hp).toBe(CONFIG.playerHealth - 1);
+    expect(ally.hp).toBe(KINDS.bruiser.hp - 1);
+    expect(player.hp).toBe(CONFIG.playerHealth);
   });
 
   it('commits defeat before victory in a simultaneous terminal state', () => {
@@ -212,6 +192,7 @@ describe('simulation', () => {
       vx: 100,
       vy: 0,
       bounces: 0,
+      age: 0,
       dead: false,
     });
 
@@ -254,6 +235,7 @@ describe('simulation', () => {
       vx: 100,
       vy: 0,
       bounces: 0,
+      age: 0,
       dead: false,
     });
 
@@ -343,6 +325,7 @@ describe('simulation', () => {
       vx: 100,
       vy: 0,
       bounces: 1,
+      age: 0.4,
       dead: false,
     });
     dirty.effects.push({ x: 0, y: 0, type: 'spark', age: 0, life: 0.22, seed: 0 });

@@ -450,6 +450,7 @@ describe('renderer contract', () => {
       vx: 100,
       vy: 0,
       bounces: 1,
+      age: 0,
       dead: false,
     });
     world.effects.push({ x: 200, y: 200, type: 'spark', age: 0.1, life: 0.22, seed: 2.4 });
@@ -910,6 +911,7 @@ describe('sprite and effect art rendering', () => {
         vx: 330,
         vy: 0,
         bounces: 0,
+        age: 0,
         dead: false,
       },
       {
@@ -921,6 +923,7 @@ describe('sprite and effect art rendering', () => {
         vx: -200,
         vy: 0,
         bounces: 1,
+        age: 0,
         dead: false,
       },
     ];
@@ -981,6 +984,7 @@ describe('sprite and effect art rendering', () => {
         vx: -200,
         vy: 0,
         bounces: 0,
+        age: 0,
         dead: false,
       },
     ];

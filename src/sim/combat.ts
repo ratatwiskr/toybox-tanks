@@ -5,7 +5,7 @@ import { poof, record } from './feedback';
 import { KINDS, MINE } from './kinds';
 import { cellOf, passable } from './nav';
 import { firstShellContact } from './shell-contact';
-import type { Mine, Shell, SimulationEvent, Tank, World } from './types';
+import type { Faction, Mine, Shell, SimulationEvent, Tank, World } from './types';
 
 const MINE_OFFSET = 20;
 const MINE_RECHARGE = 1.2;
@@ -17,6 +17,16 @@ function clamp(value: number, lo: number, hi: number): number {
 
 export function activeShells(world: World, owner: string): number {
   return world.shells.filter((shell) => !shell.dead && shell.owner === owner).length;
+}
+
+// Shared by mines and poms: blasts can hurt every living tank when friendly
+// fire is on, and only the opposing faction when it is off.
+export function blastCanHurt(
+  tank: Tank,
+  sourceFaction: Faction,
+  cfg: { readonly friendlyFire: boolean } = CONFIG,
+): boolean {
+  return tank.alive && (cfg.friendlyFire || tank.faction !== sourceFaction);
 }
 
 export function damage(world: World, tank: Tank, events?: SimulationEvent[]): boolean {
@@ -82,7 +92,7 @@ export function boom(world: World, mine: Mine, events?: SimulationEvent[]): void
   }
 
   for (const tank of [...world.players, ...world.enemies]) {
-    if (!tank.alive || tank.faction === mine.faction) {
+    if (!blastCanHurt(tank, mine.faction)) {
       continue;
     }
     if (Math.hypot(tank.x - mine.x, tank.y - mine.y) >= MINE.blast + tank.r * 0.4) {
@@ -203,6 +213,7 @@ export function shoot(world: World, tank: Tank, events?: SimulationEvent[]): boo
     vx: Math.cos(tank.angle) * speed,
     vy: Math.sin(tank.angle) * speed,
     bounces: 0,
+    age: 0,
     dead: false,
   };
 
