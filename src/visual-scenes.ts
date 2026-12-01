@@ -37,6 +37,10 @@ export const VISUAL_SCENES = [
       'Frozen invulnerability, sentry telegraph, shell factions, bounce ring, spark and poof.',
   },
   {
+    id: 'effects-atlas',
+    purpose: 'Spark, poof, confetti, and jack effects at one frozen age for SVG art review.',
+  },
+  {
     id: 'enemy-kinds',
     purpose:
       'Sentry, Roamer, Bruiser, Lobber, and Prankster art, colors, labels, HP pips, and bank telegraph.',
@@ -167,6 +171,14 @@ export function createVisualWorld(name: VisualSceneId): World {
       world.effects = [
         { x: 400, y: 330, type: 'spark', age: 0.08, life: 0.22, seed: 2.4 },
         { x: 520, y: 330, type: 'poof', age: 0.1, life: 0.4, seed: 1.2 },
+      ];
+      break;
+    case 'effects-atlas':
+      world.effects = [
+        { x: 260, y: 300, type: 'spark', age: 0.08, life: 0.22, seed: 0.4 },
+        { x: 400, y: 300, type: 'poof', age: 0.18, life: 0.52, seed: 1.1 },
+        { x: 540, y: 300, type: 'confetti', age: 0.24, life: 0.7, seed: 2.2 },
+        { x: 680, y: 300, type: 'jack', age: 0.2, life: 0.6, seed: 3.3 },
       ];
       break;
     case 'enemy-kinds': {

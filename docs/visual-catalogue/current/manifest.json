@@ -5,9 +5,9 @@
   "complete": true,
   "runError": null,
   "source": {
-    "revision": "cdbc984406d084c3346b97e3031be5f8b16488e2",
-    "sourceStatus": " M src/main.ts\n M src/render/renderer.ts\n M tests/e2e/svg-loader.spec.ts\n M tests/unit/renderer.test.ts\n M tests/unit/svg-loader.test.ts\n?? reference/26-11-18_claude/26-11-18_claude_HANDOFF_toybox_tanks_v145.md\n?? reference/26-11-18_claude/26-11-18_claude_toybox_tanks_v145_spec_rework.html\n?? reference/26-11-18_claude/26-11-18_claude_toybox_tanks_v145_spec_rework.html.txt\n?? reference/26-11-18_px_gemini/26-11-18_px_gemini_toybox-tanks-iteration.html.txt\n?? reference/26-11-18_px_gemini/26-11-18_px_gemini_toybox-tanks-ts-handoff.md\n?? reference/26-11-21_current_state/26-11-21_current_state_index.html.txt\n?? src/assets/svg/tank-bruiser.svg\n?? src/assets/svg/tank-lobber.svg\n?? src/assets/svg/tank-p1.svg\n?? src/assets/svg/tank-p2.svg\n?? src/assets/svg/tank-prankster.svg\n?? src/assets/svg/tank-roamer.svg\n?? src/assets/svg/tank-sentry.svg",
-    "sourceTreeSha256": "667fb520f4cd519a0f33c45f2bb0b112359cde437867e3ed44b5277ded553564"
+    "revision": "99d2913c4ebc5e700e9fc0680343c8f8eb7749df",
+    "sourceStatus": " M src/main.ts\n M src/render/renderer.ts\n M src/visual-scenes.ts\n M tests/e2e/svg-loader.spec.ts\n M tests/unit/renderer.test.ts\n M tests/unit/svg-loader.test.ts\n M tests/unit/visual-scenes.test.ts\n?? reference/26-11-18_claude/26-11-18_claude_HANDOFF_toybox_tanks_v145.md\n?? reference/26-11-18_claude/26-11-18_claude_toybox_tanks_v145_spec_rework.html\n?? reference/26-11-18_claude/26-11-18_claude_toybox_tanks_v145_spec_rework.html.txt\n?? reference/26-11-18_px_gemini/26-11-18_px_gemini_toybox-tanks-iteration.html.txt\n?? reference/26-11-18_px_gemini/26-11-18_px_gemini_toybox-tanks-ts-handoff.md\n?? reference/26-11-21_current_state/26-11-21_current_state_index.html.txt\n?? src/assets/svg/fx-confetti.svg\n?? src/assets/svg/fx-explosion.svg\n?? src/assets/svg/fx-jack.svg\n?? src/assets/svg/fx-poof.svg\n?? src/assets/svg/fx-spark.svg\n?? src/assets/svg/mine-armed.svg\n?? src/assets/svg/mine-unarmed.svg\n?? src/assets/svg/pom-marker.svg\n?? src/assets/svg/pom.svg\n?? src/assets/svg/shell-enemy.svg\n?? src/assets/svg/shell-player.svg",
+    "sourceTreeSha256": "58ccaa14965421709e6504e48a8d37a43a4e98c93f183b053c00616f7c842a2a"
   },
   "environment": {
     "os": "linux",
@@ -21,7 +21,7 @@
     "reducedMotion": "reduce",
     "locale": "en-US",
     "timezoneId": "UTC",
-    "baseURL": "http://127.0.0.1:41059",
+    "baseURL": "http://127.0.0.1:35463",
     "headless": "true"
   },
   "comparisonsPerformed": false,
@@ -1916,11 +1916,11 @@
       "images": [
         {
           "file": "ui-active-shot.full.png",
-          "sha256": "82f0d967f92f3d28ddc75f596ffc71071bd443daef063c09647a295d89b3602e"
+          "sha256": "0c4b866dbf6946c18133881479e8f58827117d1112baaab4f41dab5a37fa42e1"
         },
         {
           "file": "ui-active-shot.arena.png",
-          "sha256": "518ab3fd858f994eaecc1a973907b3fae2fb32ae58f4b3725f75e44a4c40a530"
+          "sha256": "46afe788b29d463c3094981450396be1b0c50fdbb226b8d293acc6a39c8748d5"
         }
       ],
       "expectedFiles": ["ui-active-shot.full.png", "ui-active-shot.arena.png"]
@@ -26721,21 +26721,603 @@
       "images": [
         {
           "file": "combat-feedback.full.png",
-          "sha256": "abd130eb6dd4740a6f8083ca890c42828331b692f3180b3c32327b5d130c54ef"
+          "sha256": "1e9f45f88b8c85ff6935a55555ab8b308ab2030d2a2fe851bd749d65073d225b"
         },
         {
           "file": "combat-feedback.arena.png",
-          "sha256": "3e4a8f3a75e243fd925bce171099f5a138d02159a15ff0b1214c6010caa731d9"
+          "sha256": "77a7a4de86e60d8979023fc8f4949276290aa711eef36a7f49535c40c4ea5144"
         },
         {
           "file": "combat-feedback.detail.png",
-          "sha256": "949dd27b5e4a9f07f2234d2c2b63bf504c7a53cd403f0d6cbf5c7c98d8c12c7c"
+          "sha256": "6fd7fe7097473ac232b40377721907e136f07e93cad5f85c1c93f8a56f940e60"
         }
       ],
       "expectedFiles": [
         "combat-feedback.full.png",
         "combat-feedback.arena.png",
         "combat-feedback.detail.png"
+      ]
+    },
+    {
+      "scene": {
+        "id": "effects-atlas",
+        "purpose": "Synthetic fixture: Spark, poof, confetti, and jack effects at one frozen age for SVG art review.",
+        "scenario": "coop",
+        "options": {},
+        "fixture": "effects-atlas",
+        "viewport": {
+          "width": 1440,
+          "height": 1000
+        }
+      },
+      "status": "captured",
+      "error": null,
+      "state": {
+        "room": 0,
+        "mode": "coop",
+        "state": "playing",
+        "time": 0,
+        "ticks": 0,
+        "nextShell": 0,
+        "nextMine": 0,
+        "shots": 0,
+        "bounces": 0,
+        "walls": [
+          {
+            "x": 0,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 40,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 80,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 120,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 160,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 200,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 240,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 280,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 320,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 360,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 400,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 440,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 480,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 520,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 560,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 600,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 640,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 680,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 720,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 760,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 800,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 840,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 880,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 50,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 50,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 90,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 90,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 130,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 130,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 170,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 170,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 210,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 210,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 250,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 250,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 290,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 290,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 330,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 330,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 370,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 370,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 410,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 410,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 450,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 450,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 40,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 80,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 120,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 160,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 200,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 240,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 280,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 320,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 360,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 400,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 440,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 480,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 520,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 560,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 600,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 640,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 680,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 720,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 760,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 800,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 840,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 880,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          }
+        ],
+        "corks": [],
+        "players": [
+          {
+            "id": "p1",
+            "faction": "player",
+            "x": 200,
+            "y": 270,
+            "spawnX": 200,
+            "spawnY": 270,
+            "r": 15,
+            "angle": 0,
+            "hp": 2,
+            "alive": true,
+            "invuln": 0,
+            "cooldown": 0,
+            "charge": 0,
+            "targetId": null,
+            "track": 0
+          },
+          {
+            "id": "p2",
+            "faction": "player",
+            "x": 800,
+            "y": 450,
+            "spawnX": 800,
+            "spawnY": 450,
+            "r": 15,
+            "angle": -1.5707963267948966,
+            "hp": 2,
+            "alive": true,
+            "invuln": 0,
+            "cooldown": 0,
+            "charge": 0,
+            "targetId": null,
+            "track": 0
+          }
+        ],
+        "enemies": [
+          {
+            "id": "s0",
+            "faction": "enemy",
+            "x": 800,
+            "y": 130,
+            "spawnX": 800,
+            "spawnY": 130,
+            "r": 15,
+            "angle": -1.5707963267948966,
+            "hp": 1,
+            "alive": true,
+            "invuln": 0,
+            "cooldown": 0,
+            "charge": 0,
+            "targetId": null,
+            "track": 0
+          }
+        ],
+        "shells": [],
+        "mines": [],
+        "poms": [],
+        "effects": [
+          {
+            "x": 260,
+            "y": 300,
+            "type": "spark",
+            "age": 0.08,
+            "life": 0.22,
+            "seed": 0.4
+          },
+          {
+            "x": 400,
+            "y": 300,
+            "type": "poof",
+            "age": 0.18,
+            "life": 0.52,
+            "seed": 1.1
+          },
+          {
+            "x": 540,
+            "y": 300,
+            "type": "confetti",
+            "age": 0.24,
+            "life": 0.7,
+            "seed": 2.2
+          },
+          {
+            "x": 680,
+            "y": 300,
+            "type": "jack",
+            "age": 0.2,
+            "life": 0.6,
+            "seed": 3.3
+          }
+        ],
+        "events": ["Synthetic visual fixture: effects-atlas"]
+      },
+      "renderContext": {
+        "canvasBounds": {
+          "x": 82,
+          "y": 169.25,
+          "width": 1276,
+          "height": 717.75
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 1000
+        },
+        "mobileContext": null,
+        "fullscreenContext": null,
+        "deviceScaleFactor": 1,
+        "maxTouchPoints": 0,
+        "fonts": "loaded",
+        "focusedElement": "stage",
+        "focusVisible": true,
+        "documentHasFocus": true,
+        "visible": "visible"
+      },
+      "images": [
+        {
+          "file": "effects-atlas.full.png",
+          "sha256": "47b8d03f5b766334e88301ebeedba977499345722f096747dbe5a80be1985e75"
+        },
+        {
+          "file": "effects-atlas.arena.png",
+          "sha256": "d524c4c29d5a831ca2d6f6da98f924b3421dbb499985be6b9176d3a7b762be09"
+        },
+        {
+          "file": "effects-atlas.detail.png",
+          "sha256": "191ef050377b21bb5532e9a311d1668e653da002ba14a407e776084418dfd1f8"
+        }
+      ],
+      "expectedFiles": [
+        "effects-atlas.full.png",
+        "effects-atlas.arena.png",
+        "effects-atlas.detail.png"
       ]
     },
     {
@@ -27938,15 +28520,15 @@
       "images": [
         {
           "file": "mines-armed.full.png",
-          "sha256": "ab66bcc634c5543a2be8032e3e4fcec228ee67f59e856710faf01cb70c0c522c"
+          "sha256": "7df85a8091e298eb74f3f0eb8ef304b0c4823e274ed2e4f2a16207a0fa9f81fb"
         },
         {
           "file": "mines-armed.arena.png",
-          "sha256": "75e764c5d6c2946cc3fdd5e8c0a17cf1442d56fdac4b6739ebe2eabe1607d238"
+          "sha256": "f729ccb8ef5a2fb593169d4dc27b326e75b43c5fea2860395eeb1c0ee7b4dbef"
         },
         {
           "file": "mines-armed.detail.png",
-          "sha256": "54d01205b575839bcb1f162c23ecf23b7442cf6e6ac996634b9aa28404f75278"
+          "sha256": "f6a10cb5ffde6390d8249c942b63876927b886cb0a856a783b921bed580f672f"
         }
       ],
       "expectedFiles": ["mines-armed.full.png", "mines-armed.arena.png", "mines-armed.detail.png"]
@@ -29075,15 +29657,15 @@
       "images": [
         {
           "file": "lobber-pom.full.png",
-          "sha256": "29fdc0be3d1d23c8df8622a342d9bf8c4ece9fb4e96fd285db4a539209f450e5"
+          "sha256": "748cf6f2aa0f1d7e90d4b3906ff4e110df2fe4c54d7693b393452e195787b8bc"
         },
         {
           "file": "lobber-pom.arena.png",
-          "sha256": "1594e3c0a61df3ccb631d29957e6afa235a5a4d32b57171db0994f5432a69bb9"
+          "sha256": "a0687946587158310fca7720717797654231b94b2205411a7f1c9ede29f03ef5"
         },
         {
           "file": "lobber-pom.detail.png",
-          "sha256": "318691c825c1039d5b5f2c00ffef6da5249128adf10dac3af20c41965f197bdf"
+          "sha256": "ab3f822d75a1ae4c06007ed262cec33beb2c2ff07ed5e4e83eb5ef69d5eec264"
         }
       ],
       "expectedFiles": ["lobber-pom.full.png", "lobber-pom.arena.png", "lobber-pom.detail.png"]
@@ -31296,15 +31878,15 @@
       "images": [
         {
           "file": "shell-head-on-before.full.png",
-          "sha256": "fd996325b2fa55058f8182c559f09351430408fc149759db60bb625b516134c0"
+          "sha256": "b8cc0b109a5778a7fe999d5cf1c78a7d485a63f00d8f9dba2cf454b0607e955b"
         },
         {
           "file": "shell-head-on-before.arena.png",
-          "sha256": "b7be2fac0db1e4424d89e5158e4835b3acf16b9068ed90342f19b4f217e20735"
+          "sha256": "920de3bd0c3092386102e6f44527dcfb9ac83928997a696e27200183d2352a47"
         },
         {
           "file": "shell-head-on-before.detail.png",
-          "sha256": "93d12e831fb9baac5ab696a57ad11af50eaff0a7cb8b0720a40f99566b3142cd"
+          "sha256": "0e04fd45135bd2b3decef3a710dadaf8a67001cfd1016ebcd746e22bec322780"
         }
       ],
       "expectedFiles": [
@@ -31854,15 +32436,15 @@
       "images": [
         {
           "file": "shell-head-on-contact.full.png",
-          "sha256": "6dc793e33626abf38b771a59a156c38fe2ac3064c8e56b67c9dcd02e2b990398"
+          "sha256": "f939b8921c5e659c1f696287e73ec3413730225f2a96a3f9d0c4645e6cf2f30a"
         },
         {
           "file": "shell-head-on-contact.arena.png",
-          "sha256": "8dbb7c96e2779dd607314aad23c3d440b5a7d274cb15ad6b7a586a87163b7bdf"
+          "sha256": "c75e4403acc8790c44b1286ea720bcbca243047f7b009e31949e93825d5f1a86"
         },
         {
           "file": "shell-head-on-contact.detail.png",
-          "sha256": "08f8067ab2c58c461a0005fe7071fa97e8a25ed2c271fa1dabb9963a4d5c52a8"
+          "sha256": "9f137b8fe08f7f7b38e92cf2193a793b2a1e172e6cc3986fce9fafd218855cd0"
         }
       ],
       "expectedFiles": [
@@ -32412,15 +32994,15 @@
       "images": [
         {
           "file": "shell-head-on-aged.full.png",
-          "sha256": "f00d0ad063d3154420e55e1bf86266780f3e9c84abd4e9547ce679e77dc9a001"
+          "sha256": "11b21087531aae66c8fcc913c71b328b4c69c29f4ae85079e94a8849487d3f3c"
         },
         {
           "file": "shell-head-on-aged.arena.png",
-          "sha256": "c39f3ff91c0d81dc34cf177e24adfc6c4a7380fcb8524ece1d44596e32787f84"
+          "sha256": "23d80f1ed875264a04650abc11f321052db84f764a8ae1a8bf45afdec413f0e0"
         },
         {
           "file": "shell-head-on-aged.detail.png",
-          "sha256": "130c5c79d200913c7dd26b5a6db00196aa2e128bc9d651931da03b94762ffaf3"
+          "sha256": "d08491c174b7acec5e6e4691005d5ed4c39e295956e16d3da58ba85b121db549"
         }
       ],
       "expectedFiles": [

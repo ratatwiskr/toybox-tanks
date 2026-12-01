@@ -2,7 +2,7 @@ import { CONFIG } from '../config';
 import { bodyHeading } from '../presentation/body-heading';
 import { firstTerrain, isSolidCork, reflect } from '../sim/collision';
 import { KINDS, MINE, type EnemyKindSpec } from '../sim/kinds';
-import type { Cork, Effect, Shell, Tank, Wall, World } from '../sim/types';
+import type { Cork, Effect, EffectType, Shell, Tank, Wall, World } from '../sim/types';
 import { ASSET_MANIFEST } from './asset-manifest';
 import { computeCanvasSize } from './canvas-size';
 
@@ -68,6 +68,21 @@ export type TankLayers = {
 
 export type TankImages = Partial<Record<TankArtId, TankLayers>>;
 
+export type SpriteArtId =
+  | 'mine-armed'
+  | 'mine-unarmed'
+  | 'pom'
+  | 'pom-marker'
+  | 'shell-player'
+  | 'shell-enemy'
+  | 'fx-spark'
+  | 'fx-poof'
+  | 'fx-confetti'
+  | 'fx-jack'
+  | 'fx-explosion';
+
+export type SpriteImages = Partial<Record<SpriteArtId, CanvasImageSource>>;
+
 export interface Renderer {
   resize(): void;
   render(world: World, debug?: boolean): void;
@@ -79,7 +94,16 @@ export interface Renderer {
   setCorkImages(images: CorkImages): void;
   /** Supplies split tank SVGs; tanks without a full layer set keep procedural drawing. */
   setTankImages(images: TankImages): void;
+  /** Supplies sprite/fx SVGs; each id without an image keeps procedural drawing. */
+  setSpriteImages(images: SpriteImages): void;
 }
+
+const EFFECT_ART_IDS = {
+  spark: 'fx-spark',
+  poof: 'fx-poof',
+  confetti: 'fx-confetti',
+  jack: 'fx-jack',
+} as const satisfies Record<EffectType, SpriteArtId>;
 
 const ENEMY_ART_IDS = {
   sentry: 'tank-sentry',
@@ -125,6 +149,9 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
   let wallImage: CanvasImageSource | null = null;
   let corkImages: CorkImages = {};
   let tankImages: TankImages = {};
+  let spriteImages: SpriteImages = {};
+
+  const spriteSize = (id: SpriteArtId): number => ASSET_MANIFEST[id].sizeTiles * CONFIG.tile;
 
   const rounded = (
     x: number,
@@ -747,16 +774,23 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
         continue;
       }
       const armed = mine.armed >= (mine.owner.faction === 'player' ? MINE.armPlayer : MINE.arm);
+      const artId: SpriteArtId = armed ? 'mine-armed' : 'mine-unarmed';
+      const image = spriteImages[artId];
 
       ctx.save();
       ctx.translate(mine.x, mine.y);
-      ctx.fillStyle = '#3f322a44';
-      ctx.beginPath();
-      ctx.ellipse(0, 5, 12, 6, 0, 0, Math.PI * 2);
-      ctx.fill();
+      if (image !== undefined) {
+        const size = spriteSize(artId);
+        ctx.drawImage(image, -size / 2, -size / 2, size, size);
+      } else {
+        ctx.fillStyle = '#3f322a44';
+        ctx.beginPath();
+        ctx.ellipse(0, 5, 12, 6, 0, 0, Math.PI * 2);
+        ctx.fill();
 
-      rounded(-9, -9, 18, 18, 4, armed ? '#e8b23a' : '#8b8578', armed ? '#7c4b0a' : '#5c584e');
-      rounded(-10, -11, 20, 5, 2, armed ? '#c43b3b' : '#6f6a5e', '#4d3a24');
+        rounded(-9, -9, 18, 18, 4, armed ? '#e8b23a' : '#8b8578', armed ? '#7c4b0a' : '#5c584e');
+        rounded(-10, -11, 20, 5, 2, armed ? '#c43b3b' : '#6f6a5e', '#4d3a24');
+      }
 
       if (armed) {
         ctx.globalAlpha = 0.55 + 0.45 * Math.abs(Math.sin(world.time * 7));
@@ -792,22 +826,28 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
       }
       const progress = pom.life > 0 ? 1 - pom.flight / pom.life : 1;
 
+      const image = spriteImages['pom-marker'];
       ctx.save();
       ctx.translate(pom.tx, pom.ty);
       ctx.globalAlpha = 0.45 + 0.55 * progress;
-      ctx.strokeStyle = '#d61f3f';
-      ctx.lineWidth = 2;
-      ctx.setLineDash([6, 5]);
-      ctx.beginPath();
-      ctx.arc(0, 0, pom.blast, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.beginPath();
-      ctx.moveTo(-6, 0);
-      ctx.lineTo(6, 0);
-      ctx.moveTo(0, -6);
-      ctx.lineTo(0, 6);
-      ctx.stroke();
+      if (image !== undefined) {
+        const size = spriteSize('pom-marker');
+        ctx.drawImage(image, -size / 2, -size / 2, size, size);
+      } else {
+        ctx.strokeStyle = '#d61f3f';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 5]);
+        ctx.beginPath();
+        ctx.arc(0, 0, pom.blast, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.beginPath();
+        ctx.moveTo(-6, 0);
+        ctx.lineTo(6, 0);
+        ctx.moveTo(0, -6);
+        ctx.lineTo(0, 6);
+        ctx.stroke();
+      }
       ctx.restore();
     }
   };
@@ -820,39 +860,52 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
       const progress = pom.life > 0 ? 1 - pom.flight / pom.life : 1;
       const lift = Math.sin(progress * Math.PI) * 18;
 
+      const image = spriteImages.pom;
       ctx.save();
       ctx.translate(pom.x, pom.y - lift);
-      ctx.fillStyle = '#46b3a4';
-      ctx.strokeStyle = '#1d5a52';
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.arc(0, 0, 6, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = '#ffffffaa';
-      ctx.beginPath();
-      ctx.arc(-2, -2, 2, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = '#d61f3f';
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(4, -5);
-      ctx.lineTo(8, -9);
-      ctx.stroke();
+      if (image !== undefined) {
+        const size = spriteSize('pom');
+        ctx.drawImage(image, -size / 2, -size / 2, size, size);
+      } else {
+        ctx.fillStyle = '#46b3a4';
+        ctx.strokeStyle = '#1d5a52';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(0, 0, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#ffffffaa';
+        ctx.beginPath();
+        ctx.arc(-2, -2, 2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#d61f3f';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(4, -5);
+        ctx.lineTo(8, -9);
+        ctx.stroke();
+      }
       ctx.restore();
     }
   };
 
   const drawShell = (shell: Shell): void => {
+    const artId: SpriteArtId = shell.faction === 'enemy' ? 'shell-enemy' : 'shell-player';
+    const image = spriteImages[artId];
     ctx.save();
     ctx.translate(shell.x, shell.y);
     ctx.rotate(Math.atan2(shell.vy, shell.vx));
-    ctx.strokeStyle = shell.faction === 'enemy' ? '#7a274e' : '#6d5c2d';
-    ctx.lineWidth = 1;
-    ctx.fillStyle = shell.faction === 'enemy' ? '#f589ac' : '#fff5b1';
-    rounded(-5, -3, 10, 6, 3, ctx.fillStyle, ctx.strokeStyle);
-    ctx.fillStyle = '#ffffffb0';
-    ctx.fillRect(-1, -1, 3, 1.5);
+    if (image !== undefined) {
+      const size = spriteSize(artId);
+      ctx.drawImage(image, -size / 2, -size / 2, size, size);
+    } else {
+      ctx.strokeStyle = shell.faction === 'enemy' ? '#7a274e' : '#6d5c2d';
+      ctx.lineWidth = 1;
+      ctx.fillStyle = shell.faction === 'enemy' ? '#f589ac' : '#fff5b1';
+      rounded(-5, -3, 10, 6, 3, ctx.fillStyle, ctx.strokeStyle);
+      ctx.fillStyle = '#ffffffb0';
+      ctx.fillRect(-1, -1, 3, 1.5);
+    }
     if (shell.bounces > 0) {
       ctx.strokeStyle = '#fff';
       ctx.beginPath();
@@ -864,6 +917,19 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
 
   const drawEffect = (effect: Effect): void => {
     const progress = effect.age / effect.life;
+    const artId = EFFECT_ART_IDS[effect.type];
+    const image = spriteImages[artId];
+    if (image !== undefined) {
+      const size = spriteSize(artId);
+      ctx.save();
+      ctx.globalAlpha = 1 - progress;
+      ctx.translate(effect.x, effect.y);
+      ctx.rotate(effect.seed);
+      ctx.drawImage(image, -size / 2, -size / 2, size, size);
+      ctx.restore();
+      return;
+    }
+
     ctx.save();
     ctx.globalAlpha = 1 - progress;
 
@@ -1011,6 +1077,10 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
 
     setTankImages(images: TankImages): void {
       tankImages = { ...images };
+    },
+
+    setSpriteImages(images: SpriteImages): void {
+      spriteImages = { ...images };
     },
 
     render(world: World, debug = false): void {
