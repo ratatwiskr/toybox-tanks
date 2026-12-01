@@ -60,7 +60,9 @@ export async function collectAssetProblems(
     if (body.length === 0) {
       problems.push(`empty body: ${url}`);
     }
-    const rule = EXPECTED_CONTENT_TYPES.find(([extension]) => extension.test(new URL(url).pathname));
+    const rule = EXPECTED_CONTENT_TYPES.find(([extension]) =>
+      extension.test(new URL(url).pathname),
+    );
     const contentType = response.headers()['content-type'] ?? '';
     if (rule !== undefined && !rule[1].test(contentType)) {
       problems.push(`content-type "${contentType}": ${url}`);
