@@ -5,9 +5,9 @@
   "complete": true,
   "runError": null,
   "source": {
-    "revision": "99d2913c4ebc5e700e9fc0680343c8f8eb7749df",
-    "sourceStatus": " M src/main.ts\n M src/render/renderer.ts\n M src/visual-scenes.ts\n M tests/e2e/svg-loader.spec.ts\n M tests/unit/renderer.test.ts\n M tests/unit/svg-loader.test.ts\n M tests/unit/visual-scenes.test.ts\n?? reference/26-11-18_claude/26-11-18_claude_HANDOFF_toybox_tanks_v145.md\n?? reference/26-11-18_claude/26-11-18_claude_toybox_tanks_v145_spec_rework.html\n?? reference/26-11-18_claude/26-11-18_claude_toybox_tanks_v145_spec_rework.html.txt\n?? reference/26-11-18_px_gemini/26-11-18_px_gemini_toybox-tanks-iteration.html.txt\n?? reference/26-11-18_px_gemini/26-11-18_px_gemini_toybox-tanks-ts-handoff.md\n?? reference/26-11-21_current_state/26-11-21_current_state_index.html.txt\n?? src/assets/svg/fx-confetti.svg\n?? src/assets/svg/fx-explosion.svg\n?? src/assets/svg/fx-jack.svg\n?? src/assets/svg/fx-poof.svg\n?? src/assets/svg/fx-spark.svg\n?? src/assets/svg/mine-armed.svg\n?? src/assets/svg/mine-unarmed.svg\n?? src/assets/svg/pom-marker.svg\n?? src/assets/svg/pom.svg\n?? src/assets/svg/shell-enemy.svg\n?? src/assets/svg/shell-player.svg",
-    "sourceTreeSha256": "58ccaa14965421709e6504e48a8d37a43a4e98c93f183b053c00616f7c842a2a"
+    "revision": "fc1e2f611f36112cd88ceb0ba9dbc1c5819548a8",
+    "sourceStatus": "?? reference/26-11-18_claude/26-11-18_claude_HANDOFF_toybox_tanks_v145.md\n?? reference/26-11-18_claude/26-11-18_claude_toybox_tanks_v145_spec_rework.html\n?? reference/26-11-18_claude/26-11-18_claude_toybox_tanks_v145_spec_rework.html.txt\n?? reference/26-11-18_px_gemini/26-11-18_px_gemini_toybox-tanks-iteration.html.txt\n?? reference/26-11-18_px_gemini/26-11-18_px_gemini_toybox-tanks-ts-handoff.md\n?? reference/26-11-21_current_state/26-11-21_current_state_index.html.txt",
+    "sourceTreeSha256": "9b00eff29429589fe67a80d9b3ae0af2bd9dd436f0ac9cef9fd0361cad3bf883"
   },
   "environment": {
     "os": "linux",
@@ -21,7 +21,7 @@
     "reducedMotion": "reduce",
     "locale": "en-US",
     "timezoneId": "UTC",
-    "baseURL": "http://127.0.0.1:35463",
+    "baseURL": "http://127.0.0.1:44619",
     "headless": "true"
   },
   "comparisonsPerformed": false,
@@ -554,7 +554,7 @@
             "spawnY": 430,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -571,7 +571,7 @@
             "spawnY": 430,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -646,11 +646,11 @@
       "images": [
         {
           "file": "ui-menu.full.png",
-          "sha256": "23464766563721ff781c96c63c3c21a6b8976f6df242ba7f61742e00bb89f8a5"
+          "sha256": "51ff335b6ed53cf878c0adfc87155d6137fbd24db487aa8ca0caeb88a3fb24de"
         },
         {
           "file": "ui-menu.arena.png",
-          "sha256": "4c43e50dfa3df30ab9553f85e7dff596081528710d9586d287374705e142b297"
+          "sha256": "020d94b76c7b38d323cb3aadd2a7f643e6e99a5dea5c9ca167c8d3e8fead30bf"
         }
       ],
       "expectedFiles": ["ui-menu.full.png", "ui-menu.arena.png"]
@@ -1183,7 +1183,7 @@
             "spawnY": 430,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -1200,7 +1200,7 @@
             "spawnY": 430,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -1275,7 +1275,7 @@
       "images": [
         {
           "file": "ui-coop.full.png",
-          "sha256": "4fda0257b2f54a5dceb36e827394055a2a3c615aecb7ee84bff178d933ae772e"
+          "sha256": "72ef3a8d7905bda061f1dcfe467759eb967ed261e9023d5e02cd658f14bbf7e6"
         },
         {
           "file": "ui-coop.arena.png",
@@ -1812,10 +1812,10 @@
             "spawnY": 430,
             "r": 15,
             "angle": 0,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
-            "cooldown": 0.28,
+            "cooldown": 0.22,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -1829,7 +1829,7 @@
             "spawnY": 430,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -1916,7 +1916,7 @@
       "images": [
         {
           "file": "ui-active-shot.full.png",
-          "sha256": "0c4b866dbf6946c18133881479e8f58827117d1112baaab4f41dab5a37fa42e1"
+          "sha256": "da44f6859f15efed9b51b413771517cdac4a00cde73a1c0c22989fad18be6669"
         },
         {
           "file": "ui-active-shot.arena.png",
@@ -2453,7 +2453,7 @@
             "spawnY": 430,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -2545,7 +2545,7 @@
       "images": [
         {
           "file": "ui-disabled-player.full.png",
-          "sha256": "5452f35eb5bc16bf9fdf76ff02e20d1209eb2c90390a13a9e46e68d5ed9685e5"
+          "sha256": "752103daaaf0f125a53c79440a4159c7c398746b67630f4bf532f5b32763a3da"
         },
         {
           "file": "ui-disabled-player.arena.png",
@@ -3082,7 +3082,7 @@
             "spawnY": 430,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -3099,7 +3099,7 @@
             "spawnY": 430,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -3174,7 +3174,7 @@
       "images": [
         {
           "file": "ui-paused.full.png",
-          "sha256": "853c20088f8eded5ed332c2b578c967573768108328766e8628bc5e60b9062c1"
+          "sha256": "c3dc920bc225f0633233cfb8b72b60e56919b90588df02668c3bed05227773d2"
         },
         {
           "file": "ui-paused.arena.png",
@@ -3711,7 +3711,7 @@
             "spawnY": 430,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -3728,7 +3728,7 @@
             "spawnY": 430,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -3803,7 +3803,7 @@
       "images": [
         {
           "file": "ui-cleared.full.png",
-          "sha256": "7dea7db99255dc048e7d47774ddb414f7a52dd83dc016f6537f44354659ac0af"
+          "sha256": "aa6e1677f66092f81ca7580f13737fe65bd6f52b4f057d48a14dc5b84ca40992"
         },
         {
           "file": "ui-cleared.arena.png",
@@ -4432,7 +4432,7 @@
       "images": [
         {
           "file": "ui-defeat.full.png",
-          "sha256": "968e86a68ad5d87e6329d5998f3b760cd3ef2ae33ba3ea6c97083acefed6bfe7"
+          "sha256": "a7b318e59d81d3ba2c035f7ced1e349267c9b80c7e6ea9fdc0b5ebab164d5045"
         },
         {
           "file": "ui-defeat.arena.png",
@@ -5030,7 +5030,7 @@
             "spawnY": 430,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -5047,7 +5047,7 @@
             "spawnY": 430,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -5156,7 +5156,7 @@
       "images": [
         {
           "file": "ui-completed.full.png",
-          "sha256": "5add303eea1860d12ef27854cd30667a21ed3f9c03b62e2eaca92c7afd9d8df1"
+          "sha256": "d93493c7defec19bfd506b5f75e8d66cdcbdaf314f364d184006f5826ea728f1"
         },
         {
           "file": "ui-completed.arena.png",
@@ -5696,7 +5696,7 @@
             "spawnY": 430,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -5713,7 +5713,7 @@
             "spawnY": 430,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -5788,7 +5788,7 @@
       "images": [
         {
           "file": "ui-level-select.full.png",
-          "sha256": "e5caf655b99d5e5a895065f625398968a55dbe2869fc29c9698e2306ce615139"
+          "sha256": "2f127cbebbc6e8bac5982cfa4dd01e72ffe14f2a85272d9ccdeb697fc3ec6ba7"
         }
       ],
       "expectedFiles": ["ui-level-select.full.png"]
@@ -6321,7 +6321,7 @@
             "spawnY": 430,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -6338,7 +6338,7 @@
             "spawnY": 430,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -6413,7 +6413,7 @@
       "images": [
         {
           "file": "ui-resized-gameplay.full.png",
-          "sha256": "86b8b40fd15e1f617d8060029e3056c929e88a55a5c200f5609a794891880992"
+          "sha256": "5a8846f99409ad0bb08546d31d7623b43f98b70b8ac6349a5b7635e48507b454"
         },
         {
           "file": "ui-resized-gameplay.arena.png",
@@ -6953,7 +6953,7 @@
             "spawnY": 430,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -6970,7 +6970,7 @@
             "spawnY": 430,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -7045,7 +7045,7 @@
       "images": [
         {
           "file": "campaign-first-bounce-start.full.png",
-          "sha256": "4fda0257b2f54a5dceb36e827394055a2a3c615aecb7ee84bff178d933ae772e"
+          "sha256": "72ef3a8d7905bda061f1dcfe467759eb967ed261e9023d5e02cd658f14bbf7e6"
         },
         {
           "file": "campaign-first-bounce-start.arena.png",
@@ -7709,7 +7709,7 @@
             "spawnY": 430,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -7726,7 +7726,7 @@
             "spawnY": 430,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -7801,7 +7801,7 @@
       "images": [
         {
           "file": "campaign-the-courtyard-start.full.png",
-          "sha256": "1aacf3b24a36971f45265abb912794a7b81db49a423bdae1d9f2f58d517b35e4"
+          "sha256": "700810a5f31487b2eb95cf6bb70d06f4ad33f19c896e7cb8103ef8fc382de63f"
         },
         {
           "file": "campaign-the-courtyard-start.arena.png",
@@ -8398,7 +8398,7 @@
             "spawnY": 430,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -8415,7 +8415,7 @@
             "spawnY": 430,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -8507,7 +8507,7 @@
       "images": [
         {
           "file": "campaign-block-party-start.full.png",
-          "sha256": "495780015300d1c88efa5aaaaf9e875d8fe846cdcbb9e9fafbe1f2199fa29aef"
+          "sha256": "4534de2cbf6c675fefb924429a2ba2c4fa85264d132338898a55d0ebaefb164e"
         },
         {
           "file": "campaign-block-party-start.arena.png",
@@ -9092,7 +9092,7 @@
             "spawnY": 430,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -9109,7 +9109,7 @@
             "spawnY": 430,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -9218,7 +9218,7 @@
       "images": [
         {
           "file": "campaign-together-through-start.full.png",
-          "sha256": "211caadb22f60cddfb22b160791b254b2cb5283f7ef5fc7636f554e88d4d6e3b"
+          "sha256": "dc5a8ceab412f895992e2ac9cde80f849aa89545a3f5d86b5a00a04da52c9c69"
         },
         {
           "file": "campaign-together-through-start.arena.png",
@@ -9858,7 +9858,7 @@
             "spawnY": 470,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -9875,7 +9875,7 @@
             "spawnY": 470,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -10001,7 +10001,7 @@
       "images": [
         {
           "file": "campaign-cork-keep-start.full.png",
-          "sha256": "972fafe3bca42ebfa5f4f1ae01a52449b619071d74b8bc8c349339c54f0e22b8"
+          "sha256": "b14dee99cc433199f9e68d00709d766a3563a7a3222b19dcfbf216cb04fb27e7"
         },
         {
           "file": "campaign-cork-keep-start.arena.png",
@@ -10758,7 +10758,7 @@
             "spawnY": 430,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -10775,7 +10775,7 @@
             "spawnY": 430,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -10884,7 +10884,7 @@
       "images": [
         {
           "file": "campaign-crossfire-alley-start.full.png",
-          "sha256": "aefaf0b18145555caf93b533d5a22ebd2a20797e957c6e7f3557ce3cf5ce6437"
+          "sha256": "63789e949785a1bb2d27be9f7b6299bb8836015d1676bd38ce4ffd07889935e7"
         },
         {
           "file": "campaign-crossfire-alley-start.arena.png",
@@ -11494,7 +11494,7 @@
             "spawnY": 470,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -11511,7 +11511,7 @@
             "spawnY": 470,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -11654,7 +11654,7 @@
       "images": [
         {
           "file": "campaign-pillars-of-salt-start.full.png",
-          "sha256": "2eea337bd56c3e32a5ab3f8e06e54f60f9865c76e1b44f2b285924675c0d650e"
+          "sha256": "f6e3aeaf23e563009f7ce2cd2b0615f5b65149f7da0af597a18dc0860a866b13"
         },
         {
           "file": "campaign-pillars-of-salt-start.arena.png",
@@ -12336,7 +12336,7 @@
             "spawnY": 470,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -12353,7 +12353,7 @@
             "spawnY": 470,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -12462,7 +12462,7 @@
       "images": [
         {
           "file": "campaign-choke-point-start.full.png",
-          "sha256": "6cc70f317d75568e8ecdae111c2ffb5c4fd452a8cda502c34d86ae65e1f2fd2a"
+          "sha256": "42d454f895cfe4caa265849636a003c9c1c50fd3c9f4aa452137a36732ee4ce2"
         },
         {
           "file": "campaign-choke-point-start.arena.png",
@@ -13342,7 +13342,7 @@
             "spawnY": 470,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -13359,7 +13359,7 @@
             "spawnY": 470,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -13468,7 +13468,7 @@
       "images": [
         {
           "file": "campaign-cork-sieve-start.full.png",
-          "sha256": "4dee4e8ea84a421d9209c77b0f26582a86a79c1f56c21d2d5b1c2a6fa3de6fc4"
+          "sha256": "2f51b2dc314faa0623af01adbc1409ef6ce1c88d5384177b2fe10b7ac7e8e490"
         },
         {
           "file": "campaign-cork-sieve-start.arena.png",
@@ -14339,7 +14339,7 @@
             "spawnY": 430,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -14356,7 +14356,7 @@
             "spawnY": 430,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -14499,7 +14499,7 @@
       "images": [
         {
           "file": "campaign-the-fortress-start.full.png",
-          "sha256": "944dd9164509f9cf377e002f3be948be4b0743dd69c99617522711a75b21c70e"
+          "sha256": "3637413b57f9d6dc97a697971a49b5e99e62c38e1582fac1a7e8d1070d1f4490"
         },
         {
           "file": "campaign-the-fortress-start.arena.png",
@@ -15271,7 +15271,7 @@
             "spawnY": 470,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -15288,7 +15288,7 @@
             "spawnY": 470,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -15397,7 +15397,7 @@
       "images": [
         {
           "file": "campaign-spiral-start.full.png",
-          "sha256": "15168768709ef4e4f111682318393e000fef6cc6f4f501c46d7cd1b334c44b89"
+          "sha256": "abd7fe356793ac387d60453b4b7fc84648620ff389a869cd0947c8d10a9a61b0"
         },
         {
           "file": "campaign-spiral-start.arena.png",
@@ -16202,7 +16202,7 @@
             "spawnY": 470,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -16219,7 +16219,7 @@
             "spawnY": 470,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -16362,7 +16362,7 @@
       "images": [
         {
           "file": "campaign-double-bunker-start.full.png",
-          "sha256": "2a4c698109e8aafb9faa9aa145d535c6e578fef6541409aa5b61e61f950c8733"
+          "sha256": "35140d8cb47e5a1bf282d1633b5c5fac8f67426405cf9cd640d64d45a843dddd"
         },
         {
           "file": "campaign-double-bunker-start.arena.png",
@@ -17218,7 +17218,7 @@
             "spawnY": 430,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -17235,7 +17235,7 @@
             "spawnY": 430,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -17344,7 +17344,7 @@
       "images": [
         {
           "file": "campaign-the-labyrinth-start.full.png",
-          "sha256": "9ee2e89c43dc9eb0cccd4f0ccd1fdb003993ead7f139a3bf4e218c6877c9c79d"
+          "sha256": "686b9a48c7c55156afcd5f3262766c2ef82bbb7ad66935f78479f338a874dc5c"
         },
         {
           "file": "campaign-the-labyrinth-start.arena.png",
@@ -18110,7 +18110,7 @@
             "spawnY": 470,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -18127,7 +18127,7 @@
             "spawnY": 470,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -18253,7 +18253,7 @@
       "images": [
         {
           "file": "campaign-the-gauntlet-start.full.png",
-          "sha256": "7c2ccc66860cb54fc084198739a5134162c9050d0873b60635e70aff26979106"
+          "sha256": "5ee0ec6e33853440b5c24459ab26ed806f01a7e0dca466bec84b8ac21ca22e56"
         },
         {
           "file": "campaign-the-gauntlet-start.arena.png",
@@ -18935,7 +18935,7 @@
             "spawnY": 470,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -18952,7 +18952,7 @@
             "spawnY": 470,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -19146,7 +19146,7 @@
       "images": [
         {
           "file": "campaign-ring-of-fire-start.full.png",
-          "sha256": "593102ef9958a2908598bb96fdb6b2a2e1dc42d16071ad5dbb3245b969edf251"
+          "sha256": "afc86bf1dc980919d27276190d91ef76c1876e0857b33d6dfdc5ec002045b9c0"
         },
         {
           "file": "campaign-ring-of-fire-start.arena.png",
@@ -19750,7 +19750,7 @@
             "spawnY": 430,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -19767,7 +19767,7 @@
             "spawnY": 430,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -19859,7 +19859,7 @@
       "images": [
         {
           "file": "campaign-roaming-patrol-start.full.png",
-          "sha256": "bbb60baaed5a3d3d51679f0006450cc137a3e0fb808790a9bf421a0ff0449e90"
+          "sha256": "26679ff9b95b699b4ef8cdff55feec3701fe79fd879bf03c026f7bd638473ee7"
         },
         {
           "file": "campaign-roaming-patrol-start.arena.png",
@@ -20505,7 +20505,7 @@
             "spawnY": 430,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -20522,7 +20522,7 @@
             "spawnY": 430,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -20614,7 +20614,7 @@
       "images": [
         {
           "file": "campaign-corner-shark-start.full.png",
-          "sha256": "b6710b7f3ed65c4072ad49128c01e03c17b893210ab405777f0064cb65353d45"
+          "sha256": "610be1abcd959289d3122d124c5dd70d0daffbf5382c9f9db2c1448b4a37191d"
         },
         {
           "file": "campaign-corner-shark-start.arena.png",
@@ -21248,7 +21248,7 @@
             "spawnY": 430,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -21265,7 +21265,7 @@
             "spawnY": 430,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -21391,7 +21391,7 @@
       "images": [
         {
           "file": "campaign-confetti-cannons-start.full.png",
-          "sha256": "7e0aef3f95723bb7f04397c9aad40c352c993d1b3a2f6015ef6abb077c56b6fd"
+          "sha256": "39b35695ed2607f69800a959004bbe16654ff27303a7cccc17dc63a734c1cb61"
         },
         {
           "file": "campaign-confetti-cannons-start.arena.png",
@@ -21995,7 +21995,7 @@
             "spawnY": 430,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -22012,7 +22012,7 @@
             "spawnY": 430,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -22121,7 +22121,7 @@
       "images": [
         {
           "file": "campaign-prank-alley-start.full.png",
-          "sha256": "61ef4c8d377b430414a17231aa54bfc2242885b9c14ff8ea1c80700c044f18d3"
+          "sha256": "7ab05c8010c02e7c028307be16ff4da4563cc13596c0521d16829d16842b18c6"
         },
         {
           "file": "campaign-prank-alley-start.arena.png",
@@ -22627,7 +22627,7 @@
             "spawnY": 270,
             "r": 15,
             "angle": 0,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -22644,7 +22644,7 @@
             "spawnY": 450,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -22702,7 +22702,7 @@
       "images": [
         {
           "file": "cork-atlas.full.png",
-          "sha256": "3c6234d8937ed8750f3b2392e9dce2d65d4bdd92f28a864819c9d3d4ec2953e6"
+          "sha256": "a7fd254e595568f87f4d82d476238ff49c1a731287033fa51ff527dfebff1edd"
         },
         {
           "file": "cork-atlas.arena.png",
@@ -23191,7 +23191,7 @@
             "spawnY": 270,
             "r": 15,
             "angle": 0,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -23208,7 +23208,7 @@
             "spawnY": 450,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -23266,7 +23266,7 @@
       "images": [
         {
           "file": "cork-isolated.full.png",
-          "sha256": "ac2b58ae0f5fa70afff2b29390b9d901955ed53d09d6fc45a0f6fb78c45ec961"
+          "sha256": "6ef9f1061dd80d9c51a3131da141861fed54e607c86e9b61f9f87696daf9ed88"
         },
         {
           "file": "cork-isolated.arena.png",
@@ -23777,7 +23777,7 @@
             "spawnY": 270,
             "r": 15,
             "angle": 0,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -23794,7 +23794,7 @@
             "spawnY": 450,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -23852,7 +23852,7 @@
       "images": [
         {
           "file": "cork-adjacent.full.png",
-          "sha256": "3189c44ce67d9158e66bf0f5fd60cd5ad3af053051b2800f13b7e7c75bf606ec"
+          "sha256": "6659cf245cd4fa6d9751aab2b7cb99aec15d775f01d674040d6bbbd6aa8821b4"
         },
         {
           "file": "cork-adjacent.arena.png",
@@ -24363,7 +24363,7 @@
             "spawnY": 270,
             "r": 15,
             "angle": 0,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -24380,7 +24380,7 @@
             "spawnY": 450,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -24438,7 +24438,7 @@
       "images": [
         {
           "file": "cork-reversed.full.png",
-          "sha256": "3189c44ce67d9158e66bf0f5fd60cd5ad3af053051b2800f13b7e7c75bf606ec"
+          "sha256": "6659cf245cd4fa6d9751aab2b7cb99aec15d775f01d674040d6bbbd6aa8821b4"
         },
         {
           "file": "cork-reversed.arena.png",
@@ -24922,7 +24922,7 @@
             "spawnY": 270,
             "r": 15,
             "angle": 0,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -24939,7 +24939,7 @@
             "spawnY": 450,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -24997,7 +24997,7 @@
       "images": [
         {
           "file": "cork-aim-blocked.full.png",
-          "sha256": "1d3adc418d4bb54dcb5f0a6bd7f5c14c49d35a88cb9a55492f669d9523d0a857"
+          "sha256": "7c3457f53a245d820136a54355f15b20de0825ffaff7c620187e93f96fe75873"
         },
         {
           "file": "cork-aim-blocked.arena.png",
@@ -25481,7 +25481,7 @@
             "spawnY": 270,
             "r": 15,
             "angle": 0,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -25498,7 +25498,7 @@
             "spawnY": 450,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -25556,7 +25556,7 @@
       "images": [
         {
           "file": "cork-aim-cleared.full.png",
-          "sha256": "818bb0e3e6528d12d4afbf2065872b82010ce0172362dd0c9f81410bdb75fd80"
+          "sha256": "de977d8aa1f37dc5059cb5c3bbccfead0a2d8a7c470faceee862ce6068883b00"
         },
         {
           "file": "cork-aim-cleared.arena.png",
@@ -26046,7 +26046,7 @@
             "spawnY": 270,
             "r": 15,
             "angle": 0.7853981633974483,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -26063,7 +26063,7 @@
             "spawnY": 450,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -26121,7 +26121,7 @@
       "images": [
         {
           "file": "cork-aim-reflected.full.png",
-          "sha256": "a7b3a87e8277ae079d498e079be6d3cf4e651d134c618c69f71b94cd58b7ff67"
+          "sha256": "4c5b0301d742224868343e0c10a3faf27f18dbe9b4d2dda96826d5cb3e202794"
         },
         {
           "file": "cork-aim-reflected.arena.png",
@@ -26595,7 +26595,7 @@
             "spawnY": 270,
             "r": 15,
             "angle": 0,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 1.25,
             "cooldown": 0,
@@ -26612,7 +26612,7 @@
             "spawnY": 450,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -26721,7 +26721,7 @@
       "images": [
         {
           "file": "combat-feedback.full.png",
-          "sha256": "1e9f45f88b8c85ff6935a55555ab8b308ab2030d2a2fe851bd749d65073d225b"
+          "sha256": "c254fafd15c4d1fc856ad256b717249b42599fd59b74f7323be11dd36e2f3fe4"
         },
         {
           "file": "combat-feedback.arena.png",
@@ -27195,7 +27195,7 @@
             "spawnY": 270,
             "r": 15,
             "angle": 0,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -27212,7 +27212,7 @@
             "spawnY": 450,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -27303,7 +27303,7 @@
       "images": [
         {
           "file": "effects-atlas.full.png",
-          "sha256": "47b8d03f5b766334e88301ebeedba977499345722f096747dbe5a80be1985e75"
+          "sha256": "a9adfa1d65f57054aaed75759f1bc7e3df9f2a2e5808621d4fed005a08d2af6f"
         },
         {
           "file": "effects-atlas.arena.png",
@@ -27777,7 +27777,7 @@
             "spawnY": 270,
             "r": 15,
             "angle": 0,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -27794,7 +27794,7 @@
             "spawnY": 450,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -27920,7 +27920,7 @@
       "images": [
         {
           "file": "enemy-kinds.full.png",
-          "sha256": "b68d36874c5ea74ad1459c4914d5207c447b9126195d6604c22d29312429a0d8"
+          "sha256": "e902f5f26d9bd705fa44974d7ff7aee41f5637d1038e90f51c41bf9a43c18769"
         },
         {
           "file": "enemy-kinds.arena.png",
@@ -28390,7 +28390,7 @@
             "spawnY": 270,
             "r": 15,
             "angle": 0,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -28407,7 +28407,7 @@
             "spawnY": 450,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -28520,7 +28520,7 @@
       "images": [
         {
           "file": "mines-armed.full.png",
-          "sha256": "7df85a8091e298eb74f3f0eb8ef304b0c4823e274ed2e4f2a16207a0fa9f81fb"
+          "sha256": "8d8c19c5042d99e4f98b6e80331572ba5f28032d98d8180eb524fced09625215"
         },
         {
           "file": "mines-armed.arena.png",
@@ -29008,7 +29008,7 @@
             "spawnY": 270,
             "r": 15,
             "angle": 0,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -29025,7 +29025,7 @@
             "spawnY": 450,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -29083,7 +29083,7 @@
       "images": [
         {
           "file": "wall-art.full.png",
-          "sha256": "a73bdc7e110282905d77349a32bc81043bc6549985d9be31521211d968c4c0d4"
+          "sha256": "a1ed92cf3405baf80cb615ffd60e5f2f279018f2dd6d13bef1f540f2398c3681"
         },
         {
           "file": "wall-art.arena.png",
@@ -29553,7 +29553,7 @@
             "spawnY": 270,
             "r": 15,
             "angle": 0,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -29570,7 +29570,7 @@
             "spawnY": 450,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -29657,7 +29657,7 @@
       "images": [
         {
           "file": "lobber-pom.full.png",
-          "sha256": "748cf6f2aa0f1d7e90d4b3906ff4e110df2fe4c54d7693b393452e195787b8bc"
+          "sha256": "af8b2e11e9b3e579d504e33def36709d70e0e5264898c155bf285358df10cb98"
         },
         {
           "file": "lobber-pom.arena.png",
@@ -30127,7 +30127,7 @@
             "spawnY": 270,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -30144,7 +30144,7 @@
             "spawnY": 450,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -30202,7 +30202,7 @@
       "images": [
         {
           "file": "body-aim-independent.full.png",
-          "sha256": "2ec664e121f46fb9d832b1137109747e16756409806ef5d8a60193cfebf2993a"
+          "sha256": "6920f0533f03164442a4fa9c439742512b2897c5426ec6c62c6ade34b953eac0"
         },
         {
           "file": "body-aim-independent.arena.png",
@@ -30676,7 +30676,7 @@
             "spawnY": 270,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -30693,7 +30693,7 @@
             "spawnY": 450,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -30751,7 +30751,7 @@
       "images": [
         {
           "file": "body-diagonal.full.png",
-          "sha256": "d8d8cd33029eb1281f0638325904b22b5956aae13ee34f0c7cfe907a1f7f327d"
+          "sha256": "03f1f11c283f746f10819848129d8a9ee111b8660b600f12956e866966a49aab"
         },
         {
           "file": "body-diagonal.arena.png",
@@ -31231,7 +31231,7 @@
             "spawnY": 270,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -31248,7 +31248,7 @@
             "spawnY": 450,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -31306,7 +31306,7 @@
       "images": [
         {
           "file": "body-wall-slide.full.png",
-          "sha256": "daf207abb56a83cc69ebeffa8a864ae2598da59d19951f2b540ed4f681b08e47"
+          "sha256": "2aa8225d528f0811c8e7b0f045590f30b0445f6251d65cf1b1f58e2381a2ba09"
         },
         {
           "file": "body-wall-slide.arena.png",
@@ -31780,7 +31780,7 @@
             "spawnY": 270,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -31797,7 +31797,7 @@
             "spawnY": 450,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -31878,7 +31878,7 @@
       "images": [
         {
           "file": "shell-head-on-before.full.png",
-          "sha256": "b8cc0b109a5778a7fe999d5cf1c78a7d485a63f00d8f9dba2cf454b0607e955b"
+          "sha256": "95fa5336d18c742e619dbc1be6d7f372d80f5742b5e6b48ec7cc93576854b295"
         },
         {
           "file": "shell-head-on-before.arena.png",
@@ -32352,7 +32352,7 @@
             "spawnY": 270,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -32369,7 +32369,7 @@
             "spawnY": 450,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -32436,7 +32436,7 @@
       "images": [
         {
           "file": "shell-head-on-contact.full.png",
-          "sha256": "f939b8921c5e659c1f696287e73ec3413730225f2a96a3f9d0c4645e6cf2f30a"
+          "sha256": "c175a9a5cf87cef8fbc72656f0858e212099562720e05133593e64875230a9cc"
         },
         {
           "file": "shell-head-on-contact.arena.png",
@@ -32910,7 +32910,7 @@
             "spawnY": 270,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -32927,7 +32927,7 @@
             "spawnY": 450,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -32994,7 +32994,7 @@
       "images": [
         {
           "file": "shell-head-on-aged.full.png",
-          "sha256": "11b21087531aae66c8fcc913c71b328b4c69c29f4ae85079e94a8849487d3f3c"
+          "sha256": "d421cd7e214b38ec125b01a108a7459187ab3fbbd6b6b6e7cfbd5f32347e8d48"
         },
         {
           "file": "shell-head-on-aged.arena.png",
@@ -33468,7 +33468,7 @@
             "spawnY": 270,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -33485,7 +33485,7 @@
             "spawnY": 450,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -33543,7 +33543,7 @@
       "images": [
         {
           "file": "shell-head-on-cleared.full.png",
-          "sha256": "c167a4408276bef364465ec907aaacfd9bd3e791f81cf917dfdd00dfa39d3d02"
+          "sha256": "bb37b2e87abde66e49f3e4b7b3a4c95e75b81c9710f8e66c97ecdb4d8cc20d69"
         },
         {
           "file": "shell-head-on-cleared.arena.png",
@@ -34090,7 +34090,7 @@
             "spawnY": 430,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
@@ -34191,7 +34191,7 @@
       "images": [
         {
           "file": "touch-landscape-gameplay.full.png",
-          "sha256": "1d4943331b7d519d52bc78ebedba2ce6162affc4e2125b327a89f3173d61b473"
+          "sha256": "804470e31f6ae19dc4e5af4809af854124affcb11411b0bc57ee0c45daf9bedb"
         },
         {
           "file": "touch-landscape-gameplay.arena.png",
@@ -34730,7 +34730,7 @@
             "spawnY": 430,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 2,
+            "hp": 3,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
