@@ -3,6 +3,7 @@ import { moveTank } from './collision';
 import { advanceShell, altWeapon, resolveShellCollisions, shoot, updateMines } from './combat';
 import { turnToward, updateEnemy } from './enemies';
 import { record } from './feedback';
+import { ENEMY_REGISTRY, isCoopOnlySymbol } from './enemy-registry';
 import { KINDS } from './kinds';
 import { addMapBorder, MAPS, validateMap } from './maps';
 import { updatePoms } from './poms';
@@ -13,18 +14,12 @@ export { activeShells, damage, shoot } from './combat';
 
 const NEUTRAL_COMMAND: Command = { x: 0, y: 0, turn: 0, fire: false };
 
-const ENEMY_SYMBOL_KIND: Record<string, EnemyKind> = {
-  S: 'sentry',
-  R: 'roamer',
-  B: 'bruiser',
-  L: 'lobber',
-  M: 'prankster',
-  s: 'sentry',
-  r: 'roamer',
-  b: 'bruiser',
-  l: 'lobber',
-  m: 'prankster',
-};
+const ENEMY_SYMBOL_KIND = new Map<string, EnemyKind>(
+  ENEMY_REGISTRY.flatMap((entry) => [
+    [entry.symbol, entry.kind] as const,
+    [entry.symbol.toLowerCase(), entry.kind] as const,
+  ]),
+);
 
 export function createTank(
   id: string,
@@ -139,11 +134,10 @@ export function createWorld(index: number, mode: Mode): World {
         world.players.push(
           createTank(`p${cell}`, 'player', px + CONFIG.tile / 2, py + CONFIG.tile / 2),
         );
-      } else if (cell in ENEMY_SYMBOL_KIND) {
-        const kind = ENEMY_SYMBOL_KIND[cell];
+      } else if (ENEMY_SYMBOL_KIND.has(cell)) {
+        const kind = ENEMY_SYMBOL_KIND.get(cell);
         if (kind === undefined) continue;
-        const isUpper = cell === cell.toUpperCase();
-        if (!isUpper && mode !== 'coop') {
+        if (isCoopOnlySymbol(cell) && mode !== 'coop') {
           continue;
         }
         const indexInWorld = world.enemies.length;

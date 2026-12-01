@@ -1,3 +1,4 @@
+import { ENEMY_REGISTRY, enemyEntryForSymbol } from '../sim/enemy-registry';
 import type { MapData } from '../sim/maps';
 import type { Mode } from '../sim/types';
 
@@ -35,13 +36,6 @@ function mapPreviewSvg(map: MapData): string {
   const rows = map.grid.trim().split(/\r?\n/);
   const columns = rows.reduce((widest, row) => Math.max(widest, row.length), 0);
   const cells: string[] = [];
-  const enemyColors: Record<string, string> = {
-    S: '#f87171',
-    R: '#f0b45b',
-    B: '#c86b9e',
-    L: '#59cfc0',
-    M: '#a985e8',
-  };
 
   rows.forEach((row, y) => {
     for (let x = 0; x < row.length; x += 1) {
@@ -58,11 +52,14 @@ function mapPreviewSvg(map: MapData): string {
         cells.push(
           `<circle cx="${String(x + 0.5)}" cy="${String(y + 0.5)}" r="0.34" fill="#4ade80" stroke="#166534" stroke-width="0.08"/>`,
         );
-      } else if (cell !== undefined && enemyColors[cell.toUpperCase()] !== undefined) {
-        const color = enemyColors[cell.toUpperCase()];
+      } else if (cell !== undefined) {
+        const enemy = enemyEntryForSymbol(ENEMY_REGISTRY, cell);
+        if (enemy === undefined) {
+          continue;
+        }
         const radius = cell === cell.toUpperCase() ? 0.32 : 0.24;
         cells.push(
-          `<circle cx="${String(x + 0.5)}" cy="${String(y + 0.5)}" r="${String(radius)}" fill="${String(color)}" stroke="#1f2937" stroke-width="0.07"/>`,
+          `<circle cx="${String(x + 0.5)}" cy="${String(y + 0.5)}" r="${String(radius)}" fill="${enemy.previewColor}" stroke="#1f2937" stroke-width="0.07"/>`,
         );
       }
     }

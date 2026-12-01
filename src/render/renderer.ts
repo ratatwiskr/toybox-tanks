@@ -1,6 +1,7 @@
 import { CONFIG } from '../config';
 import { bodyHeading } from '../presentation/body-heading';
 import { firstTerrain, isSolidCork, reflect } from '../sim/collision';
+import { ENEMY_REGISTRY, enemyEntryForKind } from '../sim/enemy-registry';
 import { KINDS, MINE, type EnemyKindSpec } from '../sim/kinds';
 import type { Cork, Effect, EffectType, Shell, Tank, Wall, World } from '../sim/types';
 import { ASSET_MANIFEST } from './asset-manifest';
@@ -120,21 +121,15 @@ function tankArtId(tank: Tank): TankArtId | null {
   return tank.kind === null ? null : ENEMY_ART_IDS[tank.kind];
 }
 
-const ENEMY_LABEL = {
-  sentry: 'S',
-  roamer: 'R',
-  bruiser: 'B',
-  lobber: 'L',
-  prankster: 'M',
-} as const;
+function enemyLabel(kind: Tank['kind']): string {
+  return kind === null ? 'S' : (enemyEntryForKind(ENEMY_REGISTRY, kind)?.label ?? 'S');
+}
 
-const ENEMY_LIGHT = {
-  sentry: '#e4a2b9',
-  roamer: '#ffd79a',
-  bruiser: '#c77fab',
-  lobber: '#9be4da',
-  prankster: '#c9aef1',
-} as const;
+function enemyLight(kind: Tank['kind']): string {
+  return kind === null
+    ? '#e4a2b9'
+    : (enemyEntryForKind(ENEMY_REGISTRY, kind)?.lightColor ?? '#e4a2b9');
+}
 
 export function createRenderer(canvas: RenderCanvas): Renderer {
   const context = canvas.getContext('2d');
@@ -492,11 +487,7 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
     ctx.fillStyle = isPlayer ? '#263d46' : dark;
     ctx.font = '800 9px system-ui';
     ctx.textAlign = 'center';
-    ctx.fillText(
-      isPlayer ? tank.id.toUpperCase() : tank.kind === null ? 'S' : ENEMY_LABEL[tank.kind],
-      0,
-      -23,
-    );
+    ctx.fillText(isPlayer ? tank.id.toUpperCase() : enemyLabel(tank.kind), 0, -23);
   };
 
   const drawTank = (tank: Tank, world: World): void => {
@@ -515,7 +506,7 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
         : '#ffd18b'
       : tank.kind === null
         ? '#e4a2b9'
-        : ENEMY_LIGHT[tank.kind];
+        : enemyLight(tank.kind);
 
     // The body art points up, while the heading is a direction angle (0 = east).
     // Body and turret use separate absolute angles around the same pivot.
@@ -727,11 +718,7 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
     ctx.fillStyle = isPlayer ? '#263d46' : dark;
     ctx.font = '800 9px system-ui';
     ctx.textAlign = 'center';
-    ctx.fillText(
-      isPlayer ? tank.id.toUpperCase() : tank.kind === null ? 'S' : ENEMY_LABEL[tank.kind],
-      0,
-      -23,
-    );
+    ctx.fillText(isPlayer ? tank.id.toUpperCase() : enemyLabel(tank.kind), 0, -23);
     ctx.restore();
   };
 

@@ -1,4 +1,5 @@
 import { CONFIG } from '../config';
+import { allEnemySymbols, ENEMY_REGISTRY, type EnemyRegistry } from './enemy-registry';
 
 export interface MapData {
   readonly name: string;
@@ -15,16 +16,20 @@ export interface MapValidation {
   readonly initiallyReachable: boolean;
 }
 
+export interface ValidateMapOptions {
+  readonly registry?: EnemyRegistry;
+}
+
 export const MAP_INTERIOR_COLUMNS = CONFIG.columns - 2;
 export const MAP_INTERIOR_ROWS = CONFIG.rows - 2;
 
 // Authored grids contain only the interior. # = wood; C = three-hit cork;
-// . = floor; 1/2 = player spawns. Enemy symbols: S sentry, R roamer, B bruiser,
-// L lobber, M prankster. Lowercase symbols are co-op-only; solo spawns uppercase
-// only. The border is automatic. Cork appears in several later campaign rooms.
-const ENEMY_SYMBOLS = 'SRBLM';
-const ENEMY_SYMBOLS_ALL = `${ENEMY_SYMBOLS}${ENEMY_SYMBOLS.toLowerCase()}`;
-const VALID_SYMBOLS = `#C.12${ENEMY_SYMBOLS_ALL}`;
+// . = floor; 1/2 = player spawns. Enemy symbols come from ENEMY_REGISTRY;
+// uppercase spawns in both modes, lowercase is co-op-only. The border is
+// automatic.
+function validSymbols(registry: EnemyRegistry): string {
+  return `#C.12${allEnemySymbols(registry)}`;
+}
 export const MAPS: readonly MapData[] = [
   {
     name: 'First Bounce',
@@ -370,7 +375,11 @@ function reachableCells(rows: readonly string[], corkBlocks: boolean): Set<strin
 
 export function validateMap(
   data: Pick<MapData, 'grid'> & Partial<Pick<MapData, 'expectedEnemies'>>,
+  options: ValidateMapOptions = {},
 ): MapValidation {
+  const registry = options.registry ?? ENEMY_REGISTRY;
+  const symbols = validSymbols(registry);
+  const enemySymbolsAll = allEnemySymbols(registry);
   const errors: string[] = [];
   const rows = data.grid.trim().split(/\r?\n/);
   const spawnCounts = { '1': 0, '2': 0 };
@@ -394,13 +403,13 @@ export function validateMap(
         continue;
       }
 
-      if (!VALID_SYMBOLS.includes(cell)) {
+      if (!symbols.includes(cell)) {
         errors.push(`Unknown symbol "${cell}" at row ${String(y + 1)}, column ${String(x + 1)}.`);
       }
       if (cell === '1' || cell === '2') {
         spawnCounts[cell] += 1;
       }
-      if (ENEMY_SYMBOLS_ALL.includes(cell)) {
+      if (enemySymbolsAll.includes(cell)) {
         enemyCount += 1;
       }
     }
