@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { levelSelectMarkup, type LevelSelectOptions } from '../../src/presentation/level-select';
-import { enemyCounts, MAPS, type MapData } from '../../src/sim/maps';
+import { enemyCounts, MAPS, type MapData, validateCampaign } from '../../src/sim/maps';
 import { createWorld } from '../../src/sim/world';
 
 function lastMap(): MapData {
@@ -81,6 +81,30 @@ describe('level select markup', () => {
         MAPS.findIndex((m) => m.name === 'Corner Shark'),
       ),
     ).toContain('3 enemies');
+  });
+
+  it('disables an invalid room card and its launch without breaking the list', () => {
+    const badIndex = 2;
+    const maps = MAPS.map((map, index) =>
+      index === badIndex
+        ? { ...map, name: 'Broken Test Room', grid: map.grid.replace('.', '?') }
+        : map,
+    );
+    const checks = validateCampaign(maps);
+
+    const html = markup({ maps, checks, selectedRoom: badIndex });
+    const launch = html.slice(html.indexOf('data-action="launch"'));
+
+    expect(cardMarkup(html, badIndex)).toContain('disabled');
+    expect(cardMarkup(html, badIndex)).toContain('Map error:');
+    expect(cardMarkup(html, badIndex)).toContain('Broken Test Room');
+    for (const index of [0, 1, 3]) {
+      expect(cardMarkup(html, index), `card ${String(index)}`).not.toContain('disabled');
+    }
+    expect(launch).toContain('disabled');
+
+    const valid = markup({ maps, checks, selectedRoom: 0 });
+    expect(valid.slice(valid.indexOf('data-action="launch"'))).not.toContain('disabled');
   });
 
   it('draws walls, cork, player spawns, and enemies in the blueprint preview', () => {

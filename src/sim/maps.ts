@@ -25,6 +25,11 @@ export interface ValidateMapOptions {
   readonly registry?: EnemyRegistry;
 }
 
+export interface CampaignMapValidation extends MapValidation {
+  readonly index: number;
+  readonly map: MapData;
+}
+
 export const MAP_INTERIOR_COLUMNS = CONFIG.columns - 2;
 export const MAP_INTERIOR_ROWS = CONFIG.rows - 2;
 
@@ -477,4 +482,14 @@ export function validateMap(
   }
 
   return { ok: errors.length === 0, errors, rows, initiallyReachable };
+}
+
+// Validate the authored campaign once, keeping each room's result so boot UI and
+// authoring tools can report every problem without loading a world.
+export function validateCampaign(maps: readonly MapData[]): readonly CampaignMapValidation[] {
+  return maps.map((map, index) => ({
+    ...validateMap(map),
+    index,
+    map,
+  }));
 }

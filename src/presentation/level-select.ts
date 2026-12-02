@@ -1,5 +1,5 @@
 import { ENEMY_REGISTRY, enemyEntryForSymbol } from '../sim/enemy-registry';
-import { enemyCounts, type MapData } from '../sim/maps';
+import { enemyCounts, type MapData, type MapValidation } from '../sim/maps';
 import type { Mode } from '../sim/types';
 
 export type MenuScreen = 'modes' | 'levels';
@@ -8,6 +8,7 @@ export interface LevelSelectOptions {
   readonly maps: readonly MapData[];
   readonly mode: Mode;
   readonly selectedRoom: number;
+  readonly checks?: readonly MapValidation[];
 }
 
 function escapeHtml(value: string): string {
@@ -71,16 +72,20 @@ function mapPreviewSvg(map: MapData): string {
 export function levelSelectMarkup(options: LevelSelectOptions): string {
   const selected = selectedRoomFor(options.maps, options.selectedRoom);
   const selectedMap = options.maps[selected];
+  const selectedCheck = options.checks?.[selected];
   const modeLabel = options.mode === 'solo' ? '1 PLAYER' : '2 PLAYER CO-OP';
 
   const cards = options.maps
     .map((map, index) => {
       const stage = roomNumber(index);
       const isSelected = index === selected;
+      const check = options.checks?.[index];
+      const invalid = check !== undefined && !check.ok;
+      const reason = invalid ? (check.errors[0] ?? 'Invalid map.') : '';
       const counts = enemyCounts(map.grid);
       const count = options.mode === 'solo' ? counts.solo : counts.coop;
       const enemies = `${String(count)} ${count === 1 ? 'enemy' : 'enemies'}`;
-      return `<button type="button" class="stage-card${isSelected ? ' stage-card--selected' : ''}" data-action="level" data-room="${String(index)}" aria-pressed="${String(isSelected)}" aria-label="Stage ${stage}: ${escapeHtml(map.name)}"><span class="stage-card__pin" aria-hidden="true"></span><span class="stage-card__head"><span>STAGE ${stage}</span><span class="stage-card__enemies">${enemies}</span></span><span class="stage-card__preview">${mapPreviewSvg(map)}</span><span class="stage-card__name">${escapeHtml(map.name)}</span><span class="stage-card__hint">${escapeHtml(map.hint)}</span></button>`;
+      return `<button type="button" class="stage-card${isSelected ? ' stage-card--selected' : ''}${invalid ? ' stage-card--invalid' : ''}" data-action="level" data-room="${String(index)}" aria-pressed="${String(isSelected)}"${invalid ? ' disabled aria-disabled="true"' : ''} aria-label="Stage ${stage}: ${escapeHtml(map.name)}${invalid ? ` (unavailable: ${escapeHtml(reason)})` : ''}"><span class="stage-card__pin" aria-hidden="true"></span><span class="stage-card__head"><span>STAGE ${stage}</span><span class="stage-card__enemies">${enemies}</span></span><span class="stage-card__preview">${mapPreviewSvg(map)}</span><span class="stage-card__name">${escapeHtml(map.name)}</span><span class="stage-card__hint">${escapeHtml(map.hint)}</span>${invalid ? `<span class="stage-card__problem">Map error: ${escapeHtml(reason)}</span>` : ''}</button>`;
     })
     .join('');
 
@@ -88,6 +93,7 @@ export function levelSelectMarkup(options: LevelSelectOptions): string {
     selectedMap === undefined
       ? 'Choose a blueprint'
       : `Mission ${roomNumber(selected)}: ${escapeHtml(selectedMap.name)}`;
+  const launchDisabled = selectedMap === undefined || selectedCheck?.ok === false;
 
-  return `<div class="level-select__toolbar"><button type="button" class="wood-btn level-select__back" data-action="back-modes"><span aria-hidden="true">←</span> Modes</button><span class="level-select__mode">${modeLabel}</span><span class="sticky-note">Tip: every shell bounces once. Pick any blueprint.</span></div><div class="level-grid" role="group" aria-label="Campaign stage blueprints">${cards}</div><div class="level-launch"><div class="level-launch__info"><span class="level-launch__eyebrow">Ready on the tabletop</span><strong id="selectedStageTitle">${launchName}</strong></div><button type="button" class="wood-btn wood-btn-green level-launch__button" data-action="launch"${selectedMap === undefined ? ' disabled' : ''}>Roll out! <span aria-hidden="true">▶</span></button></div>`;
+  return `<div class="level-select__toolbar"><button type="button" class="wood-btn level-select__back" data-action="back-modes"><span aria-hidden="true">←</span> Modes</button><span class="level-select__mode">${modeLabel}</span><span class="sticky-note">Tip: every shell bounces once. Pick any blueprint.</span></div><div class="level-grid" role="group" aria-label="Campaign stage blueprints">${cards}</div><div class="level-launch"><div class="level-launch__info"><span class="level-launch__eyebrow">Ready on the tabletop</span><strong id="selectedStageTitle">${launchName}</strong></div><button type="button" class="wood-btn wood-btn-green level-launch__button" data-action="launch"${launchDisabled ? ' disabled' : ''}>Roll out! <span aria-hidden="true">▶</span></button></div>`;
 }

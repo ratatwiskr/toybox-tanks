@@ -8,6 +8,7 @@ import {
   MAP_INTERIOR_ROWS,
   MAPS,
   type MapData,
+  validateCampaign,
   validateMap,
 } from '../../src/sim/maps';
 import { createWorld } from '../../src/sim/world';
@@ -196,6 +197,35 @@ describe('campaign maps', () => {
       expect(checked.rows).toHaveLength(MAP_INTERIOR_ROWS);
       expect(checked.rows.every((row) => row.length === MAP_INTERIOR_COLUMNS)).toBe(true);
     }
+  });
+
+  it('validates the whole campaign once for boot', () => {
+    const checks = validateCampaign(MAPS);
+
+    expect(checks).toHaveLength(MAPS.length);
+    expect(checks.map((check) => check.index)).toEqual(MAPS.map((_, index) => index));
+    expect(
+      checks.every((check) => check.ok),
+      checks.flatMap((c) => c.errors).join('; '),
+    ).toBe(true);
+  });
+
+  it('flags only an injected bad room', () => {
+    const source = MAPS[0];
+    if (source === undefined) {
+      throw new Error('Missing first map');
+    }
+    const broken: MapData = {
+      ...source,
+      name: 'Broken Test Room',
+      grid: replaceCell(source.grid, 5, 5, '?'),
+    };
+    const maps = [...MAPS.slice(0, 3), broken, ...MAPS.slice(3)];
+    const checks = validateCampaign(maps);
+
+    expect(checks.filter((check) => !check.ok).map((check) => check.map.name)).toEqual([
+      'Broken Test Room',
+    ]);
   });
 
   it('loads every campaign room in both modes with its declared contents', () => {

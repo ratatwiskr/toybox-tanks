@@ -19,10 +19,14 @@ import {
   type TankImages,
 } from './render/renderer';
 import { isSplitSvgLayers, preloadSvgAssets, svgAssets } from './render/svg-loader';
-import { enemyCounts, MAPS } from './sim/maps';
+import { enemyCounts, MAPS, validateCampaign } from './sim/maps';
 import type { Command, GameState, Mode, World } from './sim/types';
 import { activeShells, createEmptyWorld, createWorld } from './sim/world';
 import { installTestBridge } from './test-bridge';
+
+// Cheap, DOM-free boot check: every authored room is validated once so level
+// select can disable broken cards instead of failing only after selection.
+const mapChecks = validateCampaign(MAPS);
 
 function requireElement(id: string): HTMLElement {
   const element = document.getElementById(id);
@@ -118,6 +122,15 @@ if (__REVIEW_BUILD__) {
     getTouchSticksActive: () => mobile.activeStickCount(),
     getHeldKeyCount: () => keyboard.heldCount(),
   });
+  const invalidRooms = mapChecks.filter((check) => !check.ok);
+  reviewPanel.recordEvent(
+    'map-validation',
+    invalidRooms.length === 0
+      ? `Boot validation: all ${String(MAPS.length)} rooms valid`
+      : `Boot validation: ${String(invalidRooms.length)} invalid · ${invalidRooms
+          .map((check) => `${check.map.name}: ${check.errors[0] ?? 'unknown error'}`)
+          .join(' · ')}`,
+  );
 }
 
 const mobile = createMobileControls({
@@ -235,7 +248,12 @@ function overlayContent(state: GameState): OverlayContent {
           actions: '',
           extra: '',
           className: 'level-select',
-          body: levelSelectMarkup({ maps: MAPS, mode: selectedMode, selectedRoom }),
+          body: levelSelectMarkup({
+            maps: MAPS,
+            mode: selectedMode,
+            selectedRoom,
+            checks: mapChecks,
+          }),
         };
       }
       return {
@@ -470,22 +488,41 @@ function toggleDebug(): void {
   updateHUD();
 }
 
+function validRoomOrFirst(preferred: number): number {
+  if (mapChecks[preferred]?.ok === true) {
+    return preferred;
+  }
+  const first = mapChecks.findIndex((check) => check.ok);
+  return first >= 0 ? first : 0;
+}
+
 function openLevelSelect(mode: Mode): void {
   audio.reset();
-  const room =
+  const current =
     Number.isInteger(world.room) && world.room >= 0 && world.room < MAPS.length ? world.room : 0;
+  const room = validRoomOrFirst(current);
   selectedMode = mode;
   selectedRoom = room;
   menuScreen = 'levels';
-  try {
-    world = createWorld(room, mode);
+  const check = mapChecks[room];
+  if (check !== undefined && !check.ok) {
+    // Keep the level list usable when the preferred room is broken; its card
+    // stays disabled and the launch button stays off.
+    world = createEmptyWorld(mode);
+    world.room = room;
     world.state = 'menu';
     pauseReason = '';
-  } catch (error) {
-    world = createEmptyWorld(mode);
-    world.state = 'error';
-    pauseReason = error instanceof Error ? error.message : String(error);
-    if (__REVIEW_BUILD__) reviewPanel?.recordEvent('map-validation', pauseReason);
+  } else {
+    try {
+      world = createWorld(room, mode);
+      world.state = 'menu';
+      pauseReason = '';
+    } catch (error) {
+      world = createEmptyWorld(mode);
+      world.state = 'error';
+      pauseReason = error instanceof Error ? error.message : String(error);
+      if (__REVIEW_BUILD__) reviewPanel?.recordEvent('map-validation', pauseReason);
+    }
   }
   lastShownState = '';
   clearInputs();
@@ -496,6 +533,9 @@ function openLevelSelect(mode: Mode): void {
 
 function selectLevel(index: number): void {
   if (!Number.isInteger(index) || index < 0 || index >= MAPS.length) {
+    return;
+  }
+  if (mapChecks[index]?.ok === false) {
     return;
   }
   selectedRoom = index;
@@ -517,6 +557,9 @@ function selectLevel(index: number): void {
 
 function launchSelectedLevel(): void {
   if (world.state !== 'menu' || menuScreen !== 'levels') {
+    return;
+  }
+  if (mapChecks[selectedRoom]?.ok === false) {
     return;
   }
   loadRoom(selectedRoom, selectedMode);
