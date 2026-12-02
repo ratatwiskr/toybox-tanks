@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { levelSelectMarkup, type LevelSelectOptions } from '../../src/presentation/level-select';
-import { MAPS, type MapData } from '../../src/sim/maps';
+import {
+  levelSelectMarkup,
+  validRoomOrFirst,
+  type LevelSelectOptions,
+} from '../../src/presentation/level-select';
+import { enemyCounts, MAPS, type MapData, validateCampaign } from '../../src/sim/maps';
+import { createWorld } from '../../src/sim/world';
 
 function lastMap(): MapData {
   const map = MAPS[MAPS.length - 1];
@@ -18,6 +23,15 @@ function markup(overrides: Partial<LevelSelectOptions> = {}): string {
     selectedRoom: 0,
     ...overrides,
   });
+}
+
+function cardMarkup(html: string, index: number): string {
+  const start = html.indexOf(`data-room="${String(index)}"`);
+  if (start < 0) {
+    throw new Error(`Missing card ${String(index)}`);
+  }
+  const end = html.indexOf('</button>', start);
+  return html.slice(start, end);
 }
 
 describe('level select markup', () => {
@@ -44,6 +58,75 @@ describe('level select markup', () => {
 
     const clamped = markup({ mode: 'solo', selectedRoom: 99 });
     expect(clamped).toContain(`Mission ${String(MAPS.length).padStart(2, '0')}: ${lastMap().name}`);
+  });
+
+  it('shows the mode-correct enemy count for every room', () => {
+    for (const mode of ['solo', 'coop'] as const) {
+      const html = markup({ mode });
+
+      for (const [index, map] of MAPS.entries()) {
+        const count = enemyCounts(map.grid)[mode];
+        const label = `${String(count)} ${count === 1 ? 'enemy' : 'enemies'}`;
+
+        expect(createWorld(index, mode).enemies, `${map.name} ${mode}`).toHaveLength(count);
+        expect(cardMarkup(html, index), `${map.name} ${mode}`).toContain(label);
+      }
+    }
+
+    expect(
+      cardMarkup(
+        markup({ mode: 'solo' }),
+        MAPS.findIndex((m) => m.name === 'Corner Shark'),
+      ),
+    ).toContain('2 enemies');
+    expect(
+      cardMarkup(
+        markup({ mode: 'coop' }),
+        MAPS.findIndex((m) => m.name === 'Corner Shark'),
+      ),
+    ).toContain('3 enemies');
+  });
+
+  it('disables an invalid room card and its launch without breaking the list', () => {
+    const badIndex = 2;
+    const maps = MAPS.map((map, index) =>
+      index === badIndex
+        ? { ...map, name: 'Broken Test Room', grid: map.grid.replace('.', '?') }
+        : map,
+    );
+    const checks = validateCampaign(maps);
+
+    const html = markup({ maps, checks, selectedRoom: badIndex });
+    const launch = html.slice(html.indexOf('data-action="launch"'));
+
+    expect(cardMarkup(html, badIndex)).toContain('disabled');
+    expect(cardMarkup(html, badIndex)).toContain('Map error:');
+    expect(cardMarkup(html, badIndex)).toContain('Broken Test Room');
+    for (const index of [0, 1, 3]) {
+      expect(cardMarkup(html, index), `card ${String(index)}`).not.toContain('disabled');
+    }
+    expect(launch).toContain('disabled');
+
+    const valid = markup({ maps, checks, selectedRoom: 0 });
+    expect(valid.slice(valid.indexOf('data-action="launch"'))).not.toContain('disabled');
+  });
+
+  it('falls back from an invalid preferred room to the first valid room', () => {
+    const source = MAPS[0];
+    if (source === undefined) {
+      throw new Error('Campaign map missing');
+    }
+    const broken: MapData = {
+      ...source,
+      name: 'Broken Test Room',
+      grid: source.grid.replace('.', '?'),
+    };
+    const maps = MAPS.slice(0, 3).map((map, index) => (index === 0 ? broken : map));
+    const checks = validateCampaign(maps);
+
+    expect(validRoomOrFirst(checks, 0)).toBe(1);
+    expect(validRoomOrFirst(checks, 2)).toBe(2);
+    expect(validRoomOrFirst(validateCampaign([broken]), 0)).toBe(0);
   });
 
   it('draws walls, cork, player spawns, and enemies in the blueprint preview', () => {

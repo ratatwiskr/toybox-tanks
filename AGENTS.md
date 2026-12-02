@@ -93,6 +93,10 @@ branch name, a handoff title, or this file.
 - Maps/config stay data-driven and validated. Author 22 × 11 interior grids and
   generate the permanent border. Cork destruction must consistently affect
   movement, shells, sight, and aim guides. Reject invalid startup maps safely.
+- `npm run maps:check` runs the same validator over `MAPS`; it stays DOM/renderer-free,
+  prints errors, warnings, and ASCII aids, and exits 1 on errors. Metadata, spawn
+  reachability, and the 3-tile Chebyshev spawn buffer are errors; spawn
+  line-of-sight and cork-sealed enemies are warnings.
 - Prefer small modules and plain data/functions. No engine/framework swap, ECS,
   DI framework, networking, generic plugin system, or speculative infrastructure.
 - Preserve hosted and offline single-HTML releases without external resources.

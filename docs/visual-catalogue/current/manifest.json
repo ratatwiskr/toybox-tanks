@@ -5,9 +5,9 @@
   "complete": true,
   "runError": null,
   "source": {
-    "revision": "fc1e2f611f36112cd88ceb0ba9dbc1c5819548a8",
+    "revision": "fe0e71ac66fec84b9b7041d3d3fcb5b54a8254b0",
     "sourceStatus": "?? reference/26-11-18_claude/26-11-18_claude_HANDOFF_toybox_tanks_v145.md\n?? reference/26-11-18_claude/26-11-18_claude_toybox_tanks_v145_spec_rework.html\n?? reference/26-11-18_claude/26-11-18_claude_toybox_tanks_v145_spec_rework.html.txt\n?? reference/26-11-18_px_gemini/26-11-18_px_gemini_toybox-tanks-iteration.html.txt\n?? reference/26-11-18_px_gemini/26-11-18_px_gemini_toybox-tanks-ts-handoff.md\n?? reference/26-11-21_current_state/26-11-21_current_state_index.html.txt",
-    "sourceTreeSha256": "9b00eff29429589fe67a80d9b3ae0af2bd9dd436f0ac9cef9fd0361cad3bf883"
+    "sourceTreeSha256": "40685f82422687a6a6e168a6255853067633eb27fb91fcab3ac42d23945222aa"
   },
   "environment": {
     "os": "linux",
@@ -21,7 +21,7 @@
     "reducedMotion": "reduce",
     "locale": "en-US",
     "timezoneId": "UTC",
-    "baseURL": "http://127.0.0.1:44619",
+    "baseURL": "http://127.0.0.1:42391",
     "headless": "true"
   },
   "comparisonsPerformed": false,
@@ -5788,7 +5788,7 @@
       "images": [
         {
           "file": "ui-level-select.full.png",
-          "sha256": "2f127cbebbc6e8bac5982cfa4dd01e72ffe14f2a85272d9ccdeb697fc3ec6ba7"
+          "sha256": "e3c2922c5bccd30a267c274d36f291083969ad0a7af267ea007caa239eb2d72a"
         }
       ],
       "expectedFiles": ["ui-level-select.full.png"]
@@ -8463,9 +8463,9 @@
             "id": "r2",
             "faction": "enemy",
             "x": 860,
-            "y": 350,
+            "y": 270,
             "spawnX": 860,
-            "spawnY": 350,
+            "spawnY": 270,
             "r": 15,
             "angle": 1.5707963267948966,
             "hp": 1,
@@ -8507,11 +8507,11 @@
       "images": [
         {
           "file": "campaign-block-party-start.full.png",
-          "sha256": "4534de2cbf6c675fefb924429a2ba2c4fa85264d132338898a55d0ebaefb164e"
+          "sha256": "26000c2e8b7b7f02910839e34ba2b1c75aaa26ffc9f310155721bc9f3d75e720"
         },
         {
           "file": "campaign-block-party-start.arena.png",
-          "sha256": "976f82f3d12c78cde7e2b6ae8625734d0fba6afe71dbff2af2a3f487be447c0d"
+          "sha256": "3fb4720393591345a2f623a5d91cf2e7a37b2eb9ba5fa43a6c454b8c7f4d56fb"
         }
       ],
       "expectedFiles": [
@@ -9940,9 +9940,9 @@
             "id": "s3",
             "faction": "enemy",
             "x": 140,
-            "y": 390,
+            "y": 310,
             "spawnX": 140,
-            "spawnY": 390,
+            "spawnY": 310,
             "r": 15,
             "angle": 1.5707963267948966,
             "hp": 1,
@@ -9957,9 +9957,9 @@
             "id": "r4",
             "faction": "enemy",
             "x": 820,
-            "y": 390,
+            "y": 310,
             "spawnX": 820,
-            "spawnY": 390,
+            "spawnY": 310,
             "r": 15,
             "angle": 1.5707963267948966,
             "hp": 1,
@@ -10001,11 +10001,11 @@
       "images": [
         {
           "file": "campaign-cork-keep-start.full.png",
-          "sha256": "b14dee99cc433199f9e68d00709d766a3563a7a3222b19dcfbf216cb04fb27e7"
+          "sha256": "3e47bc80a9039e2568494ef2b0960c4938d7497fa745f3eb6b2dbb7d04280f2e"
         },
         {
           "file": "campaign-cork-keep-start.arena.png",
-          "sha256": "4530e877efdf4ac8908169ab7d777e57c7691779e42ef02157c110b9415387f9"
+          "sha256": "1ab211fe4a37133234f51dce58837c856371361719d149a0102cad5e82f10fec"
         }
       ],
       "expectedFiles": ["campaign-cork-keep-start.full.png", "campaign-cork-keep-start.arena.png"]
@@ -11593,9 +11593,9 @@
             "id": "s4",
             "faction": "enemy",
             "x": 220,
-            "y": 430,
+            "y": 310,
             "spawnX": 220,
-            "spawnY": 430,
+            "spawnY": 310,
             "r": 15,
             "angle": 1.5707963267948966,
             "hp": 1,
@@ -11610,9 +11610,9 @@
             "id": "b5",
             "faction": "enemy",
             "x": 740,
-            "y": 430,
+            "y": 310,
             "spawnX": 740,
-            "spawnY": 430,
+            "spawnY": 310,
             "r": 18,
             "angle": 1.5707963267948966,
             "hp": 5,
@@ -11654,11 +11654,11 @@
       "images": [
         {
           "file": "campaign-pillars-of-salt-start.full.png",
-          "sha256": "f6e3aeaf23e563009f7ce2cd2b0615f5b65149f7da0af597a18dc0860a866b13"
+          "sha256": "15b1ca95d98e567abcdc800e4c3308ca64d4a8d5606b88b5c0bca20f6d65e205"
         },
         {
           "file": "campaign-pillars-of-salt-start.arena.png",
-          "sha256": "d7d4188ef7b5a676861d53e2ffc368b0ec21046aa7af7369b4087c3d7775326f"
+          "sha256": "a93dad3efe83d7045bea9ce8f2bc7521b1f04287d640f0dd89114de9e0d19de1"
         }
       ],
       "expectedFiles": [
@@ -19815,9 +19815,9 @@
             "id": "r2",
             "faction": "enemy",
             "x": 860,
-            "y": 350,
+            "y": 270,
             "spawnX": 860,
-            "spawnY": 350,
+            "spawnY": 270,
             "r": 15,
             "angle": 1.5707963267948966,
             "hp": 1,
@@ -19859,11 +19859,11 @@
       "images": [
         {
           "file": "campaign-roaming-patrol-start.full.png",
-          "sha256": "26679ff9b95b699b4ef8cdff55feec3701fe79fd879bf03c026f7bd638473ee7"
+          "sha256": "8928a1cf1b8ff3d989b5961a581e2b792eeb0504cfe72faf660cdf9044a4c893"
         },
         {
           "file": "campaign-roaming-patrol-start.arena.png",
-          "sha256": "0b2837d127cf814baae840b43c8c938ec46622ce212844deb5872ee0ab5f7914"
+          "sha256": "21b812a39cba38774392358753d96d914522eac939f580ce6a250bf2b13626bf"
         }
       ],
       "expectedFiles": [
@@ -20570,9 +20570,9 @@
             "id": "b2",
             "faction": "enemy",
             "x": 820,
-            "y": 310,
+            "y": 270,
             "spawnX": 820,
-            "spawnY": 310,
+            "spawnY": 270,
             "r": 18,
             "angle": 1.5707963267948966,
             "hp": 5,
@@ -20614,11 +20614,11 @@
       "images": [
         {
           "file": "campaign-corner-shark-start.full.png",
-          "sha256": "610be1abcd959289d3122d124c5dd70d0daffbf5382c9f9db2c1448b4a37191d"
+          "sha256": "fb6bdbbcd725d762ae354a0a510002949d0eaaf1e8ff6467366618aac8e5986b"
         },
         {
           "file": "campaign-corner-shark-start.arena.png",
-          "sha256": "1ed43e9029f7a864dc21ff018babbbc86d5544449d250bd7b9143a136178512f"
+          "sha256": "71b1cc0832f230ce4d35d404fff9439d1a6a0034a251e90a905ee2f633e75926"
         }
       ],
       "expectedFiles": [
@@ -21330,9 +21330,9 @@
             "id": "r3",
             "faction": "enemy",
             "x": 140,
-            "y": 390,
+            "y": 270,
             "spawnX": 140,
-            "spawnY": 390,
+            "spawnY": 270,
             "r": 15,
             "angle": 1.5707963267948966,
             "hp": 1,
@@ -21347,9 +21347,9 @@
             "id": "r4",
             "faction": "enemy",
             "x": 740,
-            "y": 390,
+            "y": 270,
             "spawnX": 740,
-            "spawnY": 390,
+            "spawnY": 270,
             "r": 15,
             "angle": 1.5707963267948966,
             "hp": 1,
@@ -21391,11 +21391,11 @@
       "images": [
         {
           "file": "campaign-confetti-cannons-start.full.png",
-          "sha256": "39b35695ed2607f69800a959004bbe16654ff27303a7cccc17dc63a734c1cb61"
+          "sha256": "9e7b024b428de19aa105d8ddff61d89980f10bf4c1555aa53639bc7e89cbc929"
         },
         {
           "file": "campaign-confetti-cannons-start.arena.png",
-          "sha256": "0adedad5c31b973c7b8d21edc6aadd58ec87cdf32760a3be0cd63bf36430adc3"
+          "sha256": "e39c39ac48584d091f65afff8714f0e51b18d92aa1ec9065f9f556268ceb738f"
         }
       ],
       "expectedFiles": [

@@ -9,6 +9,7 @@
     "vitest.config.ts",
     "playwright.config.ts",
     "playwright.release.config.ts",
-    "playwright.pages.config.ts"
+    "playwright.pages.config.ts",
+    "scripts/maps-check.ts"
   ]
 }

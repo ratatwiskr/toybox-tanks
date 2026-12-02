@@ -1,4 +1,17 @@
 import { CONFIG } from '../config';
+import { hasLineOfSight, type Terrain } from './collision';
+import {
+  allEnemySymbols,
+  ENEMY_REGISTRY,
+  isCoopOnlySymbol,
+  type EnemyRegistry,
+} from './enemy-registry';
+import type { Cork, Wall } from './types';
+
+export interface GridCell {
+  readonly x: number;
+  readonly y: number;
+}
 
 export interface MapData {
   readonly name: string;
@@ -10,21 +23,35 @@ export interface MapData {
 export interface MapValidation {
   readonly ok: boolean;
   readonly errors: readonly string[];
+  readonly warnings: readonly string[];
   readonly rows: readonly string[];
   // Informational, not an error: destruction may be needed to open a route.
   readonly initiallyReachable: boolean;
+  // Authoring aids for the ASCII checker; empty when the grid cannot be flooded.
+  readonly unreachable: readonly GridCell[];
+  readonly spawnSight: readonly GridCell[];
+}
+
+export interface ValidateMapOptions {
+  readonly registry?: EnemyRegistry;
+  readonly duplicateName?: boolean;
+}
+
+export interface CampaignMapValidation extends MapValidation {
+  readonly index: number;
+  readonly map: MapData;
 }
 
 export const MAP_INTERIOR_COLUMNS = CONFIG.columns - 2;
 export const MAP_INTERIOR_ROWS = CONFIG.rows - 2;
 
 // Authored grids contain only the interior. # = wood; C = three-hit cork;
-// . = floor; 1/2 = player spawns. Enemy symbols: S sentry, R roamer, B bruiser,
-// L lobber, M prankster. Lowercase symbols are co-op-only; solo spawns uppercase
-// only. The border is automatic. Cork appears in several later campaign rooms.
-const ENEMY_SYMBOLS = 'SRBLM';
-const ENEMY_SYMBOLS_ALL = `${ENEMY_SYMBOLS}${ENEMY_SYMBOLS.toLowerCase()}`;
-const VALID_SYMBOLS = `#C.12${ENEMY_SYMBOLS_ALL}`;
+// . = floor; 1/2 = player spawns. Enemy symbols come from ENEMY_REGISTRY;
+// uppercase spawns in both modes, lowercase is co-op-only. The border is
+// automatic.
+function validSymbols(registry: EnemyRegistry): string {
+  return `#C.12${allEnemySymbols(registry)}`;
+}
 export const MAPS: readonly MapData[] = [
   {
     name: 'First Bounce',
@@ -67,9 +94,9 @@ export const MAPS: readonly MapData[] = [
 ....#....#........#...
 ....#....#....#...#...
 ....#....#....#...#...
-....#.........#...#...
+....#.........#...#.R.
 ....#.........#.......
-........###...#.....R.
+........###...#.......
 ......................
 ..1..............2....
 ......................`,
@@ -100,9 +127,9 @@ export const MAPS: readonly MapData[] = [
 ...##..........##.....
 ...##...CCC....##.....
 ........CBC...........
-...##...CCC....##.....
+..S##...CCC....##..R..
 ...##..........##.....
-..S................R..
+......................
 ......................
 ...1..............2...`,
   },
@@ -132,10 +159,10 @@ export const MAPS: readonly MapData[] = [
 ..#........#........#.
 ......C........C......
 ......C...R.R..C......
-......C........C......
+....S.C........C.B....
 ..#........#........#.
 ........#....#........
-....S...#....#...B....
+........#....#........
 ...1..............2...`,
   },
   {
@@ -275,9 +302,9 @@ export const MAPS: readonly MapData[] = [
 ..........C...........
 ......##........##....
 ......................
-...C......S.......C...
+...C......S.......C.R.
 ......................
-......##........##..R.
+......##........##....
 ..........C...........
 ...1..............2...
 ......................`,
@@ -291,8 +318,8 @@ export const MAPS: readonly MapData[] = [
 ..B.......##.......R..
 ..........##..........
 ....####......####....
-....#..........#......
-....#....C..C...#..b..
+....#..........#...b..
+....#....C..C...#.....
 ....####......####....
 ......................
 ...1..............2...
@@ -307,10 +334,10 @@ export const MAPS: readonly MapData[] = [
 ..........##..........
 ...C......##......C...
 ...........l..........
-.....####....####.....
+..R..####....####R....
 .....#..........#.....
 .....####....####.....
-..R..............R....
+......................
 ...1..............2...
 ......................`,
   },
@@ -335,6 +362,46 @@ export const MAPS: readonly MapData[] = [
 export function addMapBorder(rows: readonly string[]): string[] {
   const border = '#'.repeat(CONFIG.columns);
   return [border, ...rows.map((row) => `#${row}#`), border];
+}
+
+function terrainFromRows(rows: readonly string[]): Terrain {
+  const walls: Wall[] = [];
+  const corks: Cork[] = [];
+
+  addMapBorder(rows).forEach((row, y) => {
+    for (let x = 0; x < row.length; x += 1) {
+      const cell = row[x];
+      const px = x * CONFIG.tile;
+      const py = CONFIG.gridY + y * CONFIG.tile;
+      if (cell === '#') {
+        walls.push({ x: px, y: py, w: CONFIG.tile, h: CONFIG.tile });
+      } else if (cell === 'C') {
+        corks.push({
+          id: `c${String(x)},${String(y)}`,
+          x: px,
+          y: py,
+          w: CONFIG.tile,
+          h: CONFIG.tile,
+          hitsRemaining: 3,
+          destroyed: false,
+        });
+      }
+    }
+  });
+
+  return { walls, corks };
+}
+
+function hasBlockingErrors(errors: readonly string[]): boolean {
+  return errors.length > 0;
+}
+
+function cellCenter(cell: GridCell): { x: number; y: number } {
+  // Authored grids exclude the generated wall border, so shift by one tile.
+  return {
+    x: (cell.x + 1) * CONFIG.tile + CONFIG.tile / 2,
+    y: CONFIG.gridY + (cell.y + 1) * CONFIG.tile + CONFIG.tile / 2,
+  };
 }
 
 function reachableCells(rows: readonly string[], corkBlocks: boolean): Set<string> {
@@ -368,14 +435,66 @@ function reachableCells(rows: readonly string[], corkBlocks: boolean): Set<strin
   return visited;
 }
 
+export interface EnemyCounts {
+  readonly solo: number;
+  readonly coop: number;
+}
+
+export function enemyCounts(grid: string, registry: EnemyRegistry = ENEMY_REGISTRY): EnemyCounts {
+  const symbols = allEnemySymbols(registry);
+  const rows = grid.trim().split(/\r?\n/);
+  let solo = 0;
+  let coop = 0;
+
+  for (const row of rows) {
+    for (const cell of row) {
+      if (!symbols.includes(cell)) {
+        continue;
+      }
+      coop += 1;
+      if (!isCoopOnlySymbol(cell)) {
+        solo += 1;
+      }
+    }
+  }
+
+  return { solo, coop };
+}
+
 export function validateMap(
-  data: Pick<MapData, 'grid'> & Partial<Pick<MapData, 'expectedEnemies'>>,
+  data: Pick<MapData, 'grid'> & Partial<Pick<MapData, 'name' | 'hint' | 'expectedEnemies'>>,
+  options: ValidateMapOptions = {},
 ): MapValidation {
+  const registry = options.registry ?? ENEMY_REGISTRY;
+  const symbols = validSymbols(registry);
+  const enemySymbols = allEnemySymbols(registry);
   const errors: string[] = [];
+  const warnings: string[] = [];
   const rows = data.grid.trim().split(/\r?\n/);
   const spawnCounts = { '1': 0, '2': 0 };
-  let enemyCount = 0;
+  const spawnPositions: Partial<Record<'1' | '2', GridCell>> = {};
+  const enemies: Array<{ symbol: string; x: number; y: number }> = [];
+  const counts = enemyCounts(data.grid, registry);
+  const unreachable: GridCell[] = [];
+  const spawnSight: GridCell[] = [];
+  const spawnSightKeys = new Set<string>();
   let initiallyReachable = false;
+  const minimumSpawnDistance = 3;
+
+  if (data.name !== undefined) {
+    if (data.name.trim() === '') {
+      errors.push('Room name must not be empty.');
+    } else if (options.duplicateName === true) {
+      errors.push(`Room name "${data.name}" is duplicated; room names must be unique.`);
+    }
+  }
+  if (data.hint !== undefined) {
+    if (data.hint.trim() === '') {
+      errors.push('Room hint must not be empty.');
+    } else if (data.hint.length > 120) {
+      errors.push(`Room hint is ${String(data.hint.length)} characters; maximum is 120.`);
+    }
+  }
 
   if (rows.length !== MAP_INTERIOR_ROWS) {
     errors.push(`Expected ${String(MAP_INTERIOR_ROWS)} interior rows, got ${String(rows.length)}.`);
@@ -394,17 +513,21 @@ export function validateMap(
         continue;
       }
 
-      if (!VALID_SYMBOLS.includes(cell)) {
+      if (!symbols.includes(cell)) {
         errors.push(`Unknown symbol "${cell}" at row ${String(y + 1)}, column ${String(x + 1)}.`);
       }
       if (cell === '1' || cell === '2') {
         spawnCounts[cell] += 1;
+        spawnPositions[cell] = { x, y };
       }
-      if (ENEMY_SYMBOLS_ALL.includes(cell)) {
-        enemyCount += 1;
+      if (enemySymbols.includes(cell)) {
+        enemies.push({ symbol: cell, x, y });
       }
     }
   });
+
+  const shapeValid =
+    rows.length === MAP_INTERIOR_ROWS && rows.every((row) => row.length === MAP_INTERIOR_COLUMNS);
 
   for (const spawn of ['1', '2'] as const) {
     if (spawnCounts[spawn] !== 1) {
@@ -412,14 +535,33 @@ export function validateMap(
     }
   }
 
-  if (enemyCount < 1) {
+  if (counts.coop < 1) {
     errors.push('At least one enemy is required.');
   }
-  if (data.expectedEnemies !== undefined && enemyCount !== data.expectedEnemies) {
-    errors.push(`Expected ${String(data.expectedEnemies)} enemies; found ${String(enemyCount)}.`);
+  if (data.expectedEnemies !== undefined && counts.coop !== data.expectedEnemies) {
+    errors.push(`Expected ${String(data.expectedEnemies)} enemies; found ${String(counts.coop)}.`);
   }
 
-  if (errors.length === 0) {
+  for (const enemy of enemies) {
+    for (const spawn of ['1', '2'] as const) {
+      const position = spawnPositions[spawn];
+      if (position === undefined) {
+        continue;
+      }
+      // Chebyshev tile distance keeps a square buffer around each spawn, so a
+      // diagonal start cannot sit just outside straight-line range.
+      const distance = Math.max(Math.abs(enemy.x - position.x), Math.abs(enemy.y - position.y));
+      if (distance <= minimumSpawnDistance) {
+        errors.push(
+          `Enemy "${enemy.symbol}" at row ${String(enemy.y + 1)}, column ${String(enemy.x + 1)} is within ${String(minimumSpawnDistance)} tiles of player spawn ${spawn}.`,
+        );
+      }
+    }
+  }
+
+  // Reachability is still useful when metadata or symbol errors exist, but only
+  // when the grid shape and player 1 spawn make the flood fill meaningful.
+  if (shapeValid && spawnCounts['1'] === 1) {
     const initial = reachableCells(rows, true);
     initiallyReachable = rows.every((row, y) =>
       Array.from(row).every(
@@ -435,10 +577,73 @@ export function validateMap(
         const cell = row[x];
         if (cell !== undefined && cell !== '#' && !cleared.has(`${String(x)},${String(y)}`)) {
           errors.push(`Unreachable floor at row ${String(y + 1)}, column ${String(x + 1)}.`);
+          unreachable.push({ x, y });
         }
       }
     });
+
+    const spawn2 = spawnPositions['2'];
+    if (
+      spawnCounts['2'] === 1 &&
+      spawn2 !== undefined &&
+      !cleared.has(`${String(spawn2.x)},${String(spawn2.y)}`)
+    ) {
+      errors.push('Player spawn 2 is not reachable from player spawn 1.');
+    }
+
+    if (!hasBlockingErrors(errors)) {
+      const terrain = terrainFromRows(rows);
+      for (const enemy of enemies) {
+        const key = `${String(enemy.x)},${String(enemy.y)}`;
+        if (!initial.has(key)) {
+          warnings.push(
+            `Enemy "${enemy.symbol}" at row ${String(enemy.y + 1)}, column ${String(enemy.x + 1)} is sealed behind cork until it is destroyed.`,
+          );
+        }
+
+        for (const spawn of ['1', '2'] as const) {
+          const position = spawnPositions[spawn];
+          if (position === undefined) {
+            continue;
+          }
+          const enemyCenter = cellCenter(enemy);
+          const spawnCenter = cellCenter(position);
+          if (hasLineOfSight(terrain, enemyCenter.x, enemyCenter.y, spawnCenter.x, spawnCenter.y)) {
+            warnings.push(
+              `Enemy "${enemy.symbol}" at row ${String(enemy.y + 1)}, column ${String(enemy.x + 1)} has line of sight to player spawn ${spawn}.`,
+            );
+            if (!spawnSightKeys.has(key)) {
+              spawnSightKeys.add(key);
+              spawnSight.push({ x: enemy.x, y: enemy.y });
+            }
+          }
+        }
+      }
+    }
   }
 
-  return { ok: errors.length === 0, errors, rows, initiallyReachable };
+  return {
+    ok: errors.length === 0,
+    errors,
+    warnings,
+    rows,
+    initiallyReachable,
+    unreachable,
+    spawnSight,
+  };
+}
+
+// Validate the authored campaign once, keeping each room's result so boot UI and
+// authoring tools can report every problem without loading a world.
+export function validateCampaign(maps: readonly MapData[]): readonly CampaignMapValidation[] {
+  const nameCounts = new Map<string, number>();
+  for (const map of maps) {
+    nameCounts.set(map.name, (nameCounts.get(map.name) ?? 0) + 1);
+  }
+
+  return maps.map((map, index) => ({
+    ...validateMap(map, { duplicateName: (nameCounts.get(map.name) ?? 1) > 1 }),
+    index,
+    map,
+  }));
 }
