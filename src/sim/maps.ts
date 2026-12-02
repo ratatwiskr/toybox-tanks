@@ -1,5 +1,10 @@
 import { CONFIG } from '../config';
-import { allEnemySymbols, ENEMY_REGISTRY, type EnemyRegistry } from './enemy-registry';
+import {
+  allEnemySymbols,
+  ENEMY_REGISTRY,
+  isCoopOnlySymbol,
+  type EnemyRegistry,
+} from './enemy-registry';
 
 export interface MapData {
   readonly name: string;
@@ -373,17 +378,42 @@ function reachableCells(rows: readonly string[], corkBlocks: boolean): Set<strin
   return visited;
 }
 
+export interface EnemyCounts {
+  readonly solo: number;
+  readonly coop: number;
+}
+
+export function enemyCounts(grid: string, registry: EnemyRegistry = ENEMY_REGISTRY): EnemyCounts {
+  const symbols = allEnemySymbols(registry);
+  const rows = grid.trim().split(/\r?\n/);
+  let solo = 0;
+  let coop = 0;
+
+  for (const row of rows) {
+    for (const cell of row) {
+      if (!symbols.includes(cell)) {
+        continue;
+      }
+      coop += 1;
+      if (!isCoopOnlySymbol(cell)) {
+        solo += 1;
+      }
+    }
+  }
+
+  return { solo, coop };
+}
+
 export function validateMap(
   data: Pick<MapData, 'grid'> & Partial<Pick<MapData, 'expectedEnemies'>>,
   options: ValidateMapOptions = {},
 ): MapValidation {
   const registry = options.registry ?? ENEMY_REGISTRY;
   const symbols = validSymbols(registry);
-  const enemySymbolsAll = allEnemySymbols(registry);
   const errors: string[] = [];
   const rows = data.grid.trim().split(/\r?\n/);
   const spawnCounts = { '1': 0, '2': 0 };
-  let enemyCount = 0;
+  const counts = enemyCounts(data.grid, registry);
   let initiallyReachable = false;
 
   if (rows.length !== MAP_INTERIOR_ROWS) {
@@ -409,9 +439,6 @@ export function validateMap(
       if (cell === '1' || cell === '2') {
         spawnCounts[cell] += 1;
       }
-      if (enemySymbolsAll.includes(cell)) {
-        enemyCount += 1;
-      }
     }
   });
 
@@ -421,11 +448,11 @@ export function validateMap(
     }
   }
 
-  if (enemyCount < 1) {
+  if (counts.coop < 1) {
     errors.push('At least one enemy is required.');
   }
-  if (data.expectedEnemies !== undefined && enemyCount !== data.expectedEnemies) {
-    errors.push(`Expected ${String(data.expectedEnemies)} enemies; found ${String(enemyCount)}.`);
+  if (data.expectedEnemies !== undefined && counts.coop !== data.expectedEnemies) {
+    errors.push(`Expected ${String(data.expectedEnemies)} enemies; found ${String(counts.coop)}.`);
   }
 
   if (errors.length === 0) {

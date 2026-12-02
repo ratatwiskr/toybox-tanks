@@ -3,9 +3,11 @@ import { describe, expect, it } from 'vitest';
 import { CONFIG } from '../../src/config';
 import {
   addMapBorder,
+  enemyCounts,
   MAP_INTERIOR_COLUMNS,
   MAP_INTERIOR_ROWS,
   MAPS,
+  type MapData,
   validateMap,
 } from '../../src/sim/maps';
 import { createWorld } from '../../src/sim/world';
@@ -150,6 +152,14 @@ describe('map validation', () => {
   });
 });
 
+function roomNamed(name: string): MapData {
+  const map = MAPS.find((candidate) => candidate.name === name);
+  if (map === undefined) {
+    throw new Error(`Missing map: ${name}`);
+  }
+  return map;
+}
+
 describe('campaign maps', () => {
   it('provides unique, well-formed metadata for every room', () => {
     const names = new Set<string>();
@@ -165,6 +175,18 @@ describe('campaign maps', () => {
 
     expect(MAPS.length).toBeGreaterThan(0);
     expect(names.size).toBe(MAPS.length);
+  });
+
+  it('derives solo and co-op enemy counts from symbol case', () => {
+    const first = MAPS[0];
+    if (first === undefined) {
+      throw new Error('Missing first map');
+    }
+
+    expect(enemyCounts(first.grid)).toEqual({ solo: 2, coop: 2 });
+    expect(enemyCounts(roomNamed('Corner Shark').grid)).toEqual({ solo: 2, coop: 3 });
+    expect(enemyCounts(roomNamed('Confetti Cannons').grid)).toEqual({ solo: 4, coop: 5 });
+    expect(enemyCounts(roomNamed('Prank Alley').grid)).toEqual({ solo: 3, coop: 4 });
   });
 
   it('validates every authored interior', () => {
@@ -184,9 +206,10 @@ describe('campaign maps', () => {
       const checked = validateMap(map);
       const cells = checked.rows.join('');
 
+      const counts = enemyCounts(map.grid);
       expect(coop.room, map.name).toBe(index);
       expect(coop.players, map.name).toHaveLength(2);
-      expect(coop.enemies, map.name).toHaveLength(map.expectedEnemies);
+      expect(coop.enemies, map.name).toHaveLength(counts.coop);
       expect(coop.walls, map.name).toHaveLength(
         borderWalls + Array.from(cells).filter((cell) => cell === '#').length,
       );
@@ -197,8 +220,7 @@ describe('campaign maps', () => {
       const solo = createWorld(index, 'solo');
       expect(solo.room, map.name).toBe(index);
       expect(solo.players, map.name).toHaveLength(1);
-      const uppercaseEnemies = Array.from(cells).filter((cell) => 'SRBLM'.includes(cell)).length;
-      expect(solo.enemies, map.name).toHaveLength(uppercaseEnemies);
+      expect(solo.enemies, map.name).toHaveLength(counts.solo);
       expect(solo.walls, map.name).toEqual(coop.walls);
       expect(solo.corks, map.name).toEqual(coop.corks);
     }

@@ -19,7 +19,7 @@ import {
   type TankImages,
 } from './render/renderer';
 import { isSplitSvgLayers, preloadSvgAssets, svgAssets } from './render/svg-loader';
-import { MAPS } from './sim/maps';
+import { enemyCounts, MAPS } from './sim/maps';
 import type { Command, GameState, Mode, World } from './sim/types';
 import { activeShells, createEmptyWorld, createWorld } from './sim/world';
 import { installTestBridge } from './test-bridge';
@@ -564,7 +564,8 @@ function updateHUD(): void {
   roomName.textContent = map?.name ?? 'Unknown room';
 
   if (choosingLevel) {
-    const enemies = map?.expectedEnemies ?? 0;
+    const counts = map === undefined ? { solo: 0, coop: 0 } : enemyCounts(map.grid);
+    const enemies = selectedMode === 'solo' ? counts.solo : counts.coop;
     roomInfo.textContent = `Stage ${String(shownRoom + 1)} / ${String(MAPS.length)} · ${String(enemies)} ${enemies === 1 ? 'enemy' : 'enemies'}`;
   } else {
     const remaining = world.enemies.filter((enemy) => enemy.alive).length;

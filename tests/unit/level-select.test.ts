@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { levelSelectMarkup, type LevelSelectOptions } from '../../src/presentation/level-select';
-import { MAPS, type MapData } from '../../src/sim/maps';
+import { enemyCounts, MAPS, type MapData } from '../../src/sim/maps';
+import { createWorld } from '../../src/sim/world';
 
 function lastMap(): MapData {
   const map = MAPS[MAPS.length - 1];
@@ -18,6 +19,15 @@ function markup(overrides: Partial<LevelSelectOptions> = {}): string {
     selectedRoom: 0,
     ...overrides,
   });
+}
+
+function cardMarkup(html: string, index: number): string {
+  const start = html.indexOf(`data-room="${String(index)}"`);
+  if (start < 0) {
+    throw new Error(`Missing card ${String(index)}`);
+  }
+  const end = html.indexOf('</button>', start);
+  return html.slice(start, end);
 }
 
 describe('level select markup', () => {
@@ -44,6 +54,33 @@ describe('level select markup', () => {
 
     const clamped = markup({ mode: 'solo', selectedRoom: 99 });
     expect(clamped).toContain(`Mission ${String(MAPS.length).padStart(2, '0')}: ${lastMap().name}`);
+  });
+
+  it('shows the mode-correct enemy count for every room', () => {
+    for (const mode of ['solo', 'coop'] as const) {
+      const html = markup({ mode });
+
+      for (const [index, map] of MAPS.entries()) {
+        const count = enemyCounts(map.grid)[mode];
+        const label = `${String(count)} ${count === 1 ? 'enemy' : 'enemies'}`;
+
+        expect(createWorld(index, mode).enemies, `${map.name} ${mode}`).toHaveLength(count);
+        expect(cardMarkup(html, index), `${map.name} ${mode}`).toContain(label);
+      }
+    }
+
+    expect(
+      cardMarkup(
+        markup({ mode: 'solo' }),
+        MAPS.findIndex((m) => m.name === 'Corner Shark'),
+      ),
+    ).toContain('2 enemies');
+    expect(
+      cardMarkup(
+        markup({ mode: 'coop' }),
+        MAPS.findIndex((m) => m.name === 'Corner Shark'),
+      ),
+    ).toContain('3 enemies');
   });
 
   it('draws walls, cork, player spawns, and enemies in the blueprint preview', () => {

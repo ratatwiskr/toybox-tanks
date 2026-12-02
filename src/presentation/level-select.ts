@@ -1,5 +1,5 @@
 import { ENEMY_REGISTRY, enemyEntryForSymbol } from '../sim/enemy-registry';
-import type { MapData } from '../sim/maps';
+import { enemyCounts, type MapData } from '../sim/maps';
 import type { Mode } from '../sim/types';
 
 export type MenuScreen = 'modes' | 'levels';
@@ -77,7 +77,9 @@ export function levelSelectMarkup(options: LevelSelectOptions): string {
     .map((map, index) => {
       const stage = roomNumber(index);
       const isSelected = index === selected;
-      const enemies = `${String(map.expectedEnemies)} ${map.expectedEnemies === 1 ? 'enemy' : 'enemies'}`;
+      const counts = enemyCounts(map.grid);
+      const count = options.mode === 'solo' ? counts.solo : counts.coop;
+      const enemies = `${String(count)} ${count === 1 ? 'enemy' : 'enemies'}`;
       return `<button type="button" class="stage-card${isSelected ? ' stage-card--selected' : ''}" data-action="level" data-room="${String(index)}" aria-pressed="${String(isSelected)}" aria-label="Stage ${stage}: ${escapeHtml(map.name)}"><span class="stage-card__pin" aria-hidden="true"></span><span class="stage-card__head"><span>STAGE ${stage}</span><span class="stage-card__enemies">${enemies}</span></span><span class="stage-card__preview">${mapPreviewSvg(map)}</span><span class="stage-card__name">${escapeHtml(map.name)}</span><span class="stage-card__hint">${escapeHtml(map.hint)}</span></button>`;
     })
     .join('');
