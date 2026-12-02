@@ -21,9 +21,9 @@ const FIXTURE_GRID = `......................
 ......................
 .........##...........
 ......................
-......................
-......................
 ..S................S..
+......................
+......................
 ...1..............2...
 ......................`;
 
@@ -35,6 +35,19 @@ function replaceCell(grid: string, x: number, y: number, cell: string): string {
   }
   rows[y] = `${row.slice(0, x)}${cell}${row.slice(x + 1)}`;
   return rows.join('\n');
+}
+
+function emptyFixtureGrid(): string {
+  let grid = FIXTURE_GRID;
+  for (const [x, y] of [
+    [2, 2],
+    [19, 2],
+    [2, 6],
+    [19, 6],
+  ] as const) {
+    grid = replaceCell(grid, x, y, '.');
+  }
+  return grid;
 }
 
 describe('map validation', () => {
@@ -74,6 +87,7 @@ describe('map validation', () => {
 
   it('treats a spawn on the outermost authored row as interior', () => {
     let grid = replaceCell(FIXTURE_GRID, 3, 9, '.');
+    grid = replaceCell(grid, 2, 2, '.');
     grid = replaceCell(grid, 0, 0, '1');
 
     const checked = validateMap({ grid });
@@ -117,8 +131,8 @@ describe('map validation', () => {
 
     let noEnemies = replaceCell(FIXTURE_GRID, 2, 2, '.');
     noEnemies = replaceCell(noEnemies, 19, 2, '.');
-    noEnemies = replaceCell(noEnemies, 2, 8, '.');
-    noEnemies = replaceCell(noEnemies, 19, 8, '.');
+    noEnemies = replaceCell(noEnemies, 2, 6, '.');
+    noEnemies = replaceCell(noEnemies, 19, 6, '.');
     const missingEnemies = validateMap({ grid: noEnemies });
     expect(missingEnemies.ok).toBe(false);
     expect(missingEnemies.errors).toContain('At least one enemy is required.');
@@ -127,8 +141,8 @@ describe('map validation', () => {
   it('accepts every enemy symbol and counts co-op-only lowercase entries', () => {
     let grid = replaceCell(FIXTURE_GRID, 2, 2, 'R');
     grid = replaceCell(grid, 19, 2, 'B');
-    grid = replaceCell(grid, 2, 8, 'L');
-    grid = replaceCell(grid, 19, 8, 'M');
+    grid = replaceCell(grid, 2, 6, 'L');
+    grid = replaceCell(grid, 19, 6, 'M');
     grid = replaceCell(grid, 4, 5, 's');
     grid = replaceCell(grid, 5, 5, 'r');
     grid = replaceCell(grid, 6, 5, 'b');
@@ -150,6 +164,98 @@ describe('map validation', () => {
     const checked = validateMap({ grid });
     expect(checked.ok).toBe(false);
     expect(checked.errors.some((error) => error.includes('Unreachable floor'))).toBe(true);
+  });
+
+  it('rejects an unreachable second spawn with an explicit message', () => {
+    let grid = FIXTURE_GRID;
+    for (const [x, y] of [
+      [17, 9],
+      [19, 9],
+      [18, 8],
+      [18, 10],
+    ] as const) {
+      grid = replaceCell(grid, x, y, '#');
+    }
+
+    const checked = validateMap({ grid });
+
+    expect(checked.ok).toBe(false);
+    expect(checked.errors).toContain('Player spawn 2 is not reachable from player spawn 1.');
+    expect(checked.unreachable).toContainEqual({ x: 18, y: 9 });
+  });
+
+  it('rejects an enemy within three tiles of a player spawn', () => {
+    const checked = validateMap({ grid: replaceCell(FIXTURE_GRID, 4, 8, 'R') });
+
+    expect(checked.ok).toBe(false);
+    expect(checked.errors).toContain(
+      'Enemy "R" at row 9, column 5 is within 3 tiles of player spawn 1.',
+    );
+  });
+
+  it('rejects empty metadata and duplicate room names', () => {
+    const grid = FIXTURE_GRID;
+    const expectedEnemies = 4;
+
+    const emptyName = validateMap({ name: '  ', hint: 'Fine.', grid, expectedEnemies });
+    expect(emptyName.errors).toContain('Room name must not be empty.');
+
+    const emptyHint = validateMap({ name: 'Fine', hint: ' ', grid, expectedEnemies });
+    expect(emptyHint.errors).toContain('Room hint must not be empty.');
+
+    const longHint = validateMap({
+      name: 'Fine',
+      hint: 'x'.repeat(121),
+      grid,
+      expectedEnemies,
+    });
+    expect(longHint.errors).toContain('Room hint is 121 characters; maximum is 120.');
+
+    const checks = validateCampaign([
+      { name: 'Same Room', hint: 'First.', grid, expectedEnemies },
+      { name: 'Same Room', hint: 'Second.', grid, expectedEnemies },
+    ]);
+    expect(checks.map((check) => check.ok)).toEqual([false, false]);
+    expect(checks[0]?.errors).toContain(
+      'Room name "Same Room" is duplicated; room names must be unique.',
+    );
+  });
+
+  it('warns about line of sight to a spawn without blocking the map', () => {
+    const grid = replaceCell(emptyFixtureGrid(), 3, 5, 'S');
+    const checked = validateMap({ grid });
+
+    expect(checked.ok, checked.errors.join('; ')).toBe(true);
+    expect(checked.warnings).toContain(
+      'Enemy "S" at row 6, column 4 has line of sight to player spawn 1.',
+    );
+    expect(checked.spawnSight).toContainEqual({ x: 3, y: 5 });
+
+    const blocked = validateMap({ grid: replaceCell(grid, 3, 7, '#') });
+    expect(blocked.ok, blocked.errors.join('; ')).toBe(true);
+    expect(
+      blocked.warnings.some((warning) => warning.includes('line of sight to player spawn 1')),
+    ).toBe(false);
+  });
+
+  it('reports enemies sealed behind cork as warnings, not errors', () => {
+    let grid = replaceCell(emptyFixtureGrid(), 5, 5, 'S');
+    for (const [x, y] of [
+      [4, 5],
+      [6, 5],
+      [5, 4],
+      [5, 6],
+    ] as const) {
+      grid = replaceCell(grid, x, y, 'C');
+    }
+
+    const checked = validateMap({ grid });
+
+    expect(checked.ok, checked.errors.join('; ')).toBe(true);
+    expect(checked.initiallyReachable).toBe(false);
+    expect(checked.warnings).toContain(
+      'Enemy "S" at row 6, column 6 is sealed behind cork until it is destroyed.',
+    );
   });
 });
 
@@ -226,6 +332,17 @@ describe('campaign maps', () => {
     expect(checks.filter((check) => !check.ok).map((check) => check.map.name)).toEqual([
       'Broken Test Room',
     ]);
+  });
+
+  it('reports intended cork-sealed enemies as warnings on authored rooms', () => {
+    for (const name of ['Cork Keep', 'Spiral']) {
+      const checked = validateMap(roomNamed(name));
+      expect(checked.ok, `${name}: ${checked.errors.join('; ')}`).toBe(true);
+      expect(
+        checked.warnings.some((warning) => warning.includes('sealed behind cork')),
+        name,
+      ).toBe(true);
+    }
   });
 
   it('loads every campaign room in both modes with its declared contents', () => {

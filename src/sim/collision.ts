@@ -1,6 +1,9 @@
 import { CONFIG } from '../config';
 import type { Cork, Shell, Tank, Wall, World } from './types';
 
+// Geometry-only slice used by sight, aim, and map authoring checks.
+export type Terrain = Pick<World, 'walls' | 'corks'>;
+
 export interface RayHit {
   readonly t: number;
   readonly nx: number;
@@ -76,7 +79,7 @@ export function rayBox(
 }
 
 export function firstWall(
-  world: World,
+  world: Terrain,
   x: number,
   y: number,
   dx: number,
@@ -110,7 +113,7 @@ export function isSolidCork(cork: Cork): boolean {
 // Shared by combat, sight, and the aim guide. Do not cache terrain across
 // queries: an earlier shell or muzzle sweep may clear cork in the same step.
 export function firstTerrain(
-  world: World,
+  world: Terrain,
   x: number,
   y: number,
   dx: number,
@@ -250,7 +253,7 @@ export function moveTank(world: World, tank: Tank, dx: number, dy: number): void
 }
 
 export function hasLineOfSight(
-  world: World,
+  world: Terrain,
   ax: number,
   ay: number,
   bx: number,
