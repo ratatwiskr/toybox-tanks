@@ -40,3 +40,4 @@ then move its detailed evidence here when the work merges or is superseded.
 | [visual-and-presentation-2026-11.md](visual-and-presentation-2026-11.md)         | Issue #22 visual comparison workflow, independent tank body rotation (PR #31).                        |
 | [merged-baselines-and-mobile-2026-11.md](merged-baselines-and-mobile-2026-11.md) | Map borders (PR #14), cork and Cork Keep (PR #19, not #15), mobile/tablet input (PR #17).             |
 | [issue-58-art-svgs-2026-11.md](issue-58-art-svgs-2026-11.md)                     | Issue #58 A1–A3: SVG manifest/loader, wall/cork art (PR #64), tank art (PR #65).                      |
+| [issue-58-a4-svg-effects-2026-12.md](issue-58-a4-svg-effects-2026-12.md)         | Issue #58 A4: shell/mine/pom/effect SVGs, validator hardening (PR #66).                               |
