@@ -8,7 +8,7 @@ import { GamepadAdapter, type GamepadSource } from './input/gamepad';
 import { KeyboardAdapter } from './input/keyboard';
 import { createMobileControls, gamepadMode, gamepadSlot } from './input/mobile';
 import { advanceWorld } from './presentation/body-heading';
-import { levelSelectMarkup, type MenuScreen } from './presentation/level-select';
+import { levelSelectMarkup, validRoomOrFirst, type MenuScreen } from './presentation/level-select';
 import { AssetLoadError } from './render/assets';
 import { FLOOR_WOOD_WARM } from './render/floor-data';
 import { prepareFloorImage } from './render/floor';
@@ -488,19 +488,11 @@ function toggleDebug(): void {
   updateHUD();
 }
 
-function validRoomOrFirst(preferred: number): number {
-  if (mapChecks[preferred]?.ok === true) {
-    return preferred;
-  }
-  const first = mapChecks.findIndex((check) => check.ok);
-  return first >= 0 ? first : 0;
-}
-
 function openLevelSelect(mode: Mode): void {
   audio.reset();
   const current =
     Number.isInteger(world.room) && world.room >= 0 && world.room < MAPS.length ? world.room : 0;
-  const room = validRoomOrFirst(current);
+  const room = validRoomOrFirst(mapChecks, current);
   selectedMode = mode;
   selectedRoom = room;
   menuScreen = 'levels';

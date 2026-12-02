@@ -33,6 +33,14 @@ function selectedRoomFor(maps: readonly MapData[], requested: number): number {
   return Math.min(Math.max(requested, 0), maps.length - 1);
 }
 
+export function validRoomOrFirst(checks: readonly MapValidation[], preferred: number): number {
+  if (checks[preferred]?.ok === true) {
+    return preferred;
+  }
+  const first = checks.findIndex((check) => check.ok);
+  return first >= 0 ? first : 0;
+}
+
 function mapPreviewSvg(map: MapData): string {
   const rows = map.grid.trim().split(/\r?\n/);
   const columns = rows.reduce((widest, row) => Math.max(widest, row.length), 0);

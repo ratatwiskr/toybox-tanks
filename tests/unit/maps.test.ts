@@ -20,8 +20,8 @@ const FIXTURE_GRID = `......................
 ..S................S..
 ......................
 .........##...........
-......................
 ..S................S..
+......................
 ......................
 ......................
 ...1..............2...
@@ -42,8 +42,8 @@ function emptyFixtureGrid(): string {
   for (const [x, y] of [
     [2, 2],
     [19, 2],
-    [2, 6],
-    [19, 6],
+    [2, 5],
+    [19, 5],
   ] as const) {
     grid = replaceCell(grid, x, y, '.');
   }
@@ -131,8 +131,8 @@ describe('map validation', () => {
 
     let noEnemies = replaceCell(FIXTURE_GRID, 2, 2, '.');
     noEnemies = replaceCell(noEnemies, 19, 2, '.');
-    noEnemies = replaceCell(noEnemies, 2, 6, '.');
-    noEnemies = replaceCell(noEnemies, 19, 6, '.');
+    noEnemies = replaceCell(noEnemies, 2, 5, '.');
+    noEnemies = replaceCell(noEnemies, 19, 5, '.');
     const missingEnemies = validateMap({ grid: noEnemies });
     expect(missingEnemies.ok).toBe(false);
     expect(missingEnemies.errors).toContain('At least one enemy is required.');
@@ -141,8 +141,8 @@ describe('map validation', () => {
   it('accepts every enemy symbol and counts co-op-only lowercase entries', () => {
     let grid = replaceCell(FIXTURE_GRID, 2, 2, 'R');
     grid = replaceCell(grid, 19, 2, 'B');
-    grid = replaceCell(grid, 2, 6, 'L');
-    grid = replaceCell(grid, 19, 6, 'M');
+    grid = replaceCell(grid, 2, 5, 'L');
+    grid = replaceCell(grid, 19, 5, 'M');
     grid = replaceCell(grid, 4, 5, 's');
     grid = replaceCell(grid, 5, 5, 'r');
     grid = replaceCell(grid, 6, 5, 'b');
@@ -166,6 +166,23 @@ describe('map validation', () => {
     expect(checked.errors.some((error) => error.includes('Unreachable floor'))).toBe(true);
   });
 
+  it('keeps reachability markers when metadata or symbol errors also exist', () => {
+    let grid = FIXTURE_GRID;
+    grid = replaceCell(grid, 4, 5, '#');
+    grid = replaceCell(grid, 6, 5, '#');
+    grid = replaceCell(grid, 5, 4, '#');
+    grid = replaceCell(grid, 5, 6, '#');
+    grid = replaceCell(grid, 10, 5, '?');
+
+    const checked = validateMap({ name: ' ', grid });
+
+    expect(checked.ok).toBe(false);
+    expect(checked.errors).toContain('Room name must not be empty.');
+    expect(checked.errors).toContain('Unknown symbol "?" at row 6, column 11.');
+    expect(checked.errors).toContain('Unreachable floor at row 6, column 6.');
+    expect(checked.unreachable).toContainEqual({ x: 5, y: 5 });
+  });
+
   it('rejects an unreachable second spawn with an explicit message', () => {
     let grid = FIXTURE_GRID;
     for (const [x, y] of [
@@ -184,12 +201,19 @@ describe('map validation', () => {
     expect(checked.unreachable).toContainEqual({ x: 18, y: 9 });
   });
 
-  it('rejects an enemy within three tiles of a player spawn', () => {
-    const checked = validateMap({ grid: replaceCell(FIXTURE_GRID, 4, 8, 'R') });
+  it('rejects an enemy within three Chebyshev tiles of a player spawn', () => {
+    const orthogonal = validateMap({ grid: replaceCell(FIXTURE_GRID, 4, 8, 'R') });
 
-    expect(checked.ok).toBe(false);
-    expect(checked.errors).toContain(
+    expect(orthogonal.ok).toBe(false);
+    expect(orthogonal.errors).toContain(
       'Enemy "R" at row 9, column 5 is within 3 tiles of player spawn 1.',
+    );
+
+    const diagonal = validateMap({ grid: replaceCell(FIXTURE_GRID, 6, 6, 'R') });
+
+    expect(diagonal.ok).toBe(false);
+    expect(diagonal.errors).toContain(
+      'Enemy "R" at row 7, column 7 is within 3 tiles of player spawn 1.',
     );
   });
 

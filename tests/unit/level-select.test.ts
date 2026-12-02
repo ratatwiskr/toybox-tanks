@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { levelSelectMarkup, type LevelSelectOptions } from '../../src/presentation/level-select';
+import {
+  levelSelectMarkup,
+  validRoomOrFirst,
+  type LevelSelectOptions,
+} from '../../src/presentation/level-select';
 import { enemyCounts, MAPS, type MapData, validateCampaign } from '../../src/sim/maps';
 import { createWorld } from '../../src/sim/world';
 
@@ -105,6 +109,24 @@ describe('level select markup', () => {
 
     const valid = markup({ maps, checks, selectedRoom: 0 });
     expect(valid.slice(valid.indexOf('data-action="launch"'))).not.toContain('disabled');
+  });
+
+  it('falls back from an invalid preferred room to the first valid room', () => {
+    const source = MAPS[0];
+    if (source === undefined) {
+      throw new Error('Campaign map missing');
+    }
+    const broken: MapData = {
+      ...source,
+      name: 'Broken Test Room',
+      grid: source.grid.replace('.', '?'),
+    };
+    const maps = MAPS.slice(0, 3).map((map, index) => (index === 0 ? broken : map));
+    const checks = validateCampaign(maps);
+
+    expect(validRoomOrFirst(checks, 0)).toBe(1);
+    expect(validRoomOrFirst(checks, 2)).toBe(2);
+    expect(validRoomOrFirst(validateCampaign([broken]), 0)).toBe(0);
   });
 
   it('draws walls, cork, player spawns, and enemies in the blueprint preview', () => {

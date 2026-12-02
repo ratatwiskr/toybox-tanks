@@ -78,6 +78,7 @@ its no-install rule. Do not reinstall packages or browsers as a routine fix.
 - `npm run lint`: maintained tree, zero warnings.
 - `npm run format:check`: non-mutating Prettier check.
 - `npm run test:unit`: unit and architecture tests.
+- `npm run maps:check`: validate every room and print errors, warnings, and ASCII authoring aids.
 - `npm run test:coverage`: coverage with explicit thresholds.
 - `npm run test:e2e`: Chromium browser suite.
 - `npm run test:visual`: unapproved candidate screenshot capture.
@@ -100,9 +101,13 @@ only. The loader adds the solid perimeter outside the authored interior,
 retaining the `24 × 13` arena. Outermost authored cells are interior.
 
 Validation rejects wrong dimensions, unknown symbols, invalid spawns, a missing
-or mismatched total enemy count, and permanent disconnection. Intact cork may
-initially block a route; cleared-terrain reachability is required. This is
-topology validation, not a guarantee of balance. Keep map errors stable and
+or mismatched co-op enemy count, an unreachable spawn 2, empty or duplicate room
+names, empty hints or hints over 120 characters, and enemies within three
+Chebyshev tiles of a spawn. It warns about enemies with spawn line-of-sight and
+enemies sealed behind cork. Intact cork may initially block a route;
+cleared-terrain reachability is required. Run `npm run maps:check` for the full
+report plus an ASCII map with `x` unreachable and `!` spawn-sight markers. This
+is topology validation, not a guarantee of balance. Keep map errors stable and
 actionable.
 
 ## Releases and test bridge

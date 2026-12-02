@@ -23,7 +23,7 @@
     "visual:report": "npm run test:visual:report --",
     "visual:candidates": "npm run test:visual:candidates --",
     "verify:fast": "npm run format:check && npm run lint && npm run typecheck && npm run test:unit",
-    "verify": "npm run format:check && npm run lint && npm run typecheck && npm run test:coverage && npm run test:e2e && npm run test:visual && npm run test:release",
+    "verify": "npm run format:check && npm run lint && npm run typecheck && npm run maps:check && npm run test:coverage && npm run test:e2e && npm run test:visual && npm run test:release",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "eslint . --max-warnings 0",

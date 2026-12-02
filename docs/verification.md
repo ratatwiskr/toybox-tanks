@@ -14,12 +14,14 @@ npm run verify
 1. `format:check`
 2. `lint`
 3. `typecheck`
-4. `test:coverage`
-5. `test:e2e`
-6. `test:visual` (candidate capture only; see below)
-7. `test:release`
+4. `maps:check`
+5. `test:coverage`
+6. `test:e2e`
+7. `test:visual` (candidate capture only; see below)
+8. `test:release`
 
-`verify:fast` runs steps 1–4 without coverage or browsers. CI runs the full gate plus
+`verify:fast` runs format, lint, typecheck, and unit tests; it does not run
+`maps:check`, coverage, or browsers. CI runs the full gate plus
 `npm run test:browsers`.
 
 ## TypeScript
@@ -30,7 +32,7 @@ npm run verify
 | ------------------------ | ---------------------------------------------------------------------------- |
 | `tsconfig.app.json`      | Browser application source.                                                  |
 | `tsconfig.sim.json`      | `src/config.ts` and `src/sim/**`, DOM- and Node-free.                        |
-| `tsconfig.tooling.json`  | Vite, Vitest, and Playwright configuration.                                  |
+| `tsconfig.tooling.json`  | Vite, Vitest, Playwright configuration, and `scripts/maps-check.ts`.         |
 | `tsconfig.unit.json`     | Unit and architecture tests (includes `DOM` for the renderer contract test). |
 | `tsconfig.e2e.json`      | E2E, visual, and release specs.                                              |
 | `tsconfig.fixtures.json` | Guardrail fixtures (compiled, never bundled).                                |
@@ -68,6 +70,14 @@ Coverage is a floor, not proof. Collision, outcome, and determinism invariants h
 tests regardless of percentage. Gamepad and test-bridge code are covered by named unit
 tests but are outside the simulation coverage include set; do not lower or broaden the
 simulation thresholds to include them.
+
+## Map validation
+
+`npm run maps:check` loads `MAPS` through Vite SSR, runs the same `validateCampaign`
+validator used at boot, and prints each room's errors, warnings, and an ASCII authoring
+view. `x` marks cells unreachable after cork clearing; `!` marks enemies with spawn
+line-of-sight. The spawn buffer is three Chebyshev tiles. It exits `1` when any room has
+errors and does not import DOM or renderer code.
 
 ## Test build and test bridge
 
@@ -168,7 +178,7 @@ It is not part of `verify` or CI and does not constitute the pending approval ga
 2. Node `24.22.2` with npm cache;
 3. `npm ci`;
 4. `npx playwright install --with-deps chromium firefox webkit`;
-5. `npm run verify`;
+5. `npm run verify` (includes `maps:check`);
 6. `npm run test:browsers`;
 7. upload `playwright-report/` and `test-results/` on every outcome.
 

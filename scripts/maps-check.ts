@@ -62,7 +62,7 @@ function report(check: CampaignMapValidation, stage: number): string[] {
     }
   }
 
-  if (!check.initiallyReachable) {
+  if (check.ok && !check.initiallyReachable) {
     lines.push('  note: some areas are initially sealed behind cork.');
   }
 

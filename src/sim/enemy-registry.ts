@@ -50,10 +50,6 @@ export const ENEMY_REGISTRY = [
   },
 ] as const satisfies EnemyRegistry;
 
-export function enemySymbols(registry: EnemyRegistry): string {
-  return registry.map((entry) => entry.symbol).join('');
-}
-
 export function allEnemySymbols(registry: EnemyRegistry): string {
   return registry.map((entry) => `${entry.symbol}${entry.symbol.toLowerCase()}`).join('');
 }
