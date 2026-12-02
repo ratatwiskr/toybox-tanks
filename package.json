@@ -14,6 +14,7 @@
     "dev": "vite",
     "dev:test": "vite --mode test",
     "preview": "vite preview",
+    "maps:check": "node scripts/maps-check.ts",
     "capture:visual:baseline": "node tests/visual/development-cli.ts capture",
     "test:visual:compare": "node tests/visual/development-cli.ts compare",
     "test:visual:report": "node tests/visual/development-cli.ts report",
