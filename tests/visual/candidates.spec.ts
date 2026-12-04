@@ -35,7 +35,7 @@ test.describe('visual candidates (unapproved)', () => {
     page,
   }) => {
     await page.goto('/');
-    await expect(page.locator('#dialogTitle')).toContainText('Small tanks.');
+    await expect(page.locator('#dialogTitle')).toContainText('TOYBOX');
     await page.waitForTimeout(150);
 
     const paths = [await capture(page, '01-menu')];

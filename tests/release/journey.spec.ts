@@ -28,7 +28,7 @@ test.describe('built release journey', () => {
     await playCoopAndPause(page);
 
     await page.reload();
-    await expect(page.locator('#dialogTitle')).toContainText('Small tanks.');
+    await expect(page.locator('#dialogTitle')).toContainText('TOYBOX');
     await playSolo(page);
 
     await expectBridgePrivate(page);
