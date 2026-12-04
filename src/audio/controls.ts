@@ -1,11 +1,19 @@
 import './controls.css';
+import type { AudioSettings } from './sound-toggle';
 import type { AudioSession } from './session';
+
+export interface AudioControls {
+  remove(): void;
+  sync(): void;
+}
 
 export function createAudioControls(
   parent: HTMLElement,
   audio: AudioSession,
+  settings: AudioSettings,
   clearInput: () => void,
-): () => void {
+  onSettingsChange?: () => void,
+): AudioControls {
   const tools = parent.querySelector<HTMLElement>('.tools');
   if (tools === null) {
     throw new Error('Missing toolbar for audio controls');
@@ -28,8 +36,6 @@ export function createAudioControls(
   mute.textContent = 'Mute audio';
   mute.setAttribute('aria-pressed', 'false');
   panel.append(enable, mute);
-  let muted = false;
-
   function slider(labelText: string, value: string): HTMLInputElement {
     const label = document.createElement('label');
     label.textContent = labelText;
@@ -44,17 +50,26 @@ export function createAudioControls(
     return input;
   }
 
-  const music = slider('Music volume', '0.2');
-  const effects = slider('Effects volume', '0.7');
+  const music = slider('Music volume', String(settings.music));
+  const effects = slider('Effects volume', String(settings.effects));
   const close = document.createElement('button');
   close.type = 'button';
   close.textContent = 'Close audio settings';
   panel.append(close);
 
+  function sync(): void {
+    mute.setAttribute('aria-pressed', String(settings.muted));
+    mute.textContent = settings.muted ? 'Unmute audio' : 'Mute audio';
+    music.value = String(settings.music);
+    effects.value = String(settings.effects);
+  }
+
   function update(): void {
-    audio.setLevels({ muted, music: music.valueAsNumber, effects: effects.valueAsNumber });
-    mute.setAttribute('aria-pressed', String(muted));
-    mute.textContent = muted ? 'Unmute audio' : 'Mute audio';
+    settings.music = music.valueAsNumber;
+    settings.effects = effects.valueAsNumber;
+    audio.setLevels(settings);
+    sync();
+    onSettingsChange?.();
   }
   const abort = new AbortController();
   const options = { signal: abort.signal };
@@ -70,7 +85,7 @@ export function createAudioControls(
   mute.addEventListener(
     'click',
     () => {
-      muted = !muted;
+      settings.muted = !settings.muted;
       update();
     },
     options,
@@ -107,8 +122,12 @@ export function createAudioControls(
     );
   }
   tools.append(controls);
-  return () => {
-    abort.abort();
-    controls.remove();
+  sync();
+  return {
+    sync,
+    remove() {
+      abort.abort();
+      controls.remove();
+    },
   };
 }
