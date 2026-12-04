@@ -108,6 +108,41 @@ test.describe('Toybox Tanks smoke', () => {
     expect(errors, errors.join('\n')).toEqual([]);
   });
 
+  test('sound toggle stays in sync across menus and the audio panel', async ({ page }) => {
+    const errors = collectErrors(page);
+
+    await page.goto('/');
+    const soundOn = page.getByRole('button', { name: 'Sound on', exact: true });
+    await expect(soundOn).toHaveAttribute('aria-pressed', 'true');
+    await soundOn.click();
+    await expect(page.getByRole('button', { name: 'Sound off', exact: true })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
+
+    await page.locator('.audio-controls > summary').click();
+    await expect(page.getByRole('button', { name: 'Unmute audio', exact: true })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await page.getByRole('button', { name: 'Close audio settings', exact: true }).click();
+
+    await page.getByRole('button', { name: 'Co-op 2 players', exact: true }).click();
+    await page.getByRole('button', { name: /Roll out!/ }).click();
+    await expect(page.locator('#overlay')).toBeHidden();
+    await page.keyboard.press('Escape');
+
+    const pausedSoundOff = page.getByRole('button', { name: 'Sound off', exact: true });
+    await expect(pausedSoundOff).toHaveAttribute('aria-pressed', 'false');
+    await pausedSoundOff.click();
+    await expect(page.getByRole('button', { name: 'Sound on', exact: true })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+
+    expect(errors, errors.join('\n')).toEqual([]);
+  });
+
   test('solo practice can launch any campaign room', async ({ page }) => {
     const errors = collectErrors(page);
 

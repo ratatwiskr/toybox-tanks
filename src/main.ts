@@ -3,6 +3,7 @@ import './mobile.css';
 import { createBrowserPlayback } from './audio/browser';
 import { createAudioControls } from './audio/controls';
 import { createAudioSession } from './audio/session';
+import { createSoundToggle, type AudioSettings } from './audio/sound-toggle';
 import { CONFIG } from './config';
 import { GamepadAdapter, type GamepadSource } from './input/gamepad';
 import { KeyboardAdapter } from './input/keyboard';
@@ -67,6 +68,8 @@ const deviceElements = [requireElement('device1'), requireElement('device2')];
 const aimElements = [requireElement('aim1'), requireElement('aim2')];
 
 const audio = createAudioSession(createBrowserPlayback());
+const settings: AudioSettings = { muted: false, music: 0.2, effects: 0.7 };
+const sound = createSoundToggle(audio, settings, dialog);
 const renderer = createRenderer(canvas);
 const keyboard = new KeyboardAdapter();
 const gamepads = new GamepadAdapter();
@@ -265,7 +268,10 @@ function overlayContent(state: GameState): OverlayContent {
       }
       return {
         head: toyboxLogoHTML() + tipSignHTML(),
-        actions: button('Solo', 'solo', true) + button('Co-op 2 players', 'coop', true),
+        actions:
+          button('Solo', 'solo', true) +
+          button('Co-op 2 players', 'coop', true) +
+          button('Sound', 'sound'),
       };
     case 'paused':
       return {
@@ -275,6 +281,7 @@ function overlayContent(state: GameState): OverlayContent {
           button('Resume', 'resume', true) +
           button('Restart room', 'retry') +
           button('Choose room', 'levels') +
+          button('Sound', 'sound') +
           button('Main menu', 'menu'),
       };
     case 'cleared': {
@@ -358,6 +365,7 @@ function setOverlay(): void {
       }
     }
   }
+  sound.sync();
 
   const first =
     world.state === 'menu' && menuScreen === 'levels'
@@ -571,6 +579,10 @@ function act(action: string, actionButton?: HTMLButtonElement): void {
     updateHUD();
   } else if (action === 'levels') {
     openLevelSelect(world.mode);
+  } else if (action === 'sound') {
+    void sound.toggle().then(() => {
+      audioControls.sync();
+    });
   } else if (action === 'resume') {
     resumeGame();
   } else if (action === 'retry') {
@@ -663,7 +675,9 @@ function updateHUD(): void {
   }
 }
 
-const removeAudioControls = createAudioControls(app, audio, clearInputs);
+const audioControls = createAudioControls(app, audio, settings, clearInputs, () => {
+  sound.sync();
+});
 const audioActivation = new AbortController();
 function activateAudio(event: Event): void {
   if (event.isTrusted) void audio.unlock();
@@ -677,7 +691,7 @@ window.addEventListener('pagehide', (event) => {
   clearInputs();
   pauseGame('Page hidden — resume when ready.');
   if (!event.persisted) {
-    removeAudioControls();
+    audioControls.remove();
     audioActivation.abort();
     audio.dispose();
   }
