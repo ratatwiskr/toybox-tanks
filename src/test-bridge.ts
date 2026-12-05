@@ -22,6 +22,7 @@ import { createVisualWorld, type VisualSceneId } from './visual-scenes';
 export type ScenarioName =
   | 'menu'
   | 'level-select'
+  | 'options'
   | 'coop'
   | 'solo'
   | 'room'
@@ -137,6 +138,7 @@ export interface TestBridgeHost {
   clearInput(): void;
   showError(message: string): void;
   showLevelSelect?(mode: Mode): void;
+  showOptions?(): void;
 }
 
 export interface ToyboxTestBridge {
@@ -281,6 +283,11 @@ function scenarioWorld(name: ScenarioName, options: ScenarioOptions): World {
       world.state = 'menu';
       return world;
     }
+    case 'options': {
+      const world = createWorld(0, 'coop');
+      world.state = 'menu';
+      return world;
+    }
     case 'coop':
       return createWorld(resolveRoom(options), 'coop');
     case 'solo':
@@ -389,6 +396,8 @@ export function createTestBridge(host: TestBridgeHost): ToyboxTestBridge {
       host.replaceWorld(world);
       if (name === 'level-select') {
         host.showLevelSelect?.(resolveMode(options));
+      } else if (name === 'options') {
+        host.showOptions?.();
       }
       host.takeClock();
       return snapshotWorld(host.getWorld());

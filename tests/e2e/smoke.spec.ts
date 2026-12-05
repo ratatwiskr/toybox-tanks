@@ -108,10 +108,11 @@ test.describe('Toybox Tanks smoke', () => {
     expect(errors, errors.join('\n')).toEqual([]);
   });
 
-  test('sound toggle stays in sync across menus and the audio panel', async ({ page }) => {
+  test('sound and options share settings across menus', async ({ page }) => {
     const errors = collectErrors(page);
 
     await page.goto('/');
+    await expect(page.locator('.tools')).toHaveCount(0);
     const soundOn = page.getByRole('button', { name: 'Sound on', exact: true });
     await expect(soundOn).toHaveAttribute('aria-pressed', 'true');
     await soundOn.click();
@@ -120,25 +121,45 @@ test.describe('Toybox Tanks smoke', () => {
       'false',
     );
 
-    await page.locator('.audio-controls > summary').click();
-    await expect(page.getByRole('button', { name: 'Unmute audio', exact: true })).toHaveAttribute(
+    await page.getByRole('button', { name: 'Options', exact: true }).click();
+    await expect(page.locator('#dialogTitle')).toContainText('Options');
+    const optionSoundOff = page.getByRole('button', { name: 'Sound off', exact: true });
+    await expect(optionSoundOff).toHaveAttribute('aria-pressed', 'false');
+    await optionSoundOff.click();
+    await expect(page.getByRole('button', { name: 'Sound on', exact: true })).toHaveAttribute(
       'aria-pressed',
       'true',
     );
-    await page.getByRole('button', { name: 'Close audio settings', exact: true }).click();
+
+    const music = page.getByRole('slider', { name: 'Music volume', exact: true });
+    await music.focus();
+    await music.press('Home');
+    await music.press('ArrowRight');
+    await expect(music).toHaveValue('0.05');
+    const effects = page.getByRole('slider', { name: 'Effects volume', exact: true });
+    await effects.focus();
+    await effects.press('ArrowLeft');
+    await expect(effects).toHaveValue('0.65');
+
+    await page.getByRole('button', { name: 'Back', exact: true }).click();
+    await expect(page.locator('#dialogTitle')).toContainText('TOYBOX');
 
     await page.getByRole('button', { name: 'Co-op 2 players', exact: true }).click();
     await page.getByRole('button', { name: /Roll out!/ }).click();
     await expect(page.locator('#overlay')).toBeHidden();
     await page.keyboard.press('Escape');
 
-    const pausedSoundOff = page.getByRole('button', { name: 'Sound off', exact: true });
-    await expect(pausedSoundOff).toHaveAttribute('aria-pressed', 'false');
-    await pausedSoundOff.click();
-    await expect(page.getByRole('button', { name: 'Sound on', exact: true })).toHaveAttribute(
+    const pausedSoundOn = page.getByRole('button', { name: 'Sound on', exact: true });
+    await expect(pausedSoundOn).toHaveAttribute('aria-pressed', 'true');
+    await pausedSoundOn.click();
+    await expect(page.getByRole('button', { name: 'Sound off', exact: true })).toHaveAttribute(
       'aria-pressed',
-      'true',
+      'false',
     );
+
+    await page.getByRole('button', { name: 'Options', exact: true }).click();
+    await page.getByRole('button', { name: 'Back', exact: true }).click();
+    await expect(page.locator('#dialogTitle')).toContainText('Pause');
 
     expect(errors, errors.join('\n')).toEqual([]);
   });

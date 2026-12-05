@@ -13,6 +13,7 @@ test('expanded fallback enlarges the arena and restores the normal layout', asyn
   });
   await page.setViewportSize({ width: 844, height: 390 });
   await page.goto('/');
+  await page.getByRole('button', { name: 'Options', exact: true }).click();
   const app = page.locator('#app');
   const button = page.locator('#fullscreenBtn');
   const stage = page.locator('#stage');
@@ -21,7 +22,7 @@ test('expanded fallback enlarges the arena and restores the normal layout', asyn
   if (original === null) throw new Error('Missing arena');
   await button.click();
   await expect(app).toHaveClass(/immersive/);
-  await expect(page.locator('.touch-setting')).toBeHidden();
+  await expect(page.locator('.options-panel')).toBeVisible();
   await expect(page.locator('.brand')).toBeHidden();
 
   async function assertGeometry(): Promise<void> {
@@ -70,7 +71,7 @@ test('expanded fallback enlarges the arena and restores the normal layout', asyn
   await page.setViewportSize({ width: 844, height: 390 });
   await button.click();
   await expect(app).not.toHaveClass(/immersive/);
-  await expect(page.locator('.touch-setting')).toBeVisible();
+  await expect(page.locator('.options-panel')).toBeVisible();
   await expect
     .poll(async () => {
       const restored = await stage.boundingBox();

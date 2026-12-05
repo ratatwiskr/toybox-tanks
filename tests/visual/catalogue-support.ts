@@ -61,6 +61,14 @@ export function captureScenes(): CaptureScene[] {
       views: ['full'],
     },
     {
+      id: 'ui-options',
+      purpose: 'Options rows from the title menu on a non-touch viewport.',
+      scenario: 'options',
+      options: {},
+      viewport,
+      views: ['full'],
+    },
+    {
       id: 'ui-resized-gameplay',
       purpose: 'Gameplay at the existing resized viewport.',
       scenario: 'coop',

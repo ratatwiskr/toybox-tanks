@@ -55,10 +55,6 @@ const debugButton = requireElement('debugBtn');
 const menuButton = requireElement('menuBtn');
 const statusLine = requireElement('status');
 const debugOutput = requireElement('debug');
-const tools = menuButton.parentElement;
-if (tools === null) {
-  throw new Error('Missing game toolbar');
-}
 
 const roomName = requireElement('roomName');
 const roomInfo = requireElement('roomInfo');
@@ -139,7 +135,6 @@ if (__REVIEW_BUILD__) {
 const mobile = createMobileControls({
   app,
   stage,
-  tools,
   focusGame,
   onSettingsChange: () => {
     clearInputs();
@@ -156,7 +151,7 @@ const mobile = createMobileControls({
   },
 });
 
-statusLine.textContent = `Toybox Tanks · ${String(MAPS.length)} tabletop rooms · Keyboard-first · Audio controls below`;
+statusLine.textContent = `Toybox Tanks · ${String(MAPS.length)} tabletop rooms · Keyboard-first`;
 
 function focusGame(): void {
   stage.focus({ preventScroll: true });
@@ -173,13 +168,6 @@ function clearInputs(): void {
 }
 
 function pollGamepads(): void {
-  if (
-    document.activeElement instanceof Element &&
-    document.activeElement.closest('.audio-controls') !== null
-  ) {
-    gamepads.clear();
-    return;
-  }
   const previous = gamepads.assigned.map((pad) => `${String(pad.index)}:${pad.id}`);
   const startRequest = { pending: false };
   gamepads.poll(gamepadMode(world.mode, mobile.enabled), gamepadSource, {
@@ -202,12 +190,6 @@ function pollGamepads(): void {
 }
 
 function readCommand(index: number): Command {
-  if (
-    document.activeElement instanceof Element &&
-    document.activeElement.closest('.audio-controls') !== null
-  ) {
-    return { x: 0, y: 0, turn: 0, fire: false };
-  }
   const fallback = keyboard.readCommand(index);
   const slot = gamepadSlot(index, world.mode, mobile.enabled);
   const command = slot === null ? fallback : gamepads.readCommand(slot, fallback);
@@ -250,7 +232,19 @@ interface OverlayContent {
   readonly body?: string;
 }
 
+function optionsContent(): OverlayContent {
+  return {
+    head: '<h1 id="dialogTitle">Options</h1>',
+    actions: '',
+    className: 'options-screen',
+    body: `<div class="options-panel"><div class="option-rows" data-options-rows><div class="option-row"><span>Sound</span><button type="button" data-action="sound" class="wood-btn wood-btn-small">Sound on</button></div></div><button type="button" class="wood-btn wood-btn-green option-row option-row--back" data-action="back">Back</button></div>`,
+  };
+}
+
 function overlayContent(state: GameState): OverlayContent {
+  if (menuScreen === 'options') {
+    return optionsContent();
+  }
   switch (state) {
     case 'menu':
       if (menuScreen === 'levels') {
@@ -271,6 +265,7 @@ function overlayContent(state: GameState): OverlayContent {
         actions:
           button('Solo', 'solo', true) +
           button('Co-op 2 players', 'coop', true) +
+          button('Options', 'options') +
           button('Sound', 'sound'),
       };
     case 'paused':
@@ -282,6 +277,7 @@ function overlayContent(state: GameState): OverlayContent {
           button('Restart room', 'retry') +
           button('Choose room', 'levels') +
           button('Sound', 'sound') +
+          button('Options', 'options') +
           button('Main menu', 'menu'),
       };
     case 'cleared': {
@@ -328,7 +324,12 @@ function setOverlay(): void {
     pauseGame('Rotate to landscape, then resume.');
     return;
   }
-  const overlayKey = world.state === 'menu' ? `menu:${menuScreen}` : world.state;
+  const overlayKey =
+    menuScreen === 'options'
+      ? 'options'
+      : world.state === 'menu'
+        ? `menu:${menuScreen}`
+        : world.state;
   if (lastShownState === overlayKey) {
     return;
   }
@@ -355,7 +356,7 @@ function setOverlay(): void {
     dialog.innerHTML = content.body ?? '';
   } else {
     const actions = content.actions === '' ? '' : `<div class="buttons">${content.actions}</div>`;
-    dialog.innerHTML = `<div class="head">${content.head}</div>${actions}`;
+    dialog.innerHTML = `<div class="head">${content.head}</div>${content.body ?? ''}${actions}`;
     if (content.text !== undefined) {
       const dialogText = requireElement('dialogText');
       dialogText.textContent = content.text;
@@ -364,6 +365,9 @@ function setOverlay(): void {
         dialogText.style.textAlign = 'left';
       }
     }
+  }
+  if (menuScreen === 'options') {
+    mountOptions();
   }
   sound.sync();
 
@@ -374,6 +378,50 @@ function setOverlay(): void {
   if (first instanceof HTMLButtonElement) {
     first.focus({ preventScroll: true });
   }
+}
+
+function mountOptions(): void {
+  const rows = dialog.querySelector<HTMLElement>('[data-options-rows]');
+  if (rows === null) {
+    return;
+  }
+  rows.append(audioControls.musicRow, audioControls.effectsRow);
+  if (mobile.touchCapable) {
+    const row = document.createElement('label');
+    row.className = 'option-row';
+    const label = document.createElement('span');
+    label.textContent = 'Touch P1';
+    row.append(label, mobile.touchInput);
+    rows.append(row);
+  }
+  const fullscreenRow = document.createElement('div');
+  fullscreenRow.className = 'option-row';
+  const fullscreenLabel = document.createElement('span');
+  fullscreenLabel.textContent = 'Fullscreen';
+  fullscreenRow.append(fullscreenLabel, mobile.fullscreenButton);
+  rows.append(fullscreenRow);
+}
+
+function openOptions(): void {
+  if (world.state !== 'menu' && world.state !== 'paused') {
+    return;
+  }
+  menuScreen = 'options';
+  lastShownState = '';
+  clearInputs();
+  setOverlay();
+  updateHUD();
+}
+
+function closeOptions(): void {
+  if (menuScreen !== 'options') {
+    return;
+  }
+  menuScreen = 'modes';
+  lastShownState = '';
+  clearInputs();
+  setOverlay();
+  updateHUD();
 }
 
 function loadRoom(index: number, mode: Mode = world.mode): void {
@@ -451,6 +499,7 @@ function pauseGame(reason = ''): void {
 
 function resumeGame(): void {
   if (world.state === 'paused' && mobile.canPlay) {
+    menuScreen = 'modes';
     world.state = 'playing';
     pauseReason = '';
     clearInputs();
@@ -460,7 +509,9 @@ function resumeGame(): void {
 }
 
 function togglePause(): void {
-  if (world.state === 'playing') {
+  if (menuScreen === 'options') {
+    closeOptions();
+  } else if (world.state === 'playing') {
     pauseGame();
   } else if (world.state === 'paused') {
     resumeGame();
@@ -579,6 +630,10 @@ function act(action: string, actionButton?: HTMLButtonElement): void {
     updateHUD();
   } else if (action === 'levels') {
     openLevelSelect(world.mode);
+  } else if (action === 'options') {
+    openOptions();
+  } else if (action === 'back') {
+    closeOptions();
   } else if (action === 'sound') {
     void sound.toggle().then(() => {
       audioControls.sync();
@@ -675,9 +730,7 @@ function updateHUD(): void {
   }
 }
 
-const audioControls = createAudioControls(app, audio, settings, clearInputs, () => {
-  sound.sync();
-});
+const audioControls = createAudioControls(audio, settings, clearInputs);
 const audioActivation = new AbortController();
 function activateAudio(event: Event): void {
   if (event.isTrusted) void audio.unlock();
@@ -958,6 +1011,9 @@ if (__TEST_BUILD__) {
     showError,
     showLevelSelect: (mode) => {
       openLevelSelect(mode);
+    },
+    showOptions: () => {
+      openOptions();
     },
   });
 }

@@ -26,6 +26,7 @@ interface Harness {
   cleared(): boolean;
   errors(): string;
   levelSelectMode(): string | null;
+  optionsShown(): boolean;
   setCommands(commands: readonly Command[]): void;
 }
 
@@ -36,6 +37,7 @@ function harness(): Harness {
   let clearCalls = 0;
   let errorMessage = '';
   let levelSelectMode: string | null = null;
+  let options = false;
   let sampled: readonly Command[] = [neutral(), neutral()];
 
   const host: TestBridgeHost = {
@@ -62,6 +64,9 @@ function harness(): Harness {
     showLevelSelect: (mode) => {
       levelSelectMode = mode;
     },
+    showOptions: () => {
+      options = true;
+    },
   };
 
   return {
@@ -72,6 +77,7 @@ function harness(): Harness {
     cleared: () => clearCalls > 0,
     errors: () => errorMessage,
     levelSelectMode: () => levelSelectMode,
+    optionsShown: () => options,
     setCommands: (commands) => {
       sampled = commands;
     },
@@ -112,6 +118,16 @@ describe('test bridge', () => {
     const solo = bridge.loadScenario('level-select', { mode: 'solo' });
     expect(solo.players).toHaveLength(1);
     expect(state.levelSelectMode()).toBe('solo');
+  });
+
+  it('loads the options scenario and asks the host to show the options screen', () => {
+    const state = harness();
+    const bridge = createTestBridge(state.host);
+
+    const options = bridge.loadScenario('options');
+    expect(options.state).toBe('menu');
+    expect(options.players).toHaveLength(2);
+    expect(state.optionsShown()).toBe(true);
   });
 
   it('rejects invalid room options and advance counts', () => {

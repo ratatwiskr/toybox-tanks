@@ -15,6 +15,9 @@ for (const viewport of viewports) {
       Object.defineProperty(navigator, 'maxTouchPoints', { value: 2, configurable: true });
     });
     await page.goto('/');
+    await page.getByRole('button', { name: 'Options', exact: true }).click();
+    await expect(page.locator('#touchToggle')).toBeChecked();
+    await page.getByRole('button', { name: 'Back', exact: true }).click();
     await page.getByRole('button', { name: 'Solo', exact: true }).click();
     await page.getByRole('button', { name: /Roll out!/ }).click();
     await expect(page.locator('#movePad')).toBeVisible();
@@ -47,43 +50,33 @@ for (const viewport of viewports) {
     expect(aim.y + aim.height).toBeLessThanOrEqual(viewport.height);
     expect(alt.y).toBeGreaterThanOrEqual(0);
     expect(alt.y + alt.height).toBeLessThanOrEqual(viewport.height);
+    await page.keyboard.press('Escape');
+    await page.getByRole('button', { name: 'Options', exact: true }).click();
     await page.locator('#touchToggle').uncheck();
+    const panel = page.locator('.options-panel');
+    await expect(panel).toBeVisible();
+    const panelBox = await panel.boundingBox();
+    if (panelBox === null) {
+      throw new Error('Options panel missing');
+    }
+    expect(panelBox.x).toBeGreaterThanOrEqual(0);
+    expect(panelBox.y).toBeGreaterThanOrEqual(0);
+    expect(panelBox.x + panelBox.width).toBeLessThanOrEqual(viewport.width);
+    expect(panelBox.y + panelBox.height).toBeLessThanOrEqual(viewport.height);
+    const music = page.getByRole('slider', { name: 'Music volume', exact: true });
+    await music.focus();
+    await music.press('Home');
+    await music.press('ArrowRight');
+    await expect(music).toHaveValue('0.05');
+    await page.getByRole('button', { name: 'Back', exact: true }).click();
+    await expect(page.locator('#dialogTitle')).toContainText('Pause');
+    await page.getByRole('button', { name: 'Resume', exact: true }).click();
+    await expect(page.locator('#overlay')).toBeHidden();
     await expect(page.locator('#touchControls')).toBeHidden();
     const withoutTouch = await page.locator('#game').boundingBox();
     if (withoutTouch === null) {
       throw new Error('Arena missing after disabling touch');
     }
     expect(withoutTouch.width).toBeGreaterThanOrEqual(arena.width - 1);
-
-    const audioSummary = page.locator('.audio-controls > summary');
-    await audioSummary.click();
-    const panel = page.getByRole('group', { name: 'Audio settings', exact: true });
-    await expect(panel).toBeVisible();
-    const panelBox = await panel.boundingBox();
-    if (panelBox === null) {
-      throw new Error('Audio settings panel missing');
-    }
-    expect(panelBox.x).toBeGreaterThanOrEqual(0);
-    expect(panelBox.y).toBeGreaterThanOrEqual(0);
-    expect(panelBox.x + panelBox.width).toBeLessThanOrEqual(viewport.width);
-    expect(panelBox.y + panelBox.height).toBeLessThanOrEqual(viewport.height);
-    const mute = page.getByRole('button', { name: 'Mute audio', exact: true });
-    await mute.click();
-    const muteToggle = page.getByRole('button', { name: /(?:un)?mute audio/i });
-    await expect(muteToggle).toHaveAttribute('aria-pressed', 'true');
-    const music = page.getByRole('slider', { name: 'Music volume', exact: true });
-    await music.focus();
-    await music.press('Home');
-    await music.press('ArrowRight');
-    await expect(music).toHaveValue('0.05');
-    await page.getByRole('button', { name: 'Close audio settings', exact: true }).click();
-    await expect(panel).toBeHidden();
-    await expect(audioSummary).toBeFocused();
-    await audioSummary.press('Enter');
-    await expect(panel).toBeVisible();
-    await music.focus();
-    await music.press('Escape');
-    await expect(panel).toBeHidden();
-    await expect(audioSummary).toBeFocused();
   });
 }
