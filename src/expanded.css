@@ -13,8 +13,7 @@
     min-width: 0;
   }
 
-  .app.compact.immersive > header > :first-child,
-  .app.compact.immersive .touch-setting {
+  .app.compact.immersive > header > :first-child {
     display: none;
   }
 

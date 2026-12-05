@@ -2,7 +2,7 @@ import { ENEMY_REGISTRY, enemyEntryForSymbol } from '../sim/enemy-registry';
 import { enemyCounts, type MapData, type MapValidation } from '../sim/maps';
 import type { Mode } from '../sim/types';
 
-export type MenuScreen = 'modes' | 'levels';
+export type MenuScreen = 'modes' | 'levels' | 'options';
 
 export interface LevelSelectOptions {
   readonly maps: readonly MapData[];

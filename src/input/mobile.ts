@@ -13,7 +13,6 @@ export function gamepadSlot(index: number, mode: Mode, touchP1: boolean): number
 interface MobileHost {
   readonly app: HTMLElement;
   readonly stage: HTMLElement;
-  readonly tools: HTMLElement;
   focusGame(): void;
   onSettingsChange(): void;
   onGeometryChange(): void;
@@ -33,6 +32,9 @@ export interface MobileControls {
   readonly enabled: boolean;
   readonly compact: boolean;
   readonly canPlay: boolean;
+  readonly touchCapable: boolean;
+  readonly touchInput: HTMLInputElement;
+  readonly fullscreenButton: HTMLButtonElement;
   activeStickCount(): number;
   clear(): void;
   sync(mode: Mode, state: GameState): void;
@@ -47,16 +49,13 @@ export function createMobileControls(host: MobileHost): MobileControls {
   toggle.type = 'checkbox';
   toggle.id = 'touchToggle';
   toggle.checked = capable;
-  const label = document.createElement('label');
-  label.className = 'touch-setting';
-  label.append(toggle, 'Touch P1');
-  label.title =
+  toggle.title =
     'Enable touch P1; in co-op the first gamepad controls P2. Turn off for two gamepads.';
   const fullscreen = document.createElement('button');
   fullscreen.type = 'button';
   fullscreen.id = 'fullscreenBtn';
+  fullscreen.className = 'wood-btn wood-btn-small';
   fullscreen.textContent = 'Fullscreen';
-  host.tools.append(label, fullscreen);
 
   const layer = document.createElement('div');
   layer.id = 'touchControls';
@@ -338,6 +337,15 @@ export function createMobileControls(host: MobileHost): MobileControls {
     },
     get canPlay() {
       return canPlay();
+    },
+    get touchCapable() {
+      return capable;
+    },
+    get touchInput() {
+      return toggle;
+    },
+    get fullscreenButton() {
+      return fullscreen;
     },
     activeStickCount() {
       return active ? adapter.activeStickCount() : 0;

@@ -15,7 +15,7 @@ export async function configureMobileCapture(page: Page, scene: CaptureScene): P
 
 export async function verifyMobileCapture(page: Page, scene: CaptureScene): Promise<unknown> {
   if (scene.mobile === undefined) return null;
-  await expect(page.locator('#touchToggle')).toBeChecked();
+  await expect(page.locator('#app')).toHaveClass(/touch-enabled/);
   await expect(page.locator('#app')).toHaveClass(/compact/);
   const initial = await page.evaluate(() => window.__TOYBOX_TEST__?.snapshot());
   if (initial === undefined) throw new Error('Mobile scene bridge missing');

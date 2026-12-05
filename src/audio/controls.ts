@@ -1,133 +1,76 @@
-import './controls.css';
 import type { AudioSettings } from './sound-toggle';
 import type { AudioSession } from './session';
 
 export interface AudioControls {
+  readonly musicRow: HTMLElement;
+  readonly effectsRow: HTMLElement;
   remove(): void;
   sync(): void;
 }
 
+interface SliderRow {
+  readonly row: HTMLLabelElement;
+  readonly input: HTMLInputElement;
+}
+
 export function createAudioControls(
-  parent: HTMLElement,
   audio: AudioSession,
   settings: AudioSettings,
   clearInput: () => void,
-  onSettingsChange?: () => void,
 ): AudioControls {
-  const tools = parent.querySelector<HTMLElement>('.tools');
-  if (tools === null) {
-    throw new Error('Missing toolbar for audio controls');
+  const abort = new AbortController();
+  const options = { signal: abort.signal };
+
+  function update(): void {
+    settings.music = music.input.valueAsNumber;
+    settings.effects = effects.input.valueAsNumber;
+    audio.setLevels(settings);
+    sync();
   }
-  const controls = document.createElement('details');
-  controls.className = 'audio-controls';
-  const summary = document.createElement('summary');
-  summary.textContent = 'Audio';
-  const panel = document.createElement('fieldset');
-  panel.className = 'audio-panel';
-  const legend = document.createElement('legend');
-  legend.textContent = 'Audio settings';
-  panel.append(legend);
-  controls.append(summary, panel);
-  const enable = document.createElement('button');
-  enable.type = 'button';
-  enable.textContent = 'Enable audio';
-  const mute = document.createElement('button');
-  mute.type = 'button';
-  mute.textContent = 'Mute audio';
-  mute.setAttribute('aria-pressed', 'false');
-  panel.append(enable, mute);
-  function slider(labelText: string, value: string): HTMLInputElement {
-    const label = document.createElement('label');
+
+  function sync(): void {
+    music.input.value = String(settings.music);
+    effects.input.value = String(settings.effects);
+  }
+
+  function sliderRow(labelText: string, value: number, name: string): SliderRow {
+    const row = document.createElement('label');
+    row.className = 'option-row';
+    const label = document.createElement('span');
     label.textContent = labelText;
     const input = document.createElement('input');
     input.type = 'range';
     input.min = '0';
     input.max = '1';
     input.step = '0.05';
-    input.value = value;
-    label.append(input);
-    panel.append(label);
-    return input;
+    input.value = String(value);
+    input.setAttribute('aria-label', name);
+    input.addEventListener('input', update, options);
+    row.append(label, input);
+    for (const type of ['keydown', 'keyup', 'pointerdown'] as const) {
+      row.addEventListener(
+        type,
+        (event) => {
+          clearInput();
+          event.stopPropagation();
+        },
+        options,
+      );
+    }
+    return { row, input };
   }
 
-  const music = slider('Music volume', String(settings.music));
-  const effects = slider('Effects volume', String(settings.effects));
-  const close = document.createElement('button');
-  close.type = 'button';
-  close.textContent = 'Close audio settings';
-  panel.append(close);
+  const music = sliderRow('Music', settings.music, 'Music volume');
+  const effects = sliderRow('Effects', settings.effects, 'Effects volume');
 
-  function sync(): void {
-    mute.setAttribute('aria-pressed', String(settings.muted));
-    mute.textContent = settings.muted ? 'Unmute audio' : 'Mute audio';
-    music.value = String(settings.music);
-    effects.value = String(settings.effects);
-  }
-
-  function update(): void {
-    settings.music = music.valueAsNumber;
-    settings.effects = effects.valueAsNumber;
-    audio.setLevels(settings);
-    sync();
-    onSettingsChange?.();
-  }
-  const abort = new AbortController();
-  const options = { signal: abort.signal };
-  enable.addEventListener(
-    'click',
-    () => {
-      void audio.unlock().then((ready) => {
-        enable.textContent = ready ? 'Audio context ready · retry' : 'Enable audio · retry';
-      });
-    },
-    options,
-  );
-  mute.addEventListener(
-    'click',
-    () => {
-      settings.muted = !settings.muted;
-      update();
-    },
-    options,
-  );
-  close.addEventListener(
-    'click',
-    () => {
-      controls.open = false;
-      summary.focus({ preventScroll: true });
-    },
-    options,
-  );
-  music.addEventListener('input', update, options);
-  effects.addEventListener('input', update, options);
-  controls.addEventListener(
-    'keydown',
-    (event) => {
-      if (event.code === 'Escape') {
-        controls.open = false;
-        summary.focus({ preventScroll: true });
-        event.preventDefault();
-      }
-    },
-    options,
-  );
-  for (const type of ['keydown', 'keyup', 'pointerdown']) {
-    controls.addEventListener(
-      type,
-      (event) => {
-        clearInput();
-        event.stopPropagation();
-      },
-      options,
-    );
-  }
-  tools.append(controls);
-  sync();
   return {
+    musicRow: music.row,
+    effectsRow: effects.row,
     sync,
     remove() {
       abort.abort();
-      controls.remove();
+      music.row.remove();
+      effects.row.remove();
     },
   };
 }

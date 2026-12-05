@@ -38,7 +38,9 @@ test('landscape native Chromium touch delivery moves and aims together, then tap
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto('/');
+  await page.getByRole('button', { name: 'Options', exact: true }).click();
   await expect(page.locator('#touchToggle')).toBeChecked();
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
   await page.getByRole('button', { name: 'Solo', exact: true }).click();
   await page.getByRole('button', { name: /Roll out!/ }).click();
   const before = await ticks(page);
@@ -187,7 +189,9 @@ for (const touch of [true, false]) {
       });
     });
     await page.goto('/');
+    await page.getByRole('button', { name: 'Options', exact: true }).click();
     await page.locator('#touchToggle').setChecked(touch);
+    await page.getByRole('button', { name: 'Back', exact: true }).click();
     await page.getByRole('button', { name: 'Co-op 2 players', exact: true }).click();
     await page.getByRole('button', { name: /Roll out!/ }).click();
     await expect(page.locator('#device2')).toContainText(touch ? 'Pad 1' : 'Pad 2');

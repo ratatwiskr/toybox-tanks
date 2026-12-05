@@ -17,6 +17,7 @@ test('fullscreen button falls back to immersive mode without Element Fullscreen'
   });
 
   await page.goto('/');
+  await page.getByRole('button', { name: 'Options', exact: true }).click();
 
   const app = page.locator('#app');
   const fullscreen = page.locator('#fullscreenBtn');

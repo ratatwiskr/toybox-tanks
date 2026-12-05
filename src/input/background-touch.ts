@@ -14,7 +14,7 @@ export function retainBackgroundTouchFocus(host: BackgroundTouchHost): void {
       if (!(target instanceof Element)) return;
       if (
         target.closest(
-          'button, a, input, select, textarea, label, summary, [contenteditable], [role=button], .tools, .audio-controls, .overlay, .rotate-hint, .touch-pad',
+          'button, a, input, select, textarea, label, summary, [contenteditable], [role=button], .overlay, .rotate-hint, .touch-pad',
         ) !== null
       )
         return;

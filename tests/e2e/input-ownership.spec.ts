@@ -68,9 +68,15 @@ async function tapAim(page: Page, session: CDPSession): Promise<void> {
   await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
 }
 
+async function setTouchFromOptions(page: Page, touch: boolean): Promise<void> {
+  await page.getByRole('button', { name: 'Options', exact: true }).click();
+  await page.locator('#touchToggle').setChecked(touch);
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
+}
+
 async function start(page: Page, coop: boolean, touch = true): Promise<BridgeSnapshot> {
   await page.goto('/');
-  await page.locator('#touchToggle').setChecked(touch);
+  await setTouchFromOptions(page, touch);
   const name = coop ? 'Co-op 2 players' : 'Solo';
   await page.getByRole('button', { name, exact: true }).click();
   await page.getByRole('button', { name: /Roll out!/ }).click();
@@ -195,7 +201,8 @@ test('switching mixed co-op to two pads discards old touch and gates held contro
   await signal(page, 'input-0-move');
   await signal(page, 'input-0-fire');
   await sample(page, 2);
-  await page.locator('#touchToggle').uncheck();
+  await page.keyboard.press('Escape');
+  await setTouchFromOptions(page, false);
   await expect(page.locator('#overlay')).toBeVisible();
   await expect(page.locator('#device2')).toContainText('Pad 2');
   await frames(page);

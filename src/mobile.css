@@ -1,14 +1,3 @@
-.touch-setting {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 12px;
-  cursor: pointer;
-}
-.touch-setting input {
-  width: 18px;
-  height: 18px;
-}
 .touch-controls {
   position: absolute;
   inset: 0;
@@ -120,12 +109,11 @@
 .compact .brand {
   font-size: 18px;
 }
-.compact .tools {
+.compact .toolbar {
   align-items: center;
   gap: 5px;
 }
-.compact .tools button,
-.compact .touch-setting {
+.compact .toolbar button {
   min-height: 44px;
   padding: 5px 9px;
   font-size: 12px;
@@ -212,6 +200,19 @@
 }
 .compact .buttons .wood-btn {
   padding: 0.35em 0.6em;
+}
+.compact .options-panel {
+  gap: 4px;
+}
+.compact .option-rows {
+  gap: 3px;
+}
+.compact .option-row {
+  min-height: 32px;
+  font-size: 12px;
+}
+.compact .option-row input[type='range'] {
+  width: min(34vw, 18vh);
 }
 .app:fullscreen {
   background: #dfcbaa;
