@@ -74,7 +74,8 @@ at lint time with restricted globals, restricted imports, and restricted propert
 | `src/input/gamepad.ts`             | Optional pad assignment, deadzones, stick/keyboard precedence, fire, Start edges.       |
 | `src/input/touch.ts`               | Touch move/aim gestures, tap-to-fire, and edge-triggered secondary-button state.        |
 | `src/input/mobile.ts`              | Compact touch layout, secondary button, fullscreen, and orientation gating.             |
-| `src/presentation/level-select.ts` | Pure level-select markup, stage cards, and blueprint-preview SVG generation.            |
+| `src/presentation/level-select.ts` | Pure level-select row and preview markup, and blueprint-preview SVG generation.         |
+| `src/presentation/level-list.ts`   | Pure window math for the fixed-height, no-scroll room list.                             |
 | `src/test-bridge.ts`               | Test-build-only scenarios, bounded manual ticks, copied snapshots, events, rendering.   |
 | `src/main.ts`                      | Menus, overlays, HUD, pause/retry, RAF loop, fixed-step accumulator, input composition. |
 

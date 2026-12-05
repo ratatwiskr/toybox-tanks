@@ -54,7 +54,8 @@ export function captureScenes(): CaptureScene[] {
     })),
     {
       id: 'ui-level-select',
-      purpose: 'Corkboard level select after choosing co-op, with all campaign blueprints.',
+      purpose:
+        'Corkboard level select after choosing co-op, with the room window and selected blueprint preview.',
       scenario: 'level-select',
       options: { mode: 'coop' },
       viewport,
