@@ -125,14 +125,14 @@ jobs:
           SOURCE_BRANCH: ${{ github.ref_name }}
         run: |
           set -euo pipefail
-          printf '%s\n' "$SOURCE_SHA" > dist-context/deployed-commit.txt
+          printf '%s\n' "$SOURCE_SHA" > dist-context/context-deployed-commit.txt
           jq -n \
             --arg repository "$GITHUB_REPOSITORY" \
             --arg branch "$SOURCE_BRANCH" \
             --arg sha "$SOURCE_SHA" \
             --arg run "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
             '{repository: $repository, branch: $branch, sha: $sha, run: $run}' \
-            > dist-context/playtest-source.json
+            > dist-context/context-playtest-source.json
 
       - name: Upload silent context artifact
         uses: actions/upload-artifact@v4
@@ -199,8 +199,8 @@ jobs:
             dist-single/deployed-commit.txt
             dist-single/playtest-source.json
             dist-context/toybox-tanks-context.html
-            dist-context/deployed-commit.txt
-            dist-context/playtest-source.json
+            dist-context/context-deployed-commit.txt
+            dist-context/context-playtest-source.json
           make_latest: true
 
   deploy-pages:
