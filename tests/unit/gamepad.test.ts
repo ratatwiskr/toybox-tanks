@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { GamepadAdapter } from '../../src/input/gamepad';
-import type { GamepadLike, GamepadSource } from '../../src/input/gamepad';
+import type { GamepadLike, GamepadSource, MenuDirection } from '../../src/input/gamepad';
 import type { Command } from '../../src/sim/types';
 
 interface MutablePad {
@@ -32,6 +32,50 @@ function neutral(): Command {
 
 function poll(adapter: GamepadAdapter, pads: MutablePad[], pauses: string[] = []): void {
   adapter.poll('coop', source(pads), { onPause: () => pauses.push('pause') });
+}
+
+function press(pad: MutablePad, index: number, pressed: boolean): void {
+  const button = pad.buttons[index];
+  if (button === undefined) {
+    throw new Error(`Missing synthetic pad button ${String(index)}`);
+  }
+  button.pressed = pressed;
+}
+
+interface MenuLog {
+  active: boolean;
+  readonly directions: MenuDirection[];
+  confirms: number;
+  backs: number;
+}
+
+function menuLog(): MenuLog {
+  return { active: true, directions: [], confirms: 0, backs: 0 };
+}
+
+function pollMenu(
+  adapter: GamepadAdapter,
+  pads: MutablePad[],
+  log: MenuLog,
+  now: number,
+  mode: 'solo' | 'coop' = 'coop',
+): void {
+  adapter.poll(
+    mode,
+    source(pads),
+    {
+      onPause: () => undefined,
+      isMenuActive: () => log.active,
+      onMenuDirection: (direction) => log.directions.push(direction),
+      onMenuConfirm: () => {
+        log.confirms += 1;
+      },
+      onMenuBack: () => {
+        log.backs += 1;
+      },
+    },
+    now,
+  );
 }
 
 describe('gamepad adapter', () => {
@@ -221,5 +265,118 @@ describe('gamepad adapter', () => {
     const pad: GamepadLike = makePad();
     expect(pad.connected).toBe(true);
     expect(pad.buttons).toHaveLength(17);
+  });
+
+  it('navigates menus on d-pad edges and repeats after 250 ms', () => {
+    const adapter = new GamepadAdapter();
+    const pad = makePad();
+    const log = menuLog();
+    pollMenu(adapter, [pad], log, 0);
+
+    press(pad, 13, true);
+    pollMenu(adapter, [pad], log, 100);
+    expect(log.directions).toEqual(['down']);
+
+    pollMenu(adapter, [pad], log, 349);
+    expect(log.directions).toEqual(['down']);
+
+    pollMenu(adapter, [pad], log, 350);
+    expect(log.directions).toEqual(['down', 'down']);
+
+    pollMenu(adapter, [pad], log, 500);
+    expect(log.directions).toEqual(['down', 'down']);
+
+    press(pad, 13, false);
+    pollMenu(adapter, [pad], log, 600);
+    press(pad, 13, true);
+    pollMenu(adapter, [pad], log, 700);
+    expect(log.directions).toEqual(['down', 'down', 'down']);
+  });
+
+  it('re-arms a held menu direction after input is cleared', () => {
+    const adapter = new GamepadAdapter();
+    const pad = makePad();
+    const log = menuLog();
+    pollMenu(adapter, [pad], log, 0);
+
+    press(pad, 13, true);
+    pollMenu(adapter, [pad], log, 10);
+    expect(log.directions).toEqual(['down']);
+
+    adapter.clear();
+    pollMenu(adapter, [pad], log, 20);
+    expect(log.directions).toEqual(['down', 'down']);
+
+    pollMenu(adapter, [pad], log, 100);
+    expect(log.directions).toEqual(['down', 'down']);
+  });
+
+  it('reads the left stick only past the 0.5 menu threshold', () => {
+    const adapter = new GamepadAdapter();
+    const pad = makePad();
+    const log = menuLog();
+    pollMenu(adapter, [pad], log, 0);
+
+    pad.axes[1] = 0.5;
+    pollMenu(adapter, [pad], log, 10);
+    expect(log.directions).toEqual([]);
+
+    pad.axes[1] = 0.6;
+    pollMenu(adapter, [pad], log, 20);
+    expect(log.directions).toEqual(['down']);
+
+    pad.axes[1] = 0;
+    pollMenu(adapter, [pad], log, 30);
+    pad.axes[0] = -0.6;
+    pollMenu(adapter, [pad], log, 40);
+    expect(log.directions).toEqual(['down', 'left']);
+  });
+
+  it('confirms with A and backs with B only on edges while menus are active', () => {
+    const adapter = new GamepadAdapter();
+    const pad = makePad();
+    const log = menuLog();
+    log.active = false;
+
+    press(pad, 0, true);
+    pollMenu(adapter, [pad], log, 0);
+    expect(log.confirms).toBe(0);
+
+    log.active = true;
+    pollMenu(adapter, [pad], log, 10);
+    expect(log.confirms).toBe(0);
+
+    press(pad, 0, false);
+    pollMenu(adapter, [pad], log, 20);
+    press(pad, 0, true);
+    pollMenu(adapter, [pad], log, 30);
+    pollMenu(adapter, [pad], log, 40);
+    expect(log.confirms).toBe(1);
+
+    press(pad, 1, true);
+    pollMenu(adapter, [pad], log, 50);
+    pollMenu(adapter, [pad], log, 60);
+    expect(log.backs).toBe(1);
+  });
+
+  it('ignores menu navigation on unassigned pads and while playing', () => {
+    const adapter = new GamepadAdapter();
+    const first = makePad(0);
+    const second = makePad(1);
+    const log = menuLog();
+    pollMenu(adapter, [first, second], log, 0, 'solo');
+
+    press(second, 13, true);
+    pollMenu(adapter, [first, second], log, 10, 'solo');
+    expect(log.directions).toEqual([]);
+
+    press(first, 13, true);
+    pollMenu(adapter, [first, second], log, 20, 'solo');
+    expect(log.directions).toEqual(['down']);
+
+    log.active = false;
+    pollMenu(adapter, [first, second], log, 300, 'solo');
+    pollMenu(adapter, [first, second], log, 400, 'solo');
+    expect(log.directions).toEqual(['down']);
   });
 });

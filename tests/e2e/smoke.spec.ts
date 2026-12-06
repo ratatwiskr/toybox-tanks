@@ -187,6 +187,63 @@ test.describe('Toybox Tanks smoke', () => {
     expect(errors, errors.join('\n')).toEqual([]);
   });
 
+  test('keyboard focus wraps through menu buttons and Escape backs out', async ({ page }) => {
+    const errors = collectErrors(page);
+
+    await page.goto('/');
+    const solo = page.getByRole('button', { name: 'Solo', exact: true });
+    const coop = page.getByRole('button', { name: 'Co-op 2 players', exact: true });
+    const options = page.getByRole('button', { name: 'Options', exact: true });
+    const sound = page.getByRole('button', { name: 'Sound on', exact: true });
+
+    await expect(solo).toBeFocused();
+    await page.keyboard.press('ArrowUp');
+    await expect(sound).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await expect(solo).toBeFocused();
+
+    await page.keyboard.press('ArrowDown');
+    await expect(coop).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await expect(options).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await expect(sound).toBeFocused();
+    await page.keyboard.press('ArrowUp');
+    await expect(options).toBeFocused();
+
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#dialogTitle')).toContainText('Options');
+    await expect(page.getByRole('button', { name: 'Back', exact: true })).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await expect(
+      page.locator('.options-panel').getByRole('button', { name: 'Sound on', exact: true }),
+    ).toBeFocused();
+    const optionMusic = page
+      .locator('.options-panel')
+      .getByRole('slider', { name: 'Music volume', exact: true });
+    const optionEffects = page
+      .locator('.options-panel')
+      .getByRole('slider', { name: 'Effects volume', exact: true });
+    await page.keyboard.press('ArrowDown');
+    await expect(optionMusic).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await expect(optionEffects).toBeFocused();
+    await page.keyboard.press('ArrowUp');
+    await expect(optionMusic).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#dialogTitle')).toContainText('TOYBOX');
+    await expect(solo).toBeFocused();
+
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#dialog')).toHaveClass(/level-select/);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#dialogTitle')).toContainText('TOYBOX');
+    await expect(solo).toBeFocused();
+
+    expect(errors, errors.join('\n')).toEqual([]);
+  });
+
   test('level list preview and keyboard paging keep the selection in view', async ({ page }) => {
     const errors = collectErrors(page);
 

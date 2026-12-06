@@ -71,7 +71,7 @@ at lint time with restricted globals, restricted imports, and restricted propert
 | `src/sim/world.ts`                 | Entity creation, room loading, outcome commits, fixed-step orchestration.               |
 | `src/render/renderer.ts`           | DPR-aware Canvas rendering, aim/first-bounce guide, effects; read-only canvas surface.  |
 | `src/input/keyboard.ts`            | Key sets, held-key state, focus/overlay guards, command sampling.                       |
-| `src/input/gamepad.ts`             | Optional pad assignment, deadzones, stick/keyboard precedence, fire, Start edges.       |
+| `src/input/gamepad.ts`             | Pad assignment, deadzones, stick/keyboard precedence, fire, Start, menu navigation.     |
 | `src/input/touch.ts`               | Touch move/aim gestures, tap-to-fire, and edge-triggered secondary-button state.        |
 | `src/input/mobile.ts`              | Compact touch layout, secondary button, fullscreen, and orientation gating.             |
 | `src/presentation/level-select.ts` | Pure level-select row and preview markup, and blueprint-preview SVG generation.         |

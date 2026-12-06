@@ -78,6 +78,48 @@ async function waitForFrames(page: Page, count: number): Promise<void> {
   );
 }
 
+// Press, let the RAF loop observe the press and then the release, so menu
+// repeat timing cannot add extra steps and the next tap starts from a fresh edge.
+async function tapPadButton(page: Page, index: number): Promise<void> {
+  await page.evaluate(
+    (index) =>
+      new Promise<void>((resolve) => {
+        const pad = window.__PAD_TEST__;
+        if (pad === undefined) {
+          throw new Error('Synthetic pad missing');
+        }
+        pad.button(index, true, 1);
+        requestAnimationFrame(() => {
+          pad.button(index, false, 0);
+          requestAnimationFrame(() => {
+            resolve();
+          });
+        });
+      }),
+    index,
+  );
+}
+
+async function tapPadAxis(page: Page, index: number, value: number): Promise<void> {
+  await page.evaluate(
+    ({ index, value }) =>
+      new Promise<void>((resolve) => {
+        const pad = window.__PAD_TEST__;
+        if (pad === undefined) {
+          throw new Error('Synthetic pad missing');
+        }
+        pad.axis(index, value);
+        requestAnimationFrame(() => {
+          pad.axis(index, 0);
+          requestAnimationFrame(() => {
+            resolve();
+          });
+        });
+      }),
+    { index, value },
+  );
+}
+
 test.describe('synthetic gamepad adapter', () => {
   test('moves, aims, fires, pauses, and disconnects through a synthetic pad', async ({ page }) => {
     await installSyntheticPad(page);
@@ -180,5 +222,57 @@ test.describe('synthetic gamepad adapter', () => {
     });
     await expect(page.locator('#device1')).toContainText('keyboard');
     await expect(page.locator('#device1')).not.toContainText('Pad 1');
+  });
+
+  test('navigates menus, confirms rooms, and backs out with a synthetic pad', async ({ page }) => {
+    await installSyntheticPad(page);
+    await page.goto('/');
+    await page.waitForFunction(() => window.__TOYBOX_TEST__ !== undefined);
+
+    const solo = page.getByRole('button', { name: 'Solo', exact: true });
+    const coop = page.getByRole('button', { name: 'Co-op 2 players', exact: true });
+    const options = page.getByRole('button', { name: 'Options', exact: true });
+    const sound = page.getByRole('button', { name: 'Sound on', exact: true });
+    await expect(solo).toBeFocused();
+
+    await tapPadButton(page, 13);
+    await expect(coop).toBeFocused();
+
+    await tapPadButton(page, 13);
+    await expect(options).toBeFocused();
+
+    // The stick uses the same menu path as the d-pad.
+    await tapPadAxis(page, 1, 0.8);
+    await expect(sound).toBeFocused();
+
+    await tapPadAxis(page, 1, 0.8);
+    await expect(solo).toBeFocused();
+
+    await tapPadButton(page, 0);
+    await expect(page.locator('#dialog')).toHaveClass(/level-select/);
+
+    await tapPadButton(page, 13);
+    await expect(page.locator('.lrow--selected')).toHaveAttribute('data-room', '1');
+
+    await tapPadButton(page, 0);
+    await expect(page.locator('#overlay')).toBeHidden();
+    await expect(page.locator('#roomName')).toHaveText('The Courtyard');
+
+    await tapPadButton(page, 9);
+    await expect(page.locator('#dialogTitle')).toContainText('Pause');
+
+    await tapPadButton(page, 1);
+    await expect(page.locator('#overlay')).toBeHidden();
+
+    // Pause again, walk the list with the d-pad, and confirm Main menu.
+    await tapPadButton(page, 9);
+    await expect(page.locator('#dialogTitle')).toContainText('Pause');
+    for (let step = 0; step < 5; step += 1) {
+      await tapPadButton(page, 13);
+    }
+    await expect(page.getByRole('button', { name: 'Main menu', exact: true })).toBeFocused();
+    await tapPadButton(page, 0);
+    await expect(page.getByRole('button', { name: 'Solo', exact: true })).toBeFocused();
+    await expect(page.locator('#dialog')).not.toHaveClass(/level-select/);
   });
 });

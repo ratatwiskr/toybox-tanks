@@ -5,7 +5,7 @@ import { createAudioControls } from './audio/controls';
 import { createAudioSession } from './audio/session';
 import { createSoundToggle, type AudioSettings } from './audio/sound-toggle';
 import { CONFIG } from './config';
-import { GamepadAdapter, type GamepadSource } from './input/gamepad';
+import { GamepadAdapter, type GamepadSource, type MenuDirection } from './input/gamepad';
 import { KeyboardAdapter } from './input/keyboard';
 import { createMobileControls, gamepadMode, gamepadSlot } from './input/mobile';
 import { advanceWorld } from './presentation/body-heading';
@@ -181,6 +181,16 @@ function pollGamepads(): void {
   gamepads.poll(gamepadMode(world.mode, mobile.enabled), gamepadSource, {
     onPause: () => {
       startRequest.pending = true;
+    },
+    isMenuActive: () => world.state !== 'playing',
+    onMenuDirection: (direction) => {
+      menuDirection(direction);
+    },
+    onMenuConfirm: () => {
+      confirmMenu();
+    },
+    onMenuBack: () => {
+      menuBack();
     },
   });
   const next = gamepads.assigned.map((pad) => `${String(pad.index)}:${pad.id}`);
@@ -528,6 +538,39 @@ function togglePause(): void {
   }
 }
 
+// Esc and pad B back out of the current screen. Playing still pauses (handled
+// before this), and paused resumes; end-of-room screens return to the title.
+function menuBack(): void {
+  if (menuScreen === 'options') {
+    closeOptions();
+    return;
+  }
+  if (world.state === 'paused') {
+    resumeGame();
+    return;
+  }
+  if (world.state === 'menu' && menuScreen === 'levels') {
+    act('back-modes');
+    return;
+  }
+  if (
+    world.state === 'cleared' ||
+    world.state === 'defeat' ||
+    world.state === 'completed' ||
+    world.state === 'error'
+  ) {
+    showMenu();
+  }
+}
+
+function handleEscape(): void {
+  if (world.state === 'playing') {
+    pauseGame();
+    return;
+  }
+  menuBack();
+}
+
 function showMenu(): void {
   audio.reset();
   menuScreen = 'modes';
@@ -660,6 +703,99 @@ function selectLevel(index: number): void {
 
 function stepLevelSelection(delta: number): void {
   selectLevel(Math.min(Math.max(selectedRoom + delta, 0), MAPS.length - 1));
+}
+
+function menuFocusables(): HTMLElement[] {
+  const scope =
+    dialog.querySelector<HTMLElement>('.buttons') ??
+    dialog.querySelector<HTMLElement>('.options-panel');
+  if (scope === null) {
+    return [];
+  }
+  return [...scope.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled)')];
+}
+
+function moveMenuFocus(delta: number): void {
+  const items = menuFocusables();
+  if (items.length === 0) {
+    return;
+  }
+  const active = document.activeElement;
+  const current = active instanceof HTMLElement ? items.indexOf(active) : -1;
+  const next =
+    current === -1
+      ? delta > 0
+        ? 0
+        : items.length - 1
+      : (current + delta + items.length) % items.length;
+  items[next]?.focus({ preventScroll: true });
+}
+
+function adjustFocusedRange(delta: number): void {
+  const active = document.activeElement;
+  if (!(active instanceof HTMLInputElement) || active.type !== 'range') {
+    return;
+  }
+  const step = Number.parseFloat(active.step) || 0.05;
+  const min = Number.parseFloat(active.min);
+  const max = Number.parseFloat(active.max);
+  const lower = Number.isFinite(min) ? min : 0;
+  const upper = Number.isFinite(max) ? max : 1;
+  const next = Math.min(upper, Math.max(lower, active.valueAsNumber + step * delta));
+  active.value = String(next);
+  active.dispatchEvent(new Event('input', { bubbles: true }));
+}
+
+function menuDirection(direction: MenuDirection): void {
+  if (world.state === 'playing') {
+    return;
+  }
+  if (world.state === 'menu' && menuScreen === 'levels') {
+    if (direction === 'up') {
+      stepLevelSelection(-1);
+    } else if (direction === 'down') {
+      stepLevelSelection(1);
+    } else if (direction === 'left') {
+      stepLevelSelection(-levelWindowRows);
+    } else {
+      stepLevelSelection(levelWindowRows);
+    }
+    return;
+  }
+  if (direction === 'up') {
+    moveMenuFocus(-1);
+  } else if (direction === 'down') {
+    moveMenuFocus(1);
+  } else {
+    adjustFocusedRange(direction === 'left' ? -1 : 1);
+  }
+}
+
+function confirmMenu(): void {
+  if (world.state === 'playing') {
+    return;
+  }
+  if (world.state === 'menu' && menuScreen === 'levels') {
+    // A focused toolbar or launch button keeps its own action; otherwise A
+    // launches the selected room like Enter does.
+    const active = document.activeElement;
+    if (
+      active instanceof HTMLButtonElement &&
+      dialog.contains(active) &&
+      !active.classList.contains('lrow--selected')
+    ) {
+      active.click();
+      return;
+    }
+    launchSelectedLevel();
+    return;
+  }
+  const active = document.activeElement;
+  if (active instanceof HTMLElement && dialog.contains(active)) {
+    active.click();
+    return;
+  }
+  dialog.querySelector<HTMLButtonElement>('.wood-btn-green, button')?.click();
 }
 
 function launchSelectedLevel(): void {
@@ -869,7 +1005,7 @@ app.addEventListener('focusout', (event) => {
 keyboard.attach({
   isFocused: ownsFocus,
   isPlaying: () => world.state === 'playing',
-  onPause: togglePause,
+  onPause: handleEscape,
   onRetry: () => {
     if (world.state === 'defeat') {
       restartRoom();
@@ -879,31 +1015,33 @@ keyboard.attach({
 });
 
 window.addEventListener('keydown', (event) => {
-  if (world.state !== 'menu' || menuScreen !== 'levels' || !ownsFocus()) {
+  if (!ownsFocus() || world.state === 'playing') {
+    return;
+  }
+  if (world.state === 'menu' && menuScreen === 'levels') {
+    if (event.code === 'ArrowUp' || event.code === 'ArrowDown') {
+      event.preventDefault();
+      stepLevelSelection(event.code === 'ArrowUp' ? -1 : 1);
+      return;
+    }
+    if (event.code === 'ArrowLeft' || event.code === 'ArrowRight') {
+      event.preventDefault();
+      stepLevelSelection(event.code === 'ArrowLeft' ? -levelWindowRows : levelWindowRows);
+      return;
+    }
+    if (event.code === 'Enter' && !event.repeat) {
+      const target = event.target instanceof Element ? event.target.closest('button') : null;
+      if (target instanceof HTMLButtonElement && !target.classList.contains('lrow--selected')) {
+        return;
+      }
+      event.preventDefault();
+      launchSelectedLevel();
+    }
     return;
   }
   if (event.code === 'ArrowUp' || event.code === 'ArrowDown') {
     event.preventDefault();
-    stepLevelSelection(event.code === 'ArrowUp' ? -1 : 1);
-    return;
-  }
-  if (event.code === 'ArrowLeft' || event.code === 'ArrowRight') {
-    event.preventDefault();
-    stepLevelSelection(event.code === 'ArrowLeft' ? -levelWindowRows : levelWindowRows);
-    return;
-  }
-  if (event.code === 'Escape' && !event.repeat) {
-    event.preventDefault();
-    act('back-modes');
-    return;
-  }
-  if (event.code === 'Enter' && !event.repeat) {
-    const target = event.target instanceof Element ? event.target.closest('button') : null;
-    if (target instanceof HTMLButtonElement && !target.classList.contains('lrow--selected')) {
-      return;
-    }
-    event.preventDefault();
-    launchSelectedLevel();
+    moveMenuFocus(event.code === 'ArrowUp' ? -1 : 1);
   }
 });
 
