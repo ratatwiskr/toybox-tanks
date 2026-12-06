@@ -2,14 +2,14 @@ name: Dispatch playtest deployment
 
 on:
   push:
-    branches:
-      - playtest
+    branches-ignore:
+      - main
   workflow_dispatch:
 
 permissions: {}
 
 concurrency:
-  group: dispatch-playtest
+  group: dispatch-playtest-${{ github.ref_name }}
   cancel-in-progress: true
 
 jobs:
@@ -20,10 +20,11 @@ jobs:
       - name: Trigger playtest deployment
         env:
           GH_TOKEN: ${{ secrets.PLAYTEST_DISPATCH_TOKEN }}
+          SOURCE_BRANCH: ${{ github.ref_name }}
         run: |
           set -euo pipefail
-          jq -n \
-            '{event_type: "deploy-playtest", client_payload: {source_branch: "playtest"}}' \
+          jq -n --arg branch "$SOURCE_BRANCH" \
+            '{event_type: "deploy-playtest", client_payload: {source_branch: $branch}}' \
             | gh api \
               --method POST \
               repos/ratatwiskr/toybox-tanks-playtest/dispatches \
