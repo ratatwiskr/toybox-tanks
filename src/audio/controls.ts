@@ -13,6 +13,10 @@ interface SliderRow {
   readonly input: HTMLInputElement;
 }
 
+// Left/right adjust the value (design rule 4). Up/down stay free for menu focus
+// movement; Home/End/Page keys remain local to the slider.
+const SLIDER_KEYS = new Set(['ArrowLeft', 'ArrowRight', 'Home', 'End', 'PageUp', 'PageDown']);
+
 export function createAudioControls(
   audio: AudioSession,
   settings: AudioSettings,
@@ -47,11 +51,16 @@ export function createAudioControls(
     input.setAttribute('aria-label', name);
     input.addEventListener('input', update, options);
     row.append(label, input);
+    // Keep slider keys local, but let Escape, Tab, and up/down reach the menu so
+    // the player can leave or move off a focused slider.
     for (const type of ['keydown', 'keyup', 'pointerdown'] as const) {
       row.addEventListener(
         type,
         (event) => {
           clearInput();
+          if (event instanceof KeyboardEvent && !SLIDER_KEYS.has(event.key)) {
+            return;
+          }
           event.stopPropagation();
         },
         options,

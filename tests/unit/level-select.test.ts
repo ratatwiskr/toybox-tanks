@@ -25,17 +25,17 @@ function markup(overrides: Partial<LevelSelectOptions> = {}): string {
   });
 }
 
-function cardMarkup(html: string, index: number): string {
+function rowMarkup(html: string, index: number): string {
   const start = html.indexOf(`data-room="${String(index)}"`);
   if (start < 0) {
-    throw new Error(`Missing card ${String(index)}`);
+    throw new Error(`Missing row ${String(index)}`);
   }
   const end = html.indexOf('</button>', start);
   return html.slice(start, end);
 }
 
 describe('level select markup', () => {
-  it('renders one selectable blueprint per campaign room', () => {
+  it('renders one selectable row per campaign room', () => {
     const html = markup();
 
     expect(html.match(/data-action="level"/g)).toHaveLength(MAPS.length);
@@ -48,7 +48,7 @@ describe('level select markup', () => {
     expect(html).toContain('data-action="launch"');
   });
 
-  it('marks only the chosen blueprint selected and clamps an out-of-range room', () => {
+  it('marks only the chosen row selected and clamps an out-of-range room', () => {
     const html = markup({ mode: 'solo', selectedRoom: 4 });
 
     expect(html).toContain('1 PLAYER');
@@ -60,7 +60,7 @@ describe('level select markup', () => {
     expect(clamped).toContain(`Mission ${String(MAPS.length).padStart(2, '0')}: ${lastMap().name}`);
   });
 
-  it('shows the mode-correct enemy count for every room', () => {
+  it('shows the mode-correct enemy count for every room and the preview', () => {
     for (const mode of ['solo', 'coop'] as const) {
       const html = markup({ mode });
 
@@ -69,25 +69,25 @@ describe('level select markup', () => {
         const label = `${String(count)} ${count === 1 ? 'enemy' : 'enemies'}`;
 
         expect(createWorld(index, mode).enemies, `${map.name} ${mode}`).toHaveLength(count);
-        expect(cardMarkup(html, index), `${map.name} ${mode}`).toContain(label);
+        expect(rowMarkup(html, index), `${map.name} ${mode}`).toContain(label);
       }
     }
 
     expect(
-      cardMarkup(
+      rowMarkup(
         markup({ mode: 'solo' }),
         MAPS.findIndex((m) => m.name === 'Corner Shark'),
       ),
     ).toContain('2 enemies');
     expect(
-      cardMarkup(
+      rowMarkup(
         markup({ mode: 'coop' }),
         MAPS.findIndex((m) => m.name === 'Corner Shark'),
       ),
     ).toContain('3 enemies');
   });
 
-  it('disables an invalid room card and its launch without breaking the list', () => {
+  it('disables an invalid row and its launch without breaking the list', () => {
     const badIndex = 2;
     const maps = MAPS.map((map, index) =>
       index === badIndex
@@ -99,13 +99,14 @@ describe('level select markup', () => {
     const html = markup({ maps, checks, selectedRoom: badIndex });
     const launch = html.slice(html.indexOf('data-action="launch"'));
 
-    expect(cardMarkup(html, badIndex)).toContain('disabled');
-    expect(cardMarkup(html, badIndex)).toContain('Map error:');
-    expect(cardMarkup(html, badIndex)).toContain('Broken Test Room');
+    expect(rowMarkup(html, badIndex)).toContain('disabled');
+    expect(rowMarkup(html, badIndex)).toContain('unavailable:');
+    expect(rowMarkup(html, badIndex)).toContain('Broken Test Room');
     for (const index of [0, 1, 3]) {
-      expect(cardMarkup(html, index), `card ${String(index)}`).not.toContain('disabled');
+      expect(rowMarkup(html, index), `row ${String(index)}`).not.toContain('disabled');
     }
     expect(launch).toContain('disabled');
+    expect(html).toContain('Map error:');
 
     const valid = markup({ maps, checks, selectedRoom: 0 });
     expect(valid.slice(valid.indexOf('data-action="launch"'))).not.toContain('disabled');
@@ -129,7 +130,7 @@ describe('level select markup', () => {
     expect(validRoomOrFirst(validateCampaign([broken]), 0)).toBe(0);
   });
 
-  it('draws walls, cork, player spawns, and enemies in the blueprint preview', () => {
+  it('draws walls, cork, player spawns, and enemies in the selected preview', () => {
     const html = markup({ selectedRoom: 4 });
 
     expect(html).toContain('viewBox="0 0 22 11"');

@@ -187,6 +187,147 @@ test.describe('Toybox Tanks smoke', () => {
     expect(errors, errors.join('\n')).toEqual([]);
   });
 
+  test('keyboard focus wraps through menu buttons and Escape backs out', async ({ page }) => {
+    const errors = collectErrors(page);
+
+    await page.goto('/');
+    const solo = page.getByRole('button', { name: 'Solo', exact: true });
+    const coop = page.getByRole('button', { name: 'Co-op 2 players', exact: true });
+    const options = page.getByRole('button', { name: 'Options', exact: true });
+    const sound = page.getByRole('button', { name: 'Sound on', exact: true });
+
+    await expect(solo).toBeFocused();
+    await page.keyboard.press('ArrowUp');
+    await expect(sound).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await expect(solo).toBeFocused();
+
+    await page.keyboard.press('ArrowDown');
+    await expect(coop).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await expect(options).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await expect(sound).toBeFocused();
+    await page.keyboard.press('ArrowUp');
+    await expect(options).toBeFocused();
+
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#dialogTitle')).toContainText('Options');
+    await expect(page.getByRole('button', { name: 'Back', exact: true })).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await expect(
+      page.locator('.options-panel').getByRole('button', { name: 'Sound on', exact: true }),
+    ).toBeFocused();
+    const optionMusic = page
+      .locator('.options-panel')
+      .getByRole('slider', { name: 'Music volume', exact: true });
+    const optionEffects = page
+      .locator('.options-panel')
+      .getByRole('slider', { name: 'Effects volume', exact: true });
+    await page.keyboard.press('ArrowDown');
+    await expect(optionMusic).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await expect(optionEffects).toBeFocused();
+    await page.keyboard.press('ArrowUp');
+    await expect(optionMusic).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#dialogTitle')).toContainText('TOYBOX');
+    await expect(solo).toBeFocused();
+
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#dialog')).toHaveClass(/level-select/);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#dialogTitle')).toContainText('TOYBOX');
+    await expect(solo).toBeFocused();
+
+    expect(errors, errors.join('\n')).toEqual([]);
+  });
+
+  test('level list preview and keyboard paging keep the selection in view', async ({ page }) => {
+    const errors = collectErrors(page);
+
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Solo', exact: true }).click();
+    await expect(page.locator('#dialog')).toHaveClass(/level-select/);
+    await expect(page.locator('.lrow--selected')).toHaveAttribute('data-room', '0');
+    await expect(page.locator('#levelCounter')).toContainText(`1 / ${String(MAPS.length)}`);
+    await expect(page.locator('#levelCounter')).toContainText('▼');
+    await expect(page.locator('.lprev')).toContainText('Mission 01: First Bounce');
+
+    const layout = await page.evaluate(() => {
+      const dialog = document.querySelector('#dialog');
+      const list = document.querySelector('#levelList');
+      if (dialog === null || list === null) {
+        throw new Error('Level select layout missing');
+      }
+      const rows = [...list.querySelectorAll<HTMLElement>('.lrow')];
+      return {
+        dialogFits: dialog.scrollHeight <= dialog.clientHeight + 1,
+        listFits: list.scrollHeight <= list.clientHeight + 1,
+        visibleRows: rows.filter((row) => row.offsetParent !== null).length,
+        totalRows: rows.length,
+      };
+    });
+    expect(layout.dialogFits).toBe(true);
+    expect(layout.listFits).toBe(true);
+    expect(layout.visibleRows).toBeGreaterThan(0);
+    expect(layout.visibleRows).toBeLessThan(layout.totalRows);
+
+    await page.keyboard.press('ArrowDown');
+    await expect(page.locator('.lrow--selected')).toHaveAttribute('data-room', '1');
+    await expect(page.locator('#levelCounter')).toContainText(`2 / ${String(MAPS.length)}`);
+    await expect(page.locator('.lprev')).toContainText('Mission 02: The Courtyard');
+
+    await page.keyboard.press('ArrowRight');
+    const pagedRoom = Number(await page.locator('.lrow--selected').getAttribute('data-room'));
+    expect(pagedRoom).toBe(Math.min(1 + layout.visibleRows, MAPS.length - 1));
+    await expect(page.locator('.lrow--selected')).toBeVisible();
+
+    await page.keyboard.press('ArrowLeft');
+    const returnedRoom = Math.max(pagedRoom - layout.visibleRows, 0);
+    await expect(page.locator('.lrow--selected')).toHaveAttribute(
+      'data-room',
+      String(returnedRoom),
+    );
+    await expect(page.locator('.lrow--selected')).toBeVisible();
+
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#overlay')).toBeHidden();
+    await expect(page.locator('#roomName')).toHaveText('The Courtyard');
+    await expect(page.locator('#roomInfo')).toContainText(`Room 2 / ${String(MAPS.length)}`);
+
+    expect(errors, errors.join('\n')).toEqual([]);
+  });
+
+  test('level list window reaches the last room and Escape returns to the title', async ({
+    page,
+  }) => {
+    const errors = collectErrors(page);
+
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Solo', exact: true }).click();
+    for (let index = 1; index < MAPS.length; index += 1) {
+      await page.keyboard.press('ArrowDown');
+    }
+    await expect(page.locator('.lrow--selected')).toHaveAttribute(
+      'data-room',
+      String(MAPS.length - 1),
+    );
+    await expect(page.locator('.lrow--selected')).toBeVisible();
+    await expect(page.locator('#levelCounter')).toContainText(
+      `▲ ${String(MAPS.length)} / ${String(MAPS.length)}`,
+    );
+    await expect(page.locator('.lprev')).toContainText(
+      `Mission ${String(MAPS.length).padStart(2, '0')}: ${MAPS[MAPS.length - 1]?.name ?? ''}`,
+    );
+
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#dialogTitle')).toContainText('TOYBOX');
+
+    expect(errors, errors.join('\n')).toEqual([]);
+  });
+
   test('the pause overlay can choose a different room', async ({ page }) => {
     const errors = collectErrors(page);
 

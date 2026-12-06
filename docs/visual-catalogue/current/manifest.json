@@ -5,9 +5,9 @@
   "complete": true,
   "runError": null,
   "source": {
-    "revision": "4ef7acbc077a32474e05e77af2e581aa5468c1c1",
+    "revision": "f453449b5a32944731ca6c10ffa14756f604a13c",
     "sourceStatus": "?? reference/26-11-18_claude/26-11-18_claude_HANDOFF_toybox_tanks_v145.md\n?? reference/26-11-18_claude/26-11-18_claude_toybox_tanks_v145_spec_rework.html\n?? reference/26-11-18_claude/26-11-18_claude_toybox_tanks_v145_spec_rework.html.txt\n?? reference/26-11-18_px_gemini/26-11-18_px_gemini_toybox-tanks-iteration.html.txt\n?? reference/26-11-18_px_gemini/26-11-18_px_gemini_toybox-tanks-ts-handoff.md\n?? reference/26-11-21_current_state/26-11-21_current_state_index.html.txt",
-    "sourceTreeSha256": "f20005f0f22ad89cf3fedcbf704c1f76c27bd879deb88cf85093bfd4e0c7b008"
+    "sourceTreeSha256": "8b3a56432827dc9c1ffe28fa5b548b440eac6213b55933f98698916246dd7472"
   },
   "environment": {
     "os": "linux",
@@ -21,7 +21,7 @@
     "reducedMotion": "reduce",
     "locale": "en-US",
     "timezoneId": "UTC",
-    "baseURL": "http://127.0.0.1:43225",
+    "baseURL": "http://127.0.0.1:43977",
     "headless": "true"
   },
   "comparisonsPerformed": false,
@@ -5168,7 +5168,7 @@
     {
       "scene": {
         "id": "ui-level-select",
-        "purpose": "Corkboard level select after choosing co-op, with all campaign blueprints.",
+        "purpose": "Corkboard level select after choosing co-op, with the room window and selected blueprint preview.",
         "scenario": "level-select",
         "options": {
           "mode": "coop"
@@ -5788,7 +5788,7 @@
       "images": [
         {
           "file": "ui-level-select.full.png",
-          "sha256": "1a7f5ce764c98dc7da85d4b0190eab765d270d0348eee113e9160e898c5cfe32"
+          "sha256": "fce7dc1a2bc5e2d82fc1ce43c0cbeb1b408beee8e80549ed52f2e716fac570e5"
         }
       ],
       "expectedFiles": ["ui-level-select.full.png"]
