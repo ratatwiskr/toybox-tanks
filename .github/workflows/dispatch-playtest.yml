@@ -1,0 +1,30 @@
+name: Dispatch playtest deployment
+
+on:
+  push:
+    branches:
+      - playtest
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: dispatch-playtest
+  cancel-in-progress: true
+
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Trigger playtest deployment
+        env:
+          GH_TOKEN: ${{ secrets.PLAYTEST_DISPATCH_TOKEN }}
+        run: |
+          set -euo pipefail
+          jq -n \
+            '{event_type: "deploy-playtest", client_payload: {source_branch: "playtest"}}' \
+            | gh api \
+              --method POST \
+              repos/ratatwiskr/toybox-tanks-playtest/dispatches \
+              --input -
