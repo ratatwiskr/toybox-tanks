@@ -174,7 +174,7 @@
   z-index: 10;
   padding: 4px;
   place-items: start center;
-  overflow: auto;
+  overflow: hidden;
 }
 .compact {
   --fs-btn: 14px;
@@ -216,6 +216,11 @@
 }
 .app:fullscreen {
   background: #dfcbaa;
+  max-width: none;
+  width: 100%;
+  height: 100dvh;
+  margin: 0;
+  overflow: hidden;
 }
 
 /* Preserve the compact header/HUD/stage grid in pseudo-fullscreen.
@@ -228,6 +233,7 @@
   width: 100%;
   height: 100%;
   height: 100dvh;
+  margin: 0;
   overflow: hidden;
   background: #dfcbaa;
 }

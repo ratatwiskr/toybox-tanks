@@ -28,11 +28,17 @@ function ruleIds(file: LintedFile): string[] {
 }
 
 describe('simulation guardrails', () => {
-  it('accepts clean simulation fixtures', async () => {
-    const file = await lintFixture(`${fixtureRoot}/positive/clean.ts`);
+  it(
+    'accepts clean simulation fixtures',
+    // V8 coverage instrumentation roughly triples the first programmatic ESLint
+    // start on slower hosts; the assertions below are unchanged.
+    { timeout: 60_000 },
+    async () => {
+      const file = await lintFixture(`${fixtureRoot}/positive/clean.ts`);
 
-    expect(file.messages, JSON.stringify(file.messages, null, 2)).toEqual([]);
-  });
+      expect(file.messages, JSON.stringify(file.messages, null, 2)).toEqual([]);
+    },
+  );
 
   it.each([
     ['prohibited-import.ts', 'no-restricted-imports'],

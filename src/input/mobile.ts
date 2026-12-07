@@ -278,21 +278,51 @@ export function createMobileControls(host: MobileHost): MobileControls {
     host.onSettingsChange();
   });
 
+  async function lockEscapeForFullscreen(): Promise<void> {
+    const keyboard = (
+      navigator as Navigator & { keyboard?: { lock?: (keys?: string[]) => Promise<void> } }
+    ).keyboard;
+    if (typeof keyboard?.lock !== 'function') {
+      return;
+    }
+    try {
+      await keyboard.lock(['Escape']);
+    } catch {
+      // Best-effort: without keyboard lock some browsers exit fullscreen on Esc.
+    }
+  }
+
+  function unlockEscapeForFullscreen(): void {
+    const keyboard = (navigator as Navigator & { keyboard?: { unlock?: () => void } }).keyboard;
+    if (typeof keyboard?.unlock === 'function') {
+      keyboard.unlock();
+    }
+  }
+
   async function toggleFullscreen(): Promise<void> {
     fullscreenFailed = false;
 
     if (supportsElementFullscreen()) {
       try {
         if (document.fullscreenElement === host.app) {
+          unlockEscapeForFullscreen();
           await document.exitFullscreen();
         } else if (document.fullscreenEnabled) {
           await host.app.requestFullscreen();
+          await lockEscapeForFullscreen();
         } else {
           immersive = !immersive;
         }
       } catch {
         if (document.fullscreenElement !== host.app) {
-          immersive = !immersive;
+          // Decouple from browser-chrome fullscreen (F11): when the real Fullscreen
+          // API exists/enabled but the request is denied, don't enter the CSS
+          // immersive fallback (that would create a conflicting pseudo-fullscreen).
+          if (!document.fullscreenEnabled) {
+            immersive = !immersive;
+          } else {
+            fullscreenFailed = true;
+          }
         } else {
           fullscreenFailed = true;
         }
@@ -321,6 +351,9 @@ export function createMobileControls(host: MobileHost): MobileControls {
   document.addEventListener('fullscreenchange', () => {
     if (document.fullscreenElement !== host.app) {
       immersive = false;
+      unlockEscapeForFullscreen();
+    } else {
+      void lockEscapeForFullscreen();
     }
     geometryChanged();
   });
