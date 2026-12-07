@@ -167,6 +167,17 @@ build-time snapshot, not live repository state.</p>
 `;
   document.body.append(panel);
 
+  // In native fullscreen the mobile controller fullscreens #app, so controls
+  // appended to document.body are outside the fullscreen subtree and become
+  // unreachable. Keep them in the active fullscreen root instead.
+  const reviewHost = (): Element => document.fullscreenElement ?? document.body;
+  const syncReviewHost = (): void => {
+    const host = reviewHost();
+    if (toggle.parentElement !== host) host.append(toggle);
+    if (panel.parentElement !== host) host.append(panel);
+  };
+  document.addEventListener('fullscreenchange', syncReviewHost);
+
   const diagnostics = panel.querySelector<HTMLPreElement>('#review-diagnostics');
   const captureView = panel.querySelector<HTMLPreElement>('#review-capture');
   const promptSelect = panel.querySelector<HTMLSelectElement>('#review-prompt');

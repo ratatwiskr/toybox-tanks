@@ -201,6 +201,21 @@
 .compact .buttons .wood-btn {
   padding: 0.35em 0.6em;
 }
+.compact .dialog:not(.levels):not(.level-select) .head,
+.compact .dialog:not(.levels):not(.level-select) .options-panel,
+.compact .options-panel,
+.compact .option-rows {
+  min-width: 0;
+  max-width: 100%;
+}
+.compact .dialog.options-screen {
+  flex-direction: column;
+  gap: 6px;
+}
+.compact .dialog.options-screen .head,
+.compact .dialog.options-screen .options-panel {
+  max-width: 100%;
+}
 .compact .options-panel {
   gap: 4px;
 }
@@ -208,11 +223,31 @@
   gap: 3px;
 }
 .compact .option-row {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   min-height: 32px;
   font-size: 12px;
+  gap: 8px;
+  padding: 0 8px;
+}
+.compact .option-row > * {
+  min-width: 0;
+}
+.compact .option-row > span {
+  flex: 0 1 auto;
 }
 .compact .option-row input[type='range'] {
-  width: min(34vw, 18vh);
+  width: auto;
+  max-width: 100%;
+  min-width: 0;
+  flex: 1 1 0;
+}
+.compact .option-row .wood-btn.wood-btn-small {
+  max-width: 100%;
+  min-width: 0;
+  flex: 0 1 auto;
 }
 .app:fullscreen {
   background: #dfcbaa;

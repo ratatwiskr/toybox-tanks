@@ -159,13 +159,26 @@ branch name, a handoff title, or this file.
   installs without separate authorization. Dependencies/browsers are owner-installed.
 - The local launcher sets a non-existent browser path. Do not edit it. The
   three visual workflow commands handle the installed browser cache. For other
-  raw Playwright commands, prefix with
+  raw Playwright commands (`npx playwright ...`, direct `playwright test`,
+  Playwright runs from a temp worktree, or when an npm browser script does not
+  pick up the cache), prefix with
   `PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/ms-playwright"`.
 - Local Firefox may fail before launch with
   `Sandbox: CanCreateUserNamespace() unshare(CLONE_NEWPID): EPERM` and
   `Could not find profile folder.` Report the blocker; do not weaken the sandbox.
 - Keep browser/server work bounded and on loopback. Respect sandbox restrictions;
   investigate a denied operation narrowly rather than seeking broad access.
+- Write scratch scripts under `$HOME/.cache/opencode/tmp/opencode` (or the
+  session-approved opencode tmp dir) or `.tmp/` (git-ignored), not `/tmp`
+  (may be denied under nono); clean them up.
+- Prefer working in the main repo on one branch; do not create worktrees/extra
+  branches unless the user asks for parallel branches. If a temp worktree is
+  unavoidable, run commands from it only after confirming tool resolution
+  (missing `node_modules`/Playwright package resolution is common); do not
+  install deps there.
+- When a Playwright webServer port/process is stuck, identify the specific PID
+  and stop only that process; do not use broad `pkill -9` patterns that can
+  terminate the session or unrelated processes.
 - Do not auto-stage unrelated changes, commit, push, rewrite history, alter
   remotes, rebase, retarget, merge, deploy, or change branch protection without
   explicit authorization. Check actual branch state before repository actions.
