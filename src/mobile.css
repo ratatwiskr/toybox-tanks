@@ -201,10 +201,9 @@
 .compact .buttons .wood-btn {
   padding: 0.35em 0.6em;
 }
-.compact .dialog:not(.levels):not(.level-select) .head,
-.compact .dialog:not(.levels):not(.level-select) .options-panel,
-.compact .options-panel,
-.compact .option-rows {
+.compact .dialog.options-screen .head,
+.compact .dialog.options-screen .options-panel,
+.compact .dialog.options-screen .option-rows {
   min-width: 0;
   max-width: 100%;
 }
@@ -212,17 +211,13 @@
   flex-direction: column;
   gap: 6px;
 }
-.compact .dialog.options-screen .head,
 .compact .dialog.options-screen .options-panel {
-  max-width: 100%;
-}
-.compact .options-panel {
   gap: 4px;
 }
-.compact .option-rows {
+.compact .dialog.options-screen .option-rows {
   gap: 3px;
 }
-.compact .option-row {
+.compact .dialog.options-screen .option-row {
   box-sizing: border-box;
   width: 100%;
   max-width: 100%;
@@ -232,19 +227,19 @@
   gap: 8px;
   padding: 0 8px;
 }
-.compact .option-row > * {
+.compact .dialog.options-screen .option-row > * {
   min-width: 0;
 }
-.compact .option-row > span {
+.compact .dialog.options-screen .option-row > span {
   flex: 0 1 auto;
 }
-.compact .option-row input[type='range'] {
+.compact .dialog.options-screen .option-row input[type='range'] {
   width: auto;
   max-width: 100%;
   min-width: 0;
   flex: 1 1 0;
 }
-.compact .option-row .wood-btn.wood-btn-small {
+.compact .dialog.options-screen .option-row .wood-btn.wood-btn-small {
   max-width: 100%;
   min-width: 0;
   flex: 0 1 auto;
