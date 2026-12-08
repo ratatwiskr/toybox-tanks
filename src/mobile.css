@@ -98,7 +98,7 @@
   padding: max(4px, env(safe-area-inset-top, 0px)) max(6px, env(safe-area-inset-right, 0px))
     max(4px, env(safe-area-inset-bottom, 0px)) max(6px, env(safe-area-inset-left, 0px));
   display: grid;
-  grid-template-rows: 44px 36px minmax(0, 1fr);
+  grid-template-rows: 44px minmax(0, 1fr);
   gap: 4px;
   overflow: hidden;
 }

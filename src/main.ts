@@ -57,17 +57,16 @@ const canvas = requireCanvas('game');
 const overlay = requireElement('overlay');
 const dialog = requireElement('dialog');
 const pauseButton = requireElement('pauseBtn');
-const debugButton = requireElement('debugBtn');
-const menuButton = requireElement('menuBtn');
-const statusLine = requireElement('status');
 const debugOutput = requireElement('debug');
+const toastElement = requireElement('toast');
 
+const hud = requireElement('hud');
+const hudPlayers = [requireElement('hudP1'), requireElement('hudP2')];
 const roomName = requireElement('roomName');
 const roomInfo = requireElement('roomInfo');
-const modeInfo = requireElement('modeInfo');
+const roomEnemies = requireElement('roomEnemies');
 const hpElements = [requireElement('hp1'), requireElement('hp2')];
-const deviceElements = [requireElement('device1'), requireElement('device2')];
-const aimElements = [requireElement('aim1'), requireElement('aim2')];
+const pipElements = [requireElement('pips1'), requireElement('pips2')];
 
 const audio = createAudioSession(createBrowserPlayback());
 const settings: AudioSettings = { muted: false, music: 0.2, effects: 0.7 };
@@ -159,7 +158,58 @@ const mobile = createMobileControls({
   },
 });
 
-statusLine.textContent = `Toybox Tanks · ${String(MAPS.length)} tabletop rooms · Keyboard-first`;
+let toastTimer: number | undefined;
+
+function toast(message: string): void {
+  toastElement.textContent = message;
+  toastElement.hidden = false;
+  if (toastTimer !== undefined) {
+    window.clearTimeout(toastTimer);
+  }
+  toastTimer = window.setTimeout(() => {
+    toastElement.hidden = true;
+    toastTimer = undefined;
+  }, 4000);
+}
+
+function setText(element: HTMLElement, value: string): void {
+  if (element.textContent !== value) {
+    element.textContent = value;
+  }
+}
+
+function setAttr(element: HTMLElement, name: string, value: string): void {
+  if (element.getAttribute(name) !== value) {
+    element.setAttribute(name, value);
+  }
+}
+
+function buildPips(): void {
+  for (const pips of pipElements) {
+    pips.replaceChildren(
+      ...Array.from({ length: CONFIG.activeShellLimit }, () => document.createElement('s')),
+    );
+  }
+}
+
+const lastReadyShells = [-1, -1];
+
+function updatePips(playerIndex: number, active: number): void {
+  const ready = Math.max(0, CONFIG.activeShellLimit - active);
+  if (lastReadyShells[playerIndex] === ready) {
+    return;
+  }
+  lastReadyShells[playerIndex] = ready;
+  const pips = pipElements[playerIndex];
+  if (pips === undefined) {
+    return;
+  }
+  for (const [index, pip] of [...pips.children].entries()) {
+    pip.classList.toggle('spent', index >= ready);
+  }
+}
+
+buildPips();
 
 function focusGame(): void {
   stage.focus({ preventScroll: true });
@@ -357,7 +407,6 @@ function setOverlay(): void {
   clearInputs();
   accumulator = 0;
   overlay.hidden = world.state === 'playing';
-  pauseButton.textContent = world.state === 'paused' ? 'Resume · Esc' : 'Pause · Esc';
   if (__REVIEW_BUILD__) {
     reviewPanel?.recordEvent('state', `${overlayKey} room=${String(world.room + 1)}`);
     reviewPanel?.setPauseReason(pauseReason);
@@ -597,7 +646,6 @@ function showMenu(): void {
 function toggleDebug(): void {
   debugEnabled = !debugEnabled;
   debugOutput.hidden = !debugEnabled;
-  debugButton.setAttribute('aria-pressed', String(debugEnabled));
   updateHUD();
 }
 
@@ -869,60 +917,78 @@ function updateHUD(): void {
   const choosingLevel = world.state === 'menu' && menuScreen === 'levels';
   const shownRoom = choosingLevel ? selectedRoom : world.room;
   const map = MAPS[shownRoom];
-  roomName.textContent = map?.name ?? 'Unknown room';
+  setText(roomName, map?.name ?? 'Unknown room');
+
+  const shownMode = choosingLevel ? selectedMode : world.mode;
+  if (hud.dataset.mode !== shownMode) {
+    hud.dataset.mode = shownMode;
+  }
 
   if (choosingLevel) {
     const counts = map === undefined ? { solo: 0, coop: 0 } : enemyCounts(map.grid);
     const enemies = selectedMode === 'solo' ? counts.solo : counts.coop;
-    roomInfo.textContent = `Stage ${String(shownRoom + 1)} / ${String(MAPS.length)} · ${String(enemies)} ${enemies === 1 ? 'enemy' : 'enemies'}`;
+    setText(roomInfo, `Stage ${String(shownRoom + 1)} / ${String(MAPS.length)}`);
+    setText(roomEnemies, `${String(enemies)} ${enemies === 1 ? 'enemy' : 'enemies'}`);
   } else {
     const remaining = world.enemies.filter((enemy) => enemy.alive).length;
-    roomInfo.textContent = `Room ${String(world.room + 1)} / ${String(MAPS.length)} · ${String(remaining)} ${remaining === 1 ? 'enemy' : 'enemies'} left`;
+    setText(roomInfo, `Room ${String(world.room + 1)} / ${String(MAPS.length)}`);
+    setText(roomEnemies, `${String(remaining)} ${remaining === 1 ? 'enemy' : 'enemies'} left`);
   }
-  modeInfo.textContent = choosingLevel
-    ? `${selectedMode === 'solo' ? 'Solo practice' : 'Local co-op'} · choose any room`
-    : world.state === 'menu'
-      ? 'Choose co-op or solo practice'
-      : world.mode === 'solo'
-        ? 'Solo practice · P1 only'
-        : 'Local co-op · one survivor is enough';
 
   for (let index = 0; index < 2; index += 1) {
     const player = world.players[index];
+    const pill = hudPlayers[index];
     const hpElement = hpElements[index];
-    const deviceElement = deviceElements[index];
-    const aimElement = aimElements[index];
 
-    if (hpElement === undefined || deviceElement === undefined || aimElement === undefined) {
+    if (pill === undefined || hpElement === undefined) {
       continue;
     }
 
     if (player === undefined) {
-      hpElement.textContent = '— SOLO';
-      deviceElement.textContent = 'No second tank spawned';
-      aimElement.textContent = 'Solo team size: 1';
+      setText(hpElement, '— SOLO');
+      setAttr(pill, 'data-device', 'No second tank spawned');
+      setAttr(pill, 'data-aim', 'Solo team size: 1');
+      if (!pill.hidden) {
+        pill.hidden = true;
+      }
+      updatePips(index, 0);
       continue;
     }
 
-    hpElement.textContent = !player.alive
-      ? 'DISABLED'
-      : Array.from({ length: CONFIG.playerHealth }, (_, heart) =>
-          heart < player.hp ? '♥' : '♡',
-        ).join(' ');
+    if (pill.hidden) {
+      pill.hidden = false;
+    }
+
+    setText(
+      hpElement,
+      !player.alive
+        ? 'DISABLED'
+        : Array.from({ length: CONFIG.playerHealth }, (_, heart) =>
+            heart < player.hp ? '♥' : '♡',
+          ).join(' '),
+    );
 
     const keyboardHint = index === 0 ? 'WASD · Q/E · F' : 'Arrows · ,/. · Enter';
     const slot = gamepadSlot(index, world.mode, mobile.enabled);
     const pad = slot === null ? undefined : gamepads.assigned[slot];
-    deviceElement.textContent =
+    const deviceText =
       index === 0 && mobile.enabled
         ? 'Touch P1 + keyboard'
         : pad === undefined
           ? `${keyboardHint} · keyboard · no gamepad`
           : `${keyboardHint} + Pad ${String(pad.index + 1)}`;
-    deviceElement.title = pad?.id ?? 'Keyboard';
-    aimElement.textContent = player.alive
-      ? `Turret ${directionLabel(player.angle)} · shells ${String(activeShells(world, player.id))}/${String(CONFIG.activeShellLimit)}`
-      : 'Repairs on room completion';
+    setAttr(pill, 'data-device', deviceText);
+    setAttr(pill, 'title', pad?.id ?? 'Keyboard');
+
+    const active = activeShells(world, player.id);
+    setAttr(
+      pill,
+      'data-aim',
+      player.alive
+        ? `Turret ${directionLabel(player.angle)} · shells ${String(active)}/${String(CONFIG.activeShellLimit)}`
+        : 'Repairs on room completion',
+    );
+    updatePips(index, active);
   }
 
   if (debugEnabled) {
@@ -973,14 +1039,10 @@ dialog.addEventListener('click', (event) => {
   }
 });
 
-pauseButton.addEventListener('click', togglePause);
-debugButton.addEventListener('click', () => {
-  toggleDebug();
-  if (world.state === 'playing') {
-    focusGame();
-  }
+pauseButton.addEventListener('click', () => {
+  togglePause();
+  pauseButton.blur();
 });
-menuButton.addEventListener('click', showMenu);
 
 stage.addEventListener('pointerdown', (event) => {
   if (event.target === canvas || event.target === stage) {
@@ -1161,8 +1223,7 @@ function frame(timestamp: number): void {
 
 function showAssetWarning(message: string): void {
   console.error(message);
-  statusLine.textContent = message;
-  statusLine.classList.add('warning');
+  toast(message);
   if (__REVIEW_BUILD__) reviewPanel?.recordEvent('asset-warning', message);
 }
 

@@ -70,9 +70,13 @@ test.describe('Toybox Tanks smoke', () => {
     const hearts = Array.from({ length: CONFIG.playerHealth }, () => '♥').join(' ');
     await expect(page.locator('#hp1')).toHaveText(hearts);
     await expect(page.locator('#hp2')).toHaveText(hearts);
-    await expect(page.locator('#aim1')).toContainText(
-      `shells 0/${String(CONFIG.activeShellLimit)}`,
+    await expect(page.locator('#hud')).toHaveAttribute('data-mode', 'coop');
+    await expect(page.locator('#hudP1')).toHaveAttribute(
+      'data-aim',
+      new RegExp(`shells 0/${String(CONFIG.activeShellLimit)}`),
     );
+    await expect(page.locator('#hudP1 .pips s')).toHaveCount(CONFIG.activeShellLimit);
+    await expect(page.locator('#hudP1 .pips s.spent')).toHaveCount(0);
 
     await page.keyboard.press('Backquote');
     await expect(page.locator('#debug')).toBeVisible();
@@ -171,7 +175,7 @@ test.describe('Toybox Tanks smoke', () => {
     await page.getByRole('button', { name: 'Solo', exact: true }).click();
     await expect(page.locator('#dialog')).toHaveClass(/level-select/);
     await expect(page.getByRole('button', { name: /Roll out!/ })).toBeVisible();
-    await expect(page.locator('#modeInfo')).toContainText('Solo practice');
+    await expect(page.locator('#hud')).toHaveAttribute('data-mode', 'solo');
 
     await page.getByRole('button', { name: 'Stage 05: Cork Keep' }).click();
     await expect(page.locator('#roomName')).toHaveText('Cork Keep');
@@ -179,12 +183,37 @@ test.describe('Toybox Tanks smoke', () => {
 
     await page.getByRole('button', { name: /Roll out!/ }).click();
     await expect(page.locator('#overlay')).toBeHidden();
-    await expect(page.locator('#hp2')).toHaveText('— SOLO');
-    await expect(page.locator('#modeInfo')).toContainText('Solo practice');
+    await expect(page.locator('#hudP2')).toBeHidden();
+    await expect(page.locator('#hud')).toHaveAttribute('data-mode', 'solo');
     await expect(page.locator('#roomName')).toHaveText('Cork Keep');
     await expect(page.locator('#roomInfo')).toContainText(`Room 5 / ${String(MAPS.length)}`);
+    await expect(page.locator('#roomEnemies')).toContainText(/enemies? left/);
 
     expect(errors, errors.join('\n')).toEqual([]);
+  });
+
+  test('HUD pips follow ready shells for the active player', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Co-op 2 players', exact: true }).click();
+    await page.getByRole('button', { name: /Roll out!/ }).click();
+    await expect(page.locator('#overlay')).toBeHidden();
+
+    const pips = page.locator('#hudP1 .pips s');
+    const spent = page.locator('#hudP1 .pips s.spent');
+    await expect(pips).toHaveCount(CONFIG.activeShellLimit);
+    await expect(spent).toHaveCount(0);
+
+    await page.evaluate(() => {
+      const bridge = window.__TOYBOX_TEST__;
+      if (bridge === undefined) throw new Error('Missing test bridge');
+      bridge.advanceTicks(2, { commands: [{ x: 0, y: 0, turn: 0, fire: true }] });
+    });
+
+    await expect(spent).toHaveCount(1);
+    await expect(page.locator('#hudP1')).toHaveAttribute(
+      'data-aim',
+      new RegExp(`shells 1/${String(CONFIG.activeShellLimit)}`),
+    );
   });
 
   test('keyboard focus wraps through menu buttons and Escape backs out', async ({ page }) => {

@@ -36,13 +36,14 @@ test('expanded fallback enlarges the arena and restores the normal layout', asyn
             if (element === null) throw new Error(selector);
             return element.getBoundingClientRect();
           };
-          const header = rect('header');
           const hud = rect('.hud');
           const arena = rect('#stage');
           const dialog = rect('#dialog');
           return (
-            hud.right <= header.left + 1 &&
-            Math.max(header.bottom, hud.bottom) <= arena.top + 1 &&
+            hud.left >= arena.left - 1 &&
+            hud.right <= arena.right + 1 &&
+            hud.top >= arena.top - 1 &&
+            hud.bottom <= arena.bottom + 1 &&
             arena.left >= -1 &&
             arena.top >= -1 &&
             arena.right <= innerWidth + 1 &&

@@ -83,7 +83,7 @@ export async function playCoopAndPause(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Co-op 2 players', exact: true }).click();
   await page.getByRole('button', { name: /Roll out!/ }).click();
   await expect(page.locator('#overlay')).toBeHidden();
-  await expect(page.locator('#modeInfo')).toContainText('Local co-op');
+  await expect(page.locator('#hud')).toHaveAttribute('data-mode', 'coop');
   await page.keyboard.press('Escape');
   await expect(page.locator('#dialogTitle')).toContainText('Pause');
   await page.keyboard.press('Escape');
@@ -94,8 +94,8 @@ export async function playSolo(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Solo', exact: true }).click();
   await page.getByRole('button', { name: /Roll out!/ }).click();
   await expect(page.locator('#overlay')).toBeHidden();
-  await expect(page.locator('#modeInfo')).toContainText('Solo practice');
-  await expect(page.locator('#hp2')).toContainText('SOLO');
+  await expect(page.locator('#hud')).toHaveAttribute('data-mode', 'solo');
+  await expect(page.locator('#hudP2')).toBeHidden();
 }
 
 export async function expectBridgePrivate(page: Page): Promise<void> {

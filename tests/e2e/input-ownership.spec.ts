@@ -204,7 +204,7 @@ test('switching mixed co-op to two pads discards old touch and gates held contro
   await page.keyboard.press('Escape');
   await setTouchFromOptions(page, false);
   await expect(page.locator('#overlay')).toBeVisible();
-  await expect(page.locator('#device2')).toContainText('Pad 2');
+  await expect(page.locator('#hudP2')).toHaveAttribute('data-device', /Pad 2/);
   await frames(page);
   const paused = await sample(page, 0);
   expect(paused.state).toBe('paused');

@@ -194,7 +194,10 @@ for (const touch of [true, false]) {
     await page.getByRole('button', { name: 'Back', exact: true }).click();
     await page.getByRole('button', { name: 'Co-op 2 players', exact: true }).click();
     await page.getByRole('button', { name: /Roll out!/ }).click();
-    await expect(page.locator('#device2')).toContainText(touch ? 'Pad 1' : 'Pad 2');
+    await expect(page.locator('#hudP2')).toHaveAttribute(
+      'data-device',
+      new RegExp(touch ? 'Pad 1' : 'Pad 2'),
+    );
     const before = await ticks(page);
     expect(before.players).toHaveLength(2);
     await page.evaluate(() => window.dispatchEvent(new Event('test-pad-aim')));
@@ -216,7 +219,10 @@ for (const touch of [true, false]) {
     await page.evaluate(() => window.dispatchEvent(new Event('test-pad-disconnect')));
     await expect(page.locator('#dialogTitle')).toContainText('Pause');
     await page.evaluate(() => window.dispatchEvent(new Event('test-pad-reconnect')));
-    await expect(page.locator('#device2')).toContainText(touch ? 'Pad 1' : 'Pad 2');
+    await expect(page.locator('#hudP2')).toHaveAttribute(
+      'data-device',
+      new RegExp(touch ? 'Pad 1' : 'Pad 2'),
+    );
     await expect(page.locator('#overlay')).toBeVisible();
     await page.getByRole('button', { name: 'Resume', exact: true }).click();
     const gated = await ticks(page, 3);
