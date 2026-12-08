@@ -152,6 +152,23 @@ branch name, a handoff title, or this file.
 - Synthetic gamepads are not hardware verification. Automated WebKit is not
   real Safari/iOS/device verification.
 
+## Escalation and external advice
+
+- When stuck, blocked by the environment, or a second opinion would help, writing
+  a handoff for an external model is a valid escalation. It does not replace local
+  verification or excuse an unproven fix.
+- Put the handoff in a temporary git-ignored file such as
+  `.tmp/handoffs/<topic>.md`, never under `docs/` or in a commit, and report the
+  path instead of pasting the whole document into the conversation.
+- Include context the external model cannot infer from source files: the failing
+  command or CI step, exact SHA/branch/working-tree state, OS/runtime/browser/font
+  and tool versions, reproducible local commands, exit codes, observed versus
+  expected values, artifact or log paths, hypotheses already ruled out, and the
+  specific question. The owner may pair it with the single-file or context HTML
+  artifact; do not include secrets or stale copies of live GitHub state.
+- Treat returned advice as a hypothesis. Re-run the relevant local command or test
+  before claiming a fix and record what was actually run.
+
 ## Environment and permissions
 
 - Node `24.22.2`, npm `11.19.1`, pinned via Volta; one npm lockfile.

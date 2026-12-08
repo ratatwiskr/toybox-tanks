@@ -353,6 +353,15 @@ canvas {
     flex: 1 1 0;
     max-width: max(360px, 52vh);
   }
+  /* The two-line logo needs more of the row than the stacked buttons. Wider
+     head space and a viewport-relative cap keep the word rows from wrapping
+     into extra lines when the system UI font is wider (for example DejaVu). */
+  .dialog.title-screen:not(.levels):not(.level-select) .head {
+    flex: 1.7 1 0;
+  }
+  .dialog.title-screen .logo {
+    font-size: min(9vw, 17vh, 190px);
+  }
 }
 @media (max-aspect-ratio: 3/2) {
   .dialog:not(.levels):not(.level-select) {

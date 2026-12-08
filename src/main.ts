@@ -285,6 +285,7 @@ function overlayContent(state: GameState): OverlayContent {
           button('Co-op 2 players', 'coop', true) +
           button('Options', 'options') +
           button('Sound', 'sound'),
+        className: 'title-screen',
       };
     case 'paused':
       return {
