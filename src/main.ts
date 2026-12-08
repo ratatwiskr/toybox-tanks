@@ -285,6 +285,7 @@ function overlayContent(state: GameState): OverlayContent {
           button('Co-op 2 players', 'coop', true) +
           button('Options', 'options') +
           button('Sound', 'sound'),
+        className: 'title-screen',
       };
     case 'paused':
       return {
@@ -665,9 +666,15 @@ function updateLevelWindow(focusSelected = false): void {
 
   const counter = document.getElementById('levelCounter');
   if (counter !== null) {
-    const up = visible.start > 0 ? '▲ ' : '';
-    const down = visible.start + visible.rows < MAPS.length ? ' ▼' : '';
-    counter.textContent = `${up}${String(selectedRoom + 1)} / ${String(MAPS.length)}${down}`;
+    counter.textContent = `${String(selectedRoom + 1)} / ${String(MAPS.length)}`;
+  }
+  const pageUp = dialog.querySelector<HTMLButtonElement>('[data-action="level-page-up"]');
+  const pageDown = dialog.querySelector<HTMLButtonElement>('[data-action="level-page-down"]');
+  if (pageUp !== null) {
+    pageUp.disabled = visible.start <= 0;
+  }
+  if (pageDown !== null) {
+    pageDown.disabled = visible.start + visible.rows >= MAPS.length;
   }
 
   const preview = document.getElementById('levelPreview');
@@ -702,6 +709,9 @@ function selectLevel(index: number): void {
 }
 
 function stepLevelSelection(delta: number): void {
+  if (world.state !== 'menu' || menuScreen !== 'levels') {
+    return;
+  }
   selectLevel(Math.min(Math.max(selectedRoom + delta, 0), MAPS.length - 1));
 }
 
@@ -813,6 +823,10 @@ function act(action: string, actionButton?: HTMLButtonElement): void {
     openLevelSelect(action);
   } else if (action === 'level') {
     selectLevel(Number(actionButton?.dataset.room));
+  } else if (action === 'level-page-up') {
+    stepLevelSelection(-levelWindowRows);
+  } else if (action === 'level-page-down') {
+    stepLevelSelection(levelWindowRows);
   } else if (action === 'launch') {
     launchSelectedLevel();
   } else if (action === 'back-modes') {
@@ -1056,6 +1070,25 @@ const handleResize = (): void => {
 const resizeObserver = new ResizeObserver(handleResize);
 resizeObserver.observe(canvas);
 window.addEventListener('resize', handleResize);
+
+window.addEventListener(
+  'wheel',
+  (event) => {
+    if (world.state !== 'menu' || menuScreen !== 'levels') {
+      return;
+    }
+    if (event.deltaY === 0 || event.ctrlKey) {
+      return;
+    }
+    const target = event.target;
+    if (!(target instanceof Node) || !dialog.contains(target)) {
+      return;
+    }
+    event.preventDefault();
+    stepLevelSelection(event.deltaY > 0 ? 1 : -1);
+  },
+  { passive: false },
+);
 
 const levelResizeObserver = new ResizeObserver(() => {
   updateLevelWindow();

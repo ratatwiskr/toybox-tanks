@@ -1,0 +1,122 @@
+import { expect, test } from '@playwright/test';
+import type { Page } from '@playwright/test';
+
+import type { ScenarioName } from '../../src/test-bridge';
+
+const desktopViewports = [
+  { width: 1920, height: 1080 },
+  { width: 1280, height: 720 },
+  { width: 1024, height: 768 },
+  { width: 844, height: 390 },
+  { width: 667, height: 375 },
+];
+
+const touchViewports = [
+  { width: 844, height: 390 },
+  { width: 667, height: 375 },
+];
+
+const states = [
+  { name: 'title', scenario: 'menu' },
+  { name: 'levels', scenario: 'level-select' },
+  { name: 'options', scenario: 'options' },
+  { name: 'pause', scenario: 'paused' },
+  { name: 'cleared', scenario: 'cleared' },
+  { name: 'defeat', scenario: 'defeat' },
+  { name: 'completed', scenario: 'completed' },
+  { name: 'error', scenario: 'error' },
+] as const satisfies readonly { name: string; scenario: ScenarioName }[];
+
+async function showState(page: Page, scenario: ScenarioName): Promise<void> {
+  await page.evaluate((name) => {
+    const bridge = window.__TOYBOX_TEST__;
+    if (bridge === undefined) {
+      throw new Error('Test bridge missing');
+    }
+    bridge.loadScenario(name);
+  }, scenario);
+  await expect(page.locator('#overlay')).toBeVisible();
+  await expect(page.locator('#dialog')).toBeVisible();
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    await new Promise<void>((resolve) => {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          resolve();
+        });
+      });
+    });
+  });
+}
+
+async function expectNoScroll(page: Page): Promise<void> {
+  const layout = await page.evaluate(() => {
+    const scroll = document.scrollingElement;
+    const dialogs = [...document.querySelectorAll<HTMLElement>('.dialog')].map((dialog) => {
+      const rect = dialog.getBoundingClientRect();
+      return {
+        scrollHeight: dialog.scrollHeight,
+        clientHeight: dialog.clientHeight,
+        rect: { top: rect.top, right: rect.right, bottom: rect.bottom, left: rect.left },
+      };
+    });
+    return {
+      scrollHeight: scroll?.scrollHeight ?? 0,
+      innerHeight: window.innerHeight,
+      innerWidth: window.innerWidth,
+      dialogs,
+    };
+  });
+
+  expect(layout.scrollHeight, 'page scroll height').toBeLessThanOrEqual(layout.innerHeight);
+  expect(layout.dialogs.length, 'dialog count').toBeGreaterThan(0);
+  for (const [index, dialog] of layout.dialogs.entries()) {
+    expect(dialog.scrollHeight, `dialog ${String(index)} scroll height`).toBeLessThanOrEqual(
+      dialog.clientHeight,
+    );
+    expect(dialog.rect.top, `dialog ${String(index)} top`).toBeGreaterThanOrEqual(0);
+    expect(dialog.rect.left, `dialog ${String(index)} left`).toBeGreaterThanOrEqual(0);
+    expect(dialog.rect.bottom, `dialog ${String(index)} bottom`).toBeLessThanOrEqual(
+      layout.innerHeight,
+    );
+    expect(dialog.rect.right, `dialog ${String(index)} right`).toBeLessThanOrEqual(
+      layout.innerWidth,
+    );
+  }
+}
+
+for (const viewport of desktopViewports) {
+  test.describe(`${String(viewport.width)}x${String(viewport.height)} desktop menus`, () => {
+    for (const state of states) {
+      test(`${state.name} fits without scrolling`, async ({ page }) => {
+        await page.setViewportSize(viewport);
+        await page.goto('/');
+        await page.waitForFunction(() => window.__TOYBOX_TEST__ !== undefined);
+        await showState(page, state.scenario);
+        await expectNoScroll(page);
+      });
+    }
+  });
+}
+
+for (const viewport of touchViewports) {
+  test.describe(`${String(viewport.width)}x${String(viewport.height)} touch menus`, () => {
+    test.use({ viewport });
+
+    test.beforeEach(async ({ page }) => {
+      await page.addInitScript(() => {
+        Object.defineProperty(navigator, 'maxTouchPoints', { value: 2, configurable: true });
+      });
+    });
+
+    for (const state of states) {
+      test(`${state.name} fits without scrolling`, async ({ page }) => {
+        await page.goto('/');
+        await page.waitForFunction(() => window.__TOYBOX_TEST__ !== undefined);
+        await expect(page.locator('#app')).toHaveClass(/compact/);
+        await showState(page, state.scenario);
+        await expectNoScroll(page);
+      });
+    }
+  });
+}

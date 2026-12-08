@@ -163,6 +163,8 @@ function installFakeDom(search = '') {
     createElement(tag: string): FakeElement {
       return tag === 'button' ? new FakeButton() : new FakeElement();
     },
+    addEventListener: () => undefined,
+    fullscreenElement: null,
   });
   vi.stubGlobal('window', {
     location: { search },

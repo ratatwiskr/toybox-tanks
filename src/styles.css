@@ -18,6 +18,11 @@
 * {
   box-sizing: border-box;
 }
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+}
 body {
   margin: 0;
   background: #dfcbaa;
@@ -28,7 +33,6 @@ body {
     Segoe UI,
     sans-serif;
   color: var(--ink);
-  min-height: 100vh;
 }
 button {
   font: inherit;
@@ -65,9 +69,13 @@ button:focus-visible {
 }
 .app {
   max-width: 1320px;
+  height: 100vh;
+  height: 100dvh;
   margin: auto;
   padding: 16px 22px;
   outline: none;
+  display: flex;
+  flex-direction: column;
 }
 header {
   display: flex;
@@ -75,6 +83,7 @@ header {
   justify-content: space-between;
   gap: 12px;
   margin-bottom: 10px;
+  flex: none;
 }
 .brand {
   font-size: 23px;
@@ -103,6 +112,7 @@ header {
   grid-template-columns: 1fr 1.2fr 1fr;
   gap: 10px;
   margin-bottom: 10px;
+  flex: none;
 }
 .card {
   background: #fff9ebc9;
@@ -150,11 +160,15 @@ header {
 }
 .stage-wrap {
   display: flex;
+  flex: 1;
+  align-items: center;
   justify-content: center;
+  min-height: 0;
+  container-type: size;
 }
 .stage {
   position: relative;
-  width: min(100%, calc((100dvh - 248px) * 16 / 9));
+  width: min(100%, calc(100cqh * 16 / 9));
   aspect-ratio: 16/9;
   min-width: 0;
   background: #c8ae83;
@@ -177,8 +191,9 @@ canvas {
   display: block;
 }
 .overlay {
-  position: absolute;
+  position: fixed;
   inset: 0;
+  z-index: 20;
   display: grid;
   place-items: center;
   background: #322b224b;
@@ -338,6 +353,24 @@ canvas {
     flex: 1 1 0;
     max-width: max(360px, 52vh);
   }
+  /* The two-line logo needs more of the row than the stacked buttons. Wider
+     head space and a viewport-relative cap keep the word rows from wrapping
+     into extra lines when the system UI font is wider (for example DejaVu). */
+  .dialog.title-screen:not(.levels):not(.level-select) .head {
+    flex: 1.7 1 0;
+  }
+  .dialog.title-screen .logo {
+    font-size: min(9vw, 17vh, 190px);
+  }
+}
+@media (max-aspect-ratio: 3/2) {
+  .dialog:not(.levels):not(.level-select) {
+    gap: max(8px, 1.4vh);
+    padding: max(8px, 1.4vh) max(14px, 2.5vw);
+  }
+  .dialog:not(.levels):not(.level-select) .buttons {
+    gap: max(8px, 1.2vh);
+  }
 }
 kbd {
   background: #eee5d2;
@@ -357,6 +390,7 @@ kbd {
   margin-top: 12px;
   font-size: 12px;
   color: #645b4a;
+  flex: none;
 }
 .foot p {
   margin: 0;
@@ -370,6 +404,7 @@ kbd {
   font-size: 11px;
   color: #706653;
   text-align: center;
+  flex: none;
 }
 .status.warning {
   color: #8a3f18;
@@ -456,12 +491,25 @@ kbd {
     inset 0 1px 0 rgba(255, 255, 255, 0.35),
     0 2px 0 #5c3d1b;
 }
-.level-select__counter {
+.level-select__pager {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
   margin-left: auto;
+}
+.level-select__counter {
   color: #2b1a0a;
   font-size: var(--fs-sign);
   font-weight: 850;
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.level-select__page {
+  flex: none;
+  min-width: max(34px, 4.4vh);
+  padding: 0.15em 0.4em;
+  line-height: 1;
 }
 .wood-btn {
   font-weight: 800;
@@ -710,9 +758,6 @@ kbd {
   .foot {
     font-size: 10px;
   }
-  .stage {
-    width: 100%;
-  }
   .mobile-note {
     display: block;
   }
@@ -732,9 +777,6 @@ kbd {
   }
   .hud {
     margin-bottom: 6px;
-  }
-  .stage {
-    width: min(100%, calc((100dvh - 190px) * 16 / 9));
   }
   .foot {
     margin-top: 7px;

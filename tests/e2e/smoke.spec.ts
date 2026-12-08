@@ -252,7 +252,8 @@ test.describe('Toybox Tanks smoke', () => {
     await expect(page.locator('#dialog')).toHaveClass(/level-select/);
     await expect(page.locator('.lrow--selected')).toHaveAttribute('data-room', '0');
     await expect(page.locator('#levelCounter')).toContainText(`1 / ${String(MAPS.length)}`);
-    await expect(page.locator('#levelCounter')).toContainText('▼');
+    await expect(page.getByRole('button', { name: 'Previous rooms' })).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Next rooms' })).toBeEnabled();
     await expect(page.locator('.lprev')).toContainText('Mission 01: First Bounce');
 
     const layout = await page.evaluate(() => {
@@ -278,6 +279,13 @@ test.describe('Toybox Tanks smoke', () => {
     await expect(page.locator('.lrow--selected')).toHaveAttribute('data-room', '1');
     await expect(page.locator('#levelCounter')).toContainText(`2 / ${String(MAPS.length)}`);
     await expect(page.locator('.lprev')).toContainText('Mission 02: The Courtyard');
+
+    await page.locator('#dialog').hover();
+    await page.mouse.wheel(0, 120);
+    await expect(page.locator('.lrow--selected')).toHaveAttribute('data-room', '2');
+    await expect(page.locator('#levelCounter')).toContainText(`3 / ${String(MAPS.length)}`);
+    await page.mouse.wheel(0, -120);
+    await expect(page.locator('.lrow--selected')).toHaveAttribute('data-room', '1');
 
     await page.keyboard.press('ArrowRight');
     const pagedRoom = Number(await page.locator('.lrow--selected').getAttribute('data-room'));
@@ -316,8 +324,10 @@ test.describe('Toybox Tanks smoke', () => {
     );
     await expect(page.locator('.lrow--selected')).toBeVisible();
     await expect(page.locator('#levelCounter')).toContainText(
-      `▲ ${String(MAPS.length)} / ${String(MAPS.length)}`,
+      `${String(MAPS.length)} / ${String(MAPS.length)}`,
     );
+    await expect(page.getByRole('button', { name: 'Next rooms' })).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Previous rooms' })).toBeEnabled();
     await expect(page.locator('.lprev')).toContainText(
       `Mission ${String(MAPS.length).padStart(2, '0')}: ${MAPS[MAPS.length - 1]?.name ?? ''}`,
     );
