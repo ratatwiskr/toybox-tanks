@@ -14,18 +14,13 @@ export function retainBackgroundTouchFocus(host: BackgroundTouchHost): void {
       if (!(target instanceof Element)) return;
       if (
         target.closest(
-          'button, a, input, select, textarea, label, summary, [contenteditable], [role=button], .overlay, .rotate-hint, .touch-pad',
+          'button, a, input, select, textarea, label, summary, [contenteditable], [role=button], .overlay, .hud, .rotate-hint, .touch-pad',
         ) !== null
       )
         return;
       const focusable = target.closest('[tabindex]');
       if (focusable !== null && focusable !== host.app && focusable !== host.stage) return;
-      if (
-        target !== host.app &&
-        target !== host.stage &&
-        target.closest('.stage-wrap, .hud, header') === null
-      )
-        return;
+      if (target !== host.app && target !== host.stage && target.closest('#stage') === null) return;
       event.preventDefault();
       host.focusGame();
     },

@@ -23,7 +23,7 @@ test('expanded fallback enlarges the arena and restores the normal layout', asyn
   await button.click();
   await expect(app).toHaveClass(/immersive/);
   await expect(page.locator('.options-panel')).toBeVisible();
-  await expect(page.locator('.brand')).toBeHidden();
+  await expect(page.locator('header, footer, #status')).toHaveCount(0);
 
   async function assertGeometry(): Promise<void> {
     await expect(page.locator('.hud')).toBeVisible();
@@ -52,7 +52,9 @@ test('expanded fallback enlarges the arena and restores the normal layout', asyn
             arena.height > 0 &&
             Math.abs(arena.width / arena.height - 16 / 9) < 0.02 &&
             dialog.top >= arena.top - 1 &&
-            dialog.bottom <= arena.bottom + 1
+            dialog.bottom <= arena.bottom + 1 &&
+            document.documentElement.scrollWidth <= innerWidth + 1 &&
+            document.documentElement.scrollHeight <= innerHeight + 1
           );
         }),
       )

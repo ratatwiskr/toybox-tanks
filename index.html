@@ -10,74 +10,46 @@
   </head>
   <body>
     <main class="app" id="app" tabindex="-1">
-      <header>
-        <div>
-          <div class="eyebrow">A tiny tabletop co-op experiment</div>
-          <div class="brand">Toybox <span>Tanks</span></div>
+      <section class="stage" id="stage" tabindex="0" aria-label="Toybox Tanks game arena.">
+        <canvas id="game" aria-label="Top-down toy tank arena"></canvas>
+        <div id="hud" class="hud" data-mode="coop">
+          <div id="hudP1" class="pill p1" data-device="" data-aim="">
+            <i class="dot" aria-hidden="true"></i><b>P1</b><span class="hearts" id="hp1"></span
+            ><span class="pips" id="pips1"></span>
+          </div>
+          <div class="pill room">
+            <small id="roomInfo"></small>
+            <b id="roomName"></b>
+            <span class="room-enemies" id="roomEnemies"></span>
+          </div>
+          <div class="hud-actions">
+            <div id="hudP2" class="pill p2" data-device="" data-aim="">
+              <i class="dot" aria-hidden="true"></i><b>P2</b><span class="hearts" id="hp2"></span
+              ><span class="pips" id="pips2"></span>
+            </div>
+            <button
+              id="pauseBtn"
+              class="ib"
+              type="button"
+              aria-label="Menu"
+              title="Menu = pause (Esc / Start / tap)"
+              tabindex="-1"
+            >
+              ☰
+            </button>
+          </div>
         </div>
-      </header>
-      <div class="stage-wrap">
-        <section
-          class="stage"
-          id="stage"
-          tabindex="0"
-          aria-label="Toybox Tanks game arena. Keyboard controls are listed below."
-        >
-          <canvas id="game" aria-label="Top-down toy tank arena"></canvas>
-          <div id="hud" class="hud" data-mode="coop">
-            <div id="hudP1" class="pill p1" data-device="" data-aim="">
-              <i class="dot" aria-hidden="true"></i><b>P1</b><span class="hearts" id="hp1"></span
-              ><span class="pips" id="pips1"></span>
-            </div>
-            <div class="pill room">
-              <small id="roomInfo"></small>
-              <b id="roomName"></b>
-              <span class="room-enemies" id="roomEnemies"></span>
-            </div>
-            <div class="hud-actions">
-              <div id="hudP2" class="pill p2" data-device="" data-aim="">
-                <i class="dot" aria-hidden="true"></i><b>P2</b><span class="hearts" id="hp2"></span
-                ><span class="pips" id="pips2"></span>
-              </div>
-              <button
-                id="pauseBtn"
-                class="ib"
-                type="button"
-                aria-label="Menu"
-                title="Menu = pause (Esc / Start / tap)"
-                tabindex="-1"
-              >
-                ☰
-              </button>
-            </div>
-          </div>
-          <pre id="debug" class="debug" hidden></pre>
-          <div id="overlay" class="overlay">
-            <div
-              class="dialog"
-              id="dialog"
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="dialogTitle"
-            ></div>
-          </div>
-        </section>
-      </div>
-      <footer class="foot">
-        <p>
-          <strong>P1</strong> WASD move · Q/E turret · F fire<br /><strong>P2</strong> Arrows move ·
-          ,/. turret · Enter fire
-        </p>
-        <p>
-          One bounce. Four shells each. Friendly fire hurts everyone.<br />Esc pause · R retry on
-          defeat · ` debug
-        </p>
-        <p>
-          Gamepads optional: left stick move, right stick aim.<br />RT / A fire · Start pause.
-          Keyboard always works.
-        </p>
-      </footer>
-      <div id="status" class="status" role="status" aria-live="polite"></div>
+        <pre id="debug" class="debug" hidden></pre>
+        <div id="overlay" class="overlay">
+          <div
+            class="dialog"
+            id="dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="dialogTitle"
+          ></div>
+        </div>
+      </section>
       <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
     </main>
   </body>

@@ -90,80 +90,10 @@
 .app.compact {
   --touch-pad-size: clamp(96px, 30dvh, 150px);
   --touch-alt-size: clamp(52px, 18dvh, 76px);
-  position: relative;
-  max-width: none;
-  width: 100%;
-  height: 100vh;
-  height: 100dvh;
   padding: max(4px, env(safe-area-inset-top, 0px)) max(6px, env(safe-area-inset-right, 0px))
     max(4px, env(safe-area-inset-bottom, 0px)) max(6px, env(safe-area-inset-left, 0px));
-  display: grid;
-  grid-template-rows: 44px minmax(0, 1fr);
-  gap: 4px;
-  overflow: hidden;
-}
-.compact header {
-  margin: 0;
-  gap: 6px;
-}
-.compact .brand {
-  font-size: 18px;
-}
-.compact .toolbar {
-  align-items: center;
-  gap: 5px;
-}
-.compact .toolbar button {
-  min-height: 44px;
-  padding: 5px 9px;
-  font-size: 12px;
-}
-.compact .eyebrow,
-.compact .foot,
-.compact .status,
-.compact #debugBtn,
-.compact #device1,
-.compact #aim1,
-.compact #aim2,
-.compact #modeInfo {
-  display: none;
-}
-.compact .hud {
-  margin: 0;
-  gap: 4px;
-}
-.compact .card {
-  padding: 2px 7px;
-  border-radius: 6px;
-  min-width: 0;
-}
-.compact .pname,
-.compact .hp,
-.compact .room strong {
-  font-size: 12px;
-}
-.compact .sub {
-  font-size: 9px;
-  margin: 0;
-}
-.compact.mobile-solo .p2 {
-  display: none;
-}
-.compact.mobile-solo .hud {
-  grid-template-columns: 1fr 2fr;
-}
-.compact .stage-wrap {
-  min-height: 0;
-  align-items: center;
 }
 .compact .stage {
-  width: min(
-    100%,
-    calc(
-      (100dvh - 96px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) * 16 / 9
-    )
-  );
-  flex: none;
   border-radius: 3px;
   box-shadow: none;
 }
@@ -246,32 +176,12 @@
 }
 .app:fullscreen {
   background: #dfcbaa;
-  max-width: none;
-  width: 100%;
-  height: 100dvh;
-  margin: 0;
-  overflow: hidden;
 }
 
-/* Preserve the compact header/HUD/stage grid in pseudo-fullscreen.
-   Hiding the HUD moves the stage into the fixed-height HUD row. */
+/* Pseudo-fullscreen fallback for browsers without the Fullscreen API:
+   lift the shell over other layers without changing the arena geometry. */
 .app.immersive {
-  position: fixed;
-  inset: 0;
   z-index: 30;
-  max-width: none;
-  width: 100%;
-  height: 100%;
-  height: 100dvh;
-  margin: 0;
   overflow: hidden;
   background: #dfcbaa;
-}
-@media (max-width: 600px) {
-  .compact .brand {
-    display: none;
-  }
-  .compact header {
-    justify-content: center;
-  }
 }

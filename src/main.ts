@@ -834,7 +834,7 @@ function confirmMenu(): void {
     return;
   }
   if (world.state === 'menu' && menuScreen === 'levels') {
-    // A focused toolbar or launch button keeps its own action; otherwise A
+    // A focused button keeps its own action; otherwise A
     // launches the selected room like Enter does.
     const active = document.activeElement;
     if (
@@ -1306,7 +1306,7 @@ async function preloadSvgArtwork(): Promise<void> {
 }
 
 // Preload before the first frame so captures and gameplay never race the decode.
-// A failure keeps the procedural artwork and shows the reason in the status line.
+// A failure keeps the procedural artwork and shows the reason in the toast.
 await preloadFloorArtwork();
 await preloadSvgArtwork();
 
