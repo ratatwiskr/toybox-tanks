@@ -80,30 +80,33 @@ button:focus-visible {
 }
 .hud {
   position: absolute;
-  inset: 0 0 auto;
+  left: 0;
+  right: 0;
+  top: 0;
   z-index: 6;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 8px;
-  padding: 6px 8px;
+  --u: 1cqh;
+  padding: calc(var(--u) * 0.8) calc(var(--u) * 1.4);
   pointer-events: none;
   font-weight: 800;
 }
 .pill {
+  pointer-events: auto;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: calc(var(--u) * 1);
   min-width: 0;
-  padding: 3px 8px;
-  font-size: 12px;
+  padding: calc(var(--u) * 0.5) calc(var(--u) * 1.2);
+  font-size: max(11px, calc(var(--u) * 3));
   line-height: 1;
   background: linear-gradient(#fff5dc, #e7c98f);
   border: 2px solid #754e23;
-  border-radius: 10px;
+  border-radius: calc(var(--u) * 2);
   box-shadow: 0 2px 0 #573816;
   white-space: nowrap;
-  pointer-events: auto;
 }
 .pill[hidden] {
   display: none;
@@ -151,17 +154,22 @@ button:focus-visible {
 .hud-actions {
   display: flex;
   align-items: flex-start;
-  gap: 6px;
+  gap: calc(var(--u) * 1.2);
   pointer-events: none;
 }
 .hud-actions > * {
   pointer-events: auto;
 }
 .ib {
-  min-width: 32px;
-  height: 32px;
+  pointer-events: auto;
+  min-width: max(32px, calc(var(--u) * 5));
+  height: max(32px, calc(var(--u) * 5));
   padding: 0;
-  font-size: 13px;
+  font-size: max(13px, calc(var(--u) * 3));
+}
+.touch-enabled .ib {
+  min-width: 44px;
+  height: 44px;
 }
 .stage {
   position: relative;
@@ -702,15 +710,5 @@ canvas {
   .dialog.level-select {
     gap: 8px;
     padding: 10px;
-  }
-}
-@media (max-width: 700px) {
-  .hud {
-    gap: 4px;
-    padding: 4px 5px;
-  }
-  .pill {
-    padding: 2px 6px;
-    font-size: 11px;
   }
 }

@@ -59,13 +59,11 @@ mask, retry or sleep; do not remove it or relax the comparison to compensate.
 A deliberate change/revert/pass demonstration and actual local verification
 still need to be recorded; this code commit is not evidence.
 
-## Fullscreen limitation
+## Fullscreen coverage
 
-Fullscreen catalogue coverage is currently deferred, so no fullscreen scene is
-registered. The application still exposes a real `#fullscreenBtn` and requests
-the Fullscreen API; when fullscreen coverage is re-enabled it must use that real
-control. Do not substitute CSS-only fullscreen, viewport resizing, or windowed
-captures mislabeled as fullscreen.
+`ui-fullscreen` captures the real Fullscreen API path through the Options dialog's
+`#fullscreenBtn`; it does not substitute CSS-only fullscreen, viewport resizing,
+or windowed captures.
 
 Headless Chromium may deny the browser-level fullscreen request. In that case,
 `capture:visual:baseline` exits with code 2 and a `FULLSCREEN_UNSUPPORTED`

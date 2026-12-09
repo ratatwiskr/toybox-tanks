@@ -42,7 +42,7 @@ export async function enterFullscreenCapture(page: Page, scene: CaptureScene): P
   }
   const before = await page.evaluate(() => window.__TOYBOX_TEST__?.snapshot());
   if (before === undefined) throw new Error('Fullscreen capture bridge missing');
-  expect(before.state).toBe('playing');
+  await expect(page.locator('#fullscreenBtn')).toBeVisible();
   await button.click();
   try {
     await expect
@@ -123,7 +123,7 @@ export async function enterFullscreenCapture(page: Page, scene: CaptureScene): P
     }
     touchBounds = { move, aim, alt };
   } else {
-    await expect(page.locator('#touchToggle')).not.toBeChecked();
+    await expect(page.locator('#touchToggle')).toHaveCount(0);
     await expect(page.locator('#touchControls')).toBeHidden();
   }
   expect(await page.evaluate(() => window.__TOYBOX_TEST__?.snapshot())).toEqual(before);
@@ -142,7 +142,7 @@ export async function exitFullscreenCapture(page: Page, scene: CaptureScene): Pr
   await ready(page);
   if (scene.mobile === undefined) {
     await expect(page.locator('#app')).not.toHaveClass(/compact/);
-    await expect(page.locator('#touchToggle')).not.toBeChecked();
+    await expect(page.locator('#touchToggle')).toHaveCount(0);
     await expect(page.locator('#touchControls')).toBeHidden();
   } else {
     await expect(page.locator('#app')).toHaveClass(/compact/);
