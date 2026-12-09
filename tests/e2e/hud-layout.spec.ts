@@ -17,6 +17,13 @@ interface HudGroup {
 interface HudMetrics {
   readonly stageTop: number;
   readonly stageHeight: number;
+  readonly stageWidth: number;
+  readonly stageLeft: number;
+  readonly stageRight: number;
+  readonly scrollWidth: number;
+  readonly scrollHeight: number;
+  readonly innerWidth: number;
+  readonly innerHeight: number;
   readonly groups: readonly HudGroup[];
 }
 
@@ -38,7 +45,18 @@ function readHud(page: Page): Promise<HudMetrics> {
       const rect = element.getBoundingClientRect();
       return { left: rect.left, right: rect.right, bottom: rect.bottom };
     });
-    return { stageTop: stageRect.top, stageHeight: stageRect.height, groups };
+    return {
+      stageTop: stageRect.top,
+      stageHeight: stageRect.height,
+      stageWidth: stageRect.width,
+      stageLeft: stageRect.left,
+      stageRight: stageRect.right,
+      scrollWidth: document.documentElement.scrollWidth,
+      scrollHeight: document.documentElement.scrollHeight,
+      innerWidth,
+      innerHeight,
+      groups,
+    };
   });
 }
 
@@ -49,6 +67,13 @@ for (const viewport of viewports) {
     await page.setViewportSize({ width: viewport.width, height: viewport.height });
     await startCoop(page);
     const metrics = await readHud(page);
+    expect(metrics.scrollWidth, 'page scroll width').toBeLessThanOrEqual(metrics.innerWidth);
+    expect(metrics.scrollHeight, 'page scroll height').toBeLessThanOrEqual(metrics.innerHeight);
+    expect(metrics.stageWidth / metrics.stageHeight).toBeCloseTo(16 / 9, 2);
+    expect(metrics.stageLeft).toBeGreaterThanOrEqual(0);
+    expect(metrics.stageTop).toBeGreaterThanOrEqual(0);
+    expect(metrics.stageRight).toBeLessThanOrEqual(metrics.innerWidth);
+    expect(metrics.stageTop + metrics.stageHeight).toBeLessThanOrEqual(metrics.innerHeight);
     const wallRow = metrics.stageHeight * (50 / 540);
     const pillBottom = Math.max(...metrics.groups.map((group) => group.bottom - metrics.stageTop));
     expect(
@@ -66,6 +91,26 @@ for (const viewport of viewports) {
     }
   });
 }
+
+test('pause overlay covers the HUD', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await startCoop(page);
+  const pill = page.locator('#hudP1');
+  const box = await pill.boundingBox();
+  if (box === null) throw new Error('Missing HUD pill');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#overlay')).toBeVisible();
+  await expect(page.locator('#dialogTitle')).toContainText('Pause');
+  const covered = await page.evaluate(
+    (point) => {
+      const overlay = document.querySelector('#overlay');
+      const hit = document.elementFromPoint(point.x, point.y);
+      return overlay !== null && hit !== null && overlay.contains(hit);
+    },
+    { x: box.x + box.width / 2, y: box.y + box.height / 2 },
+  );
+  expect(covered, 'HUD must sit below the pause overlay').toBe(true);
+});
 
 test('menu button meets the desktop tap target', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
@@ -86,4 +131,34 @@ test('menu button meets the touch tap target', async ({ page }) => {
   if (box === null) throw new Error('Missing menu button');
   expect(box.width).toBeGreaterThanOrEqual(44);
   expect(box.height).toBeGreaterThanOrEqual(44);
+});
+
+test('menu button does not keep focus, so P2 Enter fires instead of pausing', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await startCoop(page);
+  const menu = page.locator('#pauseBtn');
+  await expect(menu).toHaveAttribute('aria-label', 'Menu');
+  await expect(menu).toHaveAttribute('tabindex', '-1');
+  const shots = () =>
+    page.evaluate(() => {
+      const bridge = window.__TOYBOX_TEST__;
+      if (bridge === undefined) throw new Error('Missing test bridge');
+      return bridge.snapshot().shots;
+    });
+  const before = await shots();
+
+  await menu.click();
+  await expect(page.locator('#overlay')).toBeVisible();
+  await expect(menu).not.toBeFocused();
+  await page.getByRole('button', { name: 'Resume', exact: true }).click();
+  await expect(page.locator('#overlay')).toBeHidden();
+  await expect(menu).not.toBeFocused();
+
+  await page.keyboard.down('Enter');
+  try {
+    await expect.poll(shots).toBe(before + 1);
+  } finally {
+    await page.keyboard.up('Enter');
+  }
+  await expect(page.locator('#overlay')).toBeHidden();
 });
