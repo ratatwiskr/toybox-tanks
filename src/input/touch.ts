@@ -4,6 +4,8 @@ import type { Command } from '../sim/types';
 // Provisional CSS-pixel/time thresholds for the experimental phone controls.
 export const TOUCH_DRAG_DISTANCE = 10;
 export const TOUCH_TAP_DURATION = 250;
+export const TOUCH_STICK_RADIUS = 56;
+export const TOUCH_AUTO_FIRE_THRESHOLD = 0.35;
 
 export type TouchControl = 'move' | 'aim';
 
@@ -26,8 +28,9 @@ export class TouchAdapter {
   private altHeld = false;
   private altPending = false;
 
-  // Coordinates are CSS pixels relative to a fixed pad centre. Time comes from
-  // the event adapter, never from a clock read in this command-producing core.
+  // Coordinates are CSS pixels relative to a floating stick origin (the
+  // pointer-down point). Time comes from the event adapter, never from a clock
+  // read in this command-producing core.
   begin(
     control: TouchControl,
     id: number,
@@ -134,7 +137,11 @@ export class TouchAdapter {
     let y = fallback.y;
     let turn = fallback.turn;
     let aim = fallback.aim;
-    const fire = fallback.fire || this.pendingShot;
+    const aimMagnitude =
+      this.aiming === null ? 0 : Math.hypot(this.aiming.x, this.aiming.y) / this.aiming.radius;
+    // Holding the aim stick past the threshold is auto-fire; a short tap still
+    // queues one shot through pendingShot.
+    const fire = fallback.fire || this.pendingShot || aimMagnitude > TOUCH_AUTO_FIRE_THRESHOLD;
     const alt = fallback.alt === true || this.altHeld || this.altPending;
     this.pendingShot = false;
     this.altPending = false;

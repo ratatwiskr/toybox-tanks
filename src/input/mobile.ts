@@ -1,6 +1,9 @@
 import type { Command, GameState, Mode } from '../sim/types';
 import { retainBackgroundTouchFocus } from './background-touch';
-import { TouchAdapter, type TouchControl } from './touch';
+import { TOUCH_STICK_RADIUS, TouchAdapter, type TouchControl } from './touch';
+
+const TOUCH_GUTTER_LIMIT = 120;
+const TOUCH_GUTTER_MIN = 72;
 
 export function gamepadMode(mode: Mode, touchP1: boolean): Mode {
   return mode === 'coop' && touchP1 ? 'solo' : mode;
@@ -20,6 +23,7 @@ interface MobileHost {
 
 interface Surface {
   readonly element: HTMLDivElement;
+  readonly active: HTMLSpanElement;
   readonly thumb: HTMLSpanElement;
   readonly control: TouchControl;
   pointer: number | null;
@@ -108,6 +112,20 @@ export function createMobileControls(host: MobileHost): MobileControls {
     surface.thumb.style.transform = 'translate(-50%, -50%)';
   }
 
+  function updateTouchLayout(): void {
+    let gutter = 0;
+    if (toggle.checked && canPlay()) {
+      const free = Math.floor((window.innerWidth - ((window.innerHeight - 12) * 16) / 9) / 2) - 6;
+      const candidate = Math.min(TOUCH_GUTTER_LIMIT, free);
+      gutter = candidate >= TOUCH_GUTTER_MIN ? candidate : 0;
+    }
+    const value = `${String(gutter)}px`;
+    if (host.app.style.getPropertyValue('--gut') !== value) {
+      host.app.style.setProperty('--gut', value);
+    }
+    layer.classList.toggle('gutter', gutter > 0);
+  }
+
   function releaseCapture(surface: Surface, id: number): void {
     if (surface.element.hasPointerCapture(id)) {
       surface.element.releasePointerCapture(id);
@@ -175,18 +193,29 @@ export function createMobileControls(host: MobileHost): MobileControls {
 
   function addSurface(control: TouchControl, text: string): void {
     const element = document.createElement('div');
-    element.id = control === 'move' ? 'movePad' : 'aimPad';
-    element.className = `touch-pad touch-${control}`;
+    element.id = control === 'move' ? 'driveZone' : 'aimZone';
+    element.className = `touch-zone touch-${control}`;
     element.setAttribute('role', 'group');
     element.setAttribute('aria-label', text);
-    const caption = document.createElement('span');
-    caption.className = 'touch-caption';
-    caption.textContent = text;
+    const activeVisual = document.createElement('span');
+    activeVisual.className = 'touch-active';
+    const base = document.createElement('span');
+    base.className = 'touch-stick-base';
     const thumb = document.createElement('span');
     thumb.className = 'touch-thumb';
-    element.append(caption, thumb);
+    activeVisual.append(base, thumb);
+    element.append(activeVisual);
     layer.append(element);
-    const surface: Surface = { element, thumb, control, pointer: null, cx: 0, cy: 0, radius: 0 };
+    const surface: Surface = {
+      element,
+      active: activeVisual,
+      thumb,
+      control,
+      pointer: null,
+      cx: 0,
+      cy: 0,
+      radius: 0,
+    };
     surfaces.push(surface);
 
     element.addEventListener('pointerdown', (event) => {
@@ -194,30 +223,24 @@ export function createMobileControls(host: MobileHost): MobileControls {
         return;
       }
       const rect = element.getBoundingClientRect();
-      const cx = rect.left + rect.width / 2;
-      const cy = rect.top + rect.height / 2;
-      const radius = Math.min(rect.width, rect.height) / 2;
-      if (
-        !adapter.begin(
-          control,
-          event.pointerId,
-          event.clientX - cx,
-          event.clientY - cy,
-          radius,
-          event.timeStamp,
-        )
-      ) {
+      const cx = event.clientX;
+      const cy = event.clientY;
+      const radius = TOUCH_STICK_RADIUS;
+      if (!adapter.begin(control, event.pointerId, 0, 0, radius, event.timeStamp)) {
         return;
       }
       surface.pointer = event.pointerId;
       surface.cx = cx;
       surface.cy = cy;
       surface.radius = radius;
+      surface.active.style.left = `${String(cx - rect.left)}px`;
+      surface.active.style.top = `${String(cy - rect.top)}px`;
       try {
         element.setPointerCapture(event.pointerId);
       } catch {
         adapter.cancel(event.pointerId);
         surface.pointer = null;
+        resetVisual(surface);
         return;
       }
       event.preventDefault();
@@ -245,8 +268,22 @@ export function createMobileControls(host: MobileHost): MobileControls {
     });
   }
 
-  addSurface('move', 'Move');
-  addSurface('aim', 'Drag aim / tap fire');
+  function addRest(control: TouchControl, text: string): void {
+    const rest = document.createElement('div');
+    rest.id = control === 'move' ? 'driveRest' : 'aimRest';
+    rest.className = `touch-rest touch-rest-${control}`;
+    rest.setAttribute('aria-hidden', 'true');
+    const label = document.createElement('span');
+    label.className = 'touch-rest-label';
+    label.textContent = text;
+    rest.append(label);
+    layer.append(rest);
+  }
+
+  addSurface('move', 'Drive zone');
+  addSurface('aim', 'Aim and fire zone');
+  addRest('move', 'DRIVE');
+  addRest('aim', 'AIM + FIRE');
   layer.append(altButton);
 
   altButton.addEventListener('pointerdown', (event) => {
@@ -275,6 +312,7 @@ export function createMobileControls(host: MobileHost): MobileControls {
 
   toggle.addEventListener('change', () => {
     clear();
+    updateTouchLayout();
     host.onSettingsChange();
   });
 
@@ -334,6 +372,7 @@ export function createMobileControls(host: MobileHost): MobileControls {
     fullscreen.title = fullscreenFailed
       ? 'Fullscreen unavailable; play in the browser viewport.'
       : '';
+    updateTouchLayout();
     host.onGeometryChange();
   }
 
@@ -343,6 +382,7 @@ export function createMobileControls(host: MobileHost): MobileControls {
 
   function geometryChanged(): void {
     clear();
+    updateTouchLayout();
     host.onGeometryChange();
   }
 
@@ -395,6 +435,7 @@ export function createMobileControls(host: MobileHost): MobileControls {
       host.app.classList.toggle('immersive', immersive);
       host.app.classList.toggle('mobile-solo', mode === 'solo');
       host.app.classList.toggle('touch-enabled', toggle.checked);
+      updateTouchLayout();
       rotate.hidden = canPlay();
       fullscreen.disabled = false;
       fullscreen.textContent =

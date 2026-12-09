@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
 import { CONFIG } from '../../src/config';
-import { TouchAdapter, TOUCH_TAP_DURATION } from '../../src/input/touch';
+import {
+  TouchAdapter,
+  TOUCH_AUTO_FIRE_THRESHOLD,
+  TOUCH_STICK_RADIUS,
+  TOUCH_TAP_DURATION,
+} from '../../src/input/touch';
 import type { Command } from '../../src/sim/types';
 import { createWorld, stepWorld } from '../../src/sim/world';
 
@@ -30,12 +35,12 @@ describe('experimental solo touch gesture adapter', () => {
     expect(adapter.readCommand(neutral())).toEqual(neutral());
   });
 
-  it('owns one pointer per pad and never steals an occupied channel', () => {
+  it('owns one pointer per zone and never steals an occupied channel', () => {
     const adapter = new TouchAdapter();
     expect(adapter.begin('move', 1, 50, 0, 50, 0)).toBe(true);
     expect(adapter.begin('move', 2, -50, 0, 50, 0)).toBe(false);
     expect(adapter.begin('aim', 1, 0, 0, 50, 0)).toBe(false);
-    expect(adapter.begin('aim', 2, 0, 0, 50, 0)).toBe(true);
+    expect(adapter.begin('aim', 2, 0, 0, 200, 0)).toBe(true);
     adapter.move(2, 0, -50);
     const command = adapter.readCommand(neutral());
     expect(command.x).toBeCloseTo(1, 10);
@@ -48,13 +53,27 @@ describe('experimental solo touch gesture adapter', () => {
     expect(released.aim).toBeCloseTo(-Math.PI / 2, 10);
   });
 
-  it('drags to aim without firing and stops aiming on release', () => {
+  it('starts a floating aim stick at its pointer and fires past the radius threshold', () => {
     const adapter = new TouchAdapter();
-    adapter.begin('aim', 1, 0, 0, 50, 0);
-    adapter.move(1, 50, 0);
-    expect(adapter.readCommand(neutral())).toEqual({ ...neutral(), aim: 0 });
-    adapter.end(1, 50, 0, 100);
-    expect(adapter.readCommand(neutral())).toEqual(neutral());
+    expect(adapter.begin('aim', 1, 0, 0, TOUCH_STICK_RADIUS, 0)).toBe(true);
+    adapter.move(1, TOUCH_STICK_RADIUS * TOUCH_AUTO_FIRE_THRESHOLD, 0);
+    const below = adapter.readCommand(neutral());
+    expect(below.fire).toBe(false);
+    expect(below.aim).toBe(0);
+
+    adapter.move(1, TOUCH_STICK_RADIUS * TOUCH_AUTO_FIRE_THRESHOLD + 0.01, 0);
+    expect(adapter.readCommand(neutral()).fire).toBe(true);
+  });
+
+  it('auto-fires while deflected and stops firing on release', () => {
+    const adapter = new TouchAdapter();
+    adapter.begin('aim', 1, 0, 0, TOUCH_STICK_RADIUS, 0);
+    adapter.move(1, 40, 0);
+    expect(adapter.readCommand(neutral())).toEqual({ ...neutral(), aim: 0, fire: true });
+    expect(adapter.readCommand(neutral()).fire).toBe(true);
+    adapter.end(1, 40, 0, 100);
+    const released = adapter.readCommand(neutral());
+    expect(released).toEqual(neutral());
   });
 
   it('never converts a drag back into a tap after returning to its origin', () => {
@@ -100,9 +119,9 @@ describe('experimental solo touch gesture adapter', () => {
 
   it('fires a short tap exactly once without changing aim', () => {
     const adapter = new TouchAdapter();
-    adapter.begin('aim', 1, 35, -20, 50, 0);
+    adapter.begin('aim', 1, 0, 0, TOUCH_STICK_RADIUS, 0);
     expect(adapter.readCommand(neutral())).toEqual(neutral());
-    adapter.end(1, 36, -21, 100);
+    adapter.end(1, 1, -1, 100);
     expect(adapter.readCommand(neutral())).toEqual({ ...neutral(), fire: true });
     expect(adapter.readCommand(neutral())).toEqual(neutral());
   });
@@ -146,7 +165,7 @@ describe('experimental solo touch gesture adapter', () => {
     const fallback = { x: -1, y: 0, turn: 1, fire: false };
     adapter.begin('move', 1, 0, 0, 50, 0);
     expect(adapter.readCommand(fallback)).toEqual({ ...fallback, x: 0 });
-    adapter.begin('aim', 2, 0, 0, 50, 0);
+    adapter.begin('aim', 2, 0, 0, 200, 0);
     adapter.move(2, 0, 50);
     expect(adapter.readCommand(fallback)).toEqual({
       ...fallback,
@@ -166,7 +185,7 @@ describe('experimental solo touch gesture adapter', () => {
       throw new Error('Solo player missing');
     }
     const startAngle = player.angle;
-    adapter.begin('aim', 1, 0, 0, 50, 0);
+    adapter.begin('aim', 1, 0, 0, 200, 0);
     adapter.move(1, 50, 0);
     stepWorld(world, CONFIG.fixedStep, [adapter.readCommand(neutral())]);
     const actualAngle = player.angle;
