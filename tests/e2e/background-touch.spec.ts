@@ -75,3 +75,77 @@ test('missed native touches keep focus without commands; pause remains explicit'
     await session.detach();
   }
 });
+
+test('a HUD pill tap is not treated as background focus handling', async ({
+  page,
+  browserName,
+}) => {
+  test.skip(
+    browserName !== 'chromium',
+    'Native touch delivery uses Chromium CDP; not iPhone certification.',
+  );
+  await page.setViewportSize({ width: 900, height: 440 });
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'maxTouchPoints', { configurable: true, value: 2 });
+  });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Solo', exact: true }).click();
+  await page.getByRole('button', { name: /Roll out!/ }).click();
+  await expect(page.locator('#overlay')).toBeHidden();
+  await page.evaluate(() => {
+    window.addEventListener('pointerdown', (event) => {
+      const target = event.target;
+      document.body.dataset.pointerDown = JSON.stringify({
+        target: target instanceof Element ? `${target.tagName}#${target.id}` : 'non-element',
+        prevented: event.defaultPrevented,
+      });
+    });
+  });
+  const snapshot = () =>
+    page.evaluate(() => {
+      const bridge = window.__TOYBOX_TEST__;
+      if (bridge === undefined) throw new Error('Missing test bridge');
+      return bridge.snapshot();
+    });
+  const before = await snapshot();
+
+  const session = await page.context().newCDPSession(page);
+  await session.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 2 });
+  async function tap(x: number, y: number): Promise<void> {
+    await session.send('Input.dispatchTouchEvent', {
+      type: 'touchStart',
+      touchPoints: [{ x, y, id: 1 }],
+    });
+    await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  }
+  async function lastPointerDown(): Promise<{ target: string; prevented: boolean }> {
+    return page.evaluate(() => {
+      const raw = document.body.dataset.pointerDown;
+      if (raw === undefined) throw new Error('No pointerdown observed');
+      return JSON.parse(raw) as { target: string; prevented: boolean };
+    });
+  }
+  try {
+    const pill = await page.locator('#hudP1').boundingBox();
+    if (pill === null) throw new Error('Missing HUD pill');
+    await tap(pill.x + pill.width / 2, pill.y + pill.height / 2);
+    const pillEvent = await lastPointerDown();
+    expect(pillEvent.target).toContain('#hp1');
+    expect(pillEvent.prevented, 'HUD pill must not be handled as background').toBe(false);
+    const after = await snapshot();
+    expect(after.state).toBe('playing');
+    expect(after.players[0]?.x).toBe(before.players[0]?.x);
+    expect(after.players[0]?.y).toBe(before.players[0]?.y);
+    expect(after.players[0]?.angle).toBe(before.players[0]?.angle);
+    expect(after.shots).toBe(before.shots);
+
+    const app = await page.locator('#app').boundingBox();
+    if (app === null) throw new Error('Missing app');
+    await tap(app.x + 2, app.y + app.height - 2);
+    const backgroundEvent = await lastPointerDown();
+    expect(backgroundEvent.prevented, 'background tap keeps game focus').toBe(true);
+    await expect(page.locator('#stage')).toBeFocused();
+  } finally {
+    await session.detach();
+  }
+});

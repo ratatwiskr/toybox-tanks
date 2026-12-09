@@ -76,6 +76,40 @@ export function captureScenes(): CaptureScene[] {
       options: {},
       viewport: { width: 1280, height: 720 },
     },
+    {
+      id: 'ui-hud-coop',
+      purpose: 'Co-op HUD pills over the top wall row at desktop size.',
+      scenario: 'coop',
+      options: {},
+      viewport,
+      views: ['full'],
+    },
+    {
+      id: 'ui-hud-solo',
+      purpose: 'Solo HUD: the P2 pill is hidden while P1 and the room badge remain.',
+      scenario: 'solo',
+      options: {},
+      viewport,
+      views: ['full'],
+    },
+    {
+      id: 'ui-hud-844x390',
+      purpose: 'HUD pills scale with the stage on an 844x390 phone landscape viewport.',
+      scenario: 'coop',
+      options: {},
+      viewport: { width: 844, height: 390 },
+      views: ['full'],
+    },
+    {
+      id: 'ui-fullscreen',
+      purpose:
+        'Native fullscreen shell with the Options dialog, HUD, and fullscreen button inside the viewport.',
+      scenario: 'options',
+      options: {},
+      viewport: { width: 1280, height: 720 },
+      fullscreen: true,
+      views: ['full'],
+    },
     ...MAPS.map((map, room) => ({
       id: `campaign-${map.name
         .toLowerCase()
@@ -113,9 +147,6 @@ export function captureScenes(): CaptureScene[] {
       mobile: 'portrait',
       views: ['full'],
     },
-    // Fullscreen catalogue coverage is deferred. Entering fullscreen currently
-    // triggers the app's focus/pause behavior in the capture environment, and
-    // the intended landscape-only touch behavior needs a separate decision.
   ];
   if (new Set(scenes.map((scene) => scene.id)).size !== scenes.length) {
     throw new Error('Duplicate catalogue scene IDs');

@@ -5,9 +5,9 @@
   "complete": true,
   "runError": null,
   "source": {
-    "revision": "cf8971b9c1912877f7e670aacab405598e0cac26",
-    "sourceStatus": "?? reference/26-11-18_claude/26-11-18_claude_HANDOFF_toybox_tanks_v145.md\n?? reference/26-11-18_claude/26-11-18_claude_toybox_tanks_v145_spec_rework.html\n?? reference/26-11-18_claude/26-11-18_claude_toybox_tanks_v145_spec_rework.html.txt\n?? reference/26-11-18_px_gemini/26-11-18_px_gemini_toybox-tanks-iteration.html.txt\n?? reference/26-11-18_px_gemini/26-11-18_px_gemini_toybox-tanks-ts-handoff.md\n?? reference/26-11-21_current_state/26-11-21_current_state_index.html.txt\n?? reference/55-m6-bugfix-insights-handoff-by-claude.md",
-    "sourceTreeSha256": "1c335488c6714061144fb96b093d461cbec6a2fde8d2fe87d19055f02fc8bb34"
+    "revision": "78432d83497836da0952e515cc4b40bbe048bcf8",
+    "sourceStatus": " M src/styles.css\n M tests/visual/catalogue-fullscreen.ts\n M tests/visual/catalogue-support.ts\n?? reference/26-11-18_claude/26-11-18_claude_HANDOFF_toybox_tanks_v145.md\n?? reference/26-11-18_claude/26-11-18_claude_toybox_tanks_v145_spec_rework.html\n?? reference/26-11-18_claude/26-11-18_claude_toybox_tanks_v145_spec_rework.html.txt\n?? reference/26-11-18_px_gemini/26-11-18_px_gemini_toybox-tanks-iteration.html.txt\n?? reference/26-11-18_px_gemini/26-11-18_px_gemini_toybox-tanks-ts-handoff.md\n?? reference/26-11-21_current_state/26-11-21_current_state_index.html.txt\n?? reference/55-m6-bugfix-insights-handoff-by-claude.md\n?? tests/e2e/hud-layout.spec.ts",
+    "sourceTreeSha256": "a1a4dd1c766320a0f7d604d8d7c2a3e0f9d1ab46c9c0701b6d2cf48cd0915251"
   },
   "environment": {
     "os": "linux",
@@ -21,7 +21,7 @@
     "reducedMotion": "reduce",
     "locale": "en-US",
     "timezoneId": "UTC",
-    "baseURL": "http://127.0.0.1:41255",
+    "baseURL": "http://127.0.0.1:34915",
     "headless": "true"
   },
   "comparisonsPerformed": false,
@@ -624,10 +624,10 @@
       },
       "renderContext": {
         "canvasBounds": {
-          "x": 82,
-          "y": 180.859375,
-          "width": 1276,
-          "height": 717.75
+          "x": 6,
+          "y": 98.375,
+          "width": 1428,
+          "height": 803.25
         },
         "viewport": {
           "width": 1440,
@@ -646,11 +646,11 @@
       "images": [
         {
           "file": "ui-menu.full.png",
-          "sha256": "33043dd1177313d8737d4640f01fe98ec884828992f11013f5b5d5013b0e7945"
+          "sha256": "93a28cb7d9801f202bee785239b1cf502370d8915f5997ae220d361e066ae97d"
         },
         {
           "file": "ui-menu.arena.png",
-          "sha256": "220fff4065682970e1ad857cee43aa6ad0065887f63bf9913d3210a99a1f61df"
+          "sha256": "44ec4c5f71632ba8aad269d55177263ae9d8ce8fd53967d7223894ec9b2d49e5"
         }
       ],
       "expectedFiles": ["ui-menu.full.png", "ui-menu.arena.png"]
@@ -1253,10 +1253,10 @@
       },
       "renderContext": {
         "canvasBounds": {
-          "x": 82,
-          "y": 180.859375,
-          "width": 1276,
-          "height": 717.75
+          "x": 6,
+          "y": 98.375,
+          "width": 1428,
+          "height": 803.25
         },
         "viewport": {
           "width": 1440,
@@ -1275,11 +1275,11 @@
       "images": [
         {
           "file": "ui-coop.full.png",
-          "sha256": "2c95d6b77d5c4cd989916a41675891ff2f9d3f6fb6b62ecbc9a3735e258c6046"
+          "sha256": "541a5cb01ea3505928e8d44e2721556e39b51f56d3e56b518784f75313bfae28"
         },
         {
           "file": "ui-coop.arena.png",
-          "sha256": "600e9dff49065b94f498fb07c437d55e3eb4f09f183341d0d64b772727972178"
+          "sha256": "ef8fce8b5bbcec95d6d6be82777568792525a9ec404bcddfe3488d7ad2dab03a"
         }
       ],
       "expectedFiles": ["ui-coop.full.png", "ui-coop.arena.png"]
@@ -1894,10 +1894,10 @@
       },
       "renderContext": {
         "canvasBounds": {
-          "x": 82,
-          "y": 180.859375,
-          "width": 1276,
-          "height": 717.75
+          "x": 6,
+          "y": 98.375,
+          "width": 1428,
+          "height": 803.25
         },
         "viewport": {
           "width": 1440,
@@ -1916,11 +1916,11 @@
       "images": [
         {
           "file": "ui-active-shot.full.png",
-          "sha256": "1517aff33553427b0397f7287b351a133d30c156556ac8f36806bf149e652036"
+          "sha256": "8df9354842cf7882b13ac0e1367e69631259964c001f16a587fe57634fa5b3e6"
         },
         {
           "file": "ui-active-shot.arena.png",
-          "sha256": "46afe788b29d463c3094981450396be1b0c50fdbb226b8d293acc6a39c8748d5"
+          "sha256": "7a63208fbf1898e105e02fc4cd6c2380e8148b23e648eedf0b5ae4efb6fb2766"
         }
       ],
       "expectedFiles": ["ui-active-shot.full.png", "ui-active-shot.arena.png"]
@@ -2523,10 +2523,10 @@
       },
       "renderContext": {
         "canvasBounds": {
-          "x": 82,
-          "y": 180.859375,
-          "width": 1276,
-          "height": 717.75
+          "x": 6,
+          "y": 98.375,
+          "width": 1428,
+          "height": 803.25
         },
         "viewport": {
           "width": 1440,
@@ -2545,11 +2545,11 @@
       "images": [
         {
           "file": "ui-disabled-player.full.png",
-          "sha256": "f53998fa5f974f24559066059f5ce5f4adbaf72cd800a8a74294bc15688e70b7"
+          "sha256": "2b6ec9eccb15e7aec363e54984cf437b708bc460fde23d33eb78e45c30f84051"
         },
         {
           "file": "ui-disabled-player.arena.png",
-          "sha256": "f6fdc72e583ab9cff5b62c5c1ecaabf2397db5c091e7ab80203faf72003efed1"
+          "sha256": "c008e173ef3ae1fe6d75552c2b7f13e32e6855902426bcabc1da0553b03a572f"
         }
       ],
       "expectedFiles": ["ui-disabled-player.full.png", "ui-disabled-player.arena.png"]
@@ -3152,10 +3152,10 @@
       },
       "renderContext": {
         "canvasBounds": {
-          "x": 82,
-          "y": 180.859375,
-          "width": 1276,
-          "height": 717.75
+          "x": 6,
+          "y": 98.375,
+          "width": 1428,
+          "height": 803.25
         },
         "viewport": {
           "width": 1440,
@@ -3174,11 +3174,11 @@
       "images": [
         {
           "file": "ui-paused.full.png",
-          "sha256": "514f451e34cb597f355cf78e9502df57eae38e7f249952495f52e9eb99597ccc"
+          "sha256": "3108b5438b5fa8b4022649130f28a8dea3ac98ab46e9f80345ef89aee68a30f3"
         },
         {
           "file": "ui-paused.arena.png",
-          "sha256": "174a27b817be32c6e283490cecd30c8b13a8fd74d29f5f7280983c0cee92a860"
+          "sha256": "bdcaf5aef2b91001bcd8a37404e354456ec0a0490b6b521e18d8973942ed1744"
         }
       ],
       "expectedFiles": ["ui-paused.full.png", "ui-paused.arena.png"]
@@ -3781,10 +3781,10 @@
       },
       "renderContext": {
         "canvasBounds": {
-          "x": 82,
-          "y": 180.859375,
-          "width": 1276,
-          "height": 717.75
+          "x": 6,
+          "y": 98.375,
+          "width": 1428,
+          "height": 803.25
         },
         "viewport": {
           "width": 1440,
@@ -3803,11 +3803,11 @@
       "images": [
         {
           "file": "ui-cleared.full.png",
-          "sha256": "721275c6157e5ee96d6e650aa2d3aac566b38acc3885605c203f1df516d6e3a7"
+          "sha256": "08e896610145f7738a5f08de6d14065b8695157d29af36a90e57cff85e7f453c"
         },
         {
           "file": "ui-cleared.arena.png",
-          "sha256": "c38032a1aaea02faffbd40dd9ba239eac1650ea0c2dc821aeb95023236dd43ad"
+          "sha256": "2eb9f72413b8c8598ad40090fa18bb54813b6a9d4eb9c5fc41802085410ff881"
         }
       ],
       "expectedFiles": ["ui-cleared.full.png", "ui-cleared.arena.png"]
@@ -4410,10 +4410,10 @@
       },
       "renderContext": {
         "canvasBounds": {
-          "x": 82,
-          "y": 180.859375,
-          "width": 1276,
-          "height": 717.75
+          "x": 6,
+          "y": 98.375,
+          "width": 1428,
+          "height": 803.25
         },
         "viewport": {
           "width": 1440,
@@ -4432,11 +4432,11 @@
       "images": [
         {
           "file": "ui-defeat.full.png",
-          "sha256": "6c01352fdf95f3c5a518e3b9eb4c338cfa2df6ed15243bab018b634a51803698"
+          "sha256": "d6605d4ea263822e5df6ed748e5bcb843957a9ee9615978a00228ff6b4cd88d8"
         },
         {
           "file": "ui-defeat.arena.png",
-          "sha256": "ce7d76d19300fed0e84b070d69c63a5113bdaeb2d98b6b8e2774f09bd58839b5"
+          "sha256": "455bdd983faa957a0073c10784b7ecd8fc6a326c8892fef39fa6e1b76c62ffa7"
         }
       ],
       "expectedFiles": ["ui-defeat.full.png", "ui-defeat.arena.png"]
@@ -5134,10 +5134,10 @@
       },
       "renderContext": {
         "canvasBounds": {
-          "x": 82,
-          "y": 180.859375,
-          "width": 1276,
-          "height": 717.75
+          "x": 6,
+          "y": 98.375,
+          "width": 1428,
+          "height": 803.25
         },
         "viewport": {
           "width": 1440,
@@ -5156,11 +5156,11 @@
       "images": [
         {
           "file": "ui-completed.full.png",
-          "sha256": "2f5760192d8c7f07a2b3e3d2171fd9ba543d5474ecafc679c615209d05211052"
+          "sha256": "fbd3421eae2a803d2db557ba654e160b91495d9dfcf6d87aaec037d154061fae"
         },
         {
           "file": "ui-completed.arena.png",
-          "sha256": "2fa1abf55e441fb24621d4dedaa4d612193ef3046c11ea0da30ce9dd6f89008b"
+          "sha256": "26957c37c1d5db13f45d780912ba8ab56f6c64d97a73ace811bd997243258a70"
         }
       ],
       "expectedFiles": ["ui-completed.full.png", "ui-completed.arena.png"]
@@ -5766,10 +5766,10 @@
       },
       "renderContext": {
         "canvasBounds": {
-          "x": 82,
-          "y": 180.859375,
-          "width": 1276,
-          "height": 717.75
+          "x": 6,
+          "y": 98.375,
+          "width": 1428,
+          "height": 803.25
         },
         "viewport": {
           "width": 1440,
@@ -5788,7 +5788,7 @@
       "images": [
         {
           "file": "ui-level-select.full.png",
-          "sha256": "c68156e2fcca49cff8ba33b664d6408056b739992503ded32bbda90a768761cf"
+          "sha256": "36e45dfa8c1e642535de0a8f8ea7e2d5095fcd63165ba3c377c3f220b121ca87"
         }
       ],
       "expectedFiles": ["ui-level-select.full.png"]
@@ -6392,10 +6392,10 @@
       },
       "renderContext": {
         "canvasBounds": {
-          "x": 82,
-          "y": 180.859375,
-          "width": 1276,
-          "height": 717.75
+          "x": 6,
+          "y": 98.375,
+          "width": 1428,
+          "height": 803.25
         },
         "viewport": {
           "width": 1440,
@@ -6414,7 +6414,7 @@
       "images": [
         {
           "file": "ui-options.full.png",
-          "sha256": "7c1b379c3a718d930475a6fb1bd6e472cfef2dd2918e89076959d1667835d137"
+          "sha256": "b2264195c15e152d6f851f8ffc03781f37aa7245a2628377d8a74a403e858b78"
         }
       ],
       "expectedFiles": ["ui-options.full.png"]
@@ -7017,10 +7017,10 @@
       },
       "renderContext": {
         "canvasBounds": {
-          "x": 230.25,
-          "y": 169.25,
-          "width": 819.5,
-          "height": 460.96875
+          "x": 10.671875,
+          "y": 6,
+          "width": 1258.65625,
+          "height": 707.984375
         },
         "viewport": {
           "width": 1280,
@@ -7039,14 +7039,2524 @@
       "images": [
         {
           "file": "ui-resized-gameplay.full.png",
-          "sha256": "0a44a7d5205d78704fd58d63b9a18ae06f243e46b6b31656e8ed540935a42c2d"
+          "sha256": "25f226f29aa8d76354e6be3035a12b532275d3be0d264cf27174d0426a6e0fba"
         },
         {
           "file": "ui-resized-gameplay.arena.png",
-          "sha256": "6aff2188aa0b26411b0c1294a500c333b3ea5c1e7a9afdf1d2efc8360f5d8de7"
+          "sha256": "355ad5dfbc23b71b8a442875c8117ced2a522ec7e603e811972bf11f6ee5f933"
         }
       ],
       "expectedFiles": ["ui-resized-gameplay.full.png", "ui-resized-gameplay.arena.png"]
+    },
+    {
+      "scene": {
+        "id": "ui-hud-coop",
+        "purpose": "Co-op HUD pills over the top wall row at desktop size.",
+        "scenario": "coop",
+        "options": {},
+        "viewport": {
+          "width": 1440,
+          "height": 1000
+        },
+        "views": ["full"]
+      },
+      "status": "captured",
+      "error": null,
+      "state": {
+        "room": 0,
+        "mode": "coop",
+        "state": "playing",
+        "time": 0,
+        "ticks": 0,
+        "nextShell": 0,
+        "nextMine": 0,
+        "shots": 0,
+        "bounces": 0,
+        "walls": [
+          {
+            "x": 0,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 40,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 80,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 120,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 160,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 200,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 240,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 280,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 320,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 360,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 400,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 440,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 480,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 520,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 560,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 600,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 640,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 680,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 720,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 760,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 800,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 840,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 880,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 50,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 50,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 90,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 90,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 130,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 280,
+            "y": 130,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 320,
+            "y": 130,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 560,
+            "y": 130,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 600,
+            "y": 130,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 130,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 170,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 280,
+            "y": 170,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 320,
+            "y": 170,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 560,
+            "y": 170,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 600,
+            "y": 170,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 170,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 210,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 210,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 250,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 250,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 290,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 400,
+            "y": 290,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 440,
+            "y": 290,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 480,
+            "y": 290,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 520,
+            "y": 290,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 290,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 330,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 330,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 370,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 370,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 410,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 410,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 450,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 450,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 40,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 80,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 120,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 160,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 200,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 240,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 280,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 320,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 360,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 400,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 440,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 480,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 520,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 560,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 600,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 640,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 680,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 720,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 760,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 800,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 840,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 880,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          }
+        ],
+        "corks": [],
+        "players": [
+          {
+            "id": "p1",
+            "faction": "player",
+            "x": 180,
+            "y": 430,
+            "spawnX": 180,
+            "spawnY": 430,
+            "r": 15,
+            "angle": -1.5707963267948966,
+            "hp": 3,
+            "alive": true,
+            "invuln": 0,
+            "cooldown": 0,
+            "charge": 0,
+            "targetId": null,
+            "track": 0
+          },
+          {
+            "id": "p2",
+            "faction": "player",
+            "x": 780,
+            "y": 430,
+            "spawnX": 780,
+            "spawnY": 430,
+            "r": 15,
+            "angle": -1.5707963267948966,
+            "hp": 3,
+            "alive": true,
+            "invuln": 0,
+            "cooldown": 0,
+            "charge": 0,
+            "targetId": null,
+            "track": 0
+          }
+        ],
+        "enemies": [
+          {
+            "id": "s0",
+            "faction": "enemy",
+            "x": 180,
+            "y": 150,
+            "spawnX": 180,
+            "spawnY": 150,
+            "r": 15,
+            "angle": 1.5707963267948966,
+            "hp": 1,
+            "alive": true,
+            "invuln": 0,
+            "cooldown": 1.2,
+            "charge": 0,
+            "targetId": null,
+            "track": 0
+          },
+          {
+            "id": "s1",
+            "faction": "enemy",
+            "x": 780,
+            "y": 150,
+            "spawnX": 780,
+            "spawnY": 150,
+            "r": 15,
+            "angle": 1.5707963267948966,
+            "hp": 1,
+            "alive": true,
+            "invuln": 0,
+            "cooldown": 1.58,
+            "charge": 0,
+            "targetId": null,
+            "track": 0
+          }
+        ],
+        "shells": [],
+        "mines": [],
+        "poms": [],
+        "effects": [],
+        "events": ["0.00  Room loaded: First Bounce"]
+      },
+      "renderContext": {
+        "canvasBounds": {
+          "x": 6,
+          "y": 98.375,
+          "width": 1428,
+          "height": 803.25
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 1000
+        },
+        "mobileContext": null,
+        "fullscreenContext": null,
+        "deviceScaleFactor": 1,
+        "maxTouchPoints": 0,
+        "fonts": "loaded",
+        "focusedElement": "stage",
+        "focusVisible": true,
+        "documentHasFocus": true,
+        "visible": "visible"
+      },
+      "images": [
+        {
+          "file": "ui-hud-coop.full.png",
+          "sha256": "541a5cb01ea3505928e8d44e2721556e39b51f56d3e56b518784f75313bfae28"
+        }
+      ],
+      "expectedFiles": ["ui-hud-coop.full.png"]
+    },
+    {
+      "scene": {
+        "id": "ui-hud-solo",
+        "purpose": "Solo HUD: the P2 pill is hidden while P1 and the room badge remain.",
+        "scenario": "solo",
+        "options": {},
+        "viewport": {
+          "width": 1440,
+          "height": 1000
+        },
+        "views": ["full"]
+      },
+      "status": "captured",
+      "error": null,
+      "state": {
+        "room": 0,
+        "mode": "solo",
+        "state": "playing",
+        "time": 0,
+        "ticks": 0,
+        "nextShell": 0,
+        "nextMine": 0,
+        "shots": 0,
+        "bounces": 0,
+        "walls": [
+          {
+            "x": 0,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 40,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 80,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 120,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 160,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 200,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 240,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 280,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 320,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 360,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 400,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 440,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 480,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 520,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 560,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 600,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 640,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 680,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 720,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 760,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 800,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 840,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 880,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 50,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 50,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 90,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 90,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 130,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 280,
+            "y": 130,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 320,
+            "y": 130,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 560,
+            "y": 130,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 600,
+            "y": 130,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 130,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 170,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 280,
+            "y": 170,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 320,
+            "y": 170,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 560,
+            "y": 170,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 600,
+            "y": 170,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 170,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 210,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 210,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 250,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 250,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 290,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 400,
+            "y": 290,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 440,
+            "y": 290,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 480,
+            "y": 290,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 520,
+            "y": 290,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 290,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 330,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 330,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 370,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 370,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 410,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 410,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 450,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 450,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 40,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 80,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 120,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 160,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 200,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 240,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 280,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 320,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 360,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 400,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 440,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 480,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 520,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 560,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 600,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 640,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 680,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 720,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 760,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 800,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 840,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 880,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          }
+        ],
+        "corks": [],
+        "players": [
+          {
+            "id": "p1",
+            "faction": "player",
+            "x": 180,
+            "y": 430,
+            "spawnX": 180,
+            "spawnY": 430,
+            "r": 15,
+            "angle": -1.5707963267948966,
+            "hp": 3,
+            "alive": true,
+            "invuln": 0,
+            "cooldown": 0,
+            "charge": 0,
+            "targetId": null,
+            "track": 0
+          }
+        ],
+        "enemies": [
+          {
+            "id": "s0",
+            "faction": "enemy",
+            "x": 180,
+            "y": 150,
+            "spawnX": 180,
+            "spawnY": 150,
+            "r": 15,
+            "angle": 1.5707963267948966,
+            "hp": 1,
+            "alive": true,
+            "invuln": 0,
+            "cooldown": 1.2,
+            "charge": 0,
+            "targetId": null,
+            "track": 0
+          },
+          {
+            "id": "s1",
+            "faction": "enemy",
+            "x": 780,
+            "y": 150,
+            "spawnX": 780,
+            "spawnY": 150,
+            "r": 15,
+            "angle": 1.5707963267948966,
+            "hp": 1,
+            "alive": true,
+            "invuln": 0,
+            "cooldown": 1.58,
+            "charge": 0,
+            "targetId": null,
+            "track": 0
+          }
+        ],
+        "shells": [],
+        "mines": [],
+        "poms": [],
+        "effects": [],
+        "events": ["0.00  Room loaded: First Bounce"]
+      },
+      "renderContext": {
+        "canvasBounds": {
+          "x": 6,
+          "y": 98.375,
+          "width": 1428,
+          "height": 803.25
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 1000
+        },
+        "mobileContext": null,
+        "fullscreenContext": null,
+        "deviceScaleFactor": 1,
+        "maxTouchPoints": 0,
+        "fonts": "loaded",
+        "focusedElement": "stage",
+        "focusVisible": true,
+        "documentHasFocus": true,
+        "visible": "visible"
+      },
+      "images": [
+        {
+          "file": "ui-hud-solo.full.png",
+          "sha256": "71c92fcb26ee06fa7ecd81e62c2ea28fd02d32c307aa1a1805438e140b09d062"
+        }
+      ],
+      "expectedFiles": ["ui-hud-solo.full.png"]
+    },
+    {
+      "scene": {
+        "id": "ui-hud-844x390",
+        "purpose": "HUD pills scale with the stage on an 844x390 phone landscape viewport.",
+        "scenario": "coop",
+        "options": {},
+        "viewport": {
+          "width": 844,
+          "height": 390
+        },
+        "views": ["full"]
+      },
+      "status": "captured",
+      "error": null,
+      "state": {
+        "room": 0,
+        "mode": "coop",
+        "state": "playing",
+        "time": 0,
+        "ticks": 0,
+        "nextShell": 0,
+        "nextMine": 0,
+        "shots": 0,
+        "bounces": 0,
+        "walls": [
+          {
+            "x": 0,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 40,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 80,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 120,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 160,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 200,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 240,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 280,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 320,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 360,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 400,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 440,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 480,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 520,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 560,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 600,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 640,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 680,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 720,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 760,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 800,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 840,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 880,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 50,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 50,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 90,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 90,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 130,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 280,
+            "y": 130,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 320,
+            "y": 130,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 560,
+            "y": 130,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 600,
+            "y": 130,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 130,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 170,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 280,
+            "y": 170,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 320,
+            "y": 170,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 560,
+            "y": 170,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 600,
+            "y": 170,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 170,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 210,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 210,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 250,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 250,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 290,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 400,
+            "y": 290,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 440,
+            "y": 290,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 480,
+            "y": 290,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 520,
+            "y": 290,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 290,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 330,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 330,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 370,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 370,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 410,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 410,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 450,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 450,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 40,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 80,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 120,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 160,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 200,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 240,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 280,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 320,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 360,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 400,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 440,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 480,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 520,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 560,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 600,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 640,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 680,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 720,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 760,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 800,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 840,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 880,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          }
+        ],
+        "corks": [],
+        "players": [
+          {
+            "id": "p1",
+            "faction": "player",
+            "x": 180,
+            "y": 430,
+            "spawnX": 180,
+            "spawnY": 430,
+            "r": 15,
+            "angle": -1.5707963267948966,
+            "hp": 3,
+            "alive": true,
+            "invuln": 0,
+            "cooldown": 0,
+            "charge": 0,
+            "targetId": null,
+            "track": 0
+          },
+          {
+            "id": "p2",
+            "faction": "player",
+            "x": 780,
+            "y": 430,
+            "spawnX": 780,
+            "spawnY": 430,
+            "r": 15,
+            "angle": -1.5707963267948966,
+            "hp": 3,
+            "alive": true,
+            "invuln": 0,
+            "cooldown": 0,
+            "charge": 0,
+            "targetId": null,
+            "track": 0
+          }
+        ],
+        "enemies": [
+          {
+            "id": "s0",
+            "faction": "enemy",
+            "x": 180,
+            "y": 150,
+            "spawnX": 180,
+            "spawnY": 150,
+            "r": 15,
+            "angle": 1.5707963267948966,
+            "hp": 1,
+            "alive": true,
+            "invuln": 0,
+            "cooldown": 1.2,
+            "charge": 0,
+            "targetId": null,
+            "track": 0
+          },
+          {
+            "id": "s1",
+            "faction": "enemy",
+            "x": 780,
+            "y": 150,
+            "spawnX": 780,
+            "spawnY": 150,
+            "r": 15,
+            "angle": 1.5707963267948966,
+            "hp": 1,
+            "alive": true,
+            "invuln": 0,
+            "cooldown": 1.58,
+            "charge": 0,
+            "targetId": null,
+            "track": 0
+          }
+        ],
+        "shells": [],
+        "mines": [],
+        "poms": [],
+        "effects": [],
+        "events": ["0.00  Room loaded: First Bounce"]
+      },
+      "renderContext": {
+        "canvasBounds": {
+          "x": 86,
+          "y": 6,
+          "width": 672,
+          "height": 378
+        },
+        "viewport": {
+          "width": 844,
+          "height": 390
+        },
+        "mobileContext": null,
+        "fullscreenContext": null,
+        "deviceScaleFactor": 1,
+        "maxTouchPoints": 0,
+        "fonts": "loaded",
+        "focusedElement": "stage",
+        "focusVisible": true,
+        "documentHasFocus": true,
+        "visible": "visible"
+      },
+      "images": [
+        {
+          "file": "ui-hud-844x390.full.png",
+          "sha256": "8a97c7e086390a75d39055e68e7a6dd96832e5f622eb7d71531677c95e0c1413"
+        }
+      ],
+      "expectedFiles": ["ui-hud-844x390.full.png"]
+    },
+    {
+      "scene": {
+        "id": "ui-fullscreen",
+        "purpose": "Native fullscreen shell with the Options dialog, HUD, and fullscreen button inside the viewport.",
+        "scenario": "options",
+        "options": {},
+        "viewport": {
+          "width": 1280,
+          "height": 720
+        },
+        "fullscreen": true,
+        "views": ["full"]
+      },
+      "status": "captured",
+      "error": null,
+      "state": {
+        "room": 0,
+        "mode": "coop",
+        "state": "menu",
+        "time": 0,
+        "ticks": 0,
+        "nextShell": 0,
+        "nextMine": 0,
+        "shots": 0,
+        "bounces": 0,
+        "walls": [
+          {
+            "x": 0,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 40,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 80,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 120,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 160,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 200,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 240,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 280,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 320,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 360,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 400,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 440,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 480,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 520,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 560,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 600,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 640,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 680,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 720,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 760,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 800,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 840,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 880,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 50,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 50,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 90,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 90,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 130,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 280,
+            "y": 130,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 320,
+            "y": 130,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 560,
+            "y": 130,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 600,
+            "y": 130,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 130,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 170,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 280,
+            "y": 170,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 320,
+            "y": 170,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 560,
+            "y": 170,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 600,
+            "y": 170,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 170,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 210,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 210,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 250,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 250,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 290,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 400,
+            "y": 290,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 440,
+            "y": 290,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 480,
+            "y": 290,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 520,
+            "y": 290,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 290,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 330,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 330,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 370,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 370,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 410,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 410,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 450,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 450,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 40,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 80,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 120,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 160,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 200,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 240,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 280,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 320,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 360,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 400,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 440,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 480,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 520,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 560,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 600,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 640,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 680,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 720,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 760,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 800,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 840,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 880,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          }
+        ],
+        "corks": [],
+        "players": [
+          {
+            "id": "p1",
+            "faction": "player",
+            "x": 180,
+            "y": 430,
+            "spawnX": 180,
+            "spawnY": 430,
+            "r": 15,
+            "angle": -1.5707963267948966,
+            "hp": 3,
+            "alive": true,
+            "invuln": 0,
+            "cooldown": 0,
+            "charge": 0,
+            "targetId": null,
+            "track": 0
+          },
+          {
+            "id": "p2",
+            "faction": "player",
+            "x": 780,
+            "y": 430,
+            "spawnX": 780,
+            "spawnY": 430,
+            "r": 15,
+            "angle": -1.5707963267948966,
+            "hp": 3,
+            "alive": true,
+            "invuln": 0,
+            "cooldown": 0,
+            "charge": 0,
+            "targetId": null,
+            "track": 0
+          }
+        ],
+        "enemies": [
+          {
+            "id": "s0",
+            "faction": "enemy",
+            "x": 180,
+            "y": 150,
+            "spawnX": 180,
+            "spawnY": 150,
+            "r": 15,
+            "angle": 1.5707963267948966,
+            "hp": 1,
+            "alive": true,
+            "invuln": 0,
+            "cooldown": 1.2,
+            "charge": 0,
+            "targetId": null,
+            "track": 0
+          },
+          {
+            "id": "s1",
+            "faction": "enemy",
+            "x": 780,
+            "y": 150,
+            "spawnX": 780,
+            "spawnY": 150,
+            "r": 15,
+            "angle": 1.5707963267948966,
+            "hp": 1,
+            "alive": true,
+            "invuln": 0,
+            "cooldown": 1.58,
+            "charge": 0,
+            "targetId": null,
+            "track": 0
+          }
+        ],
+        "shells": [],
+        "mines": [],
+        "poms": [],
+        "effects": [],
+        "events": ["0.00  Room loaded: First Bounce"]
+      },
+      "renderContext": {
+        "canvasBounds": {
+          "x": 10.671875,
+          "y": 6,
+          "width": 1258.65625,
+          "height": 707.984375
+        },
+        "viewport": {
+          "width": 1280,
+          "height": 720
+        },
+        "mobileContext": null,
+        "fullscreenContext": {
+          "viewport": {
+            "width": 1280,
+            "height": 720,
+            "screenWidth": 1280,
+            "screenHeight": 720,
+            "fullscreenElement": "app",
+            "maxTouchPoints": 0
+          },
+          "app": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 720
+          },
+          "arena": {
+            "x": 10.671875,
+            "y": 6,
+            "width": 1258.65625,
+            "height": 707.984375
+          },
+          "touchBounds": null
+        },
+        "deviceScaleFactor": 1,
+        "maxTouchPoints": 0,
+        "fonts": "loaded",
+        "focusedElement": "fullscreenBtn",
+        "focusVisible": false,
+        "documentHasFocus": true,
+        "visible": "visible"
+      },
+      "images": [
+        {
+          "file": "ui-fullscreen.full.png",
+          "sha256": "49d641e748bbeb724e5817cd3989b4b4361a0e2bedd28ee295160938cc1fc72f"
+        }
+      ],
+      "expectedFiles": ["ui-fullscreen.full.png"]
     },
     {
       "scene": {
@@ -7649,10 +10159,10 @@
       },
       "renderContext": {
         "canvasBounds": {
-          "x": 82,
-          "y": 180.859375,
-          "width": 1276,
-          "height": 717.75
+          "x": 6,
+          "y": 98.375,
+          "width": 1428,
+          "height": 803.25
         },
         "viewport": {
           "width": 1440,
@@ -7671,11 +10181,11 @@
       "images": [
         {
           "file": "campaign-first-bounce-start.full.png",
-          "sha256": "2c95d6b77d5c4cd989916a41675891ff2f9d3f6fb6b62ecbc9a3735e258c6046"
+          "sha256": "541a5cb01ea3505928e8d44e2721556e39b51f56d3e56b518784f75313bfae28"
         },
         {
           "file": "campaign-first-bounce-start.arena.png",
-          "sha256": "600e9dff49065b94f498fb07c437d55e3eb4f09f183341d0d64b772727972178"
+          "sha256": "ef8fce8b5bbcec95d6d6be82777568792525a9ec404bcddfe3488d7ad2dab03a"
         }
       ],
       "expectedFiles": [
@@ -8405,10 +10915,10 @@
       },
       "renderContext": {
         "canvasBounds": {
-          "x": 82,
-          "y": 180.859375,
-          "width": 1276,
-          "height": 717.75
+          "x": 6,
+          "y": 98.375,
+          "width": 1428,
+          "height": 803.25
         },
         "viewport": {
           "width": 1440,
@@ -8427,11 +10937,11 @@
       "images": [
         {
           "file": "campaign-the-courtyard-start.full.png",
-          "sha256": "f42ab6782d48bf423eb2c4cc99b58c422e165b037e0b7119da8452907bc9b447"
+          "sha256": "e59fe790ab62a4ff99cefedf60290c79e1f4d78da0c386652f538573077693ec"
         },
         {
           "file": "campaign-the-courtyard-start.arena.png",
-          "sha256": "7e58a9aae3a45181e519d551540a9394ec14bab873abf258c0ef3c44cdd7b783"
+          "sha256": "6c39023784caf35e94b19c96a504f9fc673a48d87de673661382e759988ab058"
         }
       ],
       "expectedFiles": [
@@ -9111,10 +11621,10 @@
       },
       "renderContext": {
         "canvasBounds": {
-          "x": 82,
-          "y": 180.859375,
-          "width": 1276,
-          "height": 717.75
+          "x": 6,
+          "y": 98.375,
+          "width": 1428,
+          "height": 803.25
         },
         "viewport": {
           "width": 1440,
@@ -9133,11 +11643,11 @@
       "images": [
         {
           "file": "campaign-block-party-start.full.png",
-          "sha256": "f62379b40d9a0ef51079bfc7d010a0a4fd4bc5a372579b3d29b0881fd262a831"
+          "sha256": "e12dc0c69522163a7d15193b9cacf626b3d9f176ed418698182b4231b4944167"
         },
         {
           "file": "campaign-block-party-start.arena.png",
-          "sha256": "3fb4720393591345a2f623a5d91cf2e7a37b2eb9ba5fa43a6c454b8c7f4d56fb"
+          "sha256": "cfe5c34e5393d4f6d0e52b9af09f315c6e92af24dce3ceea30338d970513aea3"
         }
       ],
       "expectedFiles": [
@@ -9822,10 +12332,10 @@
       },
       "renderContext": {
         "canvasBounds": {
-          "x": 82,
-          "y": 180.859375,
-          "width": 1276,
-          "height": 717.75
+          "x": 6,
+          "y": 98.375,
+          "width": 1428,
+          "height": 803.25
         },
         "viewport": {
           "width": 1440,
@@ -9844,11 +12354,11 @@
       "images": [
         {
           "file": "campaign-together-through-start.full.png",
-          "sha256": "a598c0040f8c69dd727a593be02146779970cdd3b43babd683f253124dc4c7df"
+          "sha256": "9ef9db32a0bcd4f5bea8165dc21f667aae5a45eec9e077daa2010abb5fda76a4"
         },
         {
           "file": "campaign-together-through-start.arena.png",
-          "sha256": "25a657367c40ee128ac0395cddc4050a79503dce9eb1ec1340db4323f55789e8"
+          "sha256": "4c3ce66771e435abc43dd8a7fcdbd692024e9a3e84ba96b48efffa8e2e46afdb"
         }
       ],
       "expectedFiles": [
@@ -10605,10 +13115,10 @@
       },
       "renderContext": {
         "canvasBounds": {
-          "x": 82,
-          "y": 180.859375,
-          "width": 1276,
-          "height": 717.75
+          "x": 6,
+          "y": 98.375,
+          "width": 1428,
+          "height": 803.25
         },
         "viewport": {
           "width": 1440,
@@ -10627,11 +13137,11 @@
       "images": [
         {
           "file": "campaign-cork-keep-start.full.png",
-          "sha256": "585e6778301f05ed65c22b14beed5eb8da856d6af9e11e3d311176bd1e857dfd"
+          "sha256": "a60d2305af5a691118ff3678a32f0d721c3168d0a5a0eb7abc8bdf08c8b61793"
         },
         {
           "file": "campaign-cork-keep-start.arena.png",
-          "sha256": "1ab211fe4a37133234f51dce58837c856371361719d149a0102cad5e82f10fec"
+          "sha256": "885d7a835d10318b98c362fcc89754949f73ff3c0d2fc09c05b665cd152fd6a6"
         }
       ],
       "expectedFiles": ["campaign-cork-keep-start.full.png", "campaign-cork-keep-start.arena.png"]
@@ -11488,10 +13998,10 @@
       },
       "renderContext": {
         "canvasBounds": {
-          "x": 82,
-          "y": 180.859375,
-          "width": 1276,
-          "height": 717.75
+          "x": 6,
+          "y": 98.375,
+          "width": 1428,
+          "height": 803.25
         },
         "viewport": {
           "width": 1440,
@@ -11510,11 +14020,11 @@
       "images": [
         {
           "file": "campaign-crossfire-alley-start.full.png",
-          "sha256": "640cc4d73343c1d0e736f2ca734e84c143831e4d9e3f1e2f81b31fbf424cb08e"
+          "sha256": "2ea5af1be5daee5a5b8eec315692a15426874a16aa4efe75435da8e8ddb1e8a3"
         },
         {
           "file": "campaign-crossfire-alley-start.arena.png",
-          "sha256": "f5413b6585b32ec87426286c0cc3aba5e3a56e2b89c40ccfe67619a500ec6af5"
+          "sha256": "5d8f41bf65599201b3b8e9a37842c0551ad1da7a723cfed7817439385039e7c7"
         }
       ],
       "expectedFiles": [
@@ -12258,10 +14768,10 @@
       },
       "renderContext": {
         "canvasBounds": {
-          "x": 82,
-          "y": 180.859375,
-          "width": 1276,
-          "height": 717.75
+          "x": 6,
+          "y": 98.375,
+          "width": 1428,
+          "height": 803.25
         },
         "viewport": {
           "width": 1440,
@@ -12280,11 +14790,11 @@
       "images": [
         {
           "file": "campaign-pillars-of-salt-start.full.png",
-          "sha256": "c16ac2f082bf63214d2f843a3ba10cb2decb7129568ea27b05fa0935011ded39"
+          "sha256": "8055f3eb7788dcbe193e604f8782299b7820d5418d879520595884de8465ca67"
         },
         {
           "file": "campaign-pillars-of-salt-start.arena.png",
-          "sha256": "a93dad3efe83d7045bea9ce8f2bc7521b1f04287d640f0dd89114de9e0d19de1"
+          "sha256": "30b92b5192d8cbd02341db80475ad582e0b5970c2caa72e88972b35f14d95068"
         }
       ],
       "expectedFiles": [
@@ -13066,10 +15576,10 @@
       },
       "renderContext": {
         "canvasBounds": {
-          "x": 82,
-          "y": 180.859375,
-          "width": 1276,
-          "height": 717.75
+          "x": 6,
+          "y": 98.375,
+          "width": 1428,
+          "height": 803.25
         },
         "viewport": {
           "width": 1440,
@@ -13088,11 +15598,11 @@
       "images": [
         {
           "file": "campaign-choke-point-start.full.png",
-          "sha256": "af7d0690061626413c3eb395ffeb459a45d701161bebdee0566781d5e78d4212"
+          "sha256": "5c119ca357e8e43e7f19042711a0ca5e10d9d8cc79fd2137a921076b87ecb63a"
         },
         {
           "file": "campaign-choke-point-start.arena.png",
-          "sha256": "629a925349071e418e254dee48db5ed12efb7ccab12c61f756c30dc6a2a0f3a5"
+          "sha256": "5494a693760f746bd0abb4d3310740cfc0738e20683502f2261e132daee4eac2"
         }
       ],
       "expectedFiles": [
@@ -14072,10 +16582,10 @@
       },
       "renderContext": {
         "canvasBounds": {
-          "x": 82,
-          "y": 180.859375,
-          "width": 1276,
-          "height": 717.75
+          "x": 6,
+          "y": 98.375,
+          "width": 1428,
+          "height": 803.25
         },
         "viewport": {
           "width": 1440,
@@ -14094,11 +16604,11 @@
       "images": [
         {
           "file": "campaign-cork-sieve-start.full.png",
-          "sha256": "024a5f55caa6be9dd154b162a41c0f34e8bfa2fc88af9835ee9c65a1c6f997d7"
+          "sha256": "a10c0449daea9bf475f8cf37a1d5d5d4da6f273d3be632f63d35699862e36934"
         },
         {
           "file": "campaign-cork-sieve-start.arena.png",
-          "sha256": "6cc2c6ab42d708bf13b71a1051186bf2baad54d5decc69be906baec899e829c8"
+          "sha256": "c5e612e2bf9d3b0502c4ae8b2b96876fdd410d586d38ee9d0a1c878b1f49aac3"
         }
       ],
       "expectedFiles": ["campaign-cork-sieve-start.full.png", "campaign-cork-sieve-start.arena.png"]
@@ -15103,10 +17613,10 @@
       },
       "renderContext": {
         "canvasBounds": {
-          "x": 82,
-          "y": 180.859375,
-          "width": 1276,
-          "height": 717.75
+          "x": 6,
+          "y": 98.375,
+          "width": 1428,
+          "height": 803.25
         },
         "viewport": {
           "width": 1440,
@@ -15125,11 +17635,11 @@
       "images": [
         {
           "file": "campaign-the-fortress-start.full.png",
-          "sha256": "3bd8153dceacdf95487678d72fdecb5b32ccd240651c40eaeb68651018a432b8"
+          "sha256": "2f43f44920c8e0100b0c938f071d84ecc91c238a0336aba74c7334c8c40496ac"
         },
         {
           "file": "campaign-the-fortress-start.arena.png",
-          "sha256": "1c5617b2508b8c987ee4b3fa725be15d7faff5314e0c5292781aa0658b3c20ad"
+          "sha256": "b50b1bf2ab95168923b9e40c5c27fa252bafccb00caa98a4262c0ee53c52efa3"
         }
       ],
       "expectedFiles": [
@@ -16001,10 +18511,10 @@
       },
       "renderContext": {
         "canvasBounds": {
-          "x": 82,
-          "y": 180.859375,
-          "width": 1276,
-          "height": 717.75
+          "x": 6,
+          "y": 98.375,
+          "width": 1428,
+          "height": 803.25
         },
         "viewport": {
           "width": 1440,
@@ -16023,11 +18533,11 @@
       "images": [
         {
           "file": "campaign-spiral-start.full.png",
-          "sha256": "d68d2c67322107fa124b3b15ab0cb880646276111683575ca4af202875bc5985"
+          "sha256": "db25abc4ff408555d8f8abc7b287d8acda23c40eefa9498c27e137888e5e6cb9"
         },
         {
           "file": "campaign-spiral-start.arena.png",
-          "sha256": "59d25a0dcb9ee8e12b9710b79c498da3881db705137fcb83d74add18cdf5d12d"
+          "sha256": "788d2d3a372c2bcc1d2184ea7b0bdc16439d6fa1963b7c3ece1d7cc8148342af"
         }
       ],
       "expectedFiles": ["campaign-spiral-start.full.png", "campaign-spiral-start.arena.png"]
@@ -16966,10 +19476,10 @@
       },
       "renderContext": {
         "canvasBounds": {
-          "x": 82,
-          "y": 180.859375,
-          "width": 1276,
-          "height": 717.75
+          "x": 6,
+          "y": 98.375,
+          "width": 1428,
+          "height": 803.25
         },
         "viewport": {
           "width": 1440,
@@ -16988,11 +19498,11 @@
       "images": [
         {
           "file": "campaign-double-bunker-start.full.png",
-          "sha256": "d4eae166ab0d5c1fd3da3291094ddf9d1a731843e74c3c4ed06e0f2c72526b5f"
+          "sha256": "b95ed9f36c2dc68429b81c597160388d91bb83491b4a08273147d9de866da06e"
         },
         {
           "file": "campaign-double-bunker-start.arena.png",
-          "sha256": "61466a2ffaae6da7e36ba71580f723872a1f6193fcfd8c90a038680fbe552b16"
+          "sha256": "fc7f12e86479afc09127c8b27378398f03a2fae19aaa298260897c32bf0e26f2"
         }
       ],
       "expectedFiles": [
@@ -17948,10 +20458,10 @@
       },
       "renderContext": {
         "canvasBounds": {
-          "x": 82,
-          "y": 180.859375,
-          "width": 1276,
-          "height": 717.75
+          "x": 6,
+          "y": 98.375,
+          "width": 1428,
+          "height": 803.25
         },
         "viewport": {
           "width": 1440,
@@ -17970,11 +20480,11 @@
       "images": [
         {
           "file": "campaign-the-labyrinth-start.full.png",
-          "sha256": "5b9d710e6e58e8ab0a01c9e1e9e59700e4fd53a507a41066527096a16eaa1009"
+          "sha256": "e7dc920fbca096ff20511c71386593776079517713d23ee92d27d2db480d2844"
         },
         {
           "file": "campaign-the-labyrinth-start.arena.png",
-          "sha256": "efa17a3988741f0cbe7bcd4e062d715a7dd4f5e1e970b8b7bb2f4b884550a08c"
+          "sha256": "c3647f44502084f32246d876dd93d6ff03c0af73c1024135df290e4d410b18a3"
         }
       ],
       "expectedFiles": [
@@ -18857,10 +21367,10 @@
       },
       "renderContext": {
         "canvasBounds": {
-          "x": 82,
-          "y": 180.859375,
-          "width": 1276,
-          "height": 717.75
+          "x": 6,
+          "y": 98.375,
+          "width": 1428,
+          "height": 803.25
         },
         "viewport": {
           "width": 1440,
@@ -18879,11 +21389,11 @@
       "images": [
         {
           "file": "campaign-the-gauntlet-start.full.png",
-          "sha256": "f2b71e36da4f0c9d4901e0c45d4b29f4c18b2b7c5701e9b4494ad9edb69611b5"
+          "sha256": "8ac1f78fb987ad447b4815a1e38f0b311a8fa569eb3d9198eff9ad15b51888ec"
         },
         {
           "file": "campaign-the-gauntlet-start.arena.png",
-          "sha256": "e667bccf15bebc5db815a3bd6766100307284cca50271a914a78b6187f6f8bf3"
+          "sha256": "82c4c5e9cb102d5c6a4b33d9ab02006d1301d9d241ba8ad2563bd5d56a61916b"
         }
       ],
       "expectedFiles": [
@@ -19750,10 +22260,10 @@
       },
       "renderContext": {
         "canvasBounds": {
-          "x": 82,
-          "y": 180.859375,
-          "width": 1276,
-          "height": 717.75
+          "x": 6,
+          "y": 98.375,
+          "width": 1428,
+          "height": 803.25
         },
         "viewport": {
           "width": 1440,
@@ -19772,11 +22282,11 @@
       "images": [
         {
           "file": "campaign-ring-of-fire-start.full.png",
-          "sha256": "9eb091638d897d24ff2380ce7fb24d9e007ac2b3b4289ec89502e537a2eaa054"
+          "sha256": "7bd5e4732f68a438f0580c12dd14880d306d665f3fb605eba93b95c5de401b18"
         },
         {
           "file": "campaign-ring-of-fire-start.arena.png",
-          "sha256": "671a9ddc330dc64233cbc022c69a76667fba9b7ed1d7332640f02e0dbfc06a98"
+          "sha256": "3137ae3c8cb21a286f1a5862c43ffb0c562d9118db7ab2a0deb94515ccc78a94"
         }
       ],
       "expectedFiles": [
@@ -20463,10 +22973,10 @@
       },
       "renderContext": {
         "canvasBounds": {
-          "x": 82,
-          "y": 180.859375,
-          "width": 1276,
-          "height": 717.75
+          "x": 6,
+          "y": 98.375,
+          "width": 1428,
+          "height": 803.25
         },
         "viewport": {
           "width": 1440,
@@ -20485,11 +22995,11 @@
       "images": [
         {
           "file": "campaign-roaming-patrol-start.full.png",
-          "sha256": "1817b9672ab33f621bc860a9d199877fbf817c81e56756129a6a7ef51a104780"
+          "sha256": "d0b6439284e0b1da7572c3d272f0552fd8d841a4dbb69d0eec613f7d66a8a261"
         },
         {
           "file": "campaign-roaming-patrol-start.arena.png",
-          "sha256": "21b812a39cba38774392358753d96d914522eac939f580ce6a250bf2b13626bf"
+          "sha256": "7a34f23b3e0cd0be808329dbbb1c3330d29de83d00bf358cdc5df583e2a34fb8"
         }
       ],
       "expectedFiles": [
@@ -21218,10 +23728,10 @@
       },
       "renderContext": {
         "canvasBounds": {
-          "x": 82,
-          "y": 180.859375,
-          "width": 1276,
-          "height": 717.75
+          "x": 6,
+          "y": 98.375,
+          "width": 1428,
+          "height": 803.25
         },
         "viewport": {
           "width": 1440,
@@ -21240,11 +23750,11 @@
       "images": [
         {
           "file": "campaign-corner-shark-start.full.png",
-          "sha256": "dc95830bf33427f5e29e7f2369c4f74552073f5ecf0dddfeb9cc5db42d4b3c6a"
+          "sha256": "5723a85d875367cc0055d0f4dd4f8e6c8e22342f489b57ba0df3376b42b61c12"
         },
         {
           "file": "campaign-corner-shark-start.arena.png",
-          "sha256": "71b1cc0832f230ce4d35d404fff9439d1a6a0034a251e90a905ee2f633e75926"
+          "sha256": "35161f4df381e98f47477c3aaad9318b2fc75566e069b2a7a4556ead0ca4418a"
         }
       ],
       "expectedFiles": [
@@ -21995,10 +24505,10 @@
       },
       "renderContext": {
         "canvasBounds": {
-          "x": 82,
-          "y": 180.859375,
-          "width": 1276,
-          "height": 717.75
+          "x": 6,
+          "y": 98.375,
+          "width": 1428,
+          "height": 803.25
         },
         "viewport": {
           "width": 1440,
@@ -22017,11 +24527,11 @@
       "images": [
         {
           "file": "campaign-confetti-cannons-start.full.png",
-          "sha256": "aa560786e09d9b132e8d5493f8ecd689a4576686747ee58a3645d4e52c5071aa"
+          "sha256": "34e21449c2f270786c2744122b555282274a6e7fe4735162fe4cc4a0bbae8605"
         },
         {
           "file": "campaign-confetti-cannons-start.arena.png",
-          "sha256": "e39c39ac48584d091f65afff8714f0e51b18d92aa1ec9065f9f556268ceb738f"
+          "sha256": "d29b78d34ae2104f639fb3ef4f726d6fd223be375aea274a5da983f870999706"
         }
       ],
       "expectedFiles": [
@@ -22725,10 +25235,10 @@
       },
       "renderContext": {
         "canvasBounds": {
-          "x": 82,
-          "y": 180.859375,
-          "width": 1276,
-          "height": 717.75
+          "x": 6,
+          "y": 98.375,
+          "width": 1428,
+          "height": 803.25
         },
         "viewport": {
           "width": 1440,
@@ -22747,11 +25257,11 @@
       "images": [
         {
           "file": "campaign-prank-alley-start.full.png",
-          "sha256": "0169c84ef4a6af4d13d2a7a80fc01d992bc9d57ee616cf4e17b3c6cd566b44dc"
+          "sha256": "b814896a170fa9b5724eaa0f51f3dda8e4151d14dc6a442f0afb66bc88943142"
         },
         {
           "file": "campaign-prank-alley-start.arena.png",
-          "sha256": "8f0a09fa5f942bb1a9c0d0bf85394f0afcf72545ad7255f7f68cf5f4bcb347ae"
+          "sha256": "0933dc4e420736c6f587fa0a9ece638c76ac364b2c74fc9b9255c29594de9fb7"
         }
       ],
       "expectedFiles": [
@@ -23306,10 +25816,10 @@
       },
       "renderContext": {
         "canvasBounds": {
-          "x": 82,
-          "y": 180.859375,
-          "width": 1276,
-          "height": 717.75
+          "x": 6,
+          "y": 98.375,
+          "width": 1428,
+          "height": 803.25
         },
         "viewport": {
           "width": 1440,
@@ -23328,15 +25838,15 @@
       "images": [
         {
           "file": "cork-atlas.full.png",
-          "sha256": "ab1836984686234c91407fd45601107c0ba88faffe55636851f34b6e3b0bb68c"
+          "sha256": "13595b20cfeb82b739cbdb11130332cb1cb67d7e81b57e921206d0da31651dc9"
         },
         {
           "file": "cork-atlas.arena.png",
-          "sha256": "b4a98cfa8e2788d7e7372bed07d8f96ed46dbfea4fe292d997413bd3eea860a5"
+          "sha256": "5011e7c56cfd68231fd6d3f127b1ae9f10fd09478a5999fa6fb51db5a0665274"
         },
         {
           "file": "cork-atlas.detail.png",
-          "sha256": "1b10e51e306d2ec4df3c03f09584ce45c860f2541d9ea5274b8c9e6ff76c8e19"
+          "sha256": "4ad61998585c49a2fed0f615e25f508d993f3dbd1063bac189c23927e2ba934e"
         }
       ],
       "expectedFiles": ["cork-atlas.full.png", "cork-atlas.arena.png", "cork-atlas.detail.png"]
@@ -23870,10 +26380,10 @@
       },
       "renderContext": {
         "canvasBounds": {
-          "x": 82,
-          "y": 180.859375,
-          "width": 1276,
-          "height": 717.75
+          "x": 6,
+          "y": 98.375,
+          "width": 1428,
+          "height": 803.25
         },
         "viewport": {
           "width": 1440,
@@ -23892,15 +26402,15 @@
       "images": [
         {
           "file": "cork-isolated.full.png",
-          "sha256": "8b08ad26444956e5bef0ea8e63693174ccfa647f6179158ee85149f7a00edaf2"
+          "sha256": "83eb3742aa45cac71ad586a069ff798bd260b3290853f7f30a8fa6eaa11910e8"
         },
         {
           "file": "cork-isolated.arena.png",
-          "sha256": "f6db79658833c8b6c5ec902abc54d6367810f71a76bc67b8b24d65c97e435aa2"
+          "sha256": "7282856aae87bbba74e581102e69103f21654339050cc508a664057cd7c53084"
         },
         {
           "file": "cork-isolated.detail.png",
-          "sha256": "f2f0ae14dd6dea95a1f92e479e915c721ffbbbac452b65bf4cedcc3efc081606"
+          "sha256": "af04ad432f898df9af6fb32a41883d209d3d7e9e45d6fcee921e481bcce95e17"
         }
       ],
       "expectedFiles": [
@@ -24456,10 +26966,10 @@
       },
       "renderContext": {
         "canvasBounds": {
-          "x": 82,
-          "y": 180.859375,
-          "width": 1276,
-          "height": 717.75
+          "x": 6,
+          "y": 98.375,
+          "width": 1428,
+          "height": 803.25
         },
         "viewport": {
           "width": 1440,
@@ -24478,15 +26988,15 @@
       "images": [
         {
           "file": "cork-adjacent.full.png",
-          "sha256": "62520a476139bb95a832c83b67dbc60059aba42fc36a70060f9467d42385c31c"
+          "sha256": "e2586c97b928acde967503e00f03d794af407f6b25e27f07d9ee39ac4751075f"
         },
         {
           "file": "cork-adjacent.arena.png",
-          "sha256": "b1059a91b2eb63a2526efc53556a3aa883dc30f3caf84e6e5801da1f396768c3"
+          "sha256": "d903f9588238d76b7194184a6122b33bee70710ddabafe0d10b430586b927c8d"
         },
         {
           "file": "cork-adjacent.detail.png",
-          "sha256": "dbbaf5e671f34e945ff251f25c1aac03b10351fa201843c85a97f234071ec9dc"
+          "sha256": "68a7db0fc8563171b7bbcba48c5907e0742f2c72547c3976937dbfe22745cd03"
         }
       ],
       "expectedFiles": [
@@ -25042,10 +27552,10 @@
       },
       "renderContext": {
         "canvasBounds": {
-          "x": 82,
-          "y": 180.859375,
-          "width": 1276,
-          "height": 717.75
+          "x": 6,
+          "y": 98.375,
+          "width": 1428,
+          "height": 803.25
         },
         "viewport": {
           "width": 1440,
@@ -25064,15 +27574,15 @@
       "images": [
         {
           "file": "cork-reversed.full.png",
-          "sha256": "62520a476139bb95a832c83b67dbc60059aba42fc36a70060f9467d42385c31c"
+          "sha256": "e2586c97b928acde967503e00f03d794af407f6b25e27f07d9ee39ac4751075f"
         },
         {
           "file": "cork-reversed.arena.png",
-          "sha256": "b1059a91b2eb63a2526efc53556a3aa883dc30f3caf84e6e5801da1f396768c3"
+          "sha256": "d903f9588238d76b7194184a6122b33bee70710ddabafe0d10b430586b927c8d"
         },
         {
           "file": "cork-reversed.detail.png",
-          "sha256": "dbbaf5e671f34e945ff251f25c1aac03b10351fa201843c85a97f234071ec9dc"
+          "sha256": "68a7db0fc8563171b7bbcba48c5907e0742f2c72547c3976937dbfe22745cd03"
         }
       ],
       "expectedFiles": [
@@ -25601,10 +28111,10 @@
       },
       "renderContext": {
         "canvasBounds": {
-          "x": 82,
-          "y": 180.859375,
-          "width": 1276,
-          "height": 717.75
+          "x": 6,
+          "y": 98.375,
+          "width": 1428,
+          "height": 803.25
         },
         "viewport": {
           "width": 1440,
@@ -25623,15 +28133,15 @@
       "images": [
         {
           "file": "cork-aim-blocked.full.png",
-          "sha256": "5cac5e80f0c4ede1e67b4f74fb62aec78dc94f7fe5ea57c35c091624043c3173"
+          "sha256": "22122f0a2a178e217e7a9b9e4c6acd9adbdfd1b285e9bcad7055d742acdc2863"
         },
         {
           "file": "cork-aim-blocked.arena.png",
-          "sha256": "df03318fd056de7562adcacb38df0cf7462759f750aee2c80f900737b2917506"
+          "sha256": "5828d5a7a8520d2c1b48b8a49cbfdc35086ac9eafc14aaa6bcfa27c1abb9cc74"
         },
         {
           "file": "cork-aim-blocked.detail.png",
-          "sha256": "b2e263e32f7f1980f8b88b377ff17b65baa4ef77f29293423c49d58cdc4d42d2"
+          "sha256": "68ec2b1872d0179fbedc42a89adcf60792a3501e09fe9925c7af574c119af461"
         }
       ],
       "expectedFiles": [
@@ -26160,10 +28670,10 @@
       },
       "renderContext": {
         "canvasBounds": {
-          "x": 82,
-          "y": 180.859375,
-          "width": 1276,
-          "height": 717.75
+          "x": 6,
+          "y": 98.375,
+          "width": 1428,
+          "height": 803.25
         },
         "viewport": {
           "width": 1440,
@@ -26182,15 +28692,15 @@
       "images": [
         {
           "file": "cork-aim-cleared.full.png",
-          "sha256": "71cae45e84802807d9203eaa5494840d35be1261d574daf84b1ca935af690b83"
+          "sha256": "3a9ae80c690f5a4769146ea4e722976ac35a1f5f285ddb0c2ad3bdb52bf2fca9"
         },
         {
           "file": "cork-aim-cleared.arena.png",
-          "sha256": "038f19150677219a6d60b6a1c3ba37b5c8b2d9a9f1422a7f0746f995972668ce"
+          "sha256": "22054e4da7953b8219c6607a28643ad9be0262f368759a32f9722879030d64d5"
         },
         {
           "file": "cork-aim-cleared.detail.png",
-          "sha256": "0e5fce21d1c339dd35beb9fa4d8d03ac0cbaa90b766c563dd610f1dab1e1d5aa"
+          "sha256": "4a76244bc824707178267e4400087848e267f2e7b5c3c645d4eeefad6c9836b4"
         }
       ],
       "expectedFiles": [
@@ -26725,10 +29235,10 @@
       },
       "renderContext": {
         "canvasBounds": {
-          "x": 82,
-          "y": 180.859375,
-          "width": 1276,
-          "height": 717.75
+          "x": 6,
+          "y": 98.375,
+          "width": 1428,
+          "height": 803.25
         },
         "viewport": {
           "width": 1440,
@@ -26747,15 +29257,15 @@
       "images": [
         {
           "file": "cork-aim-reflected.full.png",
-          "sha256": "ca8d41cf05731d81a840a67edf019a59120c54e76d81da38bba252d0fb95194f"
+          "sha256": "54ddb2d1408eb0c067413a2e8279b730fea7244e3297a899b89b7e37d3073b83"
         },
         {
           "file": "cork-aim-reflected.arena.png",
-          "sha256": "f0939cc44b1dac8d95f9fcb629d8904045ea0e0486d40c63a1db429387eeadd0"
+          "sha256": "44c3425b843db057e8b3286ad08604fb22cbe418ee37faa79f8407a469e4850c"
         },
         {
           "file": "cork-aim-reflected.detail.png",
-          "sha256": "72c711bbf86b9a1bf423a93295d0bb56cb880730dce23ae611ab84cbf9d8f567"
+          "sha256": "67b6968c10d5068975916e2821e2e09ee8fb84159f1c0d8136e75fc772b96812"
         }
       ],
       "expectedFiles": [
@@ -27325,10 +29835,10 @@
       },
       "renderContext": {
         "canvasBounds": {
-          "x": 82,
-          "y": 180.859375,
-          "width": 1276,
-          "height": 717.75
+          "x": 6,
+          "y": 98.375,
+          "width": 1428,
+          "height": 803.25
         },
         "viewport": {
           "width": 1440,
@@ -27347,15 +29857,15 @@
       "images": [
         {
           "file": "combat-feedback.full.png",
-          "sha256": "e3d6616e0f0ef3fd3336e1c59fe06a6b349a58ad7e564e7c530351c37268e5b7"
+          "sha256": "1ccf0fa00e6fa529abb206b1013e5a10c14079cebbdbef4a0373a88de4b1b2e5"
         },
         {
           "file": "combat-feedback.arena.png",
-          "sha256": "77a7a4de86e60d8979023fc8f4949276290aa711eef36a7f49535c40c4ea5144"
+          "sha256": "a2b9a7ffd38f78356e6cc3248e0d7fcf80dd26238ea58e41813d9e6ed6c8aace"
         },
         {
           "file": "combat-feedback.detail.png",
-          "sha256": "5a382713628f9ee5739c76935d683149c352664c4576a61c053a7def8382c981"
+          "sha256": "beec423b717c942f08da320d5809f781acb44001388e894c765401b6b93d93dd"
         }
       ],
       "expectedFiles": [
@@ -27907,10 +30417,10 @@
       },
       "renderContext": {
         "canvasBounds": {
-          "x": 82,
-          "y": 180.859375,
-          "width": 1276,
-          "height": 717.75
+          "x": 6,
+          "y": 98.375,
+          "width": 1428,
+          "height": 803.25
         },
         "viewport": {
           "width": 1440,
@@ -27929,15 +30439,15 @@
       "images": [
         {
           "file": "effects-atlas.full.png",
-          "sha256": "7770dc011fbade8fbee94ada977868fa623adfc812c514679659a9e48245c053"
+          "sha256": "4598490320cc7c0d5458593c12c44a485587d287ed98e6a5a2c9e8d2082af73c"
         },
         {
           "file": "effects-atlas.arena.png",
-          "sha256": "d524c4c29d5a831ca2d6f6da98f924b3421dbb499985be6b9176d3a7b762be09"
+          "sha256": "378414b3751719e0f040d9b665429a83e718c6045ca99e169b5b13fd21cf75cb"
         },
         {
           "file": "effects-atlas.detail.png",
-          "sha256": "537ce88600a0b11795fa4a9812148a3bafb1877b932242fb96c1741b8e04ed52"
+          "sha256": "21a6bcac1acaf4bc88412be15df5f91213b01598f8f33f9537d8931a30a2ac79"
         }
       ],
       "expectedFiles": [
@@ -28524,10 +31034,10 @@
       },
       "renderContext": {
         "canvasBounds": {
-          "x": 82,
-          "y": 180.859375,
-          "width": 1276,
-          "height": 717.75
+          "x": 6,
+          "y": 98.375,
+          "width": 1428,
+          "height": 803.25
         },
         "viewport": {
           "width": 1440,
@@ -28546,15 +31056,15 @@
       "images": [
         {
           "file": "enemy-kinds.full.png",
-          "sha256": "5bc0109db90822dc719b6df881efa1ffbdaaf6eb448c2a5abc25bf2851fa25bd"
+          "sha256": "30b6c56c084d084c50c667de2794691c18696a9d8858d49bb7b450e78649bf23"
         },
         {
           "file": "enemy-kinds.arena.png",
-          "sha256": "c94bdf794cca5eb9d136da63948d7ea6bc8c8ec013329a55f700a7280c774510"
+          "sha256": "1a6c9a15dca05f45bb67f7c498b3f01345e8a57b73016502ca9425e507e4fb0c"
         },
         {
           "file": "enemy-kinds.detail.png",
-          "sha256": "18ebaccd41c21619ad905d4f4cc21fdae0a0aa6a7e44818b707c06a5cb9a1b01"
+          "sha256": "d04d447b7a14876476d44ff44f12adfb79b273303cddd211b07becb8bfaa0ad5"
         }
       ],
       "expectedFiles": ["enemy-kinds.full.png", "enemy-kinds.arena.png", "enemy-kinds.detail.png"]
@@ -29124,10 +31634,10 @@
       },
       "renderContext": {
         "canvasBounds": {
-          "x": 82,
-          "y": 180.859375,
-          "width": 1276,
-          "height": 717.75
+          "x": 6,
+          "y": 98.375,
+          "width": 1428,
+          "height": 803.25
         },
         "viewport": {
           "width": 1440,
@@ -29146,15 +31656,15 @@
       "images": [
         {
           "file": "mines-armed.full.png",
-          "sha256": "8b644634a9ef303e8c9f9d42df36c029b5e077ce011bdb265e818eb57cbe5495"
+          "sha256": "f2cbf0e2e2beca643c8f7d3f780551a1b0a91fa0a3ac29985508ddd7b996218f"
         },
         {
           "file": "mines-armed.arena.png",
-          "sha256": "f729ccb8ef5a2fb593169d4dc27b326e75b43c5fea2860395eeb1c0ee7b4dbef"
+          "sha256": "0158e805f587228809187b794da21d876bf8fe04662c5fe5daec68dcba426388"
         },
         {
           "file": "mines-armed.detail.png",
-          "sha256": "52846806895d551d62ed44e9d08a925ea87473c1fbaca9fe28566ea4e9ba3b81"
+          "sha256": "c8d39ebc0ab2f48190b7f05b6a2d77320296108fb575993d731c12f68784e6ed"
         }
       ],
       "expectedFiles": ["mines-armed.full.png", "mines-armed.arena.png", "mines-armed.detail.png"]
@@ -29687,10 +32197,10 @@
       },
       "renderContext": {
         "canvasBounds": {
-          "x": 82,
-          "y": 180.859375,
-          "width": 1276,
-          "height": 717.75
+          "x": 6,
+          "y": 98.375,
+          "width": 1428,
+          "height": 803.25
         },
         "viewport": {
           "width": 1440,
@@ -29709,15 +32219,15 @@
       "images": [
         {
           "file": "wall-art.full.png",
-          "sha256": "9a882280edcdc033bcf03d2267cdbd900bee3ad869a9c805ccddde8fdfa0844a"
+          "sha256": "3d8398fabe661fcae7cf2c6f07e1c6e4c16a1c95f92996e8767096eabee7f5f2"
         },
         {
           "file": "wall-art.arena.png",
-          "sha256": "16ffb0d9fc182939294cfa83eff61dde89ec2c768b00b6522d7eae1b2984cddf"
+          "sha256": "6706a82d27d5540ac6914f4026ebb97e3c9d10800e2e331aad7dc2d860b8bbd0"
         },
         {
           "file": "wall-art.detail.png",
-          "sha256": "890c37a4f6c618ca045034cb43f365a91e6a6082723537e04fa52b097ca0a655"
+          "sha256": "efffdcfef9e72c256fc12f8cf0e4dc70b7179b64f4bb07fb4c73ecf7391f5112"
         }
       ],
       "expectedFiles": ["wall-art.full.png", "wall-art.arena.png", "wall-art.detail.png"]
@@ -30261,10 +32771,10 @@
       },
       "renderContext": {
         "canvasBounds": {
-          "x": 82,
-          "y": 180.859375,
-          "width": 1276,
-          "height": 717.75
+          "x": 6,
+          "y": 98.375,
+          "width": 1428,
+          "height": 803.25
         },
         "viewport": {
           "width": 1440,
@@ -30283,15 +32793,15 @@
       "images": [
         {
           "file": "lobber-pom.full.png",
-          "sha256": "95608b05b1b1cfa78e80d192d2dddac8cbd125ee68dd190486c88469f5aeeb14"
+          "sha256": "66c5a70ffa5155d399b91d51091bd96696936b65d5102ff443dc834dc6a2bc4a"
         },
         {
           "file": "lobber-pom.arena.png",
-          "sha256": "a0687946587158310fca7720717797654231b94b2205411a7f1c9ede29f03ef5"
+          "sha256": "deacd2c1d580da675f75ff7eb3bf5b34325a900b2c046b3fff7cc6348ebe73b2"
         },
         {
           "file": "lobber-pom.detail.png",
-          "sha256": "01779f2e57a034cf235264a4e2e2f7434d89450051408b01891aecbf50cefea7"
+          "sha256": "c74a042ff724aa6df19353d1db624ed5b684746c3e810f3483d834565944d070"
         }
       ],
       "expectedFiles": ["lobber-pom.full.png", "lobber-pom.arena.png", "lobber-pom.detail.png"]
@@ -30806,10 +33316,10 @@
       },
       "renderContext": {
         "canvasBounds": {
-          "x": 82,
-          "y": 180.859375,
-          "width": 1276,
-          "height": 717.75
+          "x": 6,
+          "y": 98.375,
+          "width": 1428,
+          "height": 803.25
         },
         "viewport": {
           "width": 1440,
@@ -30828,15 +33338,15 @@
       "images": [
         {
           "file": "body-aim-independent.full.png",
-          "sha256": "45b01f7e66888cf0094fe2ead14fd7c6da3e3be2a74d8e6bd4f79e0ab084258d"
+          "sha256": "290cb7896f032b8b37eee72cd850ace761717f7607390f791ee4a918ed5bdcc0"
         },
         {
           "file": "body-aim-independent.arena.png",
-          "sha256": "89f10b7e3b1be9872b5929390bd8a3ae2c33cd55ec5bd239a7d1398676ad051a"
+          "sha256": "3a8124ec9a06bb63ef1f8d7ddbb3b9e991b73bedab037d41f8a331e9d40dcba4"
         },
         {
           "file": "body-aim-independent.detail.png",
-          "sha256": "80f2a24fb615fad7013a6fd440dd5797608e0b46714a2ff7e848568dea5ed211"
+          "sha256": "c5ca2a5dedaa18477293703ef39b14d9dc3e88b2e49d6d9cf42e0b444659385f"
         }
       ],
       "expectedFiles": [
@@ -31355,10 +33865,10 @@
       },
       "renderContext": {
         "canvasBounds": {
-          "x": 82,
-          "y": 180.859375,
-          "width": 1276,
-          "height": 717.75
+          "x": 6,
+          "y": 98.375,
+          "width": 1428,
+          "height": 803.25
         },
         "viewport": {
           "width": 1440,
@@ -31377,15 +33887,15 @@
       "images": [
         {
           "file": "body-diagonal.full.png",
-          "sha256": "50f264debc1e0d371cc66cacc75ab797f20983c52150a7f07053d90803e276c6"
+          "sha256": "72b94b50edaedb2a752883ec047b78800e57c3c91cb292a90616cb86bd26bf28"
         },
         {
           "file": "body-diagonal.arena.png",
-          "sha256": "652a88adf909c953d18bf2eae306ef6638fd4ceb73ba1b1c9c4c2615fa060910"
+          "sha256": "0382dc568b750563187061d3a721d323f55ffba29d32eee4e56c788baee3f698"
         },
         {
           "file": "body-diagonal.detail.png",
-          "sha256": "a404621c854bc22e0586d67be938f3f6840fdf4a45021f3aa380078989574eca"
+          "sha256": "b6345dcc971089a48abec29c4ca6e1a01da24417dbc775cd9640e6c765fdddfd"
         }
       ],
       "expectedFiles": [
@@ -31910,10 +34420,10 @@
       },
       "renderContext": {
         "canvasBounds": {
-          "x": 82,
-          "y": 180.859375,
-          "width": 1276,
-          "height": 717.75
+          "x": 6,
+          "y": 98.375,
+          "width": 1428,
+          "height": 803.25
         },
         "viewport": {
           "width": 1440,
@@ -31932,15 +34442,15 @@
       "images": [
         {
           "file": "body-wall-slide.full.png",
-          "sha256": "d6860dd84b785d24cf6fbe28fb5a8b60b5647a8f9ae381b3bba8a6081181138d"
+          "sha256": "59f025b23b7537a62ec0ccd65fb8f2f4b199d71ea690480eba26b55f8ae0d737"
         },
         {
           "file": "body-wall-slide.arena.png",
-          "sha256": "a619b8033c3da210eaaa43c2a8f57e3e9f610bb8875ce96dbc670a7558ae84d0"
+          "sha256": "7c6987a8b19d4ec2ff174ee2ad1ee42da66b9739577f2cb39b8f9d0544ffe0b7"
         },
         {
           "file": "body-wall-slide.detail.png",
-          "sha256": "a5d9e7640bbf5c7bbff128610eb934fe3488aaed8babc11a1aacca18e9c38991"
+          "sha256": "1671bf3bb3babb40519e9b7d19b6a55c6b01c7f275c3566136bb2072bcddea87"
         }
       ],
       "expectedFiles": [
@@ -32482,10 +34992,10 @@
       },
       "renderContext": {
         "canvasBounds": {
-          "x": 82,
-          "y": 180.859375,
-          "width": 1276,
-          "height": 717.75
+          "x": 6,
+          "y": 98.375,
+          "width": 1428,
+          "height": 803.25
         },
         "viewport": {
           "width": 1440,
@@ -32504,15 +35014,15 @@
       "images": [
         {
           "file": "shell-head-on-before.full.png",
-          "sha256": "19ffd23b4d7ee3f5bc1f852ed93bcef41c13c8c7248645283ab69b7df9ca1dc7"
+          "sha256": "54fe0f05fe233de06454576f8d421778e59ba611c32b3ae9e5e74c92e0046be9"
         },
         {
           "file": "shell-head-on-before.arena.png",
-          "sha256": "920de3bd0c3092386102e6f44527dcfb9ac83928997a696e27200183d2352a47"
+          "sha256": "34206e37e07f8dc7d9e4e55e8fc7840894d0181d4a70c9b95f0a5a8efd1fc2c9"
         },
         {
           "file": "shell-head-on-before.detail.png",
-          "sha256": "c71dbced9e20e40f387f07d0db376b929bda69fef7a328da28ffa1b4ad079acf"
+          "sha256": "70f2131974847e78358ddbd87d3ee99a0871be1fc64d9ea3910c5ab74f9ba853"
         }
       ],
       "expectedFiles": [
@@ -33040,10 +35550,10 @@
       },
       "renderContext": {
         "canvasBounds": {
-          "x": 82,
-          "y": 180.859375,
-          "width": 1276,
-          "height": 717.75
+          "x": 6,
+          "y": 98.375,
+          "width": 1428,
+          "height": 803.25
         },
         "viewport": {
           "width": 1440,
@@ -33062,15 +35572,15 @@
       "images": [
         {
           "file": "shell-head-on-contact.full.png",
-          "sha256": "772025fe8690b4310a800787df502ef88bd8708410d6498115a85c1215abb216"
+          "sha256": "0350d3b606fd159cd8072ab1430d2c8170b729160ade1b9efe8eb1b551062644"
         },
         {
           "file": "shell-head-on-contact.arena.png",
-          "sha256": "c75e4403acc8790c44b1286ea720bcbca243047f7b009e31949e93825d5f1a86"
+          "sha256": "f81bbecee76b24eeb73d6d30115e6eb25beec7bb5d33460c08cbfe7c849e15e2"
         },
         {
           "file": "shell-head-on-contact.detail.png",
-          "sha256": "f80b2a52af331121ea29711f0fb87b5857aa1f2ef4a14cb7d19e4b6fb96dc703"
+          "sha256": "b62bd0c1308252d9185b8e0f583a03df8d71c7c4f303153a3fc6c097825634f8"
         }
       ],
       "expectedFiles": [
@@ -33598,10 +36108,10 @@
       },
       "renderContext": {
         "canvasBounds": {
-          "x": 82,
-          "y": 180.859375,
-          "width": 1276,
-          "height": 717.75
+          "x": 6,
+          "y": 98.375,
+          "width": 1428,
+          "height": 803.25
         },
         "viewport": {
           "width": 1440,
@@ -33620,15 +36130,15 @@
       "images": [
         {
           "file": "shell-head-on-aged.full.png",
-          "sha256": "b664ae54ade34ce5ceab3b1e96ed7bc19199b35a5c1f50f33f04cd16ea59184b"
+          "sha256": "c3e1f80b32288e61cf1f84c6d281dae0d3d4ff1507592622e07a031855339439"
         },
         {
           "file": "shell-head-on-aged.arena.png",
-          "sha256": "23d80f1ed875264a04650abc11f321052db84f764a8ae1a8bf45afdec413f0e0"
+          "sha256": "11b9755429d8c6a67affcdfb175d1dc894a903e023c1e05682137a65bd03fe19"
         },
         {
           "file": "shell-head-on-aged.detail.png",
-          "sha256": "36f960cd6c62a8cd0749888c8e38737ff14888099054ef453c83fb6ab8769df6"
+          "sha256": "7ebc5d090e000a94774c93640256824a15d411c47da81e08f72c49d473306ff5"
         }
       ],
       "expectedFiles": [
@@ -34147,10 +36657,10 @@
       },
       "renderContext": {
         "canvasBounds": {
-          "x": 82,
-          "y": 180.859375,
-          "width": 1276,
-          "height": 717.75
+          "x": 6,
+          "y": 98.375,
+          "width": 1428,
+          "height": 803.25
         },
         "viewport": {
           "width": 1440,
@@ -34169,15 +36679,15 @@
       "images": [
         {
           "file": "shell-head-on-cleared.full.png",
-          "sha256": "7f0bdd7f89cb53ba1e500378ed3066bb06ad83c9e7c3a52ea8a5dbed65af951c"
+          "sha256": "4d01419e025c93521dbaa27d226443b3532030cb92a050a48168b8c87d3331f3"
         },
         {
           "file": "shell-head-on-cleared.arena.png",
-          "sha256": "8f430a888b8231293b24b900a035d3e2560c90edd2f4c773f3b0e722a3d15e8e"
+          "sha256": "1b4a2a4012fa824e077784a1ccca0e993362f08cd6ca73ba1c13aba29b073d9f"
         },
         {
           "file": "shell-head-on-cleared.detail.png",
-          "sha256": "72fa1c12a494992245b2d9a96175937576be9712de7d94c04883a101c84af810"
+          "sha256": "db72b8fcc0fdd8fcf0580c3de8e068dcb8b2d917549d67d0a05e394359bf6478"
         }
       ],
       "expectedFiles": [
@@ -34769,10 +37279,10 @@
       },
       "renderContext": {
         "canvasBounds": {
-          "x": 138.671875,
-          "y": 92,
-          "width": 362.65625,
-          "height": 203.984375
+          "x": 114,
+          "y": 34.125,
+          "width": 412,
+          "height": 231.75
         },
         "viewport": {
           "width": 640,
@@ -34799,10 +37309,10 @@
             "height": 54
           },
           "arena": {
-            "x": 138.671875,
-            "y": 92,
-            "width": 362.65625,
-            "height": 203.984375
+            "x": 114,
+            "y": 34.125,
+            "width": 412,
+            "height": 231.75
           }
         },
         "fullscreenContext": null,
@@ -34817,11 +37327,11 @@
       "images": [
         {
           "file": "touch-landscape-gameplay.full.png",
-          "sha256": "865727641b9ef5cc2f7b92d36b1ae4c218b32f6d1475c2cadfca461b11d4a2f5"
+          "sha256": "5d9c687db05b384e1cd866b68ee9ec0c330754d51ab3a33a3485312936ddf662"
         },
         {
           "file": "touch-landscape-gameplay.arena.png",
-          "sha256": "f69cb106f3c75dcaf4c42e74edfca9774e6cbdaee746e43f817d486a37470c3c"
+          "sha256": "bab39ca4027eef70eeae331c68a0a92bcaeb678486f9f69223785a0bafc5148d"
         }
       ],
       "expectedFiles": ["touch-landscape-gameplay.full.png", "touch-landscape-gameplay.arena.png"]
@@ -35410,7 +37920,7 @@
       "renderContext": {
         "canvasBounds": {
           "x": 168,
-          "y": 450.8125,
+          "y": 406.8125,
           "width": 54,
           "height": 30.375
         },

@@ -132,7 +132,7 @@ test.describe('synthetic gamepad adapter', () => {
     // Let the real RAF loop take neutral samples before moving the stick;
     // otherwise the deliberate neutral gate correctly ignores a held input.
     await waitForFrames(page, 2);
-    await expect(page.locator('#device1')).toContainText('Pad 1');
+    await expect(page.locator('#hudP1')).toHaveAttribute('data-device', /Pad 1/);
 
     const start = await snapshot(page);
     const initial = start.players[0];
@@ -211,7 +211,7 @@ test.describe('synthetic gamepad adapter', () => {
     });
 
     await expect(page.locator('#overlay')).toBeHidden();
-    await expect(page.locator('#device1')).toContainText('Pad 1');
+    await expect(page.locator('#hudP1')).toHaveAttribute('data-device', /Pad 1/);
 
     await page.evaluate(() => {
       const pad = window.__PAD_TEST__;
@@ -220,8 +220,8 @@ test.describe('synthetic gamepad adapter', () => {
       }
       pad.connect(false);
     });
-    await expect(page.locator('#device1')).toContainText('keyboard');
-    await expect(page.locator('#device1')).not.toContainText('Pad 1');
+    await expect(page.locator('#hudP1')).toHaveAttribute('data-device', /keyboard/);
+    await expect(page.locator('#hudP1')).not.toHaveAttribute('data-device', /Pad 1/);
   });
 
   test('navigates menus, confirms rooms, and backs out with a synthetic pad', async ({ page }) => {
