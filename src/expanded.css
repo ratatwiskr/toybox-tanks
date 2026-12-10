@@ -1,8 +1,3 @@
-/* Pseudo-fullscreen fallback only. Real fullscreen keeps the compact touch-pad
-   reservation until #57 T3 removes it; the fallback reclaims those gutters so
-   the arena visibly expands when the Fullscreen API is unavailable. */
-@media (orientation: landscape) and (min-width: 700px) {
-  .app.compact.immersive .stage {
-    max-width: none;
-  }
-}
+/* Pseudo-fullscreen fallback uses the same --gut-driven stage sizing as the
+   normal shell. The touch controls no longer reserve fixed pads beside the
+   arena, so this file intentionally has no stage-width override. */

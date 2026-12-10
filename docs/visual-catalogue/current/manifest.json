@@ -5,9 +5,9 @@
   "complete": true,
   "runError": null,
   "source": {
-    "revision": "01dcdb97af13fbafcf7c05dd2f6e797f77404263",
-    "sourceStatus": " M src/render/renderer.ts\n M src/sim/feedback.ts\n M src/visual-scenes.ts\n M tests/unit/cork-combat.test.ts\n M tests/unit/renderer.test.ts\n M tests/unit/shell-timing-regression.test.ts\n M tests/unit/visual-scenes.test.ts\n?? reference/26-11-18_claude/26-11-18_claude_HANDOFF_toybox_tanks_v145.md\n?? reference/26-11-18_claude/26-11-18_claude_toybox_tanks_v145_spec_rework.html\n?? reference/26-11-18_claude/26-11-18_claude_toybox_tanks_v145_spec_rework.html.txt\n?? reference/26-11-18_px_gemini/26-11-18_px_gemini_toybox-tanks-iteration.html.txt\n?? reference/26-11-18_px_gemini/26-11-18_px_gemini_toybox-tanks-ts-handoff.md\n?? reference/26-11-21_current_state/26-11-21_current_state_index.html.txt\n?? reference/55-m6-bugfix-insights-handoff-by-claude.md",
-    "sourceTreeSha256": "709188784b7eff2aa76de584f4b630103ab628bf72d5536297651576db03589a"
+    "revision": "1a1fc88958608398c78e2656f5a7c7efc49b8d47",
+    "sourceStatus": "?? reference/26-11-18_claude/26-11-18_claude_HANDOFF_toybox_tanks_v145.md\n?? reference/26-11-18_claude/26-11-18_claude_toybox_tanks_v145_spec_rework.html\n?? reference/26-11-18_claude/26-11-18_claude_toybox_tanks_v145_spec_rework.html.txt\n?? reference/26-11-18_px_gemini/26-11-18_px_gemini_toybox-tanks-iteration.html.txt\n?? reference/26-11-18_px_gemini/26-11-18_px_gemini_toybox-tanks-ts-handoff.md\n?? reference/26-11-21_current_state/26-11-21_current_state_index.html.txt\n?? reference/55-m6-bugfix-insights-handoff-by-claude.md",
+    "sourceTreeSha256": "fb37965429b55b30cfb6890429a7692bb9d1c6d5fb3560ffdf50afc8eddd860b"
   },
   "environment": {
     "os": "linux",
@@ -21,7 +21,7 @@
     "reducedMotion": "reduce",
     "locale": "en-US",
     "timezoneId": "UTC",
-    "baseURL": "http://127.0.0.1:38113",
+    "baseURL": "http://127.0.0.1:42775",
     "headless": "true"
   },
   "comparisonsPerformed": false,
@@ -37835,7 +37835,7 @@
     {
       "scene": {
         "id": "touch-landscape-gameplay",
-        "purpose": "Real touch UI in compact landscape, whole arena between the pads plus the separate secondary button.",
+        "purpose": "Real touch UI in compact landscape where the controls overlay the arena: floating zones, resting sticks and the separate mine button.",
         "scenario": "solo",
         "options": {},
         "viewport": {
@@ -38415,10 +38415,10 @@
       },
       "renderContext": {
         "canvasBounds": {
-          "x": 114,
-          "y": 34.125,
-          "width": 412,
-          "height": 231.75
+          "x": 64,
+          "y": 6,
+          "width": 512,
+          "height": 288
         },
         "viewport": {
           "width": 640,
@@ -38426,29 +38426,42 @@
         },
         "mobileContext": {
           "mobile": "landscape",
-          "move": {
-            "x": 12,
-            "y": 194,
-            "width": 96,
-            "height": 96
+          "gutter": 0,
+          "arena": {
+            "x": 64,
+            "y": 6,
+            "width": 512,
+            "height": 288
+          },
+          "drive": {
+            "x": 0,
+            "y": 0,
+            "width": 320,
+            "height": 300
           },
           "aim": {
-            "x": 532,
-            "y": 194,
-            "width": 96,
-            "height": 96
+            "x": 320,
+            "y": 0,
+            "width": 320,
+            "height": 300
+          },
+          "driveRest": {
+            "x": 12,
+            "y": 146,
+            "width": 112,
+            "height": 112
+          },
+          "aimRest": {
+            "x": 516,
+            "y": 146,
+            "width": 112,
+            "height": 112
           },
           "alt": {
-            "x": 574,
-            "y": 124,
-            "width": 54,
-            "height": 54
-          },
-          "arena": {
-            "x": 114,
-            "y": 34.125,
-            "width": 412,
-            "height": 231.75
+            "x": 572,
+            "y": 74,
+            "width": 56,
+            "height": 56
           }
         },
         "fullscreenContext": null,
@@ -38463,14 +38476,667 @@
       "images": [
         {
           "file": "touch-landscape-gameplay.full.png",
-          "sha256": "8c7753ded5965343d2865fe2546a72f0fa9ca53930c1beb1a03c5a9eb86a90f0"
+          "sha256": "3a832117d8185a2e64061817096354a00197a11bfd229b05f7b7b626361dfafa"
         },
         {
           "file": "touch-landscape-gameplay.arena.png",
-          "sha256": "de7672800e911f328f2c9f2ca861a4a557f59f013bb132660ea1127af6511168"
+          "sha256": "645cdd444d4803abe685de1fe7a09cccaaba85fffdebe5ff8a35689dc39f5995"
         }
       ],
       "expectedFiles": ["touch-landscape-gameplay.full.png", "touch-landscape-gameplay.arena.png"]
+    },
+    {
+      "scene": {
+        "id": "touch-landscape-gutter",
+        "purpose": "Real touch UI at 844x390: resting sticks and the mine button in the letterbox gutters without shrinking the arena.",
+        "scenario": "solo",
+        "options": {},
+        "viewport": {
+          "width": 844,
+          "height": 390
+        },
+        "mobile": "landscape",
+        "views": ["full", "arena"]
+      },
+      "status": "captured",
+      "error": null,
+      "state": {
+        "room": 0,
+        "mode": "solo",
+        "state": "playing",
+        "time": 0,
+        "ticks": 0,
+        "nextShell": 0,
+        "nextMine": 0,
+        "shots": 0,
+        "bounces": 0,
+        "walls": [
+          {
+            "x": 0,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 40,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 80,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 120,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 160,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 200,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 240,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 280,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 320,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 360,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 400,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 440,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 480,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 520,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 560,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 600,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 640,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 680,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 720,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 760,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 800,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 840,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 880,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 50,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 50,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 90,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 90,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 130,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 280,
+            "y": 130,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 320,
+            "y": 130,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 560,
+            "y": 130,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 600,
+            "y": 130,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 130,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 170,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 280,
+            "y": 170,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 320,
+            "y": 170,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 560,
+            "y": 170,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 600,
+            "y": 170,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 170,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 210,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 210,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 250,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 250,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 290,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 400,
+            "y": 290,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 440,
+            "y": 290,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 480,
+            "y": 290,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 520,
+            "y": 290,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 290,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 330,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 330,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 370,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 370,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 410,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 410,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 450,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 450,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 40,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 80,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 120,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 160,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 200,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 240,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 280,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 320,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 360,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 400,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 440,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 480,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 520,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 560,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 600,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 640,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 680,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 720,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 760,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 800,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 840,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 880,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          }
+        ],
+        "corks": [],
+        "players": [
+          {
+            "id": "p1",
+            "faction": "player",
+            "x": 180,
+            "y": 430,
+            "spawnX": 180,
+            "spawnY": 430,
+            "r": 15,
+            "angle": -1.5707963267948966,
+            "hp": 3,
+            "alive": true,
+            "invuln": 0,
+            "cooldown": 0,
+            "charge": 0,
+            "targetId": null,
+            "track": 0
+          }
+        ],
+        "enemies": [
+          {
+            "id": "s0",
+            "faction": "enemy",
+            "x": 180,
+            "y": 150,
+            "spawnX": 180,
+            "spawnY": 150,
+            "r": 15,
+            "angle": 1.5707963267948966,
+            "hp": 1,
+            "alive": true,
+            "invuln": 0,
+            "cooldown": 1.2,
+            "charge": 0,
+            "targetId": null,
+            "track": 0
+          },
+          {
+            "id": "s1",
+            "faction": "enemy",
+            "x": 780,
+            "y": 150,
+            "spawnX": 780,
+            "spawnY": 150,
+            "r": 15,
+            "angle": 1.5707963267948966,
+            "hp": 1,
+            "alive": true,
+            "invuln": 0,
+            "cooldown": 1.58,
+            "charge": 0,
+            "targetId": null,
+            "track": 0
+          }
+        ],
+        "shells": [],
+        "mines": [],
+        "poms": [],
+        "effects": [],
+        "events": ["0.00  Room loaded: First Bounce"]
+      },
+      "renderContext": {
+        "canvasBounds": {
+          "x": 86,
+          "y": 6,
+          "width": 672,
+          "height": 378
+        },
+        "viewport": {
+          "width": 844,
+          "height": 390
+        },
+        "mobileContext": {
+          "mobile": "landscape",
+          "gutter": 80,
+          "arena": {
+            "x": 86,
+            "y": 6,
+            "width": 672,
+            "height": 378
+          },
+          "drive": {
+            "x": 0,
+            "y": 0,
+            "width": 422,
+            "height": 390
+          },
+          "aim": {
+            "x": 422,
+            "y": 0,
+            "width": 422,
+            "height": 390
+          },
+          "driveRest": {
+            "x": 6,
+            "y": 259.609375,
+            "width": 68,
+            "height": 68
+          },
+          "aimRest": {
+            "x": 770,
+            "y": 259.609375,
+            "width": 68,
+            "height": 68
+          },
+          "alt": {
+            "x": 776,
+            "y": 187.609375,
+            "width": 56,
+            "height": 56
+          }
+        },
+        "fullscreenContext": null,
+        "deviceScaleFactor": 1,
+        "maxTouchPoints": 2,
+        "fonts": "loaded",
+        "focusedElement": "stage",
+        "focusVisible": true,
+        "documentHasFocus": true,
+        "visible": "visible"
+      },
+      "images": [
+        {
+          "file": "touch-landscape-gutter.full.png",
+          "sha256": "f25ca63f4fe0ea394c4676c87a0e3849558314031d946d82dfd06a3d4c01e1df"
+        },
+        {
+          "file": "touch-landscape-gutter.arena.png",
+          "sha256": "abd8ee09d845c7d92c2a8e10ba6187b173177b37e70f175d59e810dc1ef2b39a"
+        }
+      ],
+      "expectedFiles": ["touch-landscape-gutter.full.png", "touch-landscape-gutter.arena.png"]
     },
     {
       "scene": {
@@ -39055,10 +39721,10 @@
       },
       "renderContext": {
         "canvasBounds": {
-          "x": 168,
-          "y": 406.8125,
-          "width": 54,
-          "height": 30.375
+          "x": 6,
+          "y": 315.6875,
+          "width": 378,
+          "height": 212.625
         },
         "viewport": {
           "width": 390,

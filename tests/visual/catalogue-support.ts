@@ -131,10 +131,20 @@ export function captureScenes(): CaptureScene[] {
     {
       id: 'touch-landscape-gameplay',
       purpose:
-        'Real touch UI in compact landscape, whole arena between the pads plus the separate secondary button.',
+        'Real touch UI in compact landscape where the controls overlay the arena: floating zones, resting sticks and the separate mine button.',
       scenario: 'solo',
       options: {},
       viewport: { width: 640, height: 300 },
+      mobile: 'landscape',
+      views: ['full', 'arena'],
+    },
+    {
+      id: 'touch-landscape-gutter',
+      purpose:
+        'Real touch UI at 844x390: resting sticks and the mine button in the letterbox gutters without shrinking the arena.',
+      scenario: 'solo',
+      options: {},
+      viewport: { width: 844, height: 390 },
       mobile: 'landscape',
       views: ['full', 'arena'],
     },

@@ -32,7 +32,7 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-test('landscape native Chromium touch delivery moves and aims together, then taps once', async ({
+test('native Chromium touch drives and aims both floating zones, hold-fires, then taps once', async ({
   page,
 }) => {
   const errors: string[] = [];
@@ -45,20 +45,19 @@ test('landscape native Chromium touch delivery moves and aims together, then tap
   await page.getByRole('button', { name: /Roll out!/ }).click();
   const before = await ticks(page);
   expect(before.players).toHaveLength(1);
-  await expect(page.locator('#movePad')).toBeVisible();
+  await expect(page.locator('#driveZone')).toBeVisible();
+  await expect(page.locator('#aimZone')).toBeVisible();
   await expect(page.locator('.p2')).toBeHidden();
-  const move = await page.locator('#movePad').boundingBox();
-  const aim = await page.locator('#aimPad').boundingBox();
+  const app = await page.locator('#app').boundingBox();
   const arena = await page.locator('#game').boundingBox();
-  if (move === null || aim === null || arena === null) {
+  if (app === null || arena === null) {
     throw new Error('Missing mobile controls or arena');
   }
   expect(arena.width / arena.height).toBeCloseTo(16 / 9, 2);
-  expect(arena.y + arena.height).toBeLessThanOrEqual(441);
   const session = await page.context().newCDPSession(page);
   await session.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 2 });
-  const left = { x: move.x + move.width / 2, y: move.y + move.height / 2, id: 1 };
-  const right = { x: aim.x + aim.width / 2, y: aim.y + aim.height / 2, id: 2 };
+  const left = { x: app.x + app.width * 0.16, y: arena.y + arena.height * 0.55, id: 1 };
+  const right = { x: app.x + app.width * 0.66, y: arena.y + arena.height * 0.55, id: 2 };
   await session.send('Input.dispatchTouchEvent', {
     type: 'touchStart',
     touchPoints: [left, right],
@@ -66,12 +65,12 @@ test('landscape native Chromium touch delivery moves and aims together, then tap
   await session.send('Input.dispatchTouchEvent', {
     type: 'touchMove',
     touchPoints: [
-      { ...left, x: left.x + 35 },
-      { ...right, x: right.x + 35 },
+      { ...left, x: left.x + 15 },
+      { ...right, x: right.x + 15 },
     ],
   });
-  await expect(page.locator('#movePad')).toHaveClass(/engaged/);
-  await expect(page.locator('#aimPad')).toHaveClass(/engaged/);
+  await expect(page.locator('#driveZone')).toHaveClass(/engaged/);
+  await expect(page.locator('#aimZone')).toHaveClass(/engaged/);
   const held = await ticks(page, 5);
   const initial = before.players[0];
   const moved = held.players[0];
@@ -81,15 +80,92 @@ test('landscape native Chromium touch delivery moves and aims together, then tap
   expect(moved.x).toBeGreaterThan(initial.x);
   expect(moved.angle).toBeGreaterThan(initial.angle);
   expect(held.shots).toBe(0);
+
+  // More than 0.85 of the 56px radius hold-fires while the thumb stays down.
+  await session.send('Input.dispatchTouchEvent', {
+    type: 'touchMove',
+    touchPoints: [
+      { ...left, x: left.x + 15 },
+      { ...right, x: right.x + 50 },
+    ],
+  });
+  await frames(page);
+  await expect(page.locator('#aimZone')).toHaveClass(/firing/);
+  await expect(page.locator('#aimZone .touch-hold-ring')).toBeVisible();
+  const autoFired = await ticks(page, 1);
+  expect(autoFired.shots).toBe(1);
+
   await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   const released = await ticks(page, 2);
-  expect(released.players[0]?.x).toBeCloseTo(moved.x, 8);
-  expect(released.players[0]?.angle).toBeCloseTo(moved.angle, 8);
-  expect(released.shots).toBe(0);
+  expect(released.players[0]?.x).toBeCloseTo(autoFired.players[0]?.x ?? 0, 8);
+  expect(released.players[0]?.angle).toBeCloseTo(autoFired.players[0]?.angle ?? 0, 8);
+  expect(released.shots).toBe(1);
+  // Let the hold-fired shell's cooldown expire so the tap is not discarded.
+  await ticks(page, 40);
   await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [right] });
   await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await frames(page);
+  expect((await ticks(page)).shots).toBe(2);
+  expect((await ticks(page, 20)).shots).toBe(2);
+  await session.detach();
+  expect(errors).toEqual([]);
+});
+
+test('aiming below hold-fire threshold does not fire, and Hold to fire can be disabled', async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Solo', exact: true }).click();
+  await page.getByRole('button', { name: /Roll out!/ }).click();
+  await expect(page.locator('#overlay')).toBeHidden();
+  const app = await page.locator('#app').boundingBox();
+  const arena = await page.locator('#game').boundingBox();
+  if (app === null || arena === null) throw new Error('Missing mobile controls or arena');
+  const session = await page.context().newCDPSession(page);
+  await session.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 2 });
+  const right = { x: app.x + app.width * 0.66, y: arena.y + arena.height * 0.55, id: 2 };
+
+  // 30px is below the default 47.6px start threshold, so this should aim but not hold-fire.
+  await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [right] });
+  await session.send('Input.dispatchTouchEvent', {
+    type: 'touchMove',
+    touchPoints: [{ ...right, x: right.x + 30 }],
+  });
+  await frames(page);
+  await expect(page.locator('#aimZone')).toHaveClass(/engaged/);
+  await expect(page.locator('#aimZone')).not.toHaveClass(/firing/);
+  await expect(page.locator('#aimZone .touch-hold-ring')).toBeVisible();
+  const aimed = await ticks(page, 5);
+  expect(aimed.shots).toBe(0);
+  await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  expect((await ticks(page, 2)).shots).toBe(0);
+
+  // Disable hold-fire in Options; aim drags should not fire, but taps still must.
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Options', exact: true }).click();
+  await page.locator('#holdFireToggle').uncheck();
+  await expect(page.locator('#holdFireDistance')).toBeDisabled();
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
+  await page.getByRole('button', { name: 'Resume', exact: true }).click();
+  await expect(page.locator('#overlay')).toBeHidden();
+
+  await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [right] });
+  await session.send('Input.dispatchTouchEvent', {
+    type: 'touchMove',
+    touchPoints: [{ ...right, x: right.x + 55 }],
+  });
+  await frames(page);
+  await expect(page.locator('#aimZone')).not.toHaveClass(/firing/);
+  expect((await ticks(page, 3)).shots).toBe(0);
+  await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  expect((await ticks(page, 2)).shots).toBe(0);
+
+  await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [right] });
+  await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await frames(page);
   expect((await ticks(page)).shots).toBe(1);
-  expect((await ticks(page, 20)).shots).toBe(1);
   await session.detach();
   expect(errors).toEqual([]);
 });
@@ -146,6 +222,91 @@ test('portrait pauses and returning to landscape requires explicit resume', asyn
   await page.getByRole('button', { name: 'Resume', exact: true }).click();
   await expect(page.locator('#touchControls')).toBeVisible();
   expect((await ticks(page)).state).toBe('playing');
+});
+
+test('blur, orientation and fullscreen changes clear held zones and the mine button', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'maxTouchPoints', { value: 3, configurable: true });
+  });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Solo', exact: true }).click();
+  await page.getByRole('button', { name: /Roll out!/ }).click();
+  await expect(page.locator('#overlay')).toBeHidden();
+
+  const session = await page.context().newCDPSession(page);
+  await session.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 3 });
+  const layer = page.locator('#touchControls');
+  const drive = page.locator('#driveZone');
+  const aim = page.locator('#aimZone');
+  const alt = page.locator('#altBtn');
+
+  async function holdEverything(): Promise<void> {
+    const app = await page.locator('#app').boundingBox();
+    const altBox = await alt.boundingBox();
+    if (app === null || altBox === null) throw new Error('Missing touch controls');
+    await session.send('Input.dispatchTouchEvent', {
+      type: 'touchStart',
+      touchPoints: [
+        { x: app.x + app.width * 0.25, y: app.y + app.height * 0.7, id: 1 },
+        { x: app.x + app.width * 0.75, y: app.y + app.height * 0.7, id: 2 },
+        { x: altBox.x + altBox.width / 2, y: altBox.y + altBox.height / 2, id: 3 },
+      ],
+    });
+    await expect(drive).toHaveClass(/engaged/);
+    await expect(aim).toHaveClass(/engaged/);
+    await expect(alt).toHaveClass(/engaged/);
+  }
+
+  async function expectCleared(): Promise<void> {
+    await expect(drive).not.toHaveClass(/engaged/);
+    await expect(aim).not.toHaveClass(/engaged/);
+    await expect(alt).not.toHaveClass(/engaged/);
+  }
+
+  await holdEverything();
+  await page.evaluate(() => window.dispatchEvent(new Event('blur')));
+  await expectCleared();
+  await expect(page.locator('#overlay')).toBeVisible();
+  await expect(page.locator('#dialogTitle')).toContainText('Pause');
+  await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await page.getByRole('button', { name: 'Resume', exact: true }).click();
+  await expect(page.locator('#overlay')).toBeHidden();
+
+  await holdEverything();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expectCleared();
+  await expect(page.locator('#rotateHint')).toBeVisible();
+  await expect(layer).toBeHidden();
+  await expect(page.locator('#overlay')).toBeVisible();
+  await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await page.setViewportSize({ width: 900, height: 440 });
+  await expect(page.locator('#rotateHint')).toBeHidden();
+  await page.getByRole('button', { name: 'Resume', exact: true }).click();
+  await expect(page.locator('#overlay')).toBeHidden();
+
+  const fullscreenEnabled = await page.evaluate(() => document.fullscreenEnabled);
+  test.skip(!fullscreenEnabled, 'Real Fullscreen API is unavailable in this browser environment.');
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Options', exact: true }).click();
+  await page.locator('#fullscreenBtn').click();
+  await expect
+    .poll(async () => page.evaluate(() => document.fullscreenElement?.id ?? ''))
+    .toBe('app');
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
+  await page.getByRole('button', { name: 'Resume', exact: true }).click();
+  await expect(page.locator('#overlay')).toBeHidden();
+  await holdEverything();
+  await page.evaluate(async () => {
+    await document.exitFullscreen();
+  });
+  await expect
+    .poll(async () => page.evaluate(() => document.fullscreenElement === null))
+    .toBe(true);
+  await expectCleared();
+  await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await session.detach();
 });
 
 for (const touch of [true, false]) {

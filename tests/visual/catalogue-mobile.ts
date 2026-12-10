@@ -52,26 +52,70 @@ export async function verifyMobileCapture(page: Page, scene: CaptureScene): Prom
     };
   }
 
-  await expect(page.locator('#movePad')).toBeVisible();
-  await expect(page.locator('#aimPad')).toBeVisible();
+  await expect(page.locator('#driveZone')).toBeVisible();
+  await expect(page.locator('#aimZone')).toBeVisible();
+  await expect(page.locator('#driveRest')).toBeVisible();
+  await expect(page.locator('#aimRest')).toBeVisible();
   await expect(page.locator('#altBtn')).toBeVisible();
   await expect(page.locator('#overlay')).toBeHidden();
-  const move = await page.locator('#movePad').boundingBox();
-  const aim = await page.locator('#aimPad').boundingBox();
-  const alt = await page.locator('#altBtn').boundingBox();
-  const arena = await page.locator('#game').boundingBox();
-  if (move === null || aim === null || alt === null || arena === null)
-    throw new Error('Mobile layout bounds missing');
-  expect(move.x + move.width).toBeLessThanOrEqual(arena.x + 1);
-  expect(aim.x).toBeGreaterThanOrEqual(arena.x + arena.width - 1);
-  expect(alt.x).toBeGreaterThanOrEqual(arena.x + arena.width - 1);
-  expect(aim.y - (alt.y + alt.height)).toBeGreaterThanOrEqual(12);
+
+  const free = Math.floor((scene.viewport.width - ((scene.viewport.height - 12) * 16) / 9) / 2) - 6;
+  const candidate = Math.min(120, free);
+  const expectedGutter = candidate >= 72 ? candidate : 0;
+  const gutterClass = await page
+    .locator('#touchControls')
+    .evaluate((element) => element.classList.contains('gutter'));
+  expect(gutterClass).toBe(expectedGutter > 0);
+
+  const box = async (selector: string) => {
+    const bounds = await page.locator(selector).boundingBox();
+    if (bounds === null) throw new Error(`Mobile layout bounds missing: ${selector}`);
+    return bounds;
+  };
+  const app = await box('#app');
+  const arena = await box('#game');
+  const drive = await box('#driveZone');
+  const aim = await box('#aimZone');
+  const driveRest = await box('#driveRest');
+  const aimRest = await box('#aimRest');
+  const alt = await box('#altBtn');
+
   expect(arena.width / arena.height).toBeCloseTo(16 / 9, 2);
-  for (const box of [move, aim, alt, arena]) {
-    expect(box.x).toBeGreaterThanOrEqual(-1);
-    expect(box.y).toBeGreaterThanOrEqual(-1);
-    expect(box.x + box.width).toBeLessThanOrEqual(scene.viewport.width + 1);
-    expect(box.y + box.height).toBeLessThanOrEqual(scene.viewport.height + 1);
+  expect(drive.x).toBeCloseTo(app.x, 1);
+  expect(drive.y).toBeCloseTo(app.y, 1);
+  expect(drive.width).toBeCloseTo(app.width / 2, 1);
+  expect(drive.height).toBeCloseTo(app.height, 1);
+  expect(aim.x).toBeCloseTo(app.x + app.width / 2, 1);
+  expect(aim.width).toBeCloseTo(app.width / 2, 1);
+  expect(aim.height).toBeCloseTo(app.height, 1);
+  expect(alt.width).toBeCloseTo(alt.height, 2);
+  expect(alt.width).toBeGreaterThanOrEqual(44);
+  expect(driveRest.width).toBeCloseTo(driveRest.height, 2);
+  expect(aimRest.width).toBeCloseTo(aimRest.height, 2);
+  expect(aimRest.y - (alt.y + alt.height)).toBeGreaterThanOrEqual(12);
+
+  for (const bounds of [app, arena, drive, aim, driveRest, aimRest, alt]) {
+    expect(bounds.x).toBeGreaterThanOrEqual(-1);
+    expect(bounds.y).toBeGreaterThanOrEqual(-1);
+    expect(bounds.x + bounds.width).toBeLessThanOrEqual(scene.viewport.width + 1);
+    expect(bounds.y + bounds.height).toBeLessThanOrEqual(scene.viewport.height + 1);
   }
-  return { mobile: scene.mobile, move, aim, alt, arena };
+  if (expectedGutter > 0) {
+    expect(driveRest.x + driveRest.width).toBeLessThanOrEqual(arena.x + 1);
+    expect(aimRest.x).toBeGreaterThanOrEqual(arena.x + arena.width - 1);
+    expect(alt.x).toBeGreaterThanOrEqual(arena.x + arena.width - 1);
+  } else {
+    expect(driveRest.x).toBeLessThan(arena.x + arena.width);
+    expect(aimRest.x + aimRest.width).toBeGreaterThan(arena.x);
+  }
+  return {
+    mobile: scene.mobile,
+    gutter: expectedGutter,
+    arena,
+    drive,
+    aim,
+    driveRest,
+    aimRest,
+    alt,
+  };
 }

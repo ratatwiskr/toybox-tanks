@@ -33,7 +33,7 @@ test('portrait stops stepping and landscape requires explicit Resume', async ({ 
     if (bridge === undefined) throw new Error('Bridge missing');
     bridge.loadScenario('solo');
   });
-  await expect(page.locator('#movePad')).toBeVisible();
+  await expect(page.locator('#driveZone')).toBeVisible();
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.locator('#rotateHint')).toBeVisible();
   await expect
@@ -48,7 +48,7 @@ test('portrait stops stepping and landscape requires explicit Resume', async ({ 
   expect(await page.evaluate(() => window.__TOYBOX_TEST__?.snapshot().state)).toBe('paused');
   await expect(page.locator('#touchControls')).toBeHidden();
   await page.getByRole('button', { name: 'Resume', exact: true }).click();
-  await expect(page.locator('#movePad')).toBeVisible();
+  await expect(page.locator('#driveZone')).toBeVisible();
   const resumed = await page.evaluate(() => window.__TOYBOX_TEST__?.advanceTicks(1));
   expect(resumed?.state).toBe('playing');
   expect(resumed?.time).toBeCloseTo(before.time + CONFIG.fixedStep, 10);

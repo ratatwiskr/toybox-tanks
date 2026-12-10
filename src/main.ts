@@ -463,6 +463,13 @@ function mountOptions(): void {
     label.textContent = 'Touch P1';
     row.append(label, mobile.touchInput);
     rows.append(row);
+
+    const holdFireRow = document.createElement('label');
+    holdFireRow.className = 'option-row';
+    const holdFireLabel = document.createElement('span');
+    holdFireLabel.textContent = 'Hold to fire';
+    holdFireRow.append(holdFireLabel, mobile.holdFireInput);
+    rows.append(holdFireRow, mobile.holdFireDistanceRow);
   }
   const fullscreenRow = document.createElement('div');
   fullscreenRow.className = 'option-row';
