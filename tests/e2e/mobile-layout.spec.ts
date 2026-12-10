@@ -115,6 +115,18 @@ for (const viewport of viewports) {
     // Turning touch off must not reclaim arena width in gutter mode or overlay mode.
     await page.keyboard.press('Escape');
     await page.getByRole('button', { name: 'Options', exact: true }).click();
+    const holdFire = page.locator('#holdFireToggle');
+    const holdDistance = page.locator('#holdFireDistance');
+    await expect(holdFire).toBeChecked();
+    await expect(holdDistance).toBeEnabled();
+    await holdFire.uncheck();
+    await expect(holdDistance).toBeDisabled();
+    await holdFire.check();
+    await expect(holdDistance).toBeEnabled();
+    await holdDistance.focus();
+    await holdDistance.press('Home');
+    await holdDistance.press('ArrowRight');
+    await expect(holdDistance).toHaveValue('0.55');
     await page.locator('#touchToggle').uncheck();
     const panel = page.locator('.options-panel');
     await expect(panel).toBeVisible();
@@ -135,6 +147,7 @@ for (const viewport of viewports) {
     if (withoutTouch === null) throw new Error('Arena missing after disabling touch');
     expect(withoutTouch.width).toBeCloseTo(layout.arena.width, 1);
     expect(withoutTouch.height).toBeCloseTo(layout.arena.height, 1);
+    await expect(page.locator('#touchControls')).toBeHidden();
     await page.getByRole('button', { name: 'Resume', exact: true }).click();
     await expect(page.locator('#overlay')).toBeHidden();
   });

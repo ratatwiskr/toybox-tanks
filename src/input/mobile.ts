@@ -1,9 +1,71 @@
 import type { Command, GameState, Mode } from '../sim/types';
 import { retainBackgroundTouchFocus } from './background-touch';
-import { TOUCH_STICK_RADIUS, TouchAdapter, type TouchControl } from './touch';
+import {
+  TOUCH_HOLD_FIRE_ENABLED_DEFAULT,
+  TOUCH_HOLD_FIRE_START_DEFAULT,
+  TOUCH_HOLD_FIRE_START_MAX,
+  TOUCH_HOLD_FIRE_START_MIN,
+  TOUCH_STICK_RADIUS,
+  TouchAdapter,
+  type TouchControl,
+} from './touch';
 
 const TOUCH_GUTTER_LIMIT = 120;
 const TOUCH_GUTTER_MIN = 72;
+const TOUCH_GUTTER_PAD = 6;
+const TOUCH_STAGE_ASPECT = 16 / 9;
+const TOUCH_STAGE_CHROME = 12;
+
+export function computeTouchGutter(
+  viewportWidth: number,
+  viewportHeight: number,
+  insetLeft = 0,
+  insetRight = 0,
+): number {
+  const availableWidth = Math.max(0, viewportWidth - insetLeft - insetRight);
+  const availableHeight = Math.max(0, viewportHeight - TOUCH_STAGE_CHROME);
+  const free =
+    Math.floor((availableWidth - availableHeight * TOUCH_STAGE_ASPECT) / 2) - TOUCH_GUTTER_PAD;
+  const candidate = Math.min(TOUCH_GUTTER_LIMIT, free);
+  return candidate >= TOUCH_GUTTER_MIN ? candidate : 0;
+}
+const TOUCH_SETTINGS_KEY = 'toybox-tanks.touch';
+
+interface TouchSettings {
+  holdFire: boolean;
+  holdFireStart: number;
+}
+
+function readTouchSettings(): TouchSettings {
+  const defaults: TouchSettings = {
+    holdFire: TOUCH_HOLD_FIRE_ENABLED_DEFAULT,
+    holdFireStart: TOUCH_HOLD_FIRE_START_DEFAULT,
+  };
+  try {
+    const raw = localStorage.getItem(TOUCH_SETTINGS_KEY);
+    if (raw === null) return defaults;
+    const parsed = JSON.parse(raw) as Partial<TouchSettings>;
+    const holdFire = typeof parsed.holdFire === 'boolean' ? parsed.holdFire : defaults.holdFire;
+    const holdFireStart =
+      typeof parsed.holdFireStart === 'number' && Number.isFinite(parsed.holdFireStart)
+        ? Math.min(
+            TOUCH_HOLD_FIRE_START_MAX,
+            Math.max(TOUCH_HOLD_FIRE_START_MIN, parsed.holdFireStart),
+          )
+        : defaults.holdFireStart;
+    return { holdFire, holdFireStart };
+  } catch {
+    return defaults;
+  }
+}
+
+function writeTouchSettings(settings: TouchSettings): void {
+  try {
+    localStorage.setItem(TOUCH_SETTINGS_KEY, JSON.stringify(settings));
+  } catch {
+    // Best-effort persistence; gameplay still works without storage.
+  }
+}
 
 export function gamepadMode(mode: Mode, touchP1: boolean): Mode {
   return mode === 'coop' && touchP1 ? 'solo' : mode;
@@ -38,6 +100,8 @@ export interface MobileControls {
   readonly canPlay: boolean;
   readonly touchCapable: boolean;
   readonly touchInput: HTMLInputElement;
+  readonly holdFireInput: HTMLInputElement;
+  readonly holdFireDistanceRow: HTMLElement;
   readonly fullscreenButton: HTMLButtonElement;
   activeStickCount(): number;
   clear(): void;
@@ -47,6 +111,8 @@ export interface MobileControls {
 
 export function createMobileControls(host: MobileHost): MobileControls {
   const adapter = new TouchAdapter();
+  const touchSettings = readTouchSettings();
+  adapter.setHoldFireConfig(touchSettings);
   const capable = navigator.maxTouchPoints > 0 || matchMedia('(pointer: coarse)').matches;
   const landscape = matchMedia('(orientation: landscape)');
   const toggle = document.createElement('input');
@@ -55,6 +121,24 @@ export function createMobileControls(host: MobileHost): MobileControls {
   toggle.checked = capable;
   toggle.title =
     'Enable touch P1; in co-op the first gamepad controls P2. Turn off for two gamepads.';
+  const holdFireInput = document.createElement('input');
+  holdFireInput.type = 'checkbox';
+  holdFireInput.id = 'holdFireToggle';
+  holdFireInput.checked = touchSettings.holdFire;
+  holdFireInput.title = 'Keep firing while the aim stick is held past the hold-fire distance.';
+  const holdFireDistance = document.createElement('input');
+  holdFireDistance.type = 'range';
+  holdFireDistance.id = 'holdFireDistance';
+  holdFireDistance.min = String(TOUCH_HOLD_FIRE_START_MIN);
+  holdFireDistance.max = String(TOUCH_HOLD_FIRE_START_MAX);
+  holdFireDistance.step = '0.05';
+  holdFireDistance.value = touchSettings.holdFireStart.toFixed(2);
+  holdFireDistance.setAttribute('aria-label', 'Hold-fire distance');
+  const holdFireDistanceRow = document.createElement('label');
+  holdFireDistanceRow.className = 'option-row';
+  const holdFireDistanceLabel = document.createElement('span');
+  holdFireDistanceLabel.textContent = 'Hold-fire distance';
+  holdFireDistanceRow.append(holdFireDistanceLabel, holdFireDistance);
   const fullscreen = document.createElement('button');
   fullscreen.type = 'button';
   fullscreen.id = 'fullscreenBtn';
@@ -109,16 +193,46 @@ export function createMobileControls(host: MobileHost): MobileControls {
 
   function resetVisual(surface: Surface): void {
     surface.element.classList.remove('engaged');
+    surface.element.classList.remove('firing');
     surface.thumb.style.transform = 'translate(-50%, -50%)';
   }
 
-  function updateTouchLayout(): void {
-    let gutter = 0;
-    if (toggle.checked && canPlay()) {
-      const free = Math.floor((window.innerWidth - ((window.innerHeight - 12) * 16) / 9) / 2) - 6;
-      const candidate = Math.min(TOUCH_GUTTER_LIMIT, free);
-      gutter = candidate >= TOUCH_GUTTER_MIN ? candidate : 0;
+  function syncHoldFireVisuals(): void {
+    host.app.style.setProperty('--hold-fire-start', String(touchSettings.holdFireStart));
+    holdFireDistance.value = touchSettings.holdFireStart.toFixed(2);
+    holdFireDistanceRow.hidden = !touchSettings.holdFire;
+    holdFireDistance.disabled = !touchSettings.holdFire;
+    for (const surface of surfaces) {
+      if (surface.control === 'aim') {
+        surface.element.classList.toggle('hold-fire-off', !touchSettings.holdFire);
+        surface.element.classList.toggle('firing', adapter.isHoldFiring());
+      }
     }
+  }
+
+  function applyTouchSettings(next: Partial<TouchSettings>): void {
+    touchSettings.holdFire =
+      typeof next.holdFire === 'boolean' ? next.holdFire : touchSettings.holdFire;
+    touchSettings.holdFireStart =
+      typeof next.holdFireStart === 'number' && Number.isFinite(next.holdFireStart)
+        ? Math.min(
+            TOUCH_HOLD_FIRE_START_MAX,
+            Math.max(TOUCH_HOLD_FIRE_START_MIN, next.holdFireStart),
+          )
+        : touchSettings.holdFireStart;
+    adapter.setHoldFireConfig(touchSettings);
+    writeTouchSettings(touchSettings);
+    syncHoldFireVisuals();
+  }
+
+  function updateTouchLayout(): void {
+    const styles = getComputedStyle(host.app);
+    const insetLeft = Number.parseFloat(styles.paddingLeft) || 0;
+    const insetRight = Number.parseFloat(styles.paddingRight) || 0;
+    const gutter =
+      toggle.checked && canPlay()
+        ? computeTouchGutter(window.innerWidth, window.innerHeight, insetLeft, insetRight)
+        : 0;
     const value = `${String(gutter)}px`;
     if (host.app.style.getPropertyValue('--gut') !== value) {
       host.app.style.setProperty('--gut', value);
@@ -162,6 +276,7 @@ export function createMobileControls(host: MobileHost): MobileControls {
     if (heldAlt !== null && altButton.hasPointerCapture(heldAlt)) {
       altButton.releasePointerCapture(heldAlt);
     }
+    syncHoldFireVisuals();
   }
 
   function showThumb(surface: Surface, event: PointerEvent): void {
@@ -201,6 +316,12 @@ export function createMobileControls(host: MobileHost): MobileControls {
     activeVisual.className = 'touch-active';
     const base = document.createElement('span');
     base.className = 'touch-stick-base';
+    if (control === 'aim') {
+      const holdRing = document.createElement('span');
+      holdRing.className = 'touch-hold-ring';
+      holdRing.setAttribute('aria-hidden', 'true');
+      base.append(holdRing);
+    }
     const thumb = document.createElement('span');
     thumb.className = 'touch-thumb';
     activeVisual.append(base, thumb);
@@ -252,6 +373,9 @@ export function createMobileControls(host: MobileHost): MobileControls {
       if (surface.pointer === event.pointerId) {
         adapter.move(event.pointerId, event.clientX - surface.cx, event.clientY - surface.cy);
         showThumb(surface, event);
+        if (surface.control === 'aim') {
+          surface.element.classList.toggle('firing', adapter.isHoldFiring());
+        }
       }
     });
     element.addEventListener('pointerup', (event) => {
@@ -285,6 +409,7 @@ export function createMobileControls(host: MobileHost): MobileControls {
   addRest('move', 'DRIVE');
   addRest('aim', 'AIM + FIRE');
   layer.append(altButton);
+  syncHoldFireVisuals();
 
   altButton.addEventListener('pointerdown', (event) => {
     if (!active || !toggle.checked || !canPlay() || event.button !== 0 || altPointer !== null) {
@@ -314,6 +439,14 @@ export function createMobileControls(host: MobileHost): MobileControls {
     clear();
     updateTouchLayout();
     host.onSettingsChange();
+  });
+
+  holdFireInput.addEventListener('change', () => {
+    applyTouchSettings({ holdFire: holdFireInput.checked });
+  });
+
+  holdFireDistance.addEventListener('input', () => {
+    applyTouchSettings({ holdFireStart: holdFireDistance.valueAsNumber });
   });
 
   async function lockEscapeForFullscreen(): Promise<void> {
@@ -424,6 +557,12 @@ export function createMobileControls(host: MobileHost): MobileControls {
       return active ? adapter.activeStickCount() : 0;
     },
     clear,
+    get holdFireInput() {
+      return holdFireInput;
+    },
+    get holdFireDistanceRow() {
+      return holdFireDistanceRow;
+    },
     sync(mode, state) {
       const nextActive = toggle.checked && state === 'playing' && canPlay();
       if (active && !nextActive) {
@@ -435,6 +574,7 @@ export function createMobileControls(host: MobileHost): MobileControls {
       host.app.classList.toggle('immersive', immersive);
       host.app.classList.toggle('mobile-solo', mode === 'solo');
       host.app.classList.toggle('touch-enabled', toggle.checked);
+      syncHoldFireVisuals();
       updateTouchLayout();
       rotate.hidden = canPlay();
       fullscreen.disabled = false;
@@ -446,7 +586,15 @@ export function createMobileControls(host: MobileHost): MobileControls {
             : 'Fullscreen';
     },
     readCommand(fallback) {
-      return active ? adapter.readCommand(fallback) : fallback;
+      const command = active ? adapter.readCommand(fallback) : fallback;
+      if (active) {
+        for (const surface of surfaces) {
+          if (surface.control === 'aim') {
+            surface.element.classList.toggle('firing', adapter.isHoldFiring());
+          }
+        }
+      }
+      return command;
     },
   };
 }

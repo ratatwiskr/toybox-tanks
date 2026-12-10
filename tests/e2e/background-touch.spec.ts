@@ -43,9 +43,10 @@ test('drive-zone touches keep focus without commands; pause remains explicit', a
     const app = await page.locator('#app').boundingBox();
     if (app === null) throw new Error('Missing app');
     // The full-height zones now cover the play area, so stationary touches are
-    // zone gestures rather than background taps. Exercise the drive zone, which
-    // must still focus without moving or firing; the aim zone's tap-to-fire is
-    // covered by mobile.spec.ts.
+    // zone gestures rather than background taps. Exercise drive-zone points and
+    // an explicit aim-zone right-edge drag that stays below hold-fire and
+    // returns before release (dragged => no tap fire). Tap-to-fire is covered by
+    // mobile.spec.ts.
     for (const x of [app.x + 2, app.x + app.width * 0.25]) {
       await session.send('Input.dispatchTouchEvent', {
         type: 'touchStart',
@@ -60,6 +61,29 @@ test('drive-zone touches keep focus without commands; pause remains explicit', a
       expect(after.players[0]?.angle).toBe(before.players[0]?.angle);
       expect(after.shots).toBe(before.shots);
     }
+
+    const edgeX = app.x + app.width - 2;
+    const edgeY = app.y + app.height - 2;
+    await session.send('Input.dispatchTouchEvent', {
+      type: 'touchStart',
+      touchPoints: [{ x: edgeX, y: edgeY, id: 1 }],
+    });
+    await session.send('Input.dispatchTouchEvent', {
+      type: 'touchMove',
+      touchPoints: [{ x: edgeX + 15, y: edgeY, id: 1 }],
+    });
+    await session.send('Input.dispatchTouchEvent', {
+      type: 'touchMove',
+      touchPoints: [{ x: edgeX, y: edgeY, id: 1 }],
+    });
+    await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await expect(page.locator('#stage')).toBeFocused();
+    const afterEdge = await snapshot();
+    expect(afterEdge.state).toBe('playing');
+    expect(afterEdge.players[0]?.x).toBe(before.players[0]?.x);
+    expect(afterEdge.players[0]?.y).toBe(before.players[0]?.y);
+    expect(afterEdge.players[0]?.angle).toBe(before.players[0]?.angle);
+    expect(afterEdge.shots).toBe(before.shots);
     await tapControl(page.locator('#pauseBtn'));
     await expect(page.locator('#overlay')).toBeVisible();
     await expect(page.locator('#dialogText')).toHaveText('No shells move while paused.');

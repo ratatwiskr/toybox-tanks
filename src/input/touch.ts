@@ -5,7 +5,24 @@ import type { Command } from '../sim/types';
 export const TOUCH_DRAG_DISTANCE = 10;
 export const TOUCH_TAP_DURATION = 250;
 export const TOUCH_STICK_RADIUS = 56;
-export const TOUCH_AUTO_FIRE_THRESHOLD = 0.35;
+export const TOUCH_HOLD_FIRE_ENABLED_DEFAULT = true;
+export const TOUCH_HOLD_FIRE_START_DEFAULT = 0.85;
+export const TOUCH_HOLD_FIRE_START_MIN = 0.5;
+export const TOUCH_HOLD_FIRE_START_MAX = 1;
+export const TOUCH_HOLD_FIRE_HYSTERESIS = 0.15;
+export const TOUCH_HOLD_FIRE_STOP_MIN = 0.35;
+
+export interface TouchConfig {
+  readonly holdFire: boolean;
+  readonly holdFireStart: number;
+}
+
+function clampHoldFireStart(value: number): number {
+  if (!Number.isFinite(value)) {
+    return TOUCH_HOLD_FIRE_START_DEFAULT;
+  }
+  return Math.min(TOUCH_HOLD_FIRE_START_MAX, Math.max(TOUCH_HOLD_FIRE_START_MIN, value));
+}
 
 export type TouchControl = 'move' | 'aim';
 
@@ -27,6 +44,9 @@ export class TouchAdapter {
   private pendingShot = false;
   private altHeld = false;
   private altPending = false;
+  private holdFiring = false;
+  private holdFireEnabled = TOUCH_HOLD_FIRE_ENABLED_DEFAULT;
+  private holdFireStart = TOUCH_HOLD_FIRE_START_DEFAULT;
 
   // Coordinates are CSS pixels relative to a floating stick origin (the
   // pointer-down point). Time comes from the event adapter, never from a clock
@@ -105,6 +125,7 @@ export class TouchAdapter {
     }
     if (this.aiming?.id === id) {
       this.aiming = null;
+      this.holdFiring = false;
     }
   }
 
@@ -120,12 +141,31 @@ export class TouchAdapter {
     this.altHeld = false;
   }
 
+  setHoldFireConfig(config: Partial<TouchConfig>): void {
+    if (typeof config.holdFire === 'boolean') {
+      this.holdFireEnabled = config.holdFire;
+    }
+    if (typeof config.holdFireStart === 'number') {
+      this.holdFireStart = clampHoldFireStart(config.holdFireStart);
+    }
+    this.holdFiring = false;
+  }
+
+  holdFireConfig(): TouchConfig {
+    return { holdFire: this.holdFireEnabled, holdFireStart: this.holdFireStart };
+  }
+
+  isHoldFiring(): boolean {
+    return this.holdFiring;
+  }
+
   clear(): void {
     this.movement = null;
     this.aiming = null;
     this.pendingShot = false;
     this.altHeld = false;
     this.altPending = false;
+    this.holdFiring = false;
   }
 
   activeStickCount(): number {
@@ -139,9 +179,18 @@ export class TouchAdapter {
     let aim = fallback.aim;
     const aimMagnitude =
       this.aiming === null ? 0 : Math.hypot(this.aiming.x, this.aiming.y) / this.aiming.radius;
-    // Holding the aim stick past the threshold is auto-fire; a short tap still
-    // queues one shot through pendingShot.
-    const fire = fallback.fire || this.pendingShot || aimMagnitude > TOUCH_AUTO_FIRE_THRESHOLD;
+    const holdStop = Math.max(
+      TOUCH_HOLD_FIRE_STOP_MIN,
+      this.holdFireStart - TOUCH_HOLD_FIRE_HYSTERESIS,
+    );
+    if (!this.holdFireEnabled || this.aiming === null || aimMagnitude < holdStop) {
+      this.holdFiring = false;
+    } else if (aimMagnitude > this.holdFireStart) {
+      this.holdFiring = true;
+    }
+    // Holding the aim stick past the configured threshold can keep firing; a
+    // short tap still queues one shot through pendingShot.
+    const fire = fallback.fire || this.pendingShot || this.holdFiring;
     const alt = fallback.alt === true || this.altHeld || this.altPending;
     this.pendingShot = false;
     this.altPending = false;

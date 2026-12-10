@@ -54,30 +54,30 @@ at lint time with restricted globals, restricted imports, and restricted propert
 
 ## Modules
 
-| Module                             | Responsibility                                                                          |
-| ---------------------------------- | --------------------------------------------------------------------------------------- |
-| `src/config.ts`                    | Logical arena size, fixed step, movement, combat, and timing defaults.                  |
-| `src/sim/types.ts`                 | Shared plain-data types for factions, commands, tanks, shells, mines, poms, world.      |
-| `src/sim/maps.ts`                  | Authored map grids, validation, spawn and enemy-kind placement rules.                   |
-| `src/sim/rng.ts`                   | Deterministic mulberry32 world RNG advanced in place.                                   |
-| `src/sim/kinds.ts`                 | Declarative enemy-kind tuning and mine constants.                                       |
-| `src/sim/nav.ts`                   | Structural tile-center pathing, patrols, and flee paths.                                |
-| `src/sim/ballistics.ts`            | Bruiser one-bounce trace search and bank solutions.                                     |
-| `src/sim/collision.ts`             | Ray/AABB and ray/circle tests, earliest wall, reflection, tank movement, line of sight. |
-| `src/sim/combat.ts`                | Firing, muzzle sweep, damage, shells, mines, secondary weapon, bounded advancement.     |
-| `src/sim/enemies.ts`               | Per-kind enemy brains: sentry, roamer, bruiser, lobber, and prankster.                  |
-| `src/sim/poms.ts`                  | Lobber pom flight, landing, blast, and cork damage.                                     |
-| `src/sim/feedback.ts`              | Bounded event log and spark/poof/confetti/jack effect creation.                         |
-| `src/sim/world.ts`                 | Entity creation, room loading, outcome commits, fixed-step orchestration.               |
-| `src/render/renderer.ts`           | DPR-aware Canvas rendering, aim/first-bounce guide, effects; read-only canvas surface.  |
-| `src/input/keyboard.ts`            | Key sets, held-key state, focus/overlay guards, command sampling.                       |
-| `src/input/gamepad.ts`             | Pad assignment, deadzones, stick/keyboard precedence, fire, Start, menu navigation.     |
-| `src/input/touch.ts`               | Touch move/aim gestures, tap-to-fire, and edge-triggered secondary-button state.        |
-| `src/input/mobile.ts`              | Compact touch layout, secondary button, fullscreen, and orientation gating.             |
-| `src/presentation/level-select.ts` | Pure level-select row and preview markup, and blueprint-preview SVG generation.         |
-| `src/presentation/level-list.ts`   | Pure window math for the fixed-height, no-scroll room list.                             |
-| `src/test-bridge.ts`               | Test-build-only scenarios, bounded manual ticks, copied snapshots, events, rendering.   |
-| `src/main.ts`                      | Menus, overlays, HUD, pause/retry, RAF loop, fixed-step accumulator, input composition. |
+| Module                             | Responsibility                                                                                           |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `src/config.ts`                    | Logical arena size, fixed step, movement, combat, and timing defaults.                                   |
+| `src/sim/types.ts`                 | Shared plain-data types for factions, commands, tanks, shells, mines, poms, world.                       |
+| `src/sim/maps.ts`                  | Authored map grids, validation, spawn and enemy-kind placement rules.                                    |
+| `src/sim/rng.ts`                   | Deterministic mulberry32 world RNG advanced in place.                                                    |
+| `src/sim/kinds.ts`                 | Declarative enemy-kind tuning and mine constants.                                                        |
+| `src/sim/nav.ts`                   | Structural tile-center pathing, patrols, and flee paths.                                                 |
+| `src/sim/ballistics.ts`            | Bruiser one-bounce trace search and bank solutions.                                                      |
+| `src/sim/collision.ts`             | Ray/AABB and ray/circle tests, earliest wall, reflection, tank movement, line of sight.                  |
+| `src/sim/combat.ts`                | Firing, muzzle sweep, damage, shells, mines, secondary weapon, bounded advancement.                      |
+| `src/sim/enemies.ts`               | Per-kind enemy brains: sentry, roamer, bruiser, lobber, and prankster.                                   |
+| `src/sim/poms.ts`                  | Lobber pom flight, landing, blast, and cork damage.                                                      |
+| `src/sim/feedback.ts`              | Bounded event log and spark/poof/confetti/jack effect creation.                                          |
+| `src/sim/world.ts`                 | Entity creation, room loading, outcome commits, fixed-step orchestration.                                |
+| `src/render/renderer.ts`           | DPR-aware Canvas rendering, aim/first-bounce guide, effects; read-only canvas surface.                   |
+| `src/input/keyboard.ts`            | Key sets, held-key state, focus/overlay guards, command sampling.                                        |
+| `src/input/gamepad.ts`             | Pad assignment, deadzones, stick/keyboard precedence, fire, Start, menu navigation.                      |
+| `src/input/touch.ts`               | Touch move/aim gestures, tap-to-fire, configurable hold-fire, and edge-triggered secondary-button state. |
+| `src/input/mobile.ts`              | Compact touch layout, secondary button, fullscreen, orientation gating, and touch hold-fire options.     |
+| `src/presentation/level-select.ts` | Pure level-select row and preview markup, and blueprint-preview SVG generation.                          |
+| `src/presentation/level-list.ts`   | Pure window math for the fixed-height, no-scroll room list.                                              |
+| `src/test-bridge.ts`               | Test-build-only scenarios, bounded manual ticks, copied snapshots, events, rendering.                    |
+| `src/main.ts`                      | Menus, overlays, HUD, pause/retry, RAF loop, fixed-step accumulator, input composition.                  |
 
 ## Guardrails
 

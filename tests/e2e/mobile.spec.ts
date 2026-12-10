@@ -32,7 +32,7 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-test('native Chromium touch drives and aims both floating zones, auto-fires, then taps once', async ({
+test('native Chromium touch drives and aims both floating zones, hold-fires, then taps once', async ({
   page,
 }) => {
   const errors: string[] = [];
@@ -81,15 +81,17 @@ test('native Chromium touch drives and aims both floating zones, auto-fires, the
   expect(moved.angle).toBeGreaterThan(initial.angle);
   expect(held.shots).toBe(0);
 
-  // More than 0.35 of the 56px radius auto-fires while the thumb stays down.
+  // More than 0.85 of the 56px radius hold-fires while the thumb stays down.
   await session.send('Input.dispatchTouchEvent', {
     type: 'touchMove',
     touchPoints: [
       { ...left, x: left.x + 15 },
-      { ...right, x: right.x + 30 },
+      { ...right, x: right.x + 50 },
     ],
   });
   await frames(page);
+  await expect(page.locator('#aimZone')).toHaveClass(/firing/);
+  await expect(page.locator('#aimZone .touch-hold-ring')).toBeVisible();
   const autoFired = await ticks(page, 1);
   expect(autoFired.shots).toBe(1);
 
@@ -98,13 +100,72 @@ test('native Chromium touch drives and aims both floating zones, auto-fires, the
   expect(released.players[0]?.x).toBeCloseTo(autoFired.players[0]?.x ?? 0, 8);
   expect(released.players[0]?.angle).toBeCloseTo(autoFired.players[0]?.angle ?? 0, 8);
   expect(released.shots).toBe(1);
-  // Let the auto-fired shell's cooldown expire so the tap is not discarded.
+  // Let the hold-fired shell's cooldown expire so the tap is not discarded.
   await ticks(page, 40);
   await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [right] });
   await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   await frames(page);
   expect((await ticks(page)).shots).toBe(2);
   expect((await ticks(page, 20)).shots).toBe(2);
+  await session.detach();
+  expect(errors).toEqual([]);
+});
+
+test('aiming below hold-fire threshold does not fire, and Hold to fire can be disabled', async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Solo', exact: true }).click();
+  await page.getByRole('button', { name: /Roll out!/ }).click();
+  await expect(page.locator('#overlay')).toBeHidden();
+  const app = await page.locator('#app').boundingBox();
+  const arena = await page.locator('#game').boundingBox();
+  if (app === null || arena === null) throw new Error('Missing mobile controls or arena');
+  const session = await page.context().newCDPSession(page);
+  await session.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 2 });
+  const right = { x: app.x + app.width * 0.66, y: arena.y + arena.height * 0.55, id: 2 };
+
+  // 30px is below the default 47.6px start threshold, so this should aim but not hold-fire.
+  await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [right] });
+  await session.send('Input.dispatchTouchEvent', {
+    type: 'touchMove',
+    touchPoints: [{ ...right, x: right.x + 30 }],
+  });
+  await frames(page);
+  await expect(page.locator('#aimZone')).toHaveClass(/engaged/);
+  await expect(page.locator('#aimZone')).not.toHaveClass(/firing/);
+  await expect(page.locator('#aimZone .touch-hold-ring')).toBeVisible();
+  const aimed = await ticks(page, 5);
+  expect(aimed.shots).toBe(0);
+  await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  expect((await ticks(page, 2)).shots).toBe(0);
+
+  // Disable hold-fire in Options; aim drags should not fire, but taps still must.
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Options', exact: true }).click();
+  await page.locator('#holdFireToggle').uncheck();
+  await expect(page.locator('#holdFireDistance')).toBeDisabled();
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
+  await page.getByRole('button', { name: 'Resume', exact: true }).click();
+  await expect(page.locator('#overlay')).toBeHidden();
+
+  await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [right] });
+  await session.send('Input.dispatchTouchEvent', {
+    type: 'touchMove',
+    touchPoints: [{ ...right, x: right.x + 55 }],
+  });
+  await frames(page);
+  await expect(page.locator('#aimZone')).not.toHaveClass(/firing/);
+  expect((await ticks(page, 3)).shots).toBe(0);
+  await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  expect((await ticks(page, 2)).shots).toBe(0);
+
+  await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [right] });
+  await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await frames(page);
+  expect((await ticks(page)).shots).toBe(1);
   await session.detach();
   expect(errors).toEqual([]);
 });
