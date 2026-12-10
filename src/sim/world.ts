@@ -84,6 +84,7 @@ export function createEmptyWorld(mode: Mode): World {
     mines: [],
     poms: [],
     effects: [],
+    decals: [],
     events: [],
     nextShell: 0,
     nextMine: 0,

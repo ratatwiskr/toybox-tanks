@@ -1,7 +1,7 @@
 import { CONFIG } from '../config';
 import { hasLineOfSight } from './collision';
 import { blastCanHurt, damage } from './combat';
-import { poof } from './feedback';
+import { addDecal, poof } from './feedback';
 import { KINDS } from './kinds';
 import { cellOf, passable } from './nav';
 import type { Pom, SimulationEvent, Tank, World } from './types';
@@ -59,11 +59,15 @@ function chipCorks(world: World, pom: Pom): void {
     }
     cork.hitsRemaining = Math.max(0, cork.hitsRemaining - 1);
     cork.destroyed = cork.hitsRemaining === 0;
+    if (cork.destroyed) {
+      addDecal(world, cork.x + cork.w / 2, cork.y + cork.h / 2, 'cork-crumbs', 1);
+    }
   }
 }
 
 function explode(world: World, pom: Pom, events?: SimulationEvent[]): void {
   poof(world, pom.tx, pom.ty, 'confetti');
+  addDecal(world, pom.tx, pom.ty, 'scorch', 1.2);
 
   for (const target of [...world.players, ...world.enemies]) {
     if (!blastCanHurt(target, pom.faction)) {
