@@ -121,6 +121,7 @@ test.describe('svg loader DOM path', () => {
         'tank-sentry',
         'tank-roamer',
         'tank-bruiser',
+        'tank-bruiser-cracked',
         'tank-lobber',
         'tank-prankster',
       ];
@@ -154,22 +155,30 @@ test.describe('svg loader DOM path', () => {
       ['tank-sentry', true, true, true],
       ['tank-roamer', true, true, true],
       ['tank-bruiser', true, true, true],
+      ['tank-bruiser-cracked', true, true, true],
       ['tank-lobber', true, true, true],
       ['tank-prankster', true, true, true],
     ]);
     expect(results.filter((result) => result.keyPresent).map((result) => result.id)).toEqual([
       'tank-p1',
       'tank-p2',
+      'tank-sentry',
+      'tank-roamer',
+      'tank-bruiser',
+      'tank-bruiser-cracked',
+      'tank-lobber',
+      'tank-prankster',
     ]);
     expect(results.every((result) => !result.keyPresent || result.keyDecoded)).toBe(true);
   });
 
-  test('loads all checked-in A4 art through the real raw glob', async ({ page }) => {
+  test('loads all checked-in sprite SVGs through the real raw glob', async ({ page }) => {
     const results = await page.evaluate(async () => {
       const moduleUrl = '/src/render/svg-loader.ts';
       const loader = (await import(/* @vite-ignore */ moduleUrl)) as SvgLoaderModule;
       const ids = [
         'mine-armed',
+        'tile-mine-armed',
         'mine-unarmed',
         'pom',
         'pom-marker',
@@ -180,6 +189,11 @@ test.describe('svg loader DOM path', () => {
         'fx-confetti',
         'fx-jack',
         'fx-explosion',
+        'fx-muzzle-flash',
+        'fx-ricochet',
+        'fx-pickup-glow',
+        'decal-scorch',
+        'decal-cork-crumbs',
       ];
       return Promise.all(
         ids.map(async (id) => {
@@ -198,6 +212,7 @@ test.describe('svg loader DOM path', () => {
 
     const expectedWidths: Readonly<Record<string, number>> = {
       'mine-armed': 64,
+      'tile-mine-armed': 128,
       'mine-unarmed': 64,
       pom: 64,
       'pom-marker': 100,
@@ -208,6 +223,11 @@ test.describe('svg loader DOM path', () => {
       'fx-confetti': 160,
       'fx-jack': 160,
       'fx-explosion': 160,
+      'fx-muzzle-flash': 128,
+      'fx-ricochet': 128,
+      'fx-pickup-glow': 128,
+      'decal-scorch': 128,
+      'decal-cork-crumbs': 128,
     };
     expect(results).toEqual(
       Object.entries(expectedWidths).map(([id, naturalWidth]) => ({

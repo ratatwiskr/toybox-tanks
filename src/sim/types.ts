@@ -13,7 +13,9 @@ export type Mode = 'coop' | 'solo';
 export type GameState =
   'menu' | 'playing' | 'paused' | 'cleared' | 'defeat' | 'completed' | 'error';
 
-export type EffectType = 'spark' | 'poof' | 'confetti' | 'jack';
+export type EffectType = 'spark' | 'poof' | 'confetti' | 'jack' | 'muzzle' | 'ricochet';
+
+export type DecalType = 'scorch' | 'cork-crumbs';
 
 export interface Point {
   readonly x: number;
@@ -153,6 +155,15 @@ export interface Effect {
   age: number;
   readonly life: number;
   readonly seed: number;
+  readonly angle?: number;
+}
+
+export interface Decal {
+  readonly x: number;
+  readonly y: number;
+  readonly type: DecalType;
+  readonly angle: number;
+  readonly scale: number;
 }
 
 export interface World {
@@ -168,6 +179,7 @@ export interface World {
   mines: Mine[];
   poms: Pom[];
   effects: Effect[];
+  decals: Decal[];
   events: string[];
   nextShell: number;
   nextMine: number;

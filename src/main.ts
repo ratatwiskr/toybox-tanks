@@ -1173,6 +1173,7 @@ function frame(timestamp: number): void {
   let hudMs = 0;
   let clamped = false;
   const shouldMeasure = __REVIEW_BUILD__ && reviewPanel !== undefined;
+
   if (!manualClock && world.state === 'playing') {
     accumulator += Math.min(CONFIG.maxFrameTime, Math.max(0, raw));
     let count = 0;
@@ -1251,11 +1252,13 @@ async function preloadSvgArtwork(): Promise<void> {
     'tank-sentry',
     'tank-roamer',
     'tank-bruiser',
+    'tank-bruiser-cracked',
     'tank-lobber',
     'tank-prankster',
   ] as const;
   const spriteIds = [
     'mine-armed',
+    'tile-mine-armed',
     'mine-unarmed',
     'pom',
     'pom-marker',
@@ -1266,6 +1269,11 @@ async function preloadSvgArtwork(): Promise<void> {
     'fx-confetti',
     'fx-jack',
     'fx-explosion',
+    'fx-muzzle-flash',
+    'fx-ricochet',
+    'fx-pickup-glow',
+    'decal-scorch',
+    'decal-cork-crumbs',
   ] as const;
   const report = await preloadSvgAssets(['wall', ...corkIds, ...tankIds, ...spriteIds]);
   if (report.warning !== null) {

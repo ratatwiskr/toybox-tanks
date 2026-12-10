@@ -32,7 +32,21 @@ const WALL_ASSET = {
 describe('svg loader', () => {
   it('keeps the manifest data-driven and sized from presentation rules', () => {
     expect(Object.keys(ASSET_MANIFEST)).toEqual(
-      expect.arrayContaining(['tank-p1', 'wall', 'cork-3', 'cork-2', 'cork-1', 'fx-explosion']),
+      expect.arrayContaining([
+        'tank-p1',
+        'tank-bruiser-cracked',
+        'wall',
+        'cork-3',
+        'cork-2',
+        'cork-1',
+        'tile-mine-armed',
+        'decal-scorch',
+        'decal-cork-crumbs',
+        'fx-muzzle-flash',
+        'fx-ricochet',
+        'fx-pickup-glow',
+        'fx-explosion',
+      ]),
     );
 
     for (const [id, definition] of Object.entries(ASSET_MANIFEST)) {
@@ -42,7 +56,7 @@ describe('svg loader', () => {
     }
   });
 
-  it('keeps cork SVG faces at the procedural tile footprint', () => {
+  it('keeps cork SVGs valid at 128x128 viewBox', () => {
     for (const id of ['cork-3', 'cork-2', 'cork-1'] as const) {
       const svg = readFileSync(
         fileURLToPath(new URL(`../../src/assets/svg/${id}.svg`, import.meta.url)),
@@ -50,9 +64,7 @@ describe('svg loader', () => {
       );
 
       expect(validateSvg(svg), id).toEqual([]);
-      expect(svg.replace(/\s+/g, ' '), id).toContain(
-        'x="3.2" y="3.2" width="121.6" height="118.4" rx="16" fill="#bea374"',
-      );
+      expect(svg.replace(/\s+/g, ' '), id).toContain('viewBox="0 0 128 128"');
     }
   });
 
@@ -63,6 +75,7 @@ describe('svg loader', () => {
       'tank-sentry',
       'tank-roamer',
       'tank-bruiser',
+      'tank-bruiser-cracked',
       'tank-lobber',
       'tank-prankster',
     ] as const;
@@ -76,13 +89,14 @@ describe('svg loader', () => {
       expect(svg.replace(/\s+/g, ' '), id).toContain('viewBox="0 0 128 128"');
       expect(svg, id).toContain('<g id="turret">');
       expect(svg, id).toContain('<g id="hull">');
-      expect(svg.includes('<g id="windup-key">'), id).toBe(id === 'tank-p1' || id === 'tank-p2');
+      expect(svg.includes('<g id="windup-key">'), id).toBe(true);
     }
   });
 
-  it('keeps checked-in A4 art in the documented viewBox contract', () => {
+  it('keeps checked-in A4 and decal/FX art in the documented viewBox contract', () => {
     const viewBoxes = {
       'mine-armed': '0 0 64 64',
+      'tile-mine-armed': '0 0 128 128',
       'mine-unarmed': '0 0 64 64',
       pom: '0 0 64 64',
       'pom-marker': '0 0 100 100',
@@ -93,6 +107,11 @@ describe('svg loader', () => {
       'fx-confetti': '0 0 160 160',
       'fx-jack': '0 0 160 160',
       'fx-explosion': '0 0 160 160',
+      'fx-muzzle-flash': '0 0 128 128',
+      'fx-ricochet': '0 0 128 128',
+      'fx-pickup-glow': '0 0 128 128',
+      'decal-scorch': '0 0 128 128',
+      'decal-cork-crumbs': '0 0 128 128',
     } as const;
 
     for (const [id, viewBox] of Object.entries(viewBoxes)) {

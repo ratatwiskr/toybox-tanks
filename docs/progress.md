@@ -1,6 +1,6 @@
 # Toybox Tanks — current progress
 
-Updated: 2026-12-02
+Updated: 2026-12-10
 
 This file records **current state only**. Do not append a new historical section for
 completed work. When work merges or is superseded, leave one line here and move its
@@ -13,42 +13,64 @@ a convenience, not permission to infer merge state.
 
 ## Active work
 
-None. Issue #58 (S3 and A1–A4) is fully merged: A4 as PR
-[#66](https://github.com/ratatwiskr/toybox-tanks/pull/66) at `1dbe911` on
-2026-12-01, after A3 (PR [#65](https://github.com/ratatwiskr/toybox-tanks/pull/65)
-at `99d2913`), A2 (PR [#64](https://github.com/ratatwiskr/toybox-tanks/pull/64) at
-`cdbc984`), A1 (`b2bdd8d`), and the S3 answer (PR
-[#63](https://github.com/ratatwiskr/toybox-tanks/pull/63) closed without merging).
-Detailed evidence is archived in
-[`docs/history/issue-58-a4-svg-effects-2026-12.md`](history/issue-58-a4-svg-effects-2026-12.md)
-and
-[`docs/history/issue-58-art-svgs-2026-11.md`](history/issue-58-art-svgs-2026-11.md).
+Issue #81 / PR [#82](https://github.com/ratatwiskr/toybox-tanks/pull/82)
+(`feat/81-svg-tanks-decals-fx`, head `01dcdb9`, base `main` `8caac90`) upgrades
+the `+X` tank art, adds a cracked Bruiser, floor decals, armed-mine and
+muzzle/ricochet/pickup-glow SVGs, and wires deterministic decals plus directional
+effects through the simulation and renderer. It is not merged; query the PR for
+current state.
+
+The cloud implementation left the renderer and e2e expectations stale. Local
+follow-up (committed on the branch from `59c23c9`) updates those tests, extends the
+development catalogue with `decal-atlas` and `bruiser-cracked` scenes plus the two
+new effect kinds, and refreshes the development checkpoint. It does not change
+gameplay, map data, or dependencies.
 
 ## Feature summary
 
-All manifest-listed SVG art is merged and checked in: seven tanks, wall, three cork
-stages, two shells, two mines, pom and marker, and five effects. The renderer draws
-each through the manifest with independent procedural fallback and one aggregated
-warning for failed ids. `fx-explosion` and `decal-scorch` remain deliberately
-unused until the world gains matching state; see the A4 history record. No
-gameplay, timing, collision, or overlay behavior changed.
+All manifest-listed SVG art is merged and checked in: tanks (including the cracked
+Bruiser), wall, three cork stages, two shells, two mines plus `tile-mine-armed`,
+pom and marker, decals, and seven effects. The renderer draws each through the
+manifest with independent procedural fallback. Decals are capped at 48 and reset
+with the world. `fx-explosion` remains deliberately unused. `drawPickupGlow()` is
+exported and covered, but no world entity consumes it because the game has no
+pickup state; its SVG is not visible in normal play.
 
 ## Open items
 
-- Owner: review the `effects-atlas` and A4-affected candidate captures in
-  `docs/visual-catalogue/current/index.html` for formal visual approval, then close
-  issue #58. Playtesting already passed.
-- Formal visual regression remains deferred (ADR 0001); local visual approval is
-  owner-owned.
-- No code, CI, guardrail, or formal visual-baseline change is pending for issue
-  #58.
+- Owner: review the refreshed `docs/visual-catalogue/current/index.html`, including
+  `enemy-kinds`, `bruiser-cracked`, `effects-atlas`, `decal-atlas`, and
+  `mines-armed`. This records development state, not aesthetic approval.
+- The PR note asks for a real-browser check on "oak, felt, grid, and checker
+  tabletop themes". Those themes do not exist in this repository; the only floor
+  is `wood-warm`. Captures were generated in real headless Chromium against the
+  actual game, but appearance was not visually inspected by the implementing
+  model, so contrast/key-spin aesthetics stay owner-review work.
+- Local commit `59c23c9` still needs to be pushed to PR #82; GitHub writes are
+  unavailable in the sandbox.
+- Formal visual regression remains deferred (ADR 0001).
 
 ## Verification
 
-This closeout changed `docs/progress.md`, `docs/history/README.md`, and moved the
-A4 handoff into history; no source or test files changed. On 2026-12-02,
-`npm run format:check` passed and `npm run verify:fast` passed with 44 files / 431
-unit tests. Implementation verification remains in the A4 history record.
+On 2026-12-10, working tree on top of `01dcdb9`, Node `24.22.2` and npm `11.19.1`,
+with `PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/ms-playwright"`:
+
+- `npm run verify:fast` (twice): exit 0, 46 files / 451 unit tests, format, lint
+  and typecheck clean.
+- `npm run test:visual:compare` before refresh: exit 1. The committed checkpoint
+  recorded `osRelease 6.8.0-151-generic` while the host now runs
+  `6.8.0-155-generic`, and the registry gained `decal-atlas` and `bruiser-cracked`;
+  every scene failed the environment/coverage guard before image comparison.
+- `npm run capture:visual:baseline`: exit 0, 58 scenes, 6 new images, complete
+  manifest with no run error.
+- `npm run test:visual:compare` after refresh: exit 0, 59 passed.
+- `npm run verify`: exit 0. Coverage 91.63% statements, 84.64% branches, 96.06%
+  functions, 92.5% lines; Chromium E2E, visual candidates, and 14 release tests
+  passed. The first full run failed only the e2e SVG-glob expectations (wind-up
+  keys on all tanks, cracked tank and new sprite ids); after updating those
+  assertions, the rerun passed.
+- `npm run test:browsers`: exit 0; 9 hosted release smoke tests passed across
+  Chromium, Firefox, and WebKit.
 
 ## Environment
 

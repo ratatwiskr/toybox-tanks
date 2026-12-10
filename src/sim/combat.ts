@@ -1,7 +1,7 @@
 import { CONFIG } from '../config';
 import { canHit, firstTerrain, hasLineOfSight, rayCircle, reflect } from './collision';
 import type { TerrainHit, WallHit } from './collision';
-import { poof, record } from './feedback';
+import { addDecal, poof, record } from './feedback';
 import { KINDS, MINE } from './kinds';
 import { cellOf, passable } from './nav';
 import { firstShellContact } from './shell-contact';
@@ -86,6 +86,7 @@ export function boom(world: World, mine: Mine, events?: SimulationEvent[]): void
   mine.dead = true;
   poof(world, mine.x, mine.y, 'jack');
   poof(world, mine.x, mine.y, 'confetti');
+  addDecal(world, mine.x, mine.y, 'scorch', 1.35);
 
   if (mine.owner.faction === 'player') {
     mine.owner.mineCooldown = MINE_RECHARGE;
@@ -116,6 +117,9 @@ export function boom(world: World, mine: Mine, events?: SimulationEvent[]): void
     }
     cork.hitsRemaining = Math.max(0, cork.hitsRemaining - 1);
     cork.destroyed = cork.hitsRemaining === 0;
+    if (cork.destroyed) {
+      addDecal(world, cork.x + cork.w / 2, cork.y + cork.h / 2, 'cork-crumbs', 1);
+    }
   }
 
   for (const other of world.mines) {
@@ -221,6 +225,13 @@ export function shoot(world: World, tank: Tank, events?: SimulationEvent[]): boo
   tank.cooldown = tank.faction === 'player' ? CONFIG.firingCooldown : KINDS[kind ?? 'sentry'].cd;
   world.shots += 1;
   events?.push({ type: 'shot', faction: tank.faction });
+  poof(
+    world,
+    tank.x + Math.cos(tank.angle) * 24,
+    tank.y + Math.sin(tank.angle) * 24,
+    'muzzle',
+    tank.angle,
+  );
   // Sweep all the way out of the barrel, never spawn beyond nearby terrain.
   advanceShell(world, shell, 23, events);
   return true;
@@ -336,7 +347,7 @@ export function shellWallContact(
   events?.push({ type: 'terrain', kind: 'bounce' });
   shell.x += hit.nx * CONFIG.separationEpsilon;
   shell.y += hit.ny * CONFIG.separationEpsilon;
-  poof(world, shell.x, shell.y, 'spark');
+  poof(world, shell.x, shell.y, 'ricochet', Math.atan2(hit.ny, hit.nx));
   record(world, `Bounce · ${shell.owner}`);
   return true;
 }
@@ -356,6 +367,9 @@ function shellTerrainContact(
   if (!hit.ambiguous) {
     hit.cork.hitsRemaining = Math.max(0, hit.cork.hitsRemaining - 1);
     hit.cork.destroyed = hit.cork.hitsRemaining === 0;
+    if (hit.cork.destroyed) {
+      addDecal(world, hit.cork.x + hit.cork.w / 2, hit.cork.y + hit.cork.h / 2, 'cork-crumbs', 1);
+    }
   }
   return false;
 }

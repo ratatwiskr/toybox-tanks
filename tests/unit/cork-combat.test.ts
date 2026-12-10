@@ -116,7 +116,10 @@ describe('cork terrain', () => {
     expect(tank.cooldown).toBe(CONFIG.firingCooldown);
     expect(shoot(world, tank)).toBe(false);
     expect(firstCork(world).hitsRemaining).toBe(2);
-    expect(world.effects).toEqual([]);
+    // A consumed muzzle sweep still flashes at the barrel, but cork damage
+    // itself stays feedback-free.
+    expect(world.effects).toHaveLength(1);
+    expect(world.effects[0]).toMatchObject({ type: 'muzzle', x: 124, y: 120, angle: 0 });
     expect(world.events).toEqual([]);
   });
 

@@ -58,6 +58,7 @@ export type TankArtId =
   | 'tank-sentry'
   | 'tank-roamer'
   | 'tank-bruiser'
+  | 'tank-bruiser-cracked'
   | 'tank-lobber'
   | 'tank-prankster';
 
@@ -71,6 +72,7 @@ export type TankImages = Partial<Record<TankArtId, TankLayers>>;
 
 export type SpriteArtId =
   | 'mine-armed'
+  | 'tile-mine-armed'
   | 'mine-unarmed'
   | 'pom'
   | 'pom-marker'
@@ -80,7 +82,12 @@ export type SpriteArtId =
   | 'fx-poof'
   | 'fx-confetti'
   | 'fx-jack'
-  | 'fx-explosion';
+  | 'fx-explosion'
+  | 'fx-muzzle-flash'
+  | 'fx-ricochet'
+  | 'fx-pickup-glow'
+  | 'decal-scorch'
+  | 'decal-cork-crumbs';
 
 export type SpriteImages = Partial<Record<SpriteArtId, CanvasImageSource>>;
 
@@ -104,6 +111,8 @@ const EFFECT_ART_IDS = {
   poof: 'fx-poof',
   confetti: 'fx-confetti',
   jack: 'fx-jack',
+  muzzle: 'fx-muzzle-flash',
+  ricochet: 'fx-ricochet',
 } as const satisfies Record<EffectType, SpriteArtId>;
 
 const ENEMY_ART_IDS = {
@@ -118,6 +127,9 @@ function tankArtId(tank: Tank): TankArtId | null {
   if (tank.faction === 'player') {
     return tank.id === 'p1' ? 'tank-p1' : 'tank-p2';
   }
+  if (tank.kind === 'bruiser' && tank.hp > 0 && tank.hp < tank.maxHp * 0.5) {
+    return 'tank-bruiser-cracked';
+  }
   return tank.kind === null ? null : ENEMY_ART_IDS[tank.kind];
 }
 
@@ -129,6 +141,23 @@ function enemyLight(kind: Tank['kind']): string {
   return kind === null
     ? '#e4a2b9'
     : (enemyEntryForKind(ENEMY_REGISTRY, kind)?.lightColor ?? '#e4a2b9');
+}
+
+/** Draws the pulsing sticker-halo underlay for tabletop pickups. */
+export function drawPickupGlow(
+  ctx: RenderContext,
+  image: CanvasImageSource,
+  x: number,
+  y: number,
+  time: number,
+): void {
+  const size =
+    ASSET_MANIFEST['fx-pickup-glow'].sizeTiles * CONFIG.tile * (0.92 + 0.1 * Math.sin(time * 4));
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(time * 0.6);
+  ctx.drawImage(image, -size / 2, -size / 2, size, size);
+  ctx.restore();
 }
 
 export function createRenderer(canvas: RenderCanvas): Renderer {
@@ -210,6 +239,22 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
       ctx.arc(player.spawnX, player.spawnY, 23, 0, Math.PI * 2);
       ctx.stroke();
       ctx.setLineDash([]);
+    }
+  };
+
+  const drawDecals = (world: World): void => {
+    for (const decal of world.decals) {
+      const artId: SpriteArtId = decal.type === 'scorch' ? 'decal-scorch' : 'decal-cork-crumbs';
+      const image = spriteImages[artId];
+      if (image === undefined) {
+        continue;
+      }
+      const size = spriteSize(artId) * decal.scale;
+      ctx.save();
+      ctx.translate(decal.x, decal.y);
+      ctx.rotate(decal.angle);
+      ctx.drawImage(image, -size / 2, -size / 2, size, size);
+      ctx.restore();
     }
   };
 
@@ -426,7 +471,7 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
     hull: CanvasImageSource,
     turret: CanvasImageSource,
     key: CanvasImageSource | null,
-    bodyAngle: number,
+    headingAngle: number,
     dark: string,
     light: string,
     spec: EnemyKindSpec | null,
@@ -440,19 +485,21 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
     const isPlayer = tank.faction === 'player';
 
     ctx.save();
-    ctx.rotate(bodyAngle);
+    ctx.rotate(headingAngle);
     ctx.drawImage(hull, -half, -half, size, size);
     if (key !== null) {
       ctx.save();
-      const winding = isPlayer ? tank.cooldown > 0 : tank.charge > 0;
-      ctx.scale(winding ? Math.cos(world.time * 22) : 1, 1);
+      const winding = isPlayer
+        ? tank.cooldown > 0
+        : tank.charge > 0 || (tank.kind === 'bruiser' && tank.ai.plan !== null);
+      ctx.scale(1, winding ? Math.cos(world.time * 22) : 1);
       ctx.drawImage(key, -half, -half, size, size);
       ctx.restore();
     }
     ctx.restore();
 
     ctx.save();
-    ctx.rotate(tank.angle + Math.PI / 2);
+    ctx.rotate(tank.angle);
     ctx.drawImage(turret, -half, -half, size, size);
     ctx.restore();
 
@@ -508,9 +555,10 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
         ? '#e4a2b9'
         : enemyLight(tank.kind);
 
-    // The body art points up, while the heading is a direction angle (0 = east).
+    // Procedural body art points up, while the heading is a direction angle (0 = east).
     // Body and turret use separate absolute angles around the same pivot.
-    const bodyAngle = bodyHeading(tank) + Math.PI / 2;
+    const heading = bodyHeading(tank);
+    const bodyAngle = heading + Math.PI / 2;
 
     ctx.save();
     ctx.translate(tank.x, tank.y);
@@ -550,19 +598,13 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
     }
 
     const artId = tankArtId(tank);
-    const layers = artId === null ? undefined : tankImages[artId];
+    const layers =
+      artId === null
+        ? undefined
+        : (tankImages[artId] ??
+          (artId === 'tank-bruiser-cracked' ? tankImages['tank-bruiser'] : undefined));
     if (layers !== undefined && layers.turret !== null) {
-      drawSvgTank(
-        tank,
-        world,
-        layers.hull,
-        layers.turret,
-        layers.key,
-        bodyAngle,
-        dark,
-        light,
-        spec,
-      );
+      drawSvgTank(tank, world, layers.hull, layers.turret, layers.key, heading, dark, light, spec);
       ctx.restore();
       return;
     }
@@ -761,7 +803,11 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
         continue;
       }
       const armed = mine.armed >= (mine.owner.faction === 'player' ? MINE.armPlayer : MINE.arm);
-      const artId: SpriteArtId = armed ? 'mine-armed' : 'mine-unarmed';
+      const artId: SpriteArtId = armed
+        ? spriteImages['tile-mine-armed'] !== undefined
+          ? 'tile-mine-armed'
+          : 'mine-armed'
+        : 'mine-unarmed';
       const image = spriteImages[artId];
 
       ctx.save();
@@ -911,7 +957,7 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
       ctx.save();
       ctx.globalAlpha = 1 - progress;
       ctx.translate(effect.x, effect.y);
-      ctx.rotate(effect.seed);
+      ctx.rotate(effect.angle ?? effect.seed);
       ctx.drawImage(image, -size / 2, -size / 2, size, size);
       ctx.restore();
       return;
@@ -920,7 +966,7 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
     ctx.save();
     ctx.globalAlpha = 1 - progress;
 
-    if (effect.type === 'spark') {
+    if (effect.type === 'spark' || effect.type === 'ricochet' || effect.type === 'muzzle') {
       ctx.strokeStyle = '#fff6b7';
       ctx.lineWidth = 2;
       for (let index = 0; index < 5; index += 1) {
@@ -1074,6 +1120,7 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
       ctx.setTransform(scaleX, 0, 0, scaleY, 0, 0);
       ctx.clearRect(0, 0, CONFIG.width, CONFIG.height);
       drawFloor(world);
+      drawDecals(world);
 
       for (const player of world.players) {
         drawAim(world, player);

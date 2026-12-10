@@ -34,6 +34,12 @@ export const ASSET_MANIFEST = {
     kind: 'tank',
     sizeTiles: BRUISER_SIZE,
   },
+  'tank-bruiser-cracked': {
+    id: 'tank-bruiser-cracked',
+    file: 'tank-bruiser-cracked.svg',
+    kind: 'tank',
+    sizeTiles: BRUISER_SIZE,
+  },
   'tank-lobber': {
     id: 'tank-lobber',
     file: 'tank-lobber.svg',
@@ -51,6 +57,12 @@ export const ASSET_MANIFEST = {
   'cork-2': { id: 'cork-2', file: 'cork-2.svg', kind: 'tile', sizeTiles: 1 },
   'cork-1': { id: 'cork-1', file: 'cork-1.svg', kind: 'tile', sizeTiles: 1 },
   'mine-armed': { id: 'mine-armed', file: 'mine-armed.svg', kind: 'sprite', sizeTiles: 0.6 },
+  'tile-mine-armed': {
+    id: 'tile-mine-armed',
+    file: 'tile-mine-armed.svg',
+    kind: 'sprite',
+    sizeTiles: 0.72,
+  },
   'mine-unarmed': {
     id: 'mine-unarmed',
     file: 'mine-unarmed.svg',
@@ -81,9 +93,28 @@ export const ASSET_MANIFEST = {
   'fx-confetti': { id: 'fx-confetti', file: 'fx-confetti.svg', kind: 'fx', sizeTiles: 1.2 },
   'fx-jack': { id: 'fx-jack', file: 'fx-jack.svg', kind: 'fx', sizeTiles: 1.2 },
   'fx-explosion': { id: 'fx-explosion', file: 'fx-explosion.svg', kind: 'fx', sizeTiles: 1.2 },
+  'fx-muzzle-flash': {
+    id: 'fx-muzzle-flash',
+    file: 'fx-muzzle-flash.svg',
+    kind: 'fx',
+    sizeTiles: 0.85,
+  },
+  'fx-ricochet': { id: 'fx-ricochet', file: 'fx-ricochet.svg', kind: 'fx', sizeTiles: 0.95 },
+  'fx-pickup-glow': {
+    id: 'fx-pickup-glow',
+    file: 'fx-pickup-glow.svg',
+    kind: 'fx',
+    sizeTiles: 1.1,
+  },
   'decal-scorch': {
     id: 'decal-scorch',
     file: 'decal-scorch.svg',
+    kind: 'decal',
+    sizeTiles: 1,
+  },
+  'decal-cork-crumbs': {
+    id: 'decal-cork-crumbs',
+    file: 'decal-cork-crumbs.svg',
     kind: 'decal',
     sizeTiles: 1,
   },

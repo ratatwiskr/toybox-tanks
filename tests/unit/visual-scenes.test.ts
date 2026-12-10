@@ -116,8 +116,33 @@ describe('curated visual fixtures', () => {
       'poof',
       'confetti',
       'jack',
+      'muzzle',
+      'ricochet',
     ]);
     expect(world.effects.every((effect) => effect.age > 0 && effect.age < effect.life)).toBe(true);
+    expect(
+      world.effects.filter((effect) => effect.type === 'muzzle' || effect.type === 'ricochet'),
+    ).toEqual([
+      expect.objectContaining({ type: 'muzzle', angle: 0.7 }),
+      expect.objectContaining({ type: 'ricochet', angle: -1.1 }),
+    ]);
+  });
+
+  it('shows both floor decal kinds with distinct rotation and scale', () => {
+    const world = createVisualWorld('decal-atlas');
+
+    expect(world.decals).toEqual([
+      { x: 300, y: 300, type: 'scorch', angle: 0.4, scale: 1.2 },
+      { x: 520, y: 300, type: 'cork-crumbs', angle: -0.7, scale: 0.9 },
+    ]);
+  });
+
+  it('places healthy and cracked Bruisers side by side', () => {
+    const world = createVisualWorld('bruiser-cracked');
+
+    expect(world.enemies.map((enemy) => enemy.kind)).toEqual(['bruiser', 'bruiser']);
+    expect(world.enemies.map((enemy) => enemy.hp)).toEqual([5, 2]);
+    expect(world.enemies[1]?.hp).toBeLessThan((world.enemies[1]?.maxHp ?? 0) * 0.5);
   });
 
   it('shows a real lobber pom in flight with its landing point', () => {
