@@ -38,12 +38,21 @@ export const VISUAL_SCENES = [
   },
   {
     id: 'effects-atlas',
-    purpose: 'Spark, poof, confetti, and jack effects at one frozen age for SVG art review.',
+    purpose:
+      'Spark, poof, confetti, jack, muzzle-flash, and ricochet effects at frozen ages for SVG art review.',
+  },
+  {
+    id: 'decal-atlas',
+    purpose: 'Scorch and shattered-cork floor decals with rotation and scale variation.',
   },
   {
     id: 'enemy-kinds',
     purpose:
       'Sentry, Roamer, Bruiser, Lobber, and Prankster art, colors, labels, HP pips, and bank telegraph.',
+  },
+  {
+    id: 'bruiser-cracked',
+    purpose: 'Healthy and cracked Bruiser art side by side for low-HP damage readability.',
   },
   {
     id: 'mines-armed',
@@ -182,6 +191,14 @@ export function createVisualWorld(name: VisualSceneId): World {
         { x: 400, y: 300, type: 'poof', age: 0.18, life: 0.52, seed: 1.1 },
         { x: 540, y: 300, type: 'confetti', age: 0.24, life: 0.7, seed: 2.2 },
         { x: 680, y: 300, type: 'jack', age: 0.2, life: 0.6, seed: 3.3 },
+        { x: 300, y: 390, type: 'muzzle', age: 0.03, life: 0.14, seed: 4.4, angle: 0.7 },
+        { x: 500, y: 390, type: 'ricochet', age: 0.05, life: 0.22, seed: 5.5, angle: -1.1 },
+      ];
+      break;
+    case 'decal-atlas':
+      world.decals = [
+        { x: 300, y: 300, type: 'scorch', angle: 0.4, scale: 1.2 },
+        { x: 520, y: 300, type: 'cork-crumbs', angle: -0.7, scale: 0.9 },
       ];
       break;
     case 'enemy-kinds': {
@@ -219,6 +236,15 @@ export function createVisualWorld(name: VisualSceneId): World {
           time: KINDS.bruiser.teleBank / 2,
         };
       }
+      break;
+    }
+    case 'bruiser-cracked': {
+      const healthy = createTank('b0', 'enemy', 360, 210, 'bruiser');
+      const cracked = createTank('b1', 'enemy', 620, 330, 'bruiser');
+      healthy.angle = 0;
+      cracked.angle = Math.PI / 3;
+      cracked.hp = 2;
+      world.enemies = [healthy, cracked];
       break;
     }
     case 'mines-armed': {

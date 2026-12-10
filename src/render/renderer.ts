@@ -151,7 +151,8 @@ export function drawPickupGlow(
   y: number,
   time: number,
 ): void {
-  const size = ASSET_MANIFEST['fx-pickup-glow'].sizeTiles * CONFIG.tile * (0.92 + 0.1 * Math.sin(time * 4));
+  const size =
+    ASSET_MANIFEST['fx-pickup-glow'].sizeTiles * CONFIG.tile * (0.92 + 0.1 * Math.sin(time * 4));
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(time * 0.6);
@@ -603,17 +604,7 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
         : (tankImages[artId] ??
           (artId === 'tank-bruiser-cracked' ? tankImages['tank-bruiser'] : undefined));
     if (layers !== undefined && layers.turret !== null) {
-      drawSvgTank(
-        tank,
-        world,
-        layers.hull,
-        layers.turret,
-        layers.key,
-        heading,
-        dark,
-        light,
-        spec,
-      );
+      drawSvgTank(tank, world, layers.hull, layers.turret, layers.key, heading, dark, light, spec);
       ctx.restore();
       return;
     }

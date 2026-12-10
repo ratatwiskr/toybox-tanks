@@ -84,6 +84,7 @@ describe('projectile timing regressions', () => {
     expect(world.shots).toBe(2);
     expect(world.nextShell).toBe(2);
     expect(world.shells.map((projectile) => projectile.owner).sort()).toEqual(['p1', 's0']);
-    expect(world.effects).toEqual([]);
+    // Firing adds muzzle flashes, but no shell collision feedback.
+    expect(world.effects.some((effect) => effect.type !== 'muzzle')).toBe(false);
   });
 });

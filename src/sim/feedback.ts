@@ -8,13 +8,7 @@ export function record(world: World, text: string): void {
   world.events.length = Math.min(MAX_EVENTS, world.events.length);
 }
 
-export function poof(
-  world: World,
-  x: number,
-  y: number,
-  type: EffectType,
-  angle?: number,
-): void {
+export function poof(world: World, x: number, y: number, type: EffectType, angle?: number): void {
   const life =
     type === 'muzzle'
       ? 0.14
@@ -36,13 +30,7 @@ export function poof(
   });
 }
 
-export function addDecal(
-  world: World,
-  x: number,
-  y: number,
-  type: DecalType,
-  scale = 1,
-): void {
+export function addDecal(world: World, x: number, y: number, type: DecalType, scale = 1): void {
   world.decals.push({
     x,
     y,

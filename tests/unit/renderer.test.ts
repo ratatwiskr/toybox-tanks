@@ -3,11 +3,11 @@ import { describe, expect, it } from 'vitest';
 import { CONFIG } from '../../src/config';
 import { bodyHeading, updateBodyHeading } from '../../src/presentation/body-heading';
 import { ASSET_MANIFEST } from '../../src/render/asset-manifest';
-import { createRenderer } from '../../src/render/renderer';
+import { createRenderer, drawPickupGlow } from '../../src/render/renderer';
 import type { RenderCanvas, RenderContext, TankImages } from '../../src/render/renderer';
 import { KINDS, MINE } from '../../src/sim/kinds';
 import { MAPS } from '../../src/sim/maps';
-import type { Cork, Mine, Pom, Tank, World } from '../../src/sim/types';
+import type { Cork, EffectType, Mine, Pom, Tank, World } from '../../src/sim/types';
 import { createTank, createWorld } from '../../src/sim/world';
 
 function roomNamed(name: string): number {
@@ -119,6 +119,7 @@ interface RecordedImageTransform {
   readonly image: CanvasImageSource;
   readonly rotation: number;
   readonly scaleX: number;
+  readonly scaleY: number;
 }
 
 interface RecordedDrawPosition {
@@ -142,10 +143,11 @@ class RecordingContext extends StubContext {
   private rect: RecordedRect | null = null;
   private rotation = 0;
   private currentScaleX = 1;
+  private currentScaleY = 1;
   private translateX = 0;
   private translateY = 0;
   private readonly savedRotations: number[] = [];
-  private readonly savedScales: number[] = [];
+  private readonly savedScales: Array<{ readonly x: number; readonly y: number }> = [];
   private readonly savedTranslations: Array<{ readonly x: number; readonly y: number }> = [];
 
   override fillRect(x: number, y: number, width: number, height: number): void {
@@ -187,6 +189,7 @@ class RecordingContext extends StubContext {
       image,
       rotation: this.rotation,
       scaleX: this.currentScaleX,
+      scaleY: this.currentScaleY,
     });
     this.drawImageWorldPositions.push({
       image,
@@ -197,13 +200,15 @@ class RecordingContext extends StubContext {
 
   override save(): void {
     this.savedRotations.push(this.rotation);
-    this.savedScales.push(this.currentScaleX);
+    this.savedScales.push({ x: this.currentScaleX, y: this.currentScaleY });
     this.savedTranslations.push({ x: this.translateX, y: this.translateY });
   }
 
   override restore(): void {
     this.rotation = this.savedRotations.pop() ?? 0;
-    this.currentScaleX = this.savedScales.pop() ?? 1;
+    const scale = this.savedScales.pop();
+    this.currentScaleX = scale?.x ?? 1;
+    this.currentScaleY = scale?.y ?? 1;
     const translation = this.savedTranslations.pop();
     this.translateX = translation?.x ?? 0;
     this.translateY = translation?.y ?? 0;
@@ -218,8 +223,9 @@ class RecordingContext extends StubContext {
     this.rotation += angle;
   }
 
-  override scale(x: number, _y: number): void {
+  override scale(x: number, y: number): void {
     this.currentScaleX *= x;
+    this.currentScaleY *= y;
   }
 
   override beginPath(): void {
@@ -318,6 +324,7 @@ function snapshot(world: World): World {
     mines: world.mines.map((mine) => ({ ...mine })),
     poms: world.poms.map((pom) => ({ ...pom })),
     effects: world.effects.map((effect) => ({ ...effect })),
+    decals: world.decals.map((decal) => ({ ...decal })),
     events: [...world.events],
     nextShell: world.nextShell,
     nextMine: world.nextMine,
@@ -794,12 +801,9 @@ describe('SVG tank layer rendering', () => {
       { image: layers.key, x: -half, y: -half, width: size, height: size },
       { image: layers.turret, x: -half, y: -half, width: size, height: size },
     ]);
-    expect(imageTransformOf(canvas.recording, layers.hull).rotation).toBeCloseTo(Math.PI / 2, 9);
-    expect(imageTransformOf(canvas.recording, layers.key).rotation).toBeCloseTo(Math.PI / 2, 9);
-    expect(imageTransformOf(canvas.recording, layers.turret).rotation).toBeCloseTo(
-      1.2 + Math.PI / 2,
-      9,
-    );
+    expect(imageTransformOf(canvas.recording, layers.hull).rotation).toBeCloseTo(0, 9);
+    expect(imageTransformOf(canvas.recording, layers.key).rotation).toBeCloseTo(0, 9);
+    expect(imageTransformOf(canvas.recording, layers.turret).rotation).toBeCloseTo(1.2, 9);
   });
 
   it('keeps invulnerability, charge and label overlays with SVG art', () => {
@@ -842,11 +846,11 @@ describe('SVG tank layer rendering', () => {
     restingRenderer.setTankImages({ 'tank-p1': restingLayers });
     restingRenderer.render(restingWorld);
 
-    expect(imageTransformOf(windingCanvas.recording, windingLayers.key).scaleX).toBeCloseTo(
+    expect(imageTransformOf(windingCanvas.recording, windingLayers.key).scaleY).toBeCloseTo(
       Math.cos(0.25 * 22),
       9,
     );
-    expect(imageTransformOf(restingCanvas.recording, restingLayers.key).scaleX).toBe(1);
+    expect(imageTransformOf(restingCanvas.recording, restingLayers.key).scaleY).toBe(1);
   });
 
   it('falls back procedurally when a tank has no turret layer', () => {
@@ -893,6 +897,50 @@ describe('SVG tank layer rendering', () => {
         layersList.some((layers) => layers.hull === draw.image),
       ),
     ).toHaveLength(7);
+  });
+
+  it('swaps to cracked Bruiser art below 50% HP and falls back when it is missing', () => {
+    const normal = layerSet();
+    const cracked = layerSet();
+    const world = createWorld(0, 'coop');
+    world.players = [];
+    const bruiser = createTank('b0', 'enemy', 300, 200, 'bruiser');
+    bruiser.hp = 3;
+    world.enemies = [bruiser];
+
+    const healthyCanvas = new RecordingCanvas();
+    const healthyRenderer = createRenderer(healthyCanvas);
+    healthyRenderer.setTankImages({
+      'tank-bruiser': normal,
+      'tank-bruiser-cracked': cracked,
+    });
+    healthyRenderer.render(world);
+    expect(healthyCanvas.recording.drawImages.some((draw) => draw.image === normal.hull)).toBe(
+      true,
+    );
+    expect(healthyCanvas.recording.drawImages.some((draw) => draw.image === cracked.hull)).toBe(
+      false,
+    );
+
+    bruiser.hp = 2;
+    const crackedCanvas = new RecordingCanvas();
+    const crackedRenderer = createRenderer(crackedCanvas);
+    crackedRenderer.setTankImages({
+      'tank-bruiser': normal,
+      'tank-bruiser-cracked': cracked,
+    });
+    crackedRenderer.render(world);
+    expect(crackedCanvas.recording.drawImages.some((draw) => draw.image === cracked.hull)).toBe(
+      true,
+    );
+
+    const fallbackCanvas = new RecordingCanvas();
+    const fallbackRenderer = createRenderer(fallbackCanvas);
+    fallbackRenderer.setTankImages({ 'tank-bruiser': normal });
+    fallbackRenderer.render(world);
+    expect(fallbackCanvas.recording.drawImages.some((draw) => draw.image === normal.hull)).toBe(
+      true,
+    );
   });
 });
 
@@ -1063,6 +1111,96 @@ describe('sprite and effect art rendering', () => {
     );
   });
 
+  it('draws floor decals at manifest size with their stored rotation and scale', () => {
+    const world = createWorld(0, 'coop');
+    world.players = [];
+    world.enemies = [];
+    world.decals = [
+      { x: 200, y: 300, type: 'scorch', angle: 0.4, scale: 1.35 },
+      { x: 400, y: 300, type: 'cork-crumbs', angle: 1.2, scale: 0.8 },
+    ];
+    const images = {
+      'decal-scorch': {} as unknown as CanvasImageSource,
+      'decal-cork-crumbs': {} as unknown as CanvasImageSource,
+    };
+    const canvas = new RecordingCanvas();
+    const renderer = createRenderer(canvas);
+    const before = snapshot(world);
+
+    renderer.setSpriteImages(images);
+    renderer.render(world);
+
+    expect(snapshot(world)).toEqual(before);
+    const scorchSize = ASSET_MANIFEST['decal-scorch'].sizeTiles * CONFIG.tile * 1.35;
+    const crumbsSize = ASSET_MANIFEST['decal-cork-crumbs'].sizeTiles * CONFIG.tile * 0.8;
+    expect(canvas.recording.drawImageWorldPositions).toEqual([
+      {
+        image: images['decal-scorch'],
+        x: 200 - scorchSize / 2,
+        y: 300 - scorchSize / 2,
+      },
+      {
+        image: images['decal-cork-crumbs'],
+        x: 400 - crumbsSize / 2,
+        y: 300 - crumbsSize / 2,
+      },
+    ]);
+    expect(canvas.recording.drawImages).toEqual([
+      {
+        image: images['decal-scorch'],
+        x: -scorchSize / 2,
+        y: -scorchSize / 2,
+        width: scorchSize,
+        height: scorchSize,
+      },
+      {
+        image: images['decal-cork-crumbs'],
+        x: -crumbsSize / 2,
+        y: -crumbsSize / 2,
+        width: crumbsSize,
+        height: crumbsSize,
+      },
+    ]);
+    expect(imageTransformOf(canvas.recording, images['decal-scorch']).rotation).toBeCloseTo(0.4, 9);
+    expect(imageTransformOf(canvas.recording, images['decal-cork-crumbs']).rotation).toBeCloseTo(
+      1.2,
+      9,
+    );
+  });
+
+  it('prefers tile-mine-armed for armed mines when that art is available', () => {
+    const world = createWorld(0, 'coop');
+    world.players = [];
+    world.enemies = [];
+    const owner = createTank('p1', 'player', 300, 200);
+    world.mines = [
+      {
+        id: 0,
+        owner,
+        x: 300,
+        y: 200,
+        faction: 'player',
+        armed: MINE.armPlayer + 0.2,
+        dead: false,
+      },
+    ];
+    const images = {
+      'mine-armed': {} as unknown as CanvasImageSource,
+      'tile-mine-armed': {} as unknown as CanvasImageSource,
+      'mine-unarmed': {} as unknown as CanvasImageSource,
+    };
+    const canvas = new RecordingCanvas();
+    const renderer = createRenderer(canvas);
+
+    renderer.setSpriteImages(images);
+    renderer.render(world);
+
+    const half = (ASSET_MANIFEST['tile-mine-armed'].sizeTiles * CONFIG.tile) / 2;
+    expect(canvas.recording.drawImages).toEqual([
+      { image: images['tile-mine-armed'], x: -half, y: -half, width: half * 2, height: half * 2 },
+    ]);
+  });
+
   it('draws pom and landing-marker art from world state at manifest sizes', () => {
     const world = createWorld(0, 'coop');
     world.players = [];
@@ -1120,7 +1258,7 @@ describe('sprite and effect art rendering', () => {
     ]);
   });
 
-  it('draws each effect kind from its own SVG and rotates it by the effect seed', () => {
+  it('draws each effect kind from its own SVG and rotates it by angle or seed', () => {
     const world = createWorld(0, 'coop');
     world.players = [];
     world.enemies = [];
@@ -1129,13 +1267,25 @@ describe('sprite and effect art rendering', () => {
       { x: 360, y: 300, type: 'poof', age: 0.18, life: 0.52, seed: 1.1 },
       { x: 500, y: 300, type: 'confetti', age: 0.24, life: 0.7, seed: 2.2 },
       { x: 640, y: 300, type: 'jack', age: 0.2, life: 0.6, seed: 3.3 },
+      { x: 780, y: 300, type: 'muzzle', age: 0.02, life: 0.14, seed: 4.4, angle: 0.7 },
+      { x: 920, y: 300, type: 'ricochet', age: 0.05, life: 0.22, seed: 5.5, angle: -1.1 },
     ];
     const images = {
       'fx-spark': {} as unknown as CanvasImageSource,
       'fx-poof': {} as unknown as CanvasImageSource,
       'fx-confetti': {} as unknown as CanvasImageSource,
       'fx-jack': {} as unknown as CanvasImageSource,
+      'fx-muzzle-flash': {} as unknown as CanvasImageSource,
+      'fx-ricochet': {} as unknown as CanvasImageSource,
     };
+    const artByType = {
+      spark: 'fx-spark',
+      poof: 'fx-poof',
+      confetti: 'fx-confetti',
+      jack: 'fx-jack',
+      muzzle: 'fx-muzzle-flash',
+      ricochet: 'fx-ricochet',
+    } as const satisfies Record<EffectType, keyof typeof images>;
     const canvas = new RecordingCanvas();
     const renderer = createRenderer(canvas);
     const before = snapshot(world);
@@ -1144,29 +1294,47 @@ describe('sprite and effect art rendering', () => {
     renderer.render(world);
 
     expect(snapshot(world)).toEqual(before);
-    const half = (ASSET_MANIFEST['fx-spark'].sizeTiles * CONFIG.tile) / 2;
     expect(canvas.recording.drawImageWorldPositions).toEqual(
-      world.effects.map((effect) => ({
-        image: images[`fx-${effect.type}`],
-        x: effect.x - half,
-        y: effect.y - half,
-      })),
+      world.effects.map((effect) => {
+        const half = (ASSET_MANIFEST[artByType[effect.type]].sizeTiles * CONFIG.tile) / 2;
+        return {
+          image: images[artByType[effect.type]],
+          x: effect.x - half,
+          y: effect.y - half,
+        };
+      }),
     );
     expect(canvas.recording.drawImages).toEqual(
-      world.effects.map((effect) => ({
-        image: images[`fx-${effect.type}`],
-        x: -half,
-        y: -half,
-        width: half * 2,
-        height: half * 2,
-      })),
+      world.effects.map((effect) => {
+        const half = (ASSET_MANIFEST[artByType[effect.type]].sizeTiles * CONFIG.tile) / 2;
+        return {
+          image: images[artByType[effect.type]],
+          x: -half,
+          y: -half,
+          width: half * 2,
+          height: half * 2,
+        };
+      }),
     );
     for (const effect of world.effects) {
-      expect(imageTransformOf(canvas.recording, images[`fx-${effect.type}`]).rotation).toBeCloseTo(
-        effect.seed,
-        9,
-      );
+      expect(
+        imageTransformOf(canvas.recording, images[artByType[effect.type]]).rotation,
+      ).toBeCloseTo(effect.angle ?? effect.seed, 9);
     }
+  });
+
+  it('draws the pickup glow helper as a pulsing rotating sticker', () => {
+    const context = new RecordingContext();
+    const image = {} as unknown as CanvasImageSource;
+
+    drawPickupGlow(context, image, 120, 160, 0.5);
+
+    const size =
+      ASSET_MANIFEST['fx-pickup-glow'].sizeTiles * CONFIG.tile * (0.92 + 0.1 * Math.sin(2));
+    expect(context.drawImageWorldPositions).toEqual([
+      { image, x: 120 - size / 2, y: 160 - size / 2 },
+    ]);
+    expect(imageTransformOf(context, image).rotation).toBeCloseTo(0.3, 9);
   });
 
   it('falls back procedurally for an effect kind without an image', () => {
