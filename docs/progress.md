@@ -21,7 +21,7 @@ effects through the simulation and renderer. It is not merged; query the PR for
 current state.
 
 The cloud implementation left the renderer and e2e expectations stale. Local
-follow-up (uncommitted in this working tree) updates those tests, extends the
+follow-up (committed on the branch from `59c23c9`) updates those tests, extends the
 development catalogue with `decal-atlas` and `bruiser-cracked` scenes plus the two
 new effect kinds, and refreshes the development checkpoint. It does not change
 gameplay, map data, or dependencies.
@@ -46,7 +46,7 @@ pickup state; its SVG is not visible in normal play.
   is `wood-warm`. Captures were generated in real headless Chromium against the
   actual game, but appearance was not visually inspected by the implementing
   model, so contrast/key-spin aesthetics stay owner-review work.
-- Local changes still need to be committed and pushed to PR #82; GitHub writes are
+- Local commit `59c23c9` still needs to be pushed to PR #82; GitHub writes are
   unavailable in the sandbox.
 - Formal visual regression remains deferred (ADR 0001).
 
