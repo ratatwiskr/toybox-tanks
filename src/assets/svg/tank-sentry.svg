@@ -1,16 +1,25 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
   <g id="hull">
-    <rect x="16" y="24" width="18" height="80" rx="5" fill="#3e3038" stroke="#24181f" stroke-width="4" />
-    <rect x="94" y="24" width="18" height="80" rx="5" fill="#3e3038" stroke="#24181f" stroke-width="4" />
-    <path d="M19 40h12M19 56h12M19 72h12M19 88h12M97 40h12M97 56h12M97 72h12M97 88h12" stroke="#24181f" stroke-width="3" />
-    <path d="M38 26h52l10 16v44l-10 16H38l-10-16V42Z" fill="#b86280" stroke="#78384e" stroke-width="4" />
-    <path d="M44 36h40l6 10v28l-6 10H44l-6-10V46Z" fill="#e4a2b9" opacity="0.3" />
-    <path d="M42 88h44" stroke="#e4a2b9" stroke-width="3" />
+    <ellipse cx="64" cy="68" rx="44" ry="42" fill="#1b1410" opacity="0.22" />
+    <rect x="24" y="16" width="80" height="18" rx="5" fill="#3a2c34" stroke="#1e1319" stroke-width="4" />
+    <rect x="24" y="94" width="80" height="18" rx="5" fill="#3a2c34" stroke="#1e1319" stroke-width="4" />
+    <path d="M40 19v12M56 19v12M72 19v12M88 19v12M40 97v12M56 97v12M72 97v12M88 97v12" stroke="#1e1319" stroke-width="3" />
+    <path d="M26 38v52l16 10h44l16-10V38L86 28H42Z" fill="#b86280" stroke="#642a3f" stroke-width="4.5" stroke-linejoin="round" />
+    <path d="M36 44v40l10 6h28l10-6V44l-10-6H46Z" fill="#ebb4c7" opacity="0.34" />
+    <path d="M40 42v44" stroke="#f7d5e1" stroke-width="3" stroke-linecap="round" opacity="0.85" />
+    <circle cx="88" cy="44" r="3.2" fill="#642a3f" />
+    <circle cx="88" cy="84" r="3.2" fill="#642a3f" />
+  </g>
+  <g id="windup-key">
+    <rect x="16" y="59" width="14" height="10" rx="2" fill="#c2681a" stroke="#3b1604" stroke-width="3.5" />
+    <rect x="8" y="48" width="11" height="32" rx="4" fill="#fbbf24" stroke="#3b1604" stroke-width="3.5" />
+    <path d="M13.5 53v22" stroke="#fef3c7" stroke-width="2.5" stroke-linecap="round" />
   </g>
   <g id="turret">
-    <rect x="58" y="6" width="12" height="50" rx="3" fill="#b86280" stroke="#78384e" stroke-width="4" />
-    <rect x="55" y="2" width="18" height="10" rx="2" fill="#e4a2b9" stroke="#78384e" stroke-width="3" />
-    <circle cx="64" cy="64" r="17" fill="#b86280" stroke="#78384e" stroke-width="4" />
-    <circle cx="64" cy="64" r="6" fill="#e4a2b9" stroke="#78384e" stroke-width="2.5" />
+    <rect x="72" y="58" width="48" height="12" rx="3" fill="#b86280" stroke="#642a3f" stroke-width="4" />
+    <rect x="114" y="55" width="10" height="18" rx="2" fill="#f3c6d6" stroke="#642a3f" stroke-width="3" />
+    <circle cx="64" cy="64" r="17.5" fill="#b86280" stroke="#642a3f" stroke-width="4.5" />
+    <path d="M53 54a13 13 0 0 1 20-2" fill="none" stroke="#fce7ef" stroke-width="2.8" stroke-linecap="round" opacity="0.8" />
+    <circle cx="64" cy="64" r="6.5" fill="#f3c6d6" stroke="#642a3f" stroke-width="3" />
   </g>
 </svg>

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <g id="hull">
+    <ellipse cx="64" cy="68" rx="48" ry="46" fill="#1b1410" opacity="0.26" />
+    <rect x="20" y="10" width="88" height="24" rx="6" fill="#33202c" stroke="#140810" stroke-width="4.5" />
+    <rect x="20" y="94" width="88" height="24" rx="6" fill="#33202c" stroke="#140810" stroke-width="4.5" />
+    <path d="M38 14v16M56 14v16M74 14v16M92 14v16M38 98v16M56 98v16M74 98v16M92 98v16" stroke="#140810" stroke-width="3.5" />
+    <path d="M24 34l18-10h44l18 10 8 30-8 30-18 10H42l-18-10-6-30Z" fill="#682649" stroke="#2d0c23" stroke-width="5" stroke-linejoin="round" />
+    <path d="M84 26l14 8 4 14-14-4-8-10Z" fill="#3a192b" stroke="#f5d0e6" stroke-width="2" />
+    <path d="M36 78l14 14-16 2-8-10Z" fill="#3a192b" stroke="#f5d0e6" stroke-width="2" />
+    <rect x="52" y="34" width="24" height="10" rx="3" fill="#2d0c23" />
+    <rect x="52" y="84" width="24" height="10" rx="3" fill="#2d0c23" />
+    <path d="M40 34l12 14-6 14 14 10M92 42l-12 12 8 16-14 14" fill="none" stroke="#1c0714" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M42 35l11 13-5 13 13 9M90 43l-11 11 7 15-13 13" fill="none" stroke="#fcd34d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.85" />
+    <circle cx="88" cy="40" r="3" fill="#fbbf24" />
+  </g>
+  <g id="windup-key">
+    <rect x="12" y="57" width="14" height="14" rx="3" fill="#b45309" stroke="#2e1003" stroke-width="3.5" />
+    <path d="M4 46h12v36H4z" fill="#f59e0b" stroke="#2e1003" stroke-width="3.5" stroke-linejoin="round" />
+    <path d="M5 59l10 6" stroke="#2e1003" stroke-width="3" />
+  </g>
+  <g id="turret">
+    <rect x="72" y="54" width="50" height="20" rx="5" fill="#682649" stroke="#2d0c23" stroke-width="5" />
+    <rect x="114" y="50" width="12" height="28" rx="3" fill="#c77fab" stroke="#2d0c23" stroke-width="3.5" />
+    <circle cx="64" cy="64" r="21" fill="#682649" stroke="#2d0c23" stroke-width="5" />
+    <path d="M50 56l10 8-5 12 15-4" fill="none" stroke="#1c0714" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M51 57l9 7-4 11 13-4" fill="none" stroke="#fde68a" stroke-width="1.6" stroke-linecap="round" />
+    <circle cx="64" cy="64" r="8" fill="#fca5a5" stroke="#2d0c23" stroke-width="3.5" />
+  </g>
+</svg>

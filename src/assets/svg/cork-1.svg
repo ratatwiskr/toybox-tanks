@@ -1,43 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
-  <rect x="6.4" y="16" width="118.4" height="118.4" rx="16" fill="#826c472a" />
-  <rect
-    x="3.2"
-    y="3.2"
-    width="121.6"
-    height="118.4"
-    rx="16"
-    fill="#bea374"
-    stroke="#826c47"
-    stroke-width="3.2"
-  />
-  <rect
-    x="9.6"
-    y="6.4"
-    width="108.8"
-    height="99.2"
-    rx="12.8"
-    fill="none"
-    stroke="#e2cca0"
-    stroke-width="3.2"
-  />
-  <path
-    d="M25.6 38.4h76.8 M25.6 60.8h76.8 M25.6 83.2h76.8"
-    fill="none"
-    stroke="#a88455"
-    stroke-width="4.16"
-    opacity="0.5"
-  />
-  <path
-    d="M94.72 35.84L110.08 69.12L87.04 87.04L102.4 107.52L92.16 112.64 M110.08 69.12L117.76 43.52 M87.04 87.04L53.76 94.72"
-    fill="none"
-    stroke="#705a40"
-    stroke-width="9.6"
-  />
-  <path
-    d="M115.2 33.28L104.96 66.56L115.2 87.04L99.84 104.96L112.64 112.64 M28.16 81.92L56.32 97.28L43.52 110.08 M115.2 30.72L110.08 51.2L117.76 61.44"
-    fill="none"
-    stroke="#705a40"
-    stroke-width="9.6"
-  />
-  <path d="M51.2 94.72L69.12 102.4L56.32 110.08z M94.72 74.24L110.08 79.36L99.84 92.16z" fill="#a2875e" />
+  <rect x="8" y="15" width="114" height="110" rx="16" fill="#4a3820" opacity="0.24" />
+  <path d="M22 4h78l22 22v70l-18 24H30l-24-18V22Z" fill="#b49460" stroke="#5a3f20" stroke-width="4.5" stroke-linejoin="round" />
+  <path d="M98 6l22 20-16 9-12-14Z" fill="#7d5d36" stroke="#4a3118" stroke-width="3" stroke-linejoin="round" />
+  <path d="M8 96l22 22 10-14-16-14Z" fill="#7d5d36" stroke="#4a3118" stroke-width="3" stroke-linejoin="round" />
+  <path d="M98 22L74 52l26 16-30 22 12 24M74 52L34 40 16 60M56 76L24 94M74 52l38-8" fill="none" stroke="#f5e6c8" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" opacity="0.7" />
+  <path d="M98 22L74 52l26 16-30 22 12 24M74 52L34 40 16 60M56 76L24 94M74 52l38-8" fill="none" stroke="#2d1a0b" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round" />
+  <polygon points="62,54 78,48 75,66 59,68" fill="#4a3118" />
+  <polygon points="34,78 48,84 38,96" fill="#5e4021" />
+  <circle cx="110" cy="108" r="5" fill="#b49460" stroke="#5a3f20" stroke-width="3" />
+  <circle cx="16" cy="14" r="4" fill="#c2a472" stroke="#5a3f20" stroke-width="2.5" />
 </svg>
