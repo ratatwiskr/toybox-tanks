@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test('expanded fallback enlarges the arena and restores the normal layout', async ({ page }) => {
+test('expanded fallback keeps the arena size and restores the normal layout', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.addInitScript(() => {
@@ -62,12 +62,19 @@ test('expanded fallback enlarges the arena and restores the normal layout', asyn
   }
 
   await assertGeometry();
+  // The touch controls no longer reserve pads beside the arena, so the
+  // pseudo-fullscreen fallback must keep the same arena size rather than
+  // reclaiming space. Both modes derive the stage from the same --gut value.
   await expect
     .poll(async () => {
       const expanded = await stage.boundingBox();
-      return expanded === null ? 0 : expanded.height - original.height;
+      if (expanded === null) return Infinity;
+      return Math.max(
+        Math.abs(expanded.width - original.width),
+        Math.abs(expanded.height - original.height),
+      );
     })
-    .toBeGreaterThan(10);
+    .toBeLessThan(1);
   await page.screenshot({ path: test.info().outputPath('expanded-touch-landscape.png') });
   await page.setViewportSize({ width: 932, height: 430 });
   await assertGeometry();

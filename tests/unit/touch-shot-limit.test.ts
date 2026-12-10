@@ -43,19 +43,30 @@ it('auto-fire still respects the firing cooldown and active shell cap', () => {
   player.angle = 0;
   world.players = [player];
   world.enemies = [enemy];
-  for (let index = 0; index < CONFIG.activeShellLimit; index += 1) {
-    player.cooldown = 0;
-    expect(shoot(world, player)).toBe(true);
-  }
 
   const neutral: Command = { x: 0, y: 0, turn: 0, fire: false };
   const adapter = new TouchAdapter();
   adapter.begin('aim', 1, 0, 0, TOUCH_STICK_RADIUS, 0);
   adapter.move(1, 40, 0);
-  player.cooldown = 0;
+  player.cooldown = CONFIG.firingCooldown;
   stepWorld(world, CONFIG.fixedStep, [adapter.readCommand(neutral)]);
+  expect(world.shots).toBe(0);
+
+  // Fill the cap with spaced, stationary shells so they do not cancel each
+  // other while the auto-fire keeps requesting shots.
+  for (let index = 0; index < CONFIG.activeShellLimit; index += 1) {
+    player.cooldown = 0;
+    expect(shoot(world, player)).toBe(true);
+    const shell = world.shells[world.shells.length - 1];
+    if (shell === undefined) throw new Error('Shot shell missing');
+    shell.x = 300 + index * 40;
+    shell.y = 250;
+    shell.vx = 0;
+    shell.vy = 0;
+  }
   expect(world.shots).toBe(CONFIG.activeShellLimit);
   for (let tick = 0; tick < 10; tick += 1) {
+    player.cooldown = 0;
     stepWorld(world, CONFIG.fixedStep, [adapter.readCommand(neutral)]);
   }
   expect(world.shots).toBe(CONFIG.activeShellLimit);

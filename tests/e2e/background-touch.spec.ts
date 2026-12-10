@@ -1,6 +1,6 @@
 import { expect, test, type Locator } from '@playwright/test';
 
-test('missed native touches keep focus without commands; pause remains explicit', async ({
+test('drive-zone touches keep focus without commands; pause remains explicit', async ({
   page,
   browserName,
 }) => {
@@ -42,7 +42,11 @@ test('missed native touches keep focus without commands; pause remains explicit'
   try {
     const app = await page.locator('#app').boundingBox();
     if (app === null) throw new Error('Missing app');
-    for (const x of [app.x + 2, app.x + app.width - 2]) {
+    // The full-height zones now cover the play area, so stationary touches are
+    // zone gestures rather than background taps. Exercise the drive zone, which
+    // must still focus without moving or firing; the aim zone's tap-to-fire is
+    // covered by mobile.spec.ts.
+    for (const x of [app.x + 2, app.x + app.width * 0.25]) {
       await session.send('Input.dispatchTouchEvent', {
         type: 'touchStart',
         touchPoints: [{ x, y: app.y + app.height - 2, id: 1 }],

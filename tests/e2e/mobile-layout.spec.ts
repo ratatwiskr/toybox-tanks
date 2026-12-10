@@ -1,10 +1,12 @@
 import { expect, test, type Page } from '@playwright/test';
 
 const viewports = [
-  { width: 844, height: 390 },
-  { width: 932, height: 430 },
+  { width: 640, height: 300 },
   { width: 667, height: 375 },
+  { width: 844, height: 390 },
   { width: 900, height: 440 },
+  { width: 932, height: 430 },
+  { width: 1280, height: 800 },
 ];
 
 interface TouchLayout {
@@ -36,7 +38,9 @@ function readLayout(page: Page): Promise<TouchLayout> {
       if (element === null) throw new Error(selector);
       return element.getBoundingClientRect();
     };
-    const app = box('#app');
+    const appElement = document.querySelector('#app');
+    if (!(appElement instanceof HTMLElement)) throw new Error('#app');
+    const app = appElement.getBoundingClientRect();
     const layer = document.querySelector('#touchControls');
     if (!(layer instanceof HTMLElement)) throw new Error('#touchControls');
     return {
@@ -48,7 +52,7 @@ function readLayout(page: Page): Promise<TouchLayout> {
       aimRest: box('#aimRest'),
       alt: box('#altBtn'),
       gutterClass: layer.classList.contains('gutter'),
-      gutterValue: app.style.getPropertyValue('--gut'),
+      gutterValue: appElement.style.getPropertyValue('--gut'),
     };
   });
 }
@@ -112,7 +116,21 @@ for (const viewport of viewports) {
     await page.keyboard.press('Escape');
     await page.getByRole('button', { name: 'Options', exact: true }).click();
     await page.locator('#touchToggle').uncheck();
+    const panel = page.locator('.options-panel');
+    await expect(panel).toBeVisible();
+    const panelBox = await panel.boundingBox();
+    if (panelBox === null) throw new Error('Options panel missing');
+    expect(panelBox.x).toBeGreaterThanOrEqual(0);
+    expect(panelBox.y).toBeGreaterThanOrEqual(0);
+    expect(panelBox.x + panelBox.width).toBeLessThanOrEqual(viewport.width);
+    expect(panelBox.y + panelBox.height).toBeLessThanOrEqual(viewport.height);
+    const music = page.getByRole('slider', { name: 'Music volume', exact: true });
+    await music.focus();
+    await music.press('Home');
+    await music.press('ArrowRight');
+    await expect(music).toHaveValue('0.05');
     await page.getByRole('button', { name: 'Back', exact: true }).click();
+    await expect(page.locator('#dialogTitle')).toContainText('Pause');
     const withoutTouch = await page.locator('#game').boundingBox();
     if (withoutTouch === null) throw new Error('Arena missing after disabling touch');
     expect(withoutTouch.width).toBeCloseTo(layout.arena.width, 1);

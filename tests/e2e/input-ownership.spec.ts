@@ -48,22 +48,24 @@ async function touchSession(page: Page): Promise<CDPSession> {
 }
 
 async function holdBoth(page: Page, session: CDPSession) {
-  const left = { ...(await centre(page, '#movePad')), id: 1 };
-  const right = { ...(await centre(page, '#aimPad')), id: 2 };
+  const left = { ...(await centre(page, '#driveZone')), id: 1 };
+  const right = { ...(await centre(page, '#aimZone')), id: 2 };
   await session.send('Input.dispatchTouchEvent', {
     type: 'touchStart',
     touchPoints: [left, right],
   });
+  // 15px is past the drag threshold but below the 0.35 radius auto-fire
+  // threshold, so this remains a movement/aim-only gesture.
   const moved = [
-    { ...left, x: left.x + 35 },
-    { ...right, x: right.x + 35 },
+    { ...left, x: left.x + 15 },
+    { ...right, x: right.x + 15 },
   ];
   await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: moved });
   return moved;
 }
 
 async function tapAim(page: Page, session: CDPSession): Promise<void> {
-  const point = { ...(await centre(page, '#aimPad')), id: 3 };
+  const point = { ...(await centre(page, '#aimZone')), id: 3 };
   await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] });
   await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
 }

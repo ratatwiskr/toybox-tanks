@@ -103,25 +103,39 @@ export async function enterFullscreenCapture(page: Page, scene: CaptureScene): P
   let touchBounds: unknown = null;
   if (scene.mobile !== undefined) {
     await expect(page.locator('#touchToggle')).toBeChecked();
-    await expect(page.locator('#movePad')).toBeVisible();
-    await expect(page.locator('#aimPad')).toBeVisible();
+    await expect(page.locator('#driveZone')).toBeVisible();
+    await expect(page.locator('#aimZone')).toBeVisible();
+    await expect(page.locator('#driveRest')).toBeVisible();
+    await expect(page.locator('#aimRest')).toBeVisible();
     await expect(page.locator('#altBtn')).toBeVisible();
-    const move = await page.locator('#movePad').boundingBox();
-    const aim = await page.locator('#aimPad').boundingBox();
+    const driveRest = await page.locator('#driveRest').boundingBox();
+    const aimRest = await page.locator('#aimRest').boundingBox();
     const alt = await page.locator('#altBtn').boundingBox();
-    if (move === null || aim === null || alt === null)
-      throw new Error('Fullscreen touch pads missing');
-    expect(move.x + move.width).toBeLessThanOrEqual(arena.x + 1);
-    expect(aim.x).toBeGreaterThanOrEqual(arena.x + arena.width - 1);
-    expect(alt.x).toBeGreaterThanOrEqual(arena.x + arena.width - 1);
-    expect(aim.y - (alt.y + alt.height)).toBeGreaterThanOrEqual(12);
-    for (const box of [move, aim, alt]) {
+    if (driveRest === null || aimRest === null || alt === null)
+      throw new Error('Fullscreen touch controls missing');
+    const free = Math.floor((viewport.width - ((viewport.height - 12) * 16) / 9) / 2) - 6;
+    const candidate = Math.min(120, free);
+    const expectedGutter = candidate >= 72 ? candidate : 0;
+    const gutterClass = await page
+      .locator('#touchControls')
+      .evaluate((element) => element.classList.contains('gutter'));
+    expect(gutterClass).toBe(expectedGutter > 0);
+    if (expectedGutter > 0) {
+      expect(driveRest.x + driveRest.width).toBeLessThanOrEqual(arena.x + 1);
+      expect(aimRest.x).toBeGreaterThanOrEqual(arena.x + arena.width - 1);
+      expect(alt.x).toBeGreaterThanOrEqual(arena.x + arena.width - 1);
+    } else {
+      expect(driveRest.x).toBeLessThan(arena.x + arena.width);
+      expect(aimRest.x + aimRest.width).toBeGreaterThan(arena.x);
+    }
+    expect(aimRest.y - (alt.y + alt.height)).toBeGreaterThanOrEqual(12);
+    for (const box of [driveRest, aimRest, alt]) {
       expect(box.x).toBeGreaterThanOrEqual(-1);
       expect(box.y).toBeGreaterThanOrEqual(-1);
       expect(box.x + box.width).toBeLessThanOrEqual(viewport.width + 1);
       expect(box.y + box.height).toBeLessThanOrEqual(viewport.height + 1);
     }
-    touchBounds = { move, aim, alt };
+    touchBounds = { driveRest, aimRest, alt };
   } else {
     await expect(page.locator('#touchToggle')).toHaveCount(0);
     await expect(page.locator('#touchControls')).toBeHidden();
@@ -147,8 +161,8 @@ export async function exitFullscreenCapture(page: Page, scene: CaptureScene): Pr
   } else {
     await expect(page.locator('#app')).toHaveClass(/compact/);
     await expect(page.locator('#touchToggle')).toBeChecked();
-    await expect(page.locator('#movePad')).toBeVisible();
-    await expect(page.locator('#aimPad')).toBeVisible();
+    await expect(page.locator('#driveZone')).toBeVisible();
+    await expect(page.locator('#aimZone')).toBeVisible();
   }
   expect(await page.evaluate(() => window.__TOYBOX_TEST__?.snapshot())).toEqual(before);
 }
