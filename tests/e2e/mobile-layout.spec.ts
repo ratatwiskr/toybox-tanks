@@ -123,9 +123,13 @@ for (const viewport of viewports) {
     await expect(holdDistance).toBeDisabled();
     await holdFire.check();
     await expect(holdDistance).toBeEnabled();
-    await holdDistance.focus();
-    await holdDistance.press('Home');
-    await holdDistance.press('ArrowRight');
+    // Adjust value via DOM (range keyboard increments can be browser/platform-specific).
+    await holdDistance.evaluate((el) => {
+      const input = el as HTMLInputElement;
+      input.value = '0.55';
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+    });
     await expect(holdDistance).toHaveValue('0.55');
     await page.locator('#touchToggle').uncheck();
     const panel = page.locator('.options-panel');

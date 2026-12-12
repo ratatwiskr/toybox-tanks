@@ -16,6 +16,11 @@ const TOUCH_GUTTER_PAD = 6;
 const TOUCH_STAGE_ASPECT = 16 / 9;
 const TOUCH_STAGE_CHROME = 12;
 
+export function safeAreaInset(paddingPx: number, basePad = 6): number {
+  // #app padding uses max(basePad, env(safe-area-inset-*)); ignore the base pad.
+  return paddingPx > basePad ? paddingPx : 0;
+}
+
 export function computeTouchGutter(
   viewportWidth: number,
   viewportHeight: number,
@@ -227,8 +232,8 @@ export function createMobileControls(host: MobileHost): MobileControls {
 
   function updateTouchLayout(): void {
     const styles = getComputedStyle(host.app);
-    const insetLeft = Number.parseFloat(styles.paddingLeft) || 0;
-    const insetRight = Number.parseFloat(styles.paddingRight) || 0;
+    const insetLeft = safeAreaInset(Number.parseFloat(styles.paddingLeft) || 0);
+    const insetRight = safeAreaInset(Number.parseFloat(styles.paddingRight) || 0);
     const gutter =
       toggle.checked && canPlay()
         ? computeTouchGutter(window.innerWidth, window.innerHeight, insetLeft, insetRight)

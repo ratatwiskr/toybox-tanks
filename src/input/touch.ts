@@ -97,6 +97,26 @@ export class TouchAdapter {
     if (Math.hypot(x - gesture.startX, y - gesture.startY) > TOUCH_DRAG_DISTANCE) {
       gesture.dragged = true;
     }
+    if (gesture.control === 'aim') {
+      this.updateHoldFiring();
+    }
+  }
+
+  private updateHoldFiring(): void {
+    if (!this.holdFireEnabled || this.aiming === null) {
+      this.holdFiring = false;
+      return;
+    }
+    const aimMagnitude = Math.hypot(this.aiming.x, this.aiming.y) / this.aiming.radius;
+    const holdStop = Math.max(
+      TOUCH_HOLD_FIRE_STOP_MIN,
+      this.holdFireStart - TOUCH_HOLD_FIRE_HYSTERESIS,
+    );
+    if (aimMagnitude < holdStop) {
+      this.holdFiring = false;
+    } else if (aimMagnitude > this.holdFireStart) {
+      this.holdFiring = true;
+    }
   }
 
   end(id: number, x: number, y: number, time: number): void {
@@ -148,7 +168,7 @@ export class TouchAdapter {
     if (typeof config.holdFireStart === 'number') {
       this.holdFireStart = clampHoldFireStart(config.holdFireStart);
     }
-    this.holdFiring = false;
+    this.updateHoldFiring();
   }
 
   holdFireConfig(): TouchConfig {

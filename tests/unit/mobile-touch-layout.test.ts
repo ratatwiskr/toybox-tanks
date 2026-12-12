@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { computeTouchGutter } from '../../src/input/mobile';
+import { computeTouchGutter, safeAreaInset } from '../../src/input/mobile';
 
 describe('computeTouchGutter', () => {
   it('uses available width after safe-area insets when deciding gutter mode', () => {
@@ -16,5 +16,13 @@ describe('computeTouchGutter', () => {
     expect(computeTouchGutter(900, 440, 0, 0)).toBe(0); // free < 72
     expect(computeTouchGutter(920, 440, 0, 0)).toBe(73); // just above min
     expect(computeTouchGutter(1280, 440, 0, 0)).toBe(120); // capped
+  });
+
+  it('treats app base padding as no safe-area inset', () => {
+    // #app padding is max(6px, env(safe-area-inset-*)).
+    expect(safeAreaInset(6)).toBe(0);
+    expect(safeAreaInset(0)).toBe(0);
+    expect(safeAreaInset(44)).toBe(44);
+    expect(safeAreaInset(47)).toBe(47);
   });
 });

@@ -111,6 +111,16 @@ describe('experimental solo touch gesture adapter', () => {
     expect(adapter.holdFireConfig().holdFireStart).toBe(TOUCH_HOLD_FIRE_START_DEFAULT);
   });
 
+  it('reports hold-firing immediately after move crosses threshold (before readCommand)', () => {
+    const adapter = new TouchAdapter();
+    adapter.begin('aim', 1, 0, 0, TOUCH_STICK_RADIUS, 0);
+    adapter.move(1, 50, 0); // > 0.85 * 56
+    expect(adapter.isHoldFiring()).toBe(true);
+
+    adapter.move(1, 10, 0); // below stop threshold
+    expect(adapter.isHoldFiring()).toBe(false);
+  });
+
   it('hold-fires while deflected and stops firing on release', () => {
     const adapter = new TouchAdapter();
     adapter.begin('aim', 1, 0, 0, TOUCH_STICK_RADIUS, 0);

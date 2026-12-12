@@ -135,6 +135,12 @@ branch name, a handoff title, or this file.
 - Never claim an unrun, skipped, or blocked check passed. Record tested SHA or
   exact working-tree context, environment, commands, exits, artifacts, and limits.
   Historical results do not prove a later head or rebased branch passes.
+- For behavior-asserting tests, use TDD: write the smallest test at the lowest
+  layer that can realistically catch the bug/regression, run it to see it fail
+  for the expected reason, then change production code to make it pass. Prefer
+  unit/sim/contract tests over e2e when e2e is not needed; keep e2e for real
+  browser/input/layout integration. Avoid brittle or volatile tests that make
+  refactoring harder.
 - No `any`, broad casts, unchecked non-null assertions, ignored type errors,
   ESLint disables, broad excludes, weakened/deleted tests, weakened assertions or
   coverage, or disabled checks to make work pass. Add the tests the issue lists;
