@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
+  <g fill="#574d46" opacity="0.42">
+    <circle cx="58" cy="62" r="24" />
+    <circle cx="102" cy="64" r="22" />
+    <circle cx="100" cy="98" r="23" />
+    <circle cx="58" cy="98" r="22" />
+    <circle cx="80" cy="52" r="21" />
+    <circle cx="80" cy="106" r="21" />
+  </g>
+  <g fill="#786c63" opacity="0.46">
+    <circle cx="66" cy="68" r="18" />
+    <circle cx="94" cy="70" r="17" />
+    <circle cx="92" cy="92" r="18" />
+    <circle cx="68" cy="92" r="17" />
+  </g>
+  <g fill="#a89e94" opacity="0.34">
+    <circle cx="72" cy="72" r="12" />
+    <circle cx="89" cy="76" r="10" />
+    <circle cx="78" cy="89" r="11" />
+  </g>
+</svg>
