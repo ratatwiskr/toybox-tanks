@@ -2,6 +2,7 @@ import { CONFIG } from './config';
 import { advanceWorld } from './presentation/body-heading';
 import { MAPS } from './sim/maps';
 import type {
+  CombatPivotPreset,
   Command,
   Cork,
   Effect,
@@ -14,7 +15,12 @@ import type {
   Wall,
   World,
 } from './sim/types';
-import { createEmptyWorld, createWorld, evaluateOutcome } from './sim/world';
+import {
+  createCombatPivotWorld,
+  createEmptyWorld,
+  createWorld,
+  evaluateOutcome,
+} from './sim/world';
 import { createVisualWorld, type VisualSceneId } from './visual-scenes';
 
 // The typed automation surface exists only in the dedicated test build. It
@@ -26,6 +32,7 @@ export type ScenarioName =
   | 'coop'
   | 'solo'
   | 'room'
+  | 'combat-pivot'
   | 'active-shot'
   | 'disabled-player'
   | 'paused'
@@ -37,6 +44,7 @@ export type ScenarioName =
 export interface ScenarioOptions {
   readonly room?: number;
   readonly mode?: Mode;
+  readonly preset?: CombatPivotPreset;
 }
 
 export interface AdvanceOptions {
@@ -57,6 +65,8 @@ export interface TankSnapshot {
   readonly alive: boolean;
   readonly invuln: number;
   readonly cooldown: number;
+  readonly ammo?: number;
+  readonly ammoRecharge?: number;
   readonly charge: number;
   readonly targetId: string | null;
   readonly track: number;
@@ -174,6 +184,8 @@ function snapshotTank(tank: Tank): TankSnapshot {
     alive: tank.alive,
     invuln: tank.invuln,
     cooldown: tank.cooldown,
+    ...(tank.ammo === undefined ? {} : { ammo: tank.ammo }),
+    ...(tank.ammoRecharge === undefined ? {} : { ammoRecharge: tank.ammoRecharge }),
     charge: tank.charge,
     targetId: tank.targetId,
     track: tank.track,
@@ -294,6 +306,8 @@ function scenarioWorld(name: ScenarioName, options: ScenarioOptions): World {
       return createWorld(resolveRoom(options), 'solo');
     case 'room':
       return createWorld(resolveRoom(options), resolveMode(options));
+    case 'combat-pivot':
+      return createCombatPivotWorld(resolveMode(options), options.preset ?? 'pivot');
     case 'active-shot': {
       const world = createWorld(resolveRoom(options), resolveMode(options));
       const player = world.players[0];

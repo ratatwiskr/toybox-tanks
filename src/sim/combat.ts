@@ -199,8 +199,16 @@ export function shoot(world: World, tank: Tank, events?: SimulationEvent[]): boo
     return false;
   }
 
-  if (tank.faction === 'player' && activeShells(world, tank.id) >= CONFIG.activeShellLimit) {
-    return false;
+  const pivot = world.pivot;
+  if (tank.faction === 'player') {
+    if (pivot !== undefined) {
+      const available = tank.ammo ?? pivot.magazineSize;
+      if (available < 1) {
+        return false;
+      }
+    } else if (activeShells(world, tank.id) >= CONFIG.activeShellLimit) {
+      return false;
+    }
   }
 
   const kind = tank.faction === 'enemy' ? (tank.kind ?? 'sentry') : null;
@@ -208,7 +216,11 @@ export function shoot(world: World, tank: Tank, events?: SimulationEvent[]): boo
   if (kind !== null && shellFactor <= 0) {
     return false;
   }
-  const speed = CONFIG.shellSpeed * shellFactor;
+  const baseShellSpeed = pivot?.shellSpeed ?? CONFIG.shellSpeed;
+  const speed =
+    pivot !== undefined && kind === 'sentry'
+      ? baseShellSpeed * pivot.enemyShellSpeedFactor
+      : baseShellSpeed * shellFactor;
   world.nextShell += 1;
   const shell: Shell = {
     id: world.nextShell,
@@ -224,7 +236,12 @@ export function shoot(world: World, tank: Tank, events?: SimulationEvent[]): boo
   };
 
   world.shells.push(shell);
-  tank.cooldown = tank.faction === 'player' ? CONFIG.firingCooldown : KINDS[kind ?? 'sentry'].cd;
+  if (tank.faction === 'player' && pivot !== undefined) {
+    tank.ammo = Math.max(0, (tank.ammo ?? pivot.magazineSize) - 1);
+    tank.cooldown = pivot.firingCooldown;
+  } else {
+    tank.cooldown = tank.faction === 'player' ? CONFIG.firingCooldown : KINDS[kind ?? 'sentry'].cd;
+  }
   world.shots += 1;
   events?.push({ type: 'shot', faction: tank.faction });
   poof(
@@ -249,6 +266,8 @@ export function resolveShellCollisions(world: World, dt: number, events?: Simula
     return;
   }
 
+  const friendlyFireRules = world.pivot ?? CONFIG;
+
   // Terrain/tank fractions and pair fractions use the same normalized step.
   // Infinity distinguishes no obstacle from an obstacle exactly at step end.
   const limits = new Map<number, number>();
@@ -261,7 +280,7 @@ export function resolveShellCollisions(world: World, dt: number, events?: Simula
       limit = terrain.t;
     }
     for (const tank of [...world.players, ...world.enemies]) {
-      if (!canHit(shell, tank)) {
+      if (!canHit(shell, tank, friendlyFireRules)) {
         continue;
       }
       const hit = rayCircle(shell.x, shell.y, dx, dy, tank);
@@ -384,6 +403,7 @@ export function advanceShell(
 ): void {
   let remaining = distance;
   let contacts = 0;
+  const friendlyFireRules = world.pivot ?? CONFIG;
 
   while (remaining > 1e-7 && !shell.dead && contacts < CONFIG.maxProjectileContacts) {
     contacts += 1;
@@ -402,7 +422,7 @@ export function advanceShell(
     let tankHitT = Infinity;
 
     for (const tank of [...world.players, ...world.enemies]) {
-      if (!canHit(shell, tank)) {
+      if (!canHit(shell, tank, friendlyFireRules)) {
         continue;
       }
 
