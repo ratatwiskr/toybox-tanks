@@ -77,6 +77,9 @@ branch name, a handoff title, or this file.
   and replay.
 - Preserve focus-loss/hidden-tab pause and input clearing, keyboard overlay
   activation, and prevention of game-key browser defaults.
+- Opening room select or Options over a live session preserves the World, audio
+  session, and paused state. Pickers are views over the current world; only an
+  explicit launch or confirmed restart/leave replaces or ends it.
 
 ## Architecture and maps
 
@@ -157,6 +160,13 @@ branch name, a handoff title, or this file.
   tank is not a DOM node; use structured state for mechanics and images for visuals.
 - Synthetic gamepads are not hardware verification. Automated WebKit is not
   real Safari/iOS/device verification.
+- `npm run test:e2e` runs the Chromium project only. Firefox/WebKit e2e need an
+  explicit `--project`; `npm run test:browsers` covers only the hosted release spec.
+- Local e2e runs at default parallelism (CI uses one worker) can fail a different
+  timing-sensitive spec each run. Reproduce the failing spec alone, then run the
+  full suite with `--workers=1`; do not add retries or weaken assertions.
+- `format:check` runs Prettier over tracked docs too; after editing `docs/*.md`,
+  run `npx prettier --write <file>` or `verify:fast` fails on formatting.
 
 ## Escalation and external advice
 
