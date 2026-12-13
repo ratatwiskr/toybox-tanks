@@ -1,6 +1,6 @@
 import { CONFIG } from './config';
 import { KINDS, MINE } from './sim/kinds';
-import type { Cork, Mine, Pom, World } from './sim/types';
+import type { Cork, Effect, Mine, Pom, World } from './sim/types';
 import { createTank, createWorld } from './sim/world';
 import { createMotionWorld, isMotionScene, MOTION_SCENES } from './visual-motion-scenes';
 
@@ -39,7 +39,17 @@ export const VISUAL_SCENES = [
   {
     id: 'effects-atlas',
     purpose:
-      'Spark, poof, confetti, jack, muzzle-flash, and ricochet effects at frozen ages for SVG art review.',
+      'Spark, poof, shell-cancel, muzzle-flash, ricochet, and each explosion layer at frozen ages for SVG art review.',
+  },
+  {
+    id: 'tank-kill',
+    purpose:
+      'Lethal tank explosion with a nearby shell and disabled partner to check combat readability.',
+  },
+  {
+    id: 'mine-blast',
+    purpose:
+      'Mine detonation explosion over its scorch with a nearby shell and disabled tank readable.',
   },
   {
     id: 'decal-atlas',
@@ -78,6 +88,15 @@ function cork(id: string, x: number, y: number, hitsRemaining: number): Cork {
     hitsRemaining,
     destroyed: hitsRemaining === 0,
   };
+}
+
+function stagedExplosion(x: number, y: number): Effect[] {
+  return [
+    { x, y, type: 'explosion-smoke', age: 0.16, life: 0.72, seed: 0.9 },
+    { x, y, type: 'explosion-debris', age: 0.12, life: 0.5, seed: 1.7 },
+    { x, y, type: 'explosion', age: 0.14, life: 0.38, seed: 2.5 },
+    { x, y, type: 'explosion-flash', age: 0.05, life: 0.16, seed: 3.3 },
+  ];
 }
 
 export function createVisualWorld(name: VisualSceneId): World {
@@ -187,14 +206,69 @@ export function createVisualWorld(name: VisualSceneId): World {
       break;
     case 'effects-atlas':
       world.effects = [
-        { x: 260, y: 300, type: 'spark', age: 0.08, life: 0.22, seed: 0.4 },
-        { x: 400, y: 300, type: 'poof', age: 0.18, life: 0.52, seed: 1.1 },
-        { x: 540, y: 300, type: 'confetti', age: 0.24, life: 0.7, seed: 2.2 },
-        { x: 680, y: 300, type: 'jack', age: 0.2, life: 0.6, seed: 3.3 },
-        { x: 300, y: 390, type: 'muzzle', age: 0.03, life: 0.14, seed: 4.4, angle: 0.7 },
-        { x: 500, y: 390, type: 'ricochet', age: 0.05, life: 0.22, seed: 5.5, angle: -1.1 },
+        { x: 220, y: 260, type: 'spark', age: 0.08, life: 0.22, seed: 0.4 },
+        { x: 380, y: 260, type: 'poof', age: 0.18, life: 0.52, seed: 1.1 },
+        { x: 540, y: 260, type: 'shell-cancel', age: 0.08, life: 0.22, seed: 2.2 },
+        { x: 700, y: 260, type: 'muzzle', age: 0.03, life: 0.14, seed: 4.4, angle: 0.7 },
+        { x: 860, y: 260, type: 'ricochet', age: 0.05, life: 0.22, seed: 5.5, angle: -1.1 },
+        { x: 360, y: 400, type: 'explosion-smoke', age: 0.16, life: 0.72, seed: 0.9 },
+        { x: 500, y: 400, type: 'explosion-debris', age: 0.12, life: 0.5, seed: 1.7 },
+        { x: 640, y: 400, type: 'explosion', age: 0.14, life: 0.38, seed: 2.5 },
+        { x: 780, y: 400, type: 'explosion-flash', age: 0.05, life: 0.16, seed: 3.3 },
       ];
       break;
+    case 'tank-kill': {
+      const victim = createTank('s0', 'enemy', 470, 300, 'roamer');
+      victim.alive = false;
+      victim.hp = 0;
+      const disabled = createTank('p2', 'player', 330, 410);
+      disabled.alive = false;
+      disabled.hp = 0;
+      world.players = [createTank('p1', 'player', 190, 300), disabled];
+      world.enemies = [victim];
+      world.shells = [
+        {
+          id: 3,
+          owner: 'p1',
+          faction: 'player',
+          x: 620,
+          y: 210,
+          vx: 330,
+          vy: 0,
+          bounces: 1,
+          age: 0.4,
+          dead: false,
+        },
+      ];
+      world.effects = stagedExplosion(470, 300);
+      world.decals = [{ x: 470, y: 300, type: 'scorch', angle: 0.4, scale: 1.35 }];
+      break;
+    }
+    case 'mine-blast': {
+      const owner = createTank('p1', 'player', 190, 300);
+      const disabled = createTank('p2', 'player', 330, 410);
+      disabled.alive = false;
+      disabled.hp = 0;
+      world.players = [owner, disabled];
+      world.mines = [{ id: 1, owner, x: 470, y: 300, faction: 'player', armed: 1, dead: true }];
+      world.shells = [
+        {
+          id: 3,
+          owner: 'p1',
+          faction: 'player',
+          x: 620,
+          y: 210,
+          vx: 330,
+          vy: 0,
+          bounces: 0,
+          age: 0.4,
+          dead: false,
+        },
+      ];
+      world.effects = stagedExplosion(470, 300);
+      world.decals = [{ x: 470, y: 300, type: 'scorch', angle: 0.9, scale: 1.35 }];
+      break;
+    }
     case 'decal-atlas':
       world.decals = [
         { x: 300, y: 300, type: 'scorch', angle: 0.4, scale: 1.2 },

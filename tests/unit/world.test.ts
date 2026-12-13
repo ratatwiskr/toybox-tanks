@@ -347,6 +347,19 @@ describe('simulation', () => {
     ).toBe(true);
   });
 
+  it('does not carry lethal explosion layers into a fresh room', () => {
+    const dirty = createWorld(1, 'coop');
+    const victim = createTank('e0', 'enemy', 480, 300);
+    victim.hp = 1;
+    dirty.enemies = [victim];
+
+    expect(damage(dirty, victim)).toBe(true);
+    expect(dirty.effects.some((effect) => effect.type.startsWith('explosion'))).toBe(true);
+
+    const fresh = createWorld(1, 'coop');
+    expect(fresh.effects).toEqual([]);
+  });
+
   it('keeps repeated command sequences deterministic', () => {
     const a = createWorld(1, 'coop');
     const b = createWorld(1, 'coop');

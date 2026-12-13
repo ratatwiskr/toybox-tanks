@@ -5,9 +5,9 @@
   "complete": true,
   "runError": null,
   "source": {
-    "revision": "1a1fc88958608398c78e2656f5a7c7efc49b8d47",
-    "sourceStatus": "?? reference/26-11-18_claude/26-11-18_claude_HANDOFF_toybox_tanks_v145.md\n?? reference/26-11-18_claude/26-11-18_claude_toybox_tanks_v145_spec_rework.html\n?? reference/26-11-18_claude/26-11-18_claude_toybox_tanks_v145_spec_rework.html.txt\n?? reference/26-11-18_px_gemini/26-11-18_px_gemini_toybox-tanks-iteration.html.txt\n?? reference/26-11-18_px_gemini/26-11-18_px_gemini_toybox-tanks-ts-handoff.md\n?? reference/26-11-21_current_state/26-11-21_current_state_index.html.txt\n?? reference/55-m6-bugfix-insights-handoff-by-claude.md",
-    "sourceTreeSha256": "fb37965429b55b30cfb6890429a7692bb9d1c6d5fb3560ffdf50afc8eddd860b"
+    "revision": "0d05da5397b8c94d30e65e317a8396eef101cfa5",
+    "sourceStatus": " M docs/architecture.md\n M src/main.ts\n M src/render/asset-manifest.ts\n M src/render/renderer.ts\n M src/sim/combat.ts\n M src/sim/feedback.ts\n M src/sim/poms.ts\n M src/sim/types.ts\n M src/visual-motion-scenes.ts\n M src/visual-scenes.ts\n M tests/e2e/svg-loader.spec.ts\n M tests/unit/combat.test.ts\n M tests/unit/poms.test.ts\n M tests/unit/renderer.test.ts\n M tests/unit/shell-collision.test.ts\n M tests/unit/shell-timing-regression.test.ts\n M tests/unit/svg-loader.test.ts\n M tests/unit/visual-motion-scenes.test.ts\n M tests/unit/visual-scenes.test.ts\n M tests/unit/world.test.ts",
+    "sourceTreeSha256": "6f213a90b9712f99666b6385964917aebe052db19bcb04ec34b7885eebdba2f9"
   },
   "environment": {
     "os": "linux",
@@ -21,7 +21,7 @@
     "reducedMotion": "reduce",
     "locale": "en-US",
     "timezoneId": "UTC",
-    "baseURL": "http://127.0.0.1:42775",
+    "baseURL": "http://127.0.0.1:36451",
     "headless": "true"
   },
   "comparisonsPerformed": false,
@@ -5797,7 +5797,7 @@
       "images": [
         {
           "file": "ui-level-select.full.png",
-          "sha256": "36e45dfa8c1e642535de0a8f8ea7e2d5095fcd63165ba3c377c3f220b121ca87"
+          "sha256": "ef5c936216f966c4436320fc89a49ece0b04ecfaa5da928a6515520d423e0437"
         }
       ],
       "expectedFiles": ["ui-level-select.full.png"]
@@ -6423,7 +6423,7 @@
       "images": [
         {
           "file": "ui-options.full.png",
-          "sha256": "b1b162f7172f3faa6ef2fb4cf78d3b6033eec58f367229271bdedd9b2c394018"
+          "sha256": "239604f53a0085207fbca936c5bdb657bc6de75d72906c4da0a76b4a0c514f05"
         }
       ],
       "expectedFiles": ["ui-options.full.png"]
@@ -29886,7 +29886,7 @@
     {
       "scene": {
         "id": "effects-atlas",
-        "purpose": "Synthetic fixture: Spark, poof, confetti, jack, muzzle-flash, and ricochet effects at frozen ages for SVG art review.",
+        "purpose": "Synthetic fixture: Spark, poof, shell-cancel, muzzle-flash, ricochet, and each explosion layer at frozen ages for SVG art review.",
         "scenario": "coop",
         "options": {},
         "fixture": "effects-atlas",
@@ -30390,16 +30390,16 @@
         "poms": [],
         "effects": [
           {
-            "x": 260,
-            "y": 300,
+            "x": 220,
+            "y": 260,
             "type": "spark",
             "age": 0.08,
             "life": 0.22,
             "seed": 0.4
           },
           {
-            "x": 400,
-            "y": 300,
+            "x": 380,
+            "y": 260,
             "type": "poof",
             "age": 0.18,
             "life": 0.52,
@@ -30407,35 +30407,59 @@
           },
           {
             "x": 540,
-            "y": 300,
-            "type": "confetti",
-            "age": 0.24,
-            "life": 0.7,
+            "y": 260,
+            "type": "shell-cancel",
+            "age": 0.08,
+            "life": 0.22,
             "seed": 2.2
           },
           {
-            "x": 680,
-            "y": 300,
-            "type": "jack",
-            "age": 0.2,
-            "life": 0.6,
-            "seed": 3.3
-          },
-          {
-            "x": 300,
-            "y": 390,
+            "x": 700,
+            "y": 260,
             "type": "muzzle",
             "age": 0.03,
             "life": 0.14,
             "seed": 4.4
           },
           {
-            "x": 500,
-            "y": 390,
+            "x": 860,
+            "y": 260,
             "type": "ricochet",
             "age": 0.05,
             "life": 0.22,
             "seed": 5.5
+          },
+          {
+            "x": 360,
+            "y": 400,
+            "type": "explosion-smoke",
+            "age": 0.16,
+            "life": 0.72,
+            "seed": 0.9
+          },
+          {
+            "x": 500,
+            "y": 400,
+            "type": "explosion-debris",
+            "age": 0.12,
+            "life": 0.5,
+            "seed": 1.7
+          },
+          {
+            "x": 640,
+            "y": 400,
+            "type": "explosion",
+            "age": 0.14,
+            "life": 0.38,
+            "seed": 2.5
+          },
+          {
+            "x": 780,
+            "y": 400,
+            "type": "explosion-flash",
+            "age": 0.05,
+            "life": 0.16,
+            "seed": 3.3
           }
         ],
         "events": ["Synthetic visual fixture: effects-atlas"]
@@ -30464,15 +30488,15 @@
       "images": [
         {
           "file": "effects-atlas.full.png",
-          "sha256": "85df53ccc38c093d59057cca0b0500ef6584a618a26fb96fbcec05424136a053"
+          "sha256": "adfb293cc64e615c6f5570c7e92d8d6a37db31b641a2b57b48f7d2d81effc3d8"
         },
         {
           "file": "effects-atlas.arena.png",
-          "sha256": "a86ee253b31ddb745535a6a335b020ce9cdf725f1c4c8b72a67ab7be8bd72e1a"
+          "sha256": "dd1256a117b4719edbc4785a5e07455022490b06b8fd0f6f3617871a5d62a37a"
         },
         {
           "file": "effects-atlas.detail.png",
-          "sha256": "3f57e74b1123387990071cac30617d8f1947c6264e01ec6b6d160cbaee5dc010"
+          "sha256": "9ece33cdb27e5bba4b90aae5577b850f52a55a049615b9d73c038f57c9a474a1"
         }
       ],
       "expectedFiles": [
@@ -30480,6 +30504,1196 @@
         "effects-atlas.arena.png",
         "effects-atlas.detail.png"
       ]
+    },
+    {
+      "scene": {
+        "id": "tank-kill",
+        "purpose": "Synthetic fixture: Lethal tank explosion with a nearby shell and disabled partner to check combat readability.",
+        "scenario": "coop",
+        "options": {},
+        "fixture": "tank-kill",
+        "viewport": {
+          "width": 1440,
+          "height": 1000
+        }
+      },
+      "status": "captured",
+      "error": null,
+      "state": {
+        "room": 0,
+        "mode": "coop",
+        "state": "playing",
+        "time": 0,
+        "ticks": 0,
+        "nextShell": 0,
+        "nextMine": 0,
+        "shots": 0,
+        "bounces": 0,
+        "walls": [
+          {
+            "x": 0,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 40,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 80,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 120,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 160,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 200,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 240,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 280,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 320,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 360,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 400,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 440,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 480,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 520,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 560,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 600,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 640,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 680,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 720,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 760,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 800,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 840,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 880,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 50,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 50,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 90,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 90,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 130,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 130,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 170,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 170,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 210,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 210,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 250,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 250,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 290,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 290,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 330,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 330,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 370,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 370,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 410,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 410,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 450,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 450,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 40,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 80,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 120,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 160,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 200,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 240,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 280,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 320,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 360,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 400,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 440,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 480,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 520,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 560,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 600,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 640,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 680,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 720,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 760,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 800,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 840,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 880,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          }
+        ],
+        "corks": [],
+        "players": [
+          {
+            "id": "p1",
+            "faction": "player",
+            "x": 190,
+            "y": 300,
+            "spawnX": 190,
+            "spawnY": 300,
+            "r": 15,
+            "angle": -1.5707963267948966,
+            "hp": 3,
+            "alive": true,
+            "invuln": 0,
+            "cooldown": 0,
+            "charge": 0,
+            "targetId": null,
+            "track": 0
+          },
+          {
+            "id": "p2",
+            "faction": "player",
+            "x": 330,
+            "y": 410,
+            "spawnX": 330,
+            "spawnY": 410,
+            "r": 15,
+            "angle": -1.5707963267948966,
+            "hp": 0,
+            "alive": false,
+            "invuln": 0,
+            "cooldown": 0,
+            "charge": 0,
+            "targetId": null,
+            "track": 0
+          }
+        ],
+        "enemies": [
+          {
+            "id": "s0",
+            "faction": "enemy",
+            "x": 470,
+            "y": 300,
+            "spawnX": 470,
+            "spawnY": 300,
+            "r": 15,
+            "angle": -1.5707963267948966,
+            "hp": 0,
+            "alive": false,
+            "invuln": 0,
+            "cooldown": 0,
+            "charge": 0,
+            "targetId": null,
+            "track": 0
+          }
+        ],
+        "shells": [
+          {
+            "id": 3,
+            "owner": "p1",
+            "faction": "player",
+            "x": 620,
+            "y": 210,
+            "vx": 330,
+            "vy": 0,
+            "bounces": 1,
+            "dead": false
+          }
+        ],
+        "mines": [],
+        "poms": [],
+        "effects": [
+          {
+            "x": 470,
+            "y": 300,
+            "type": "explosion-smoke",
+            "age": 0.16,
+            "life": 0.72,
+            "seed": 0.9
+          },
+          {
+            "x": 470,
+            "y": 300,
+            "type": "explosion-debris",
+            "age": 0.12,
+            "life": 0.5,
+            "seed": 1.7
+          },
+          {
+            "x": 470,
+            "y": 300,
+            "type": "explosion",
+            "age": 0.14,
+            "life": 0.38,
+            "seed": 2.5
+          },
+          {
+            "x": 470,
+            "y": 300,
+            "type": "explosion-flash",
+            "age": 0.05,
+            "life": 0.16,
+            "seed": 3.3
+          }
+        ],
+        "events": ["Synthetic visual fixture: tank-kill"]
+      },
+      "renderContext": {
+        "canvasBounds": {
+          "x": 6,
+          "y": 98.375,
+          "width": 1428,
+          "height": 803.25
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 1000
+        },
+        "mobileContext": null,
+        "fullscreenContext": null,
+        "deviceScaleFactor": 1,
+        "maxTouchPoints": 0,
+        "fonts": "loaded",
+        "focusedElement": "stage",
+        "focusVisible": true,
+        "documentHasFocus": true,
+        "visible": "visible"
+      },
+      "images": [
+        {
+          "file": "tank-kill.full.png",
+          "sha256": "05be96ab3f4fe788bdca5bcb1460a3de4dff3eced1e52bbec42335ec4913a815"
+        },
+        {
+          "file": "tank-kill.arena.png",
+          "sha256": "3a8eb9766a5d04141a802611a057e9eab94dbddfbe6d9c0c114505dfcae06ec4"
+        },
+        {
+          "file": "tank-kill.detail.png",
+          "sha256": "ee3206406aee5807feb82bec5f45253aa02d3893e77f645466b34cf683e8b8f1"
+        }
+      ],
+      "expectedFiles": ["tank-kill.full.png", "tank-kill.arena.png", "tank-kill.detail.png"]
+    },
+    {
+      "scene": {
+        "id": "mine-blast",
+        "purpose": "Synthetic fixture: Mine detonation explosion over its scorch with a nearby shell and disabled tank readable.",
+        "scenario": "coop",
+        "options": {},
+        "fixture": "mine-blast",
+        "viewport": {
+          "width": 1440,
+          "height": 1000
+        }
+      },
+      "status": "captured",
+      "error": null,
+      "state": {
+        "room": 0,
+        "mode": "coop",
+        "state": "playing",
+        "time": 0,
+        "ticks": 0,
+        "nextShell": 0,
+        "nextMine": 0,
+        "shots": 0,
+        "bounces": 0,
+        "walls": [
+          {
+            "x": 0,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 40,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 80,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 120,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 160,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 200,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 240,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 280,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 320,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 360,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 400,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 440,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 480,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 520,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 560,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 600,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 640,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 680,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 720,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 760,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 800,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 840,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 880,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 50,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 50,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 90,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 90,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 130,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 130,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 170,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 170,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 210,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 210,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 250,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 250,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 290,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 290,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 330,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 330,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 370,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 370,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 410,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 410,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 450,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 450,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 40,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 80,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 120,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 160,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 200,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 240,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 280,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 320,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 360,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 400,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 440,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 480,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 520,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 560,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 600,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 640,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 680,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 720,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 760,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 800,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 840,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 880,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          }
+        ],
+        "corks": [],
+        "players": [
+          {
+            "id": "p1",
+            "faction": "player",
+            "x": 190,
+            "y": 300,
+            "spawnX": 190,
+            "spawnY": 300,
+            "r": 15,
+            "angle": -1.5707963267948966,
+            "hp": 3,
+            "alive": true,
+            "invuln": 0,
+            "cooldown": 0,
+            "charge": 0,
+            "targetId": null,
+            "track": 0
+          },
+          {
+            "id": "p2",
+            "faction": "player",
+            "x": 330,
+            "y": 410,
+            "spawnX": 330,
+            "spawnY": 410,
+            "r": 15,
+            "angle": -1.5707963267948966,
+            "hp": 0,
+            "alive": false,
+            "invuln": 0,
+            "cooldown": 0,
+            "charge": 0,
+            "targetId": null,
+            "track": 0
+          }
+        ],
+        "enemies": [
+          {
+            "id": "s0",
+            "faction": "enemy",
+            "x": 800,
+            "y": 130,
+            "spawnX": 800,
+            "spawnY": 130,
+            "r": 15,
+            "angle": -1.5707963267948966,
+            "hp": 1,
+            "alive": true,
+            "invuln": 0,
+            "cooldown": 0,
+            "charge": 0,
+            "targetId": null,
+            "track": 0
+          }
+        ],
+        "shells": [
+          {
+            "id": 3,
+            "owner": "p1",
+            "faction": "player",
+            "x": 620,
+            "y": 210,
+            "vx": 330,
+            "vy": 0,
+            "bounces": 0,
+            "dead": false
+          }
+        ],
+        "mines": [
+          {
+            "id": 1,
+            "owner": "p1",
+            "faction": "player",
+            "x": 470,
+            "y": 300,
+            "armed": 1,
+            "dead": true
+          }
+        ],
+        "poms": [],
+        "effects": [
+          {
+            "x": 470,
+            "y": 300,
+            "type": "explosion-smoke",
+            "age": 0.16,
+            "life": 0.72,
+            "seed": 0.9
+          },
+          {
+            "x": 470,
+            "y": 300,
+            "type": "explosion-debris",
+            "age": 0.12,
+            "life": 0.5,
+            "seed": 1.7
+          },
+          {
+            "x": 470,
+            "y": 300,
+            "type": "explosion",
+            "age": 0.14,
+            "life": 0.38,
+            "seed": 2.5
+          },
+          {
+            "x": 470,
+            "y": 300,
+            "type": "explosion-flash",
+            "age": 0.05,
+            "life": 0.16,
+            "seed": 3.3
+          }
+        ],
+        "events": ["Synthetic visual fixture: mine-blast"]
+      },
+      "renderContext": {
+        "canvasBounds": {
+          "x": 6,
+          "y": 98.375,
+          "width": 1428,
+          "height": 803.25
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 1000
+        },
+        "mobileContext": null,
+        "fullscreenContext": null,
+        "deviceScaleFactor": 1,
+        "maxTouchPoints": 0,
+        "fonts": "loaded",
+        "focusedElement": "stage",
+        "focusVisible": true,
+        "documentHasFocus": true,
+        "visible": "visible"
+      },
+      "images": [
+        {
+          "file": "mine-blast.full.png",
+          "sha256": "e972a9f7a9532ba5fbd04d260b6489bccbd3932d8d552c33a40e66f870adbb1a"
+        },
+        {
+          "file": "mine-blast.arena.png",
+          "sha256": "9391f64d1c44c7080558651dbf909527fa447821692e4ada93a0b2f3ad019536"
+        },
+        {
+          "file": "mine-blast.detail.png",
+          "sha256": "d76647feb76fe5e718200b98dea911b90717e5fa53c0d45460f7a9aef627fd56"
+        }
+      ],
+      "expectedFiles": ["mine-blast.full.png", "mine-blast.arena.png", "mine-blast.detail.png"]
     },
     {
       "scene": {
@@ -36170,7 +37384,7 @@
     {
       "scene": {
         "id": "shell-head-on-contact",
-        "purpose": "Synthetic fixture: First contact tick: both shells removed, one real collision poof.",
+        "purpose": "Synthetic fixture: First contact tick: both shells removed, one small cancel spark.",
         "scenario": "coop",
         "options": {},
         "fixture": "shell-head-on-contact",
@@ -36676,9 +37890,9 @@
           {
             "x": 420,
             "y": 270,
-            "type": "poof",
+            "type": "shell-cancel",
             "age": 0.008333333333333333,
-            "life": 0.52,
+            "life": 0.22,
             "seed": 0.05833333333333333
           }
         ],
@@ -36708,15 +37922,15 @@
       "images": [
         {
           "file": "shell-head-on-contact.full.png",
-          "sha256": "0cb983adf963c631ebf97a0e609a91eaceb88e6f2fd6138e6b935466778b0050"
+          "sha256": "9b8bd958b193112f91c754fcfdbb9daa6e1e3943ffa6855ae4fb8dadf1d02184"
         },
         {
           "file": "shell-head-on-contact.arena.png",
-          "sha256": "1f19ffc83ee4a72e9d2909aea8c8e7336a4aaacdf0584135101275a705f00699"
+          "sha256": "ecba0d51a6f5b30799fd1a21524a39e443ec7eea3bd441a23f9f7ec30790be7a"
         },
         {
           "file": "shell-head-on-contact.detail.png",
-          "sha256": "c8e79099bd1ef60d0ff4d3104148ff72df219267a21632d55f496c9c62d200b5"
+          "sha256": "30e049969336b9c061c3206a8f68622fa6d15b30d98dc89148fa7c3696b786fc"
         }
       ],
       "expectedFiles": [
@@ -36728,7 +37942,7 @@
     {
       "scene": {
         "id": "shell-head-on-aged",
-        "purpose": "Synthetic fixture: Collision poof twelve fixed ticks after the contact tick.",
+        "purpose": "Synthetic fixture: Collision cancel spark twelve fixed ticks after the contact tick.",
         "scenario": "coop",
         "options": {},
         "fixture": "shell-head-on-aged",
@@ -37234,9 +38448,9 @@
           {
             "x": 420,
             "y": 270,
-            "type": "poof",
+            "type": "shell-cancel",
             "age": 0.10833333333333332,
-            "life": 0.52,
+            "life": 0.22,
             "seed": 0.05833333333333333
           }
         ],
@@ -37266,15 +38480,15 @@
       "images": [
         {
           "file": "shell-head-on-aged.full.png",
-          "sha256": "dd1fa09248acbf79ea44d640bd18aa9badc63d84cd02aea6b4013704e0960f87"
+          "sha256": "c40f53967815b1b45c9d24682bc236e7c6024357225af9e20ddbc5b9b684c891"
         },
         {
           "file": "shell-head-on-aged.arena.png",
-          "sha256": "da5c54809067cacfac2cfb0612ee6e7de2c17a8ba2138e452354b8124ce8a08d"
+          "sha256": "d6e41ab4acdc43f141f976c049364666b3a7014fc06bfdadf5459df1e02813fb"
         },
         {
           "file": "shell-head-on-aged.detail.png",
-          "sha256": "f21f979e7f4e9f8d69b181e461c7e796241f29ef7e370d23af4d3dfe5c1eac05"
+          "sha256": "cdca043e16507ae28e4af330272015f29d294616cc4f8cf5d30f0ca14c9ce506"
         }
       ],
       "expectedFiles": [
@@ -37286,7 +38500,7 @@
     {
       "scene": {
         "id": "shell-head-on-cleared",
-        "purpose": "Synthetic fixture: Well after contact: both shells and the expired poof are gone.",
+        "purpose": "Synthetic fixture: Well after contact: both shells and the expired cancel spark are gone.",
         "scenario": "coop",
         "options": {},
         "fixture": "shell-head-on-cleared",
@@ -39099,19 +40313,19 @@
             "height": 390
           },
           "driveRest": {
-            "x": 6,
+            "x": 18,
             "y": 259.609375,
             "width": 68,
             "height": 68
           },
           "aimRest": {
-            "x": 770,
+            "x": 758,
             "y": 259.609375,
             "width": 68,
             "height": 68
           },
           "alt": {
-            "x": 776,
+            "x": 764,
             "y": 187.609375,
             "width": 56,
             "height": 56
@@ -39129,7 +40343,7 @@
       "images": [
         {
           "file": "touch-landscape-gutter.full.png",
-          "sha256": "f25ca63f4fe0ea394c4676c87a0e3849558314031d946d82dfd06a3d4c01e1df"
+          "sha256": "8956d0179387ed595d1323700e14f1da88ef40e62b2e0166b66ecbc81fb6d9e0"
         },
         {
           "file": "touch-landscape-gutter.arena.png",

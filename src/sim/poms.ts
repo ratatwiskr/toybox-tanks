@@ -1,7 +1,7 @@
 import { CONFIG } from '../config';
 import { hasLineOfSight } from './collision';
 import { blastCanHurt, damage } from './combat';
-import { addDecal, poof } from './feedback';
+import { addDecal, spawnExplosion } from './feedback';
 import { KINDS } from './kinds';
 import { cellOf, passable } from './nav';
 import type { Pom, SimulationEvent, Tank, World } from './types';
@@ -66,7 +66,7 @@ function chipCorks(world: World, pom: Pom): void {
 }
 
 function explode(world: World, pom: Pom, events?: SimulationEvent[]): void {
-  poof(world, pom.tx, pom.ty, 'confetti');
+  spawnExplosion(world, pom.tx, pom.ty);
   addDecal(world, pom.tx, pom.ty, 'scorch', 1.2);
 
   for (const target of [...world.players, ...world.enemies]) {

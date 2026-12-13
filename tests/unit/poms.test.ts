@@ -46,6 +46,23 @@ describe('lobber poms', () => {
     expect(player.hp).toBe(CONFIG.playerHealth - 1);
   });
 
+  it('shows a layered explosion and scorch on impact', () => {
+    const world = createEmptyWorld('coop');
+    world.poms = [pomAt(300, 300)];
+
+    updatePoms(world, KINDS.lobber.flight + 1e-9);
+
+    expect(world.effects.map((effect) => effect.type)).toEqual([
+      'explosion-smoke',
+      'explosion-debris',
+      'explosion',
+      'explosion-flash',
+    ]);
+    expect(world.decals).toContainEqual(
+      expect.objectContaining({ x: 300, y: 300, type: 'scorch', scale: 1.2 }),
+    );
+  });
+
   it('leads a moving target by 60% of the flight time', () => {
     const world = createEmptyWorld('coop');
     const enemy = createTank('l0', 'enemy', 100, 300, 'lobber');

@@ -114,10 +114,13 @@ describe('curated visual fixtures', () => {
     expect(world.effects.map((effect) => effect.type)).toEqual([
       'spark',
       'poof',
-      'confetti',
-      'jack',
+      'shell-cancel',
       'muzzle',
       'ricochet',
+      'explosion-smoke',
+      'explosion-debris',
+      'explosion',
+      'explosion-flash',
     ]);
     expect(world.effects.every((effect) => effect.age > 0 && effect.age < effect.life)).toBe(true);
     expect(
@@ -125,6 +128,26 @@ describe('curated visual fixtures', () => {
     ).toEqual([
       expect.objectContaining({ type: 'muzzle', angle: 0.7 }),
       expect.objectContaining({ type: 'ricochet', angle: -1.1 }),
+    ]);
+  });
+
+  it('stages tank kill and mine blast explosions with readable nearby actors', () => {
+    for (const id of ['tank-kill', 'mine-blast'] as const) {
+      const world = createVisualWorld(id);
+
+      expect(
+        world.effects
+          .filter((effect) => effect.type.startsWith('explosion'))
+          .map((effect) => effect.type),
+      ).toEqual(['explosion-smoke', 'explosion-debris', 'explosion', 'explosion-flash']);
+      expect(world.decals).toEqual([expect.objectContaining({ type: 'scorch', scale: 1.35 })]);
+      expect(world.shells).toHaveLength(1);
+      expect(world.players.some((player) => !player.alive)).toBe(true);
+    }
+
+    expect(createVisualWorld('tank-kill').enemies.some((enemy) => !enemy.alive)).toBe(true);
+    expect(createVisualWorld('mine-blast').mines).toEqual([
+      expect.objectContaining({ dead: true, x: 470, y: 300 }),
     ]);
   });
 

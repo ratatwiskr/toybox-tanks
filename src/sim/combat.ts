@@ -1,7 +1,7 @@
 import { CONFIG } from '../config';
 import { canHit, firstTerrain, hasLineOfSight, rayCircle, reflect } from './collision';
 import type { TerrainHit, WallHit } from './collision';
-import { addDecal, poof, record } from './feedback';
+import { addDecal, poof, record, spawnExplosion } from './feedback';
 import { KINDS, MINE } from './kinds';
 import { cellOf, passable } from './nav';
 import { firstShellContact } from './shell-contact';
@@ -37,18 +37,21 @@ export function damage(world: World, tank: Tank, events?: SimulationEvent[]): bo
   tank.hp = Math.max(0, tank.hp - 1);
   tank.hurt = 0.25;
   record(world, `Hit · ${tank.id} · HP ${String(tank.hp)}`);
-  poof(world, tank.x, tank.y, 'poof');
 
   if (tank.hp <= 0) {
     tank.alive = false;
     tank.charge = 0;
+    spawnExplosion(world, tank.x, tank.y);
     record(world, `Disabled · ${tank.id}`);
-  } else if (tank.faction === 'player') {
-    tank.invuln = CONFIG.postHitInvulnerability;
   } else {
-    tank.invuln = 0.2;
-    tank.stun = 0.3;
-    tank.charge = 0;
+    poof(world, tank.x, tank.y, 'poof');
+    if (tank.faction === 'player') {
+      tank.invuln = CONFIG.postHitInvulnerability;
+    } else {
+      tank.invuln = 0.2;
+      tank.stun = 0.3;
+      tank.charge = 0;
+    }
   }
 
   events?.push({ type: 'damage', faction: tank.faction, destroyed: !tank.alive });
@@ -84,8 +87,7 @@ export function boom(world: World, mine: Mine, events?: SimulationEvent[]): void
   }
 
   mine.dead = true;
-  poof(world, mine.x, mine.y, 'jack');
-  poof(world, mine.x, mine.y, 'confetti');
+  spawnExplosion(world, mine.x, mine.y);
   addDecal(world, mine.x, mine.y, 'scorch', 1.35);
 
   if (mine.owner.faction === 'player') {
@@ -320,7 +322,7 @@ export function resolveShellCollisions(world: World, dt: number, events?: Simula
       world,
       (a.x + a.vx * dt * t + b.x + b.vx * dt * t) / 2,
       (a.y + a.vy * dt * t + b.y + b.vy * dt * t) / 2,
-      'poof',
+      'shell-cancel',
     );
     record(world, 'Shells collided');
   }

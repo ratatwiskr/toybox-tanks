@@ -41,7 +41,7 @@ describe('projectile timing regressions', () => {
     expect(b.dead).toBe(false);
   });
 
-  it('uses the existing puffy cloud at first contact, not closest approach', () => {
+  it('uses the small cancel spark at first contact, not closest approach', () => {
     const world = createEmptyWorld('solo');
     const a = shell(1, 100, 200, 330, 0);
     const b = shell(2, 108, 200, -330, 0);
@@ -52,7 +52,7 @@ describe('projectile timing regressions', () => {
     expect(a.dead).toBe(true);
     expect(b.dead).toBe(true);
     expect(world.effects).toHaveLength(1);
-    expect(world.effects[0]?.type).toBe('poof');
+    expect(world.effects[0]?.type).toBe('shell-cancel');
     expect(world.effects[0]?.x).toBeCloseTo(104, 8);
     expect(world.effects[0]?.y).toBeCloseTo(200, 8);
     expect(world.shots).toBe(0);

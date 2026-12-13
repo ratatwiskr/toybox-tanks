@@ -41,8 +41,9 @@ at lint time with restricted globals, restricted imports, and restricted propert
   roamers chase within vision, bruisers search one-bounce bank paths, lobbers arc poms to
   predicted landing points, and pranksters flee and lay mines. All use bounded turning,
   telegraphs, and no ambient decisions.
-- Feedback is state: spark/poof/confetti/jack effects age inside `stepWorld`, and the event
-  log keeps the seven most recent entries. Rendering reads them; simulation owns them.
+- Feedback is state: spark/poof, shell-cancel, and layered explosion effects age inside
+  `stepWorld`, and the event log keeps the seven most recent entries. Rendering reads
+  them; simulation owns them.
 - Randomness comes only from the world's seeded numeric `rngState`, advanced by
   `nextRandom(world)` and reset with the world. No `Math.random`, clock, or injected
   closure participates in simulation state.
@@ -67,7 +68,7 @@ at lint time with restricted globals, restricted imports, and restricted propert
 | `src/sim/combat.ts`                | Firing, muzzle sweep, damage, shells, mines, secondary weapon, bounded advancement.                      |
 | `src/sim/enemies.ts`               | Per-kind enemy brains: sentry, roamer, bruiser, lobber, and prankster.                                   |
 | `src/sim/poms.ts`                  | Lobber pom flight, landing, blast, and cork damage.                                                      |
-| `src/sim/feedback.ts`              | Bounded event log and spark/poof/confetti/jack effect creation.                                          |
+| `src/sim/feedback.ts`              | Bounded event log plus spark/poof, shell-cancel, and layered explosion effects.                          |
 | `src/sim/world.ts`                 | Entity creation, room loading, outcome commits, fixed-step orchestration.                                |
 | `src/render/renderer.ts`           | DPR-aware Canvas rendering, aim/first-bounce guide, effects; read-only canvas surface.                   |
 | `src/input/keyboard.ts`            | Key sets, held-key state, focus/overlay guards, command sampling.                                        |

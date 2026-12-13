@@ -118,21 +118,43 @@ describe('friendly fire and damage', () => {
     expect(player.alive).toBe(false);
   });
 
-  it('records hit, disable, and bounce feedback without touching rendering', () => {
+  it('uses poof for a nonlethal hit and a layered explosion for a kill', () => {
     const world = createEmptyWorld('coop');
     const player = createTank('p1', 'player', 50, 50);
 
-    for (let hit = 0; hit < CONFIG.playerHealth; hit += 1) {
-      player.invuln = 0;
-      expect(damage(world, player)).toBe(true);
-    }
+    expect(damage(world, player)).toBe(true);
+    expect(player.alive).toBe(true);
+    expect(world.effects.map((effect) => effect.type)).toEqual(['poof']);
+    expect(world.effects[0]?.life).toBe(0.52);
 
+    world.effects = [];
+    player.hp = 1;
+    player.invuln = 0;
+    expect(damage(world, player)).toBe(true);
+
+    expect(player.alive).toBe(false);
+    expect(world.effects.map((effect) => effect.type)).toEqual([
+      'explosion-smoke',
+      'explosion-debris',
+      'explosion',
+      'explosion-flash',
+    ]);
     expect(world.events[0]).toContain('Disabled · p1');
     expect(world.events[1]).toContain('Hit · p1 · HP 0');
-    expect(world.effects.filter((effect) => effect.type === 'poof')).toHaveLength(
-      CONFIG.playerHealth,
-    );
-    expect(world.effects[0]?.life).toBe(0.52);
+  });
+
+  it('keeps a lethal tank explosion visual-only', () => {
+    const world = createEmptyWorld('coop');
+    const victim = createTank('e0', 'enemy', 300, 300);
+    const neighbour = createTank('e1', 'enemy', 320, 300);
+    victim.hp = 1;
+    world.enemies = [victim, neighbour];
+
+    expect(damage(world, victim)).toBe(true);
+
+    expect(victim.alive).toBe(false);
+    expect(neighbour.hp).toBe(KINDS.sentry.hp);
+    expect(world.effects.some((effect) => effect.type.startsWith('explosion'))).toBe(true);
   });
 });
 
@@ -333,6 +355,28 @@ describe('jack-in-the-box mines', () => {
     const corkMine = layMine(corkWorld.world, corkWorld.enemy, 300, 300);
     boom(corkWorld.world, corkMine);
     expect(corkWorld.world.corks[0]?.hitsRemaining).toBe(2);
+  });
+
+  it('shows a layered explosion and scorch instead of confetti', () => {
+    const { world, enemy } = mineWorld();
+    const mine = layMine(world, enemy, 300, 300);
+    const player = world.players[0];
+    if (player === undefined) {
+      throw new Error('Fixture player missing');
+    }
+    player.x = 100;
+
+    boom(world, mine);
+
+    expect(world.effects.map((effect) => effect.type)).toEqual([
+      'explosion-smoke',
+      'explosion-debris',
+      'explosion',
+      'explosion-flash',
+    ]);
+    expect(world.decals).toContainEqual(
+      expect.objectContaining({ x: 300, y: 300, type: 'scorch', scale: 1.35 }),
+    );
   });
 
   it('lays on alt, remote-detonates on the next press, and gates the 1.2 s recharge', () => {

@@ -13,7 +13,16 @@ export type Mode = 'coop' | 'solo';
 export type GameState =
   'menu' | 'playing' | 'paused' | 'cleared' | 'defeat' | 'completed' | 'error';
 
-export type EffectType = 'spark' | 'poof' | 'confetti' | 'jack' | 'muzzle' | 'ricochet';
+export type EffectType =
+  | 'spark'
+  | 'poof'
+  | 'muzzle'
+  | 'ricochet'
+  | 'shell-cancel'
+  | 'explosion-flash'
+  | 'explosion'
+  | 'explosion-debris'
+  | 'explosion-smoke';
 
 export type DecalType = 'scorch' | 'cork-crumbs';
 

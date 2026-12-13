@@ -80,9 +80,11 @@ export type SpriteArtId =
   | 'shell-enemy'
   | 'fx-spark'
   | 'fx-poof'
-  | 'fx-confetti'
-  | 'fx-jack'
   | 'fx-explosion'
+  | 'fx-explosion-flash'
+  | 'fx-explosion-debris'
+  | 'fx-explosion-smoke'
+  | 'fx-shell-cancel'
   | 'fx-muzzle-flash'
   | 'fx-ricochet'
   | 'fx-pickup-glow'
@@ -109,10 +111,13 @@ export interface Renderer {
 const EFFECT_ART_IDS = {
   spark: 'fx-spark',
   poof: 'fx-poof',
-  confetti: 'fx-confetti',
-  jack: 'fx-jack',
   muzzle: 'fx-muzzle-flash',
   ricochet: 'fx-ricochet',
+  'shell-cancel': 'fx-shell-cancel',
+  'explosion-flash': 'fx-explosion-flash',
+  explosion: 'fx-explosion',
+  'explosion-debris': 'fx-explosion-debris',
+  'explosion-smoke': 'fx-explosion-smoke',
 } as const satisfies Record<EffectType, SpriteArtId>;
 
 const ENEMY_ART_IDS = {
@@ -966,7 +971,12 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
     ctx.save();
     ctx.globalAlpha = 1 - progress;
 
-    if (effect.type === 'spark' || effect.type === 'ricochet' || effect.type === 'muzzle') {
+    if (
+      effect.type === 'spark' ||
+      effect.type === 'ricochet' ||
+      effect.type === 'muzzle' ||
+      effect.type === 'shell-cancel'
+    ) {
       ctx.strokeStyle = '#fff6b7';
       ctx.lineWidth = 2;
       for (let index = 0; index < 5; index += 1) {
@@ -980,33 +990,57 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
         ctx.lineTo(effect.x + Math.cos(angle) * radius, effect.y + Math.sin(angle) * radius);
         ctx.stroke();
       }
-    } else if (effect.type === 'confetti') {
-      const colors = ['#f26d6d', '#f2c14e', '#6dd3f2', '#8ee06d'];
+    } else if (effect.type === 'explosion-flash') {
+      ctx.fillStyle = '#f59e0b';
+      ctx.beginPath();
+      ctx.arc(effect.x, effect.y, 8 + progress * 22, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fffdf0';
+      ctx.beginPath();
+      ctx.arc(effect.x, effect.y, 4 + progress * 10, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (effect.type === 'explosion') {
+      const colors = ['#ea580c', '#f59e0b', '#fde047'];
+      for (let index = 0; index < 6; index += 1) {
+        const angle = (index * Math.PI) / 3 + effect.seed;
+        const distance = progress * 12;
+        ctx.fillStyle = colors[index % colors.length] ?? '#ea580c';
+        ctx.beginPath();
+        ctx.arc(
+          effect.x + Math.cos(angle) * distance,
+          effect.y + Math.sin(angle) * distance,
+          6 + (1 - progress) * 10,
+          0,
+          Math.PI * 2,
+        );
+        ctx.fill();
+      }
+    } else if (effect.type === 'explosion-debris') {
+      ctx.fillStyle = '#4b423b';
       for (let index = 0; index < 8; index += 1) {
         const angle = (index * Math.PI) / 4 + effect.seed;
         const distance = 4 + progress * 26;
-        ctx.fillStyle = colors[index % colors.length] ?? '#f2c14e';
         ctx.fillRect(
           effect.x + Math.cos(angle) * distance - 2,
-          effect.y + Math.sin(angle) * distance - 1,
+          effect.y + Math.sin(angle) * distance - 1.5,
           4,
           3,
         );
       }
-    } else if (effect.type === 'jack') {
-      ctx.strokeStyle = '#c43b3b';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(effect.x, effect.y, 3 + progress * 10, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.strokeStyle = '#f2c14e';
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(effect.x - 8, effect.y + 8);
-      ctx.lineTo(effect.x - 3, effect.y + 2);
-      ctx.lineTo(effect.x + 3, effect.y + 8);
-      ctx.lineTo(effect.x + 8, effect.y + 2);
-      ctx.stroke();
+    } else if (effect.type === 'explosion-smoke') {
+      ctx.fillStyle = '#786c63';
+      for (let index = 0; index < 5; index += 1) {
+        const angle = (index * Math.PI) / 2.5 + effect.seed;
+        ctx.beginPath();
+        ctx.arc(
+          effect.x + Math.cos(angle) * progress * 10,
+          effect.y + Math.sin(angle) * progress * 10 - progress * 6,
+          6 + progress * 8,
+          0,
+          Math.PI * 2,
+        );
+        ctx.fill();
+      }
     } else {
       ctx.fillStyle = '#fff6df';
       for (let index = 0; index < 6; index += 1) {

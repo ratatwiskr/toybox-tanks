@@ -19,15 +19,15 @@ export const MOTION_SCENES = [
   { id: 'shell-head-on-before', purpose: 'Two approaching shells one fixed tick before contact.' },
   {
     id: 'shell-head-on-contact',
-    purpose: 'First contact tick: both shells removed, one real collision poof.',
+    purpose: 'First contact tick: both shells removed, one small cancel spark.',
   },
   {
     id: 'shell-head-on-aged',
-    purpose: 'Collision poof twelve fixed ticks after the contact tick.',
+    purpose: 'Collision cancel spark twelve fixed ticks after the contact tick.',
   },
   {
     id: 'shell-head-on-cleared',
-    purpose: 'Well after contact: both shells and the expired poof are gone.',
+    purpose: 'Well after contact: both shells and the expired cancel spark are gone.',
   },
 ] as const;
 

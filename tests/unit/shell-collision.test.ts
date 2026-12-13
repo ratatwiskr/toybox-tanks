@@ -27,7 +27,7 @@ describe('shell-shell collision', () => {
 
     expect(a.dead).toBe(true);
     expect(b.dead).toBe(true);
-    expect(world.effects.some((effect) => effect.type === 'poof')).toBe(true);
+    expect(world.effects.some((effect) => effect.type === 'shell-cancel')).toBe(true);
     expect(world.events.some((event) => event.includes('Shells collided'))).toBe(true);
   });
 

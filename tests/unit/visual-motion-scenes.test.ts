@@ -56,7 +56,7 @@ describe('real shell collision capture sequence', () => {
     expect(world.events.some((entry) => entry.endsWith('Shells collided'))).toBe(true);
     const effect = world.effects[0];
     if (effect === undefined) throw new Error('Contact effect missing');
-    expect(effect.type).toBe('poof');
+    expect(effect.type).toBe('shell-cancel');
     expect(effect.x).toBeCloseTo(420, 8);
     expect(effect.y).toBeCloseTo(270, 8);
     expect(effect.age).toBeCloseTo(CONFIG.fixedStep, 10);

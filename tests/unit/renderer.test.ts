@@ -1263,26 +1263,35 @@ describe('sprite and effect art rendering', () => {
     world.players = [];
     world.enemies = [];
     world.effects = [
-      { x: 220, y: 300, type: 'spark', age: 0.08, life: 0.22, seed: 0.4 },
-      { x: 360, y: 300, type: 'poof', age: 0.18, life: 0.52, seed: 1.1 },
-      { x: 500, y: 300, type: 'confetti', age: 0.24, life: 0.7, seed: 2.2 },
-      { x: 640, y: 300, type: 'jack', age: 0.2, life: 0.6, seed: 3.3 },
-      { x: 780, y: 300, type: 'muzzle', age: 0.02, life: 0.14, seed: 4.4, angle: 0.7 },
-      { x: 920, y: 300, type: 'ricochet', age: 0.05, life: 0.22, seed: 5.5, angle: -1.1 },
+      { x: 180, y: 300, type: 'spark', age: 0.08, life: 0.22, seed: 0.4 },
+      { x: 300, y: 300, type: 'poof', age: 0.18, life: 0.52, seed: 1.1 },
+      { x: 420, y: 300, type: 'shell-cancel', age: 0.08, life: 0.22, seed: 1.7 },
+      { x: 540, y: 300, type: 'explosion-flash', age: 0.03, life: 0.16, seed: 2.2 },
+      { x: 660, y: 300, type: 'explosion', age: 0.1, life: 0.38, seed: 2.8 },
+      { x: 780, y: 300, type: 'explosion-debris', age: 0.14, life: 0.5, seed: 3.3 },
+      { x: 900, y: 300, type: 'explosion-smoke', age: 0.2, life: 0.72, seed: 3.9 },
+      { x: 300, y: 400, type: 'muzzle', age: 0.02, life: 0.14, seed: 4.4, angle: 0.7 },
+      { x: 600, y: 400, type: 'ricochet', age: 0.05, life: 0.22, seed: 5.5, angle: -1.1 },
     ];
     const images = {
       'fx-spark': {} as unknown as CanvasImageSource,
       'fx-poof': {} as unknown as CanvasImageSource,
-      'fx-confetti': {} as unknown as CanvasImageSource,
-      'fx-jack': {} as unknown as CanvasImageSource,
+      'fx-shell-cancel': {} as unknown as CanvasImageSource,
+      'fx-explosion-flash': {} as unknown as CanvasImageSource,
+      'fx-explosion': {} as unknown as CanvasImageSource,
+      'fx-explosion-debris': {} as unknown as CanvasImageSource,
+      'fx-explosion-smoke': {} as unknown as CanvasImageSource,
       'fx-muzzle-flash': {} as unknown as CanvasImageSource,
       'fx-ricochet': {} as unknown as CanvasImageSource,
     };
     const artByType = {
       spark: 'fx-spark',
       poof: 'fx-poof',
-      confetti: 'fx-confetti',
-      jack: 'fx-jack',
+      'shell-cancel': 'fx-shell-cancel',
+      'explosion-flash': 'fx-explosion-flash',
+      explosion: 'fx-explosion',
+      'explosion-debris': 'fx-explosion-debris',
+      'explosion-smoke': 'fx-explosion-smoke',
       muzzle: 'fx-muzzle-flash',
       ricochet: 'fx-ricochet',
     } as const satisfies Record<EffectType, keyof typeof images>;
@@ -1343,7 +1352,7 @@ describe('sprite and effect art rendering', () => {
     world.enemies = [];
     world.effects = [
       { x: 220, y: 300, type: 'spark', age: 0.08, life: 0.22, seed: 0.4 },
-      { x: 500, y: 300, type: 'confetti', age: 0.24, life: 0.7, seed: 2.2 },
+      { x: 500, y: 300, type: 'explosion', age: 0.1, life: 0.38, seed: 2.2 },
     ];
     const canvas = new RecordingCanvas();
     const renderer = createRenderer(canvas);
@@ -1352,7 +1361,7 @@ describe('sprite and effect art rendering', () => {
     renderer.render(world);
 
     expect(canvas.recording.drawImages).toHaveLength(1);
-    expect(canvas.recording.fillRects.some((fill) => fill.style === '#f26d6d')).toBe(true);
+    expect(canvas.recording.fills.some((fill) => fill.style === '#ea580c')).toBe(true);
   });
 });
 
@@ -1508,23 +1517,25 @@ describe('mine and pom rendering', () => {
   });
 });
 
-describe('new effect rendering', () => {
-  it('draws confetti as colored paper and jack-in-the-box as a spring', () => {
+describe('explosion effect rendering', () => {
+  it('draws each explosion layer procedurally without an image', () => {
     const world = createWorld(0, 'coop');
     world.players = [];
     world.enemies = [];
     world.effects = [
-      { x: 300, y: 200, type: 'confetti', age: 0.1, life: 0.7, seed: 1.2 },
-      { x: 500, y: 200, type: 'jack', age: 0.1, life: 0.6, seed: 2.4 },
+      { x: 300, y: 200, type: 'explosion-smoke', age: 0.1, life: 0.72, seed: 1.2 },
+      { x: 420, y: 200, type: 'explosion-debris', age: 0.1, life: 0.5, seed: 1.6 },
+      { x: 540, y: 200, type: 'explosion', age: 0.1, life: 0.38, seed: 2.4 },
+      { x: 660, y: 200, type: 'explosion-flash', age: 0.03, life: 0.16, seed: 3.1 },
     ];
 
     const context = renderRecorded(world);
 
-    expect(context.fillRects.some((fill) => fill.style === '#f26d6d')).toBe(true);
-    expect(context.arcs.some((arc) => arc.style === '#c43b3b')).toBe(true);
-    expect(
-      context.strokes.some((path) => path.style === '#f2c14e' && path.points.length === 4),
-    ).toBe(true);
+    expect(context.fills.some((fill) => fill.style === '#786c63')).toBe(true);
+    expect(context.fillRects.some((fill) => fill.style === '#4b423b')).toBe(true);
+    expect(context.fills.some((fill) => fill.style === '#ea580c')).toBe(true);
+    expect(context.fills.some((fill) => fill.style === '#f59e0b')).toBe(true);
+    expect(context.fills.some((fill) => fill.style === '#fffdf0')).toBe(true);
   });
 });
 
