@@ -1,6 +1,6 @@
 # Toybox Tanks — current progress
 
-Updated: 2026-12-10
+Updated: 2026-12-13
 
 This file records **current state only**. Do not append a new historical section for
 completed work. When work merges or is superseded, leave one line here and move its
@@ -13,18 +13,18 @@ a convenience, not permission to infer merge state.
 
 ## Active work
 
-Issue #81 / PR [#82](https://github.com/ratatwiskr/toybox-tanks/pull/82)
-(`feat/81-svg-tanks-decals-fx`, head `01dcdb9`, base `main` `8caac90`) upgrades
-the `+X` tank art, adds a cracked Bruiser, floor decals, armed-mine and
-muzzle/ricochet/pickup-glow SVGs, and wires deterministic decals plus directional
-effects through the simulation and renderer. It is not merged; query the PR for
-current state.
+Issue #89 / PR [#90](https://github.com/ratatwiskr/toybox-tanks/pull/90)
+(`fix/89-preserve-session`) keeps the paused World and audio session alive while
+the room picker or a confirmation dialog is open. The picker is now a view over
+the current world; Back, Escape and gamepad B return one layer and restore focus;
+only Resume unpauses. Switching/restarting a live room and ending a run ask first,
+while defeat Retry stays immediate. Enter/A on a room row only selects it and
+moves focus to the explicit launch control.
 
-The cloud implementation left the renderer and e2e expectations stale. Local
-follow-up (committed on the branch from `59c23c9`) updates those tests, extends the
-development catalogue with `decal-atlas` and `bruiser-cracked` scenes plus the two
-new effect kinds, and refreshes the development checkpoint. It does not change
-gameplay, map data, or dependencies.
+Local branch was rebased onto `main` `a05379c`; regression commit `d889ada` fails
+on the test-only tree immediately after `Choose room`. The production fix and the
+updated e2e coverage are in the working tree, not committed or pushed. The remote
+PR head is still `310251a`, so GitHub CI does not reflect this work yet.
 
 ## Feature summary
 
@@ -38,39 +38,39 @@ pickup state; its SVG is not visible in normal play.
 
 ## Open items
 
-- Owner: review the refreshed `docs/visual-catalogue/current/index.html`, including
-  `enemy-kinds`, `bruiser-cracked`, `effects-atlas`, `decal-atlas`, and
-  `mines-armed`. This records development state, not aesthetic approval.
-- The PR note asks for a real-browser check on "oak, felt, grid, and checker
-  tabletop themes". Those themes do not exist in this repository; the only floor
-  is `wood-warm`. Captures were generated in real headless Chromium against the
-  actual game, but appearance was not visually inspected by the implementing
-  model, so contrast/key-spin aesthetics stay owner-review work.
-- Local commit `59c23c9` still needs to be pushed to PR #82; GitHub writes are
-  unavailable in the sandbox.
+- Commit and push the #89 implementation and test updates to PR #90. GitHub writes
+  are unavailable in the sandbox, so CI has not run on this tree.
+- Physical device/controller checks remain separate. Touch and gamepad coverage
+  here is Chromium CDP touch and a synthetic pad, not hardware verification.
+- The new confirmation dialog and the picker's `Back` label are not added to the
+  development visual catalogue; the task did not include catalogue refresh work.
+  `menu-layout` proves no-scroll fit at 667x375 and 844x390, but appearance was
+  not inspected by the implementing model.
 - Formal visual regression remains deferred (ADR 0001).
 
 ## Verification
 
-On 2026-12-10, working tree on top of `01dcdb9`, Node `24.22.2` and npm `11.19.1`,
-with `PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/ms-playwright"`:
+On 2026-12-13, working tree on top of `d889ada` (itself rebased onto `main`
+`a05379c`), Node `24.22.2`, npm `11.19.1`, with
+`PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/ms-playwright"`:
 
-- `npm run verify:fast` (twice): exit 0, 46 files / 451 unit tests, format, lint
-  and typecheck clean.
-- `npm run test:visual:compare` before refresh: exit 1. The committed checkpoint
-  recorded `osRelease 6.8.0-151-generic` while the host now runs
-  `6.8.0-155-generic`, and the registry gained `decal-atlas` and `bruiser-cracked`;
-  every scene failed the environment/coverage guard before image comparison.
-- `npm run capture:visual:baseline`: exit 0, 58 scenes, 6 new images, complete
-  manifest with no run error.
-- `npm run test:visual:compare` after refresh: exit 0, 59 passed.
-- `npm run verify`: exit 0. Coverage 91.63% statements, 84.64% branches, 96.06%
-  functions, 92.5% lines; Chromium E2E, visual candidates, and 14 release tests
-  passed. The first full run failed only the e2e SVG-glob expectations (wind-up
-  keys on all tanks, cracked tank and new sprite ids); after updating those
-  assertions, the rerun passed.
-- `npm run test:browsers`: exit 0; 9 hosted release smoke tests passed across
-  Chromium, Firefox, and WebKit.
+- Test-only commit `d889ada`: `npx playwright test tests/e2e/menu-session.spec.ts
+--project=chromium` failed as expected after `Choose room` because the paused
+  world was replaced (`state` `paused` -> `menu`, `ticks` 2 -> 0, shell list
+  emptied, `shots` 1 -> 0).
+- `npm run verify:fast`: exit 0; format, lint and typecheck clean, 47 unit files /
+  461 tests passed.
+- `npm run maps:check`: exit 0; 19 rooms checked, 0 invalid, 44 warnings.
+- `npm run test:coverage`: exit 0; 91.71% statements, 84.77% branches, 96.06%
+  functions, 92.59% lines.
+- `npm run test:e2e -- --workers=1` (CI parity): exit 0; 129 Chromium tests
+  passed, including the new session-preservation, confirmation, keyboard/gamepad
+  parity, touch no-fire and short-landscape fit checks. Two earlier local runs at
+  2 workers each hit one unrelated timing-sensitive test (`background-touch`,
+  `hud-layout`); each of those specs passed standalone immediately afterwards.
+- `npm run test:visual`: exit 0; unapproved candidate capture completed.
+- `npm run test:release`: exit 0; 14 release tests passed (hosted, single-file,
+  context and fullscreen review).
 
 ## Environment
 

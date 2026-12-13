@@ -29,6 +29,15 @@ test('every campaign room can be selected and launched by keyboard', async ({ pa
     );
 
     await page.keyboard.press('Enter');
+    await expect(page.getByRole('button', { name: /Roll out!/ })).toBeFocused();
+    await page.keyboard.press('Enter');
+    if (room > 0) {
+      await expect(page.getByRole('heading', { name: 'Switch rooms?', exact: true })).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Cancel', exact: true })).toBeFocused();
+      await page.keyboard.press('ArrowDown');
+      await expect(page.getByRole('button', { name: 'Switch room', exact: true })).toBeFocused();
+      await page.keyboard.press('Enter');
+    }
     await expect(page.locator('#overlay')).toBeHidden();
     await expect(page.locator('#roomName')).toHaveText(MAPS[room]?.name ?? '');
     await expect(page.locator('#roomInfo')).toContainText(
@@ -109,6 +118,12 @@ test.describe('touch level select', () => {
       await expect(counter).toHaveText(`${String(room + 1)} / ${String(MAPS.length)}`);
 
       await page.getByRole('button', { name: /Roll out!/ }).tap();
+      if (room > 0) {
+        await expect(
+          page.getByRole('heading', { name: 'Switch rooms?', exact: true }),
+        ).toBeVisible();
+        await page.getByRole('button', { name: 'Switch room', exact: true }).tap();
+      }
       await expect(page.locator('#overlay')).toBeHidden();
       await page.locator('#pauseBtn').tap();
       await expect(page.locator('#dialogTitle')).toContainText('Pause');

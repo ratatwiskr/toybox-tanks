@@ -88,6 +88,13 @@ let selectedMode: Mode = 'coop';
 let selectedRoom = 0;
 let levelWindowRows = 1;
 let levelPreviewKey = '';
+let returnFocusAction: string | null = null;
+let confirmationReturnScreen: 'levels' | 'modes' = 'modes';
+let confirmationFocusAction: string | null = null;
+type Confirmation =
+  | { readonly kind: 'launch'; readonly room: number; readonly mode: Mode }
+  | { readonly kind: 'menu' };
+let confirmation: Confirmation | null = null;
 
 let world: World;
 try {
@@ -309,25 +316,57 @@ function optionsContent(): OverlayContent {
   };
 }
 
+function levelSelectContent(): OverlayContent {
+  return {
+    head: '',
+    actions: '',
+    className: 'level-select',
+    body: levelSelectMarkup({
+      maps: MAPS,
+      mode: selectedMode,
+      selectedRoom,
+      checks: mapChecks,
+    }),
+  };
+}
+
+function confirmationContent(): OverlayContent {
+  const pending = confirmation;
+  if (pending === null) {
+    return { head: '', actions: '' };
+  }
+  if (pending.kind === 'menu') {
+    return {
+      head: '<h1 id="dialogTitle">Leave the table?</h1><div id="dialogText" class="sign"></div>',
+      text: 'The paused match will be lost.',
+      actions: button('Cancel', 'confirm-cancel') + button('Main menu', 'confirm-accept'),
+    };
+  }
+  const sameRoom = pending.room === world.room && pending.mode === world.mode;
+  const mapName = MAPS[pending.room]?.name ?? `room ${String(pending.room + 1)}`;
+  return {
+    head: `<h1 id="dialogTitle">${sameRoom ? 'Restart room?' : 'Switch rooms?'}</h1><div id="dialogText" class="sign"></div>`,
+    text: sameRoom
+      ? `The paused match in ${mapName} will be lost.`
+      : `The paused match will be lost. Start ${mapName}?`,
+    actions:
+      button('Cancel', 'confirm-cancel') +
+      button(sameRoom ? 'Restart room' : 'Switch room', 'confirm-accept'),
+  };
+}
+
 function overlayContent(state: GameState): OverlayContent {
+  if (menuScreen === 'confirm') {
+    return confirmationContent();
+  }
+  if (menuScreen === 'levels') {
+    return levelSelectContent();
+  }
   if (menuScreen === 'options') {
     return optionsContent();
   }
   switch (state) {
     case 'menu':
-      if (menuScreen === 'levels') {
-        return {
-          head: '',
-          actions: '',
-          className: 'level-select',
-          body: levelSelectMarkup({
-            maps: MAPS,
-            mode: selectedMode,
-            selectedRoom,
-            checks: mapChecks,
-          }),
-        };
-      }
       return {
         head: toyboxLogoHTML() + tipSignHTML(),
         actions:
@@ -394,11 +433,15 @@ function setOverlay(): void {
     return;
   }
   const overlayKey =
-    menuScreen === 'options'
-      ? 'options'
-      : world.state === 'menu'
-        ? `menu:${menuScreen}`
-        : world.state;
+    menuScreen === 'confirm'
+      ? `confirm:${confirmation?.kind ?? 'none'}`
+      : menuScreen === 'levels'
+        ? 'levels'
+        : menuScreen === 'options'
+          ? 'options'
+          : world.state === 'menu'
+            ? `menu:${menuScreen}`
+            : world.state;
   if (lastShownState === overlayKey) {
     return;
   }
@@ -441,10 +484,17 @@ function setOverlay(): void {
   }
   sound.sync();
 
+  const requestedAction = returnFocusAction ?? (menuScreen === 'confirm' ? 'confirm-cancel' : null);
+  const requested =
+    requestedAction === null
+      ? null
+      : dialog.querySelector<HTMLButtonElement>(`[data-action="${requestedAction}"]`);
+  returnFocusAction = null;
   const first =
-    world.state === 'menu' && menuScreen === 'levels'
+    requested ??
+    (menuScreen === 'levels'
       ? (dialog.querySelector('.lrow--selected') ?? dialog.querySelector('button'))
-      : (dialog.querySelector('.wood-btn-green') ?? dialog.querySelector('button'));
+      : (dialog.querySelector('.wood-btn-green') ?? dialog.querySelector('button')));
   if (first instanceof HTMLButtonElement) {
     first.focus({ preventScroll: true });
   }
@@ -586,8 +636,12 @@ function resumeGame(): void {
 }
 
 function togglePause(): void {
-  if (menuScreen === 'options') {
+  if (menuScreen === 'confirm') {
+    cancelConfirmation();
+  } else if (menuScreen === 'options') {
     closeOptions();
+  } else if (menuScreen === 'levels') {
+    closeLevelSelect();
   } else if (world.state === 'playing') {
     pauseGame();
   } else if (world.state === 'paused') {
@@ -598,16 +652,20 @@ function togglePause(): void {
 // Esc and pad B back out of the current screen. Playing still pauses (handled
 // before this), and paused resumes; end-of-room screens return to the title.
 function menuBack(): void {
+  if (menuScreen === 'confirm') {
+    cancelConfirmation();
+    return;
+  }
   if (menuScreen === 'options') {
     closeOptions();
     return;
   }
-  if (world.state === 'paused') {
-    resumeGame();
+  if (menuScreen === 'levels') {
+    closeLevelSelect();
     return;
   }
-  if (world.state === 'menu' && menuScreen === 'levels') {
-    act('back-modes');
+  if (world.state === 'paused') {
+    resumeGame();
     return;
   }
   if (
@@ -657,33 +715,15 @@ function toggleDebug(): void {
 }
 
 function openLevelSelect(mode: Mode): void {
-  audio.reset();
   const current =
     Number.isInteger(world.room) && world.room >= 0 && world.room < MAPS.length ? world.room : 0;
   const room = validRoomOrFirst(mapChecks, current);
   selectedMode = mode;
   selectedRoom = room;
   menuScreen = 'levels';
-  const check = mapChecks[room];
-  if (check !== undefined && !check.ok) {
-    // Keep the level list usable when the preferred room is broken; its row
-    // stays disabled and the launch button stays off.
-    world = createEmptyWorld(mode);
-    world.room = room;
-    world.state = 'menu';
-    pauseReason = '';
-  } else {
-    try {
-      world = createWorld(room, mode);
-      world.state = 'menu';
-      pauseReason = '';
-    } catch (error) {
-      world = createEmptyWorld(mode);
-      world.state = 'error';
-      pauseReason = error instanceof Error ? error.message : String(error);
-      if (__REVIEW_BUILD__) reviewPanel?.recordEvent('map-validation', pauseReason);
-    }
-  }
+  levelPreviewKey = '';
+  // The picker is a view over the current world, not a replacement for it.
+  // Keep the paused session and audio engine alive while browsing.
   lastShownState = '';
   clearInputs();
   accumulator = 0;
@@ -692,7 +732,7 @@ function openLevelSelect(mode: Mode): void {
 }
 
 function updateLevelWindow(focusSelected = false): void {
-  if (world.state !== 'menu' || menuScreen !== 'levels') {
+  if (menuScreen !== 'levels') {
     return;
   }
   const list = document.getElementById('levelList');
@@ -764,7 +804,7 @@ function selectLevel(index: number): void {
 }
 
 function stepLevelSelection(delta: number): void {
-  if (world.state !== 'menu' || menuScreen !== 'levels') {
+  if (menuScreen !== 'levels') {
     return;
   }
   selectLevel(Math.min(Math.max(selectedRoom + delta, 0), MAPS.length - 1));
@@ -815,7 +855,7 @@ function menuDirection(direction: MenuDirection): void {
   if (world.state === 'playing') {
     return;
   }
-  if (world.state === 'menu' && menuScreen === 'levels') {
+  if (menuScreen === 'levels') {
     if (direction === 'up') {
       stepLevelSelection(-1);
     } else if (direction === 'down') {
@@ -840,19 +880,13 @@ function confirmMenu(): void {
   if (world.state === 'playing') {
     return;
   }
-  if (world.state === 'menu' && menuScreen === 'levels') {
-    // A focused button keeps its own action; otherwise A
-    // launches the selected room like Enter does.
+  if (menuScreen === 'levels') {
+    // Activation follows focus, like a mouse click. Room rows select only;
+    // the explicit launch button is the single way to start a room.
     const active = document.activeElement;
-    if (
-      active instanceof HTMLButtonElement &&
-      dialog.contains(active) &&
-      !active.classList.contains('lrow--selected')
-    ) {
+    if (active instanceof HTMLButtonElement && dialog.contains(active)) {
       active.click();
-      return;
     }
-    launchSelectedLevel();
     return;
   }
   const active = document.activeElement;
@@ -863,11 +897,76 @@ function confirmMenu(): void {
   dialog.querySelector<HTMLButtonElement>('.wood-btn-green, button')?.click();
 }
 
+function requestConfirmation(
+  next: Confirmation,
+  returnScreen: 'levels' | 'modes',
+  focusAction: string,
+): void {
+  confirmation = next;
+  confirmationReturnScreen = returnScreen;
+  confirmationFocusAction = focusAction;
+  menuScreen = 'confirm';
+  lastShownState = '';
+  clearInputs();
+  accumulator = 0;
+  setOverlay();
+  updateHUD();
+}
+
+function cancelConfirmation(): void {
+  confirmation = null;
+  menuScreen = confirmationReturnScreen;
+  returnFocusAction = confirmationFocusAction;
+  confirmationFocusAction = null;
+  lastShownState = '';
+  clearInputs();
+  accumulator = 0;
+  setOverlay();
+  updateHUD();
+}
+
+function acceptConfirmation(): void {
+  const pending = confirmation;
+  confirmation = null;
+  menuScreen = confirmationReturnScreen;
+  if (pending === null) {
+    lastShownState = '';
+    setOverlay();
+    updateHUD();
+    return;
+  }
+  if (pending.kind === 'launch') {
+    loadRoom(pending.room, pending.mode);
+    return;
+  }
+  showMenu();
+}
+
+function closeLevelSelect(): void {
+  menuScreen = 'modes';
+  // Returning to a live or finished room should land back on the control that
+  // opened the picker; the title keeps its normal first-button focus.
+  returnFocusAction = world.state === 'menu' ? null : 'levels';
+  lastShownState = '';
+  clearInputs();
+  accumulator = 0;
+  setOverlay();
+  updateHUD();
+}
+
 function launchSelectedLevel(): void {
-  if (world.state !== 'menu' || menuScreen !== 'levels') {
+  if (menuScreen !== 'levels') {
     return;
   }
   if (mapChecks[selectedRoom]?.ok === false) {
+    return;
+  }
+  if (world.state === 'paused') {
+    requestConfirmation(
+      { kind: 'launch', room: selectedRoom, mode: selectedMode },
+      'levels',
+      'launch',
+    );
     return;
   }
   loadRoom(selectedRoom, selectedMode);
@@ -878,6 +977,9 @@ function act(action: string, actionButton?: HTMLButtonElement): void {
     openLevelSelect(action);
   } else if (action === 'level') {
     selectLevel(Number(actionButton?.dataset.room));
+    dialog
+      .querySelector<HTMLButtonElement>('[data-action="launch"]')
+      ?.focus({ preventScroll: true });
   } else if (action === 'level-page-up') {
     stepLevelSelection(-levelWindowRows);
   } else if (action === 'level-page-down') {
@@ -885,12 +987,13 @@ function act(action: string, actionButton?: HTMLButtonElement): void {
   } else if (action === 'launch') {
     launchSelectedLevel();
   } else if (action === 'back-modes') {
-    menuScreen = 'modes';
-    lastShownState = '';
-    setOverlay();
-    updateHUD();
+    closeLevelSelect();
   } else if (action === 'levels') {
     openLevelSelect(world.mode);
+  } else if (action === 'confirm-cancel') {
+    cancelConfirmation();
+  } else if (action === 'confirm-accept') {
+    acceptConfirmation();
   } else if (action === 'options') {
     openOptions();
   } else if (action === 'back') {
@@ -902,13 +1005,21 @@ function act(action: string, actionButton?: HTMLButtonElement): void {
   } else if (action === 'resume') {
     resumeGame();
   } else if (action === 'retry') {
-    restartRoom();
+    if (world.state === 'paused') {
+      requestConfirmation({ kind: 'launch', room: world.room, mode: world.mode }, 'modes', 'retry');
+    } else {
+      restartRoom();
+    }
   } else if (action === 'next' && world.state === 'cleared') {
     loadRoom(world.room + 1);
   } else if (action === 'replay') {
     loadRoom(0);
   } else if (action === 'menu') {
-    showMenu();
+    if (world.state === 'paused') {
+      requestConfirmation({ kind: 'menu' }, 'modes', 'menu');
+    } else {
+      showMenu();
+    }
   }
 }
 
@@ -921,7 +1032,8 @@ function directionLabel(angle: number): string {
 }
 
 function updateHUD(): void {
-  const choosingLevel = world.state === 'menu' && menuScreen === 'levels';
+  const choosingLevel =
+    menuScreen === 'levels' || (menuScreen === 'confirm' && confirmationReturnScreen === 'levels');
   const shownRoom = choosingLevel ? selectedRoom : world.room;
   const map = MAPS[shownRoom];
   setText(roomName, map?.name ?? 'Unknown room');
@@ -1101,7 +1213,7 @@ window.addEventListener('keydown', (event) => {
   if (!ownsFocus() || world.state === 'playing') {
     return;
   }
-  if (world.state === 'menu' && menuScreen === 'levels') {
+  if (menuScreen === 'levels') {
     if (event.code === 'ArrowUp' || event.code === 'ArrowDown') {
       event.preventDefault();
       stepLevelSelection(event.code === 'ArrowUp' ? -1 : 1);
@@ -1112,14 +1224,8 @@ window.addEventListener('keydown', (event) => {
       stepLevelSelection(event.code === 'ArrowLeft' ? -levelWindowRows : levelWindowRows);
       return;
     }
-    if (event.code === 'Enter' && !event.repeat) {
-      const target = event.target instanceof Element ? event.target.closest('button') : null;
-      if (target instanceof HTMLButtonElement && !target.classList.contains('lrow--selected')) {
-        return;
-      }
-      event.preventDefault();
-      launchSelectedLevel();
-    }
+    // Enter keeps native button activation: a room row selects and moves focus
+    // to the launch button; only the launch button starts a room.
     return;
   }
   if (event.code === 'ArrowUp' || event.code === 'ArrowDown') {
@@ -1143,7 +1249,7 @@ window.addEventListener('resize', handleResize);
 window.addEventListener(
   'wheel',
   (event) => {
-    if (world.state !== 'menu' || menuScreen !== 'levels') {
+    if (menuScreen !== 'levels') {
       return;
     }
     if (event.deltaY === 0 || event.ctrlKey) {

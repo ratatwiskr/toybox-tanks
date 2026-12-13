@@ -224,6 +224,52 @@ test('portrait pauses and returning to landscape requires explicit resume', asyn
   expect((await ticks(page)).state).toBe('playing');
 });
 
+test('touching picker Back and Resume cannot fire the floating aim zone', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Solo', exact: true }).click();
+  await page.getByRole('button', { name: /Roll out!/ }).click();
+  await expect(page.locator('#overlay')).toBeHidden();
+  const paused = await ticks(page, 2);
+  expect(paused.shots).toBe(0);
+
+  const session = await page.context().newCDPSession(page);
+  await session.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 2 });
+
+  async function tap(selector: string): Promise<void> {
+    const box = await page.locator(selector).boundingBox();
+    if (box === null) throw new Error(`Missing control ${selector}`);
+    const point = { x: box.x + box.width / 2, y: box.y + box.height / 2, id: 1 };
+    await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] });
+    await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  }
+
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#dialogTitle')).toContainText('Pause');
+  await tap('button[data-action="levels"]');
+  await expect(page.locator('#dialog')).toHaveClass(/level-select/);
+  expect(await ticks(page, 0)).toEqual({ ...paused, state: 'paused' });
+
+  await tap('.lrow[data-room="1"]');
+  await tap('button[data-action="launch"]');
+  await expect(page.getByRole('heading', { name: 'Switch rooms?', exact: true })).toBeVisible();
+  expect(await ticks(page, 0)).toEqual({ ...paused, state: 'paused' });
+
+  await tap('button[data-action="confirm-cancel"]');
+  await expect(page.locator('#dialog')).toHaveClass(/level-select/);
+  expect(await ticks(page, 0)).toEqual({ ...paused, state: 'paused' });
+
+  await tap('button[data-action="back-modes"]');
+  await expect(page.locator('#dialogTitle')).toContainText('Pause');
+  expect(await ticks(page, 0)).toEqual({ ...paused, state: 'paused' });
+
+  await tap('button[data-action="resume"]');
+  await expect(page.locator('#overlay')).toBeHidden();
+  const resumed = await ticks(page, 4);
+  expect(resumed.state).toBe('playing');
+  expect(resumed.shots).toBe(0);
+  await session.detach();
+});
+
 test('blur, orientation and fullscreen changes clear held zones and the mine button', async ({
   page,
 }) => {

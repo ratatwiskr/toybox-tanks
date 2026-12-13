@@ -103,6 +103,9 @@ test.describe('Toybox Tanks smoke', () => {
     await page.keyboard.press('Escape');
     await expect(page.locator('#overlay')).toBeVisible();
     await page.getByRole('button', { name: 'Restart room', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Restart room?', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Cancel', exact: true })).toBeFocused();
+    await page.getByRole('button', { name: 'Restart room', exact: true }).click();
     await expect(page.locator('#overlay')).toBeHidden();
 
     const restarted = await readTank(page, 'P1');
@@ -329,6 +332,11 @@ test.describe('Toybox Tanks smoke', () => {
     );
     await expect(page.locator('.lrow--selected')).toBeVisible();
 
+    // Enter activates the focused room row, which selects it and moves focus to
+    // the explicit launch control. A second Enter launches; browsing never does.
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#dialog')).toHaveClass(/level-select/);
+    await expect(page.getByRole('button', { name: /Roll out!/ })).toBeFocused();
     await page.keyboard.press('Enter');
     await expect(page.locator('#overlay')).toBeHidden();
     await expect(page.locator('#roomName')).toHaveText('The Courtyard');
@@ -383,6 +391,8 @@ test.describe('Toybox Tanks smoke', () => {
 
     await page.getByRole('button', { name: 'Stage 02: The Courtyard' }).click();
     await page.getByRole('button', { name: /Roll out!/ }).click();
+    await expect(page.getByRole('heading', { name: 'Switch rooms?', exact: true })).toBeVisible();
+    await page.getByRole('button', { name: 'Switch room', exact: true }).click();
     await expect(page.locator('#overlay')).toBeHidden();
     await expect(page.locator('#roomName')).toHaveText('The Courtyard');
     await expect(page.locator('#roomInfo')).toContainText(`Room 2 / ${String(MAPS.length)}`);

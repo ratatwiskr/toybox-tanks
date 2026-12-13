@@ -37,6 +37,10 @@ async function showState(page: Page, scenario: ScenarioName): Promise<void> {
   }, scenario);
   await expect(page.locator('#overlay')).toBeVisible();
   await expect(page.locator('#dialog')).toBeVisible();
+  await settle(page);
+}
+
+async function settle(page: Page): Promise<void> {
   await page.evaluate(async () => {
     await document.fonts.ready;
     await new Promise<void>((resolve) => {
@@ -118,5 +122,30 @@ for (const viewport of touchViewports) {
         await expectNoScroll(page);
       });
     }
+  });
+}
+
+for (const viewport of [
+  { width: 667, height: 375 },
+  { width: 844, height: 390 },
+]) {
+  test(`paused picker and confirmation fit at ${String(viewport.width)}x${String(viewport.height)}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport);
+    await page.goto('/');
+    await page.waitForFunction(() => window.__TOYBOX_TEST__ !== undefined);
+    await showState(page, 'paused');
+    await expectNoScroll(page);
+
+    await page.getByRole('button', { name: 'Choose room', exact: true }).click();
+    await expect(page.locator('#dialog')).toHaveClass(/level-select/);
+    await settle(page);
+    await expectNoScroll(page);
+
+    await page.getByRole('button', { name: /Roll out!/ }).click();
+    await expect(page.getByRole('heading', { name: 'Restart room?', exact: true })).toBeVisible();
+    await settle(page);
+    await expectNoScroll(page);
   });
 }

@@ -250,6 +250,12 @@ for (const interruption of ['pause', 'restart', 'cancel']) {
       await expect(page.locator('#overlay')).toBeVisible();
       const name = interruption === 'restart' ? 'Restart room' : 'Resume';
       await page.getByRole('button', { name, exact: true }).click();
+      if (interruption === 'restart') {
+        await expect(
+          page.getByRole('heading', { name: 'Restart room?', exact: true }),
+        ).toBeVisible();
+        await page.getByRole('button', { name: 'Restart room', exact: true }).click();
+      }
       await frames(page);
     }
     const cleared = await sample(page, 0);

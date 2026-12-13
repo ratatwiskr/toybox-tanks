@@ -254,6 +254,11 @@ test.describe('synthetic gamepad adapter', () => {
     await tapPadButton(page, 13);
     await expect(page.locator('.lrow--selected')).toHaveAttribute('data-room', '1');
 
+    // A on a room row selects it and moves focus to the explicit launch button;
+    // a second A launches. Room rows never launch directly.
+    await tapPadButton(page, 0);
+    await expect(page.getByRole('button', { name: /Roll out!/ })).toBeFocused();
+    await expect(page.locator('#dialog')).toHaveClass(/level-select/);
     await tapPadButton(page, 0);
     await expect(page.locator('#overlay')).toBeHidden();
     await expect(page.locator('#roomName')).toHaveText('The Courtyard');
@@ -264,7 +269,8 @@ test.describe('synthetic gamepad adapter', () => {
     await tapPadButton(page, 1);
     await expect(page.locator('#overlay')).toBeHidden();
 
-    // Pause again, walk the list with the d-pad, and confirm Main menu.
+    // Pause again, walk the list with the d-pad, and confirm Main menu. Ending a
+    // live run asks first; Cancel is the safe default focus.
     await tapPadButton(page, 9);
     await expect(page.locator('#dialogTitle')).toContainText('Pause');
     for (let step = 0; step < 5; step += 1) {
@@ -272,7 +278,54 @@ test.describe('synthetic gamepad adapter', () => {
     }
     await expect(page.getByRole('button', { name: 'Main menu', exact: true })).toBeFocused();
     await tapPadButton(page, 0);
+    await expect(page.getByRole('button', { name: 'Cancel', exact: true })).toBeFocused();
+    await tapPadButton(page, 13);
+    await expect(page.getByRole('button', { name: 'Main menu', exact: true })).toBeFocused();
+    await tapPadButton(page, 0);
     await expect(page.getByRole('button', { name: 'Solo', exact: true })).toBeFocused();
     await expect(page.locator('#dialog')).not.toHaveClass(/level-select/);
+  });
+
+  test('browses rooms from Pause and confirms a switch with a synthetic pad', async ({ page }) => {
+    await installSyntheticPad(page);
+    await page.goto('/');
+    await page.waitForFunction(() => window.__TOYBOX_TEST__ !== undefined);
+    await page.getByRole('button', { name: 'Co-op 2 players', exact: true }).click();
+    await page.getByRole('button', { name: /Roll out!/ }).click();
+    await expect(page.locator('#overlay')).toBeHidden();
+
+    await tapPadButton(page, 9);
+    await expect(page.locator('#dialogTitle')).toContainText('Pause');
+    await tapPadButton(page, 13);
+    await tapPadButton(page, 13);
+    await expect(page.getByRole('button', { name: 'Choose room', exact: true })).toBeFocused();
+    await tapPadButton(page, 0);
+    await expect(page.locator('#dialog')).toHaveClass(/level-select/);
+
+    // B backs out one layer to Pause and restores the originating focus without
+    // unpausing the run.
+    await tapPadButton(page, 1);
+    await expect(page.locator('#dialogTitle')).toContainText('Pause');
+    await expect(page.getByRole('button', { name: 'Choose room', exact: true })).toBeFocused();
+    await tapPadButton(page, 0);
+    await expect(page.locator('#dialog')).toHaveClass(/level-select/);
+
+    await tapPadButton(page, 13);
+    await tapPadButton(page, 0);
+    await expect(page.getByRole('button', { name: /Roll out!/ })).toBeFocused();
+    await tapPadButton(page, 0);
+    await expect(page.getByRole('button', { name: 'Cancel', exact: true })).toBeFocused();
+
+    // B cancels the confirmation and returns focus to the launch control.
+    await tapPadButton(page, 1);
+    await expect(page.locator('#dialog')).toHaveClass(/level-select/);
+    await expect(page.getByRole('button', { name: /Roll out!/ })).toBeFocused();
+    await tapPadButton(page, 0);
+    await expect(page.getByRole('button', { name: 'Cancel', exact: true })).toBeFocused();
+    await tapPadButton(page, 13);
+    await expect(page.getByRole('button', { name: 'Switch room', exact: true })).toBeFocused();
+    await tapPadButton(page, 0);
+    await expect(page.locator('#overlay')).toBeHidden();
+    await expect(page.locator('#roomName')).toHaveText('The Courtyard');
   });
 });
