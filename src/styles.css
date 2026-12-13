@@ -298,6 +298,11 @@ canvas {
   gap: max(6px, 1.2vh);
   width: 100%;
   text-align: left;
+  /* On short screens the options list scrolls so the Back row stays on screen.
+     The cap leaves room for the overlay (16), dialog padding/border (24), the
+     panel gap (8) and the Back row (32) = 80px. */
+  max-height: calc(100vh - 80px);
+  overflow-y: auto;
 }
 .option-row {
   display: flex;
