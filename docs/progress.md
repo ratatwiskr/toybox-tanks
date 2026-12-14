@@ -1,6 +1,6 @@
 # Toybox Tanks — current progress
 
-Updated: 2026-12-13
+Updated: 2026-12-14
 
 This file records **current state only**. Do not append a new historical section for
 completed work. When work merges or is superseded, leave one line here and move its
@@ -13,68 +13,76 @@ a convenience, not permission to infer merge state.
 
 ## Active work
 
-Issue #89 / PR [#90](https://github.com/ratatwiskr/toybox-tanks/pull/90)
-(`fix/89-preserve-session`) keeps the paused World and audio session alive while
-the room picker or a confirmation dialog is open. The picker is now a view over
-the current world; Back, Escape and gamepad B return one layer and restore focus;
-only Resume unpauses. Switching/restarting a live room and ending a run ask first,
-while defeat Retry stays immediate. Enter/A on a room row only selects it and
-moves focus to the explicit launch control.
+Issue #83 / PR [#87](https://github.com/ratatwiskr/toybox-tanks/pull/87)
+(`feat/83-pr2-combat-pivot-room`) adds the PR 2 combat-pivot playtest room. The local
+working tree on top of remote head `e1c620d` is not committed or pushed, so GitHub CI
+does not reflect it yet.
 
-Local branch was rebased onto `main` `a05379c`; regression commit `d889ada` fails
-on the test-only tree immediately after `Choose room`. The production fix and the
-updated e2e coverage are in the working tree, not committed or pushed. The remote
-PR head is still `310251a`, so GitHub CI does not reflect this work yet.
+The local branch now wires the playable entry point: `?pivot=1` boots directly into
+`Pivot Room: Crossfire` with one-hit players, two-shell recharge, lethal friendly fire,
+shared `R` restart, pivot room name/speed in the HUD, one-heart player pills, and
+two magazine pips. `?pivot=baseline-speed` keeps the identical room and encounter while
+restoring campaign movement and shell speed for the A/B comparison; `&mode=solo` runs
+the room solo. Campaign rooms, `MAPS` order, controls, swept collision, fixed step, and
+HUD layout are unchanged.
+
+The local `dist-single/index.html` build contains the playtest entry. Open it through
+`file://` with `?pivot=1` (or `?pivot=baseline-speed`) for the offline playtest.
 
 ## Feature summary
 
-All manifest-listed SVG art is merged and checked in: tanks (including the cracked
-Bruiser), wall, three cork stages, two shells, two mines plus `tile-mine-armed`,
-pom and marker, decals, and seven effects. The renderer draws each through the
-manifest with independent procedural fallback. Decals are capped at 48 and reset
-with the world. `fx-explosion` remains deliberately unused. `drawPickupGlow()` is
-exported and covered, but no world entity consumes it because the game has no
-pickup state; its SVG is not visible in normal play.
+PR #90 (`cd68583`) keeps paused sessions while browsing rooms; PR #80 (`a05379c`) adds
+the touch-control layout; PR #86 (`0d0f00c`) adds the PR 1 explosion SVGs. All
+manifest-listed SVG art is merged and checked in. The renderer draws each through the
+manifest with independent procedural fallback. Decals are capped at 48 and reset with
+the world. `fx-explosion` remains deliberately unused. `drawPickupGlow()` is exported
+and covered, but no world entity consumes it.
 
 ## Open items
 
-- Commit and push the #89 implementation and test updates to PR #90. GitHub writes
-  are unavailable in the sandbox, so CI has not run on this tree.
-- Physical device/controller checks remain separate. Touch and gamepad coverage
-  here is Chromium CDP touch and a synthetic pad, not hardware verification.
-- The new confirmation dialog and the picker's `Back` label are not added to the
-  development visual catalogue; the task did not include catalogue refresh work.
-  `menu-layout` proves no-scroll fit at 667x375 and 844x390, but appearance was
-  not inspected by the implementing model.
+- Commit and push the PR #87 local working tree. GitHub writes are unavailable in the
+  sandbox, so CI has not run on this tree. The only remote check for `e1c620d` reports
+  `verify` failure; job logs require repository admin, so re-run CI after pushing rather
+  than treating the remote result as resolved.
+- The locally built single-file artifact was smoke-tested mechanically, but the
+  implementing model cannot inspect images; the owner still needs the two-player A/B
+  playtest and an appearance check.
+- The pivot room is registered as catalogue scene `ui-combat-pivot`; the overwriteable
+  `docs/visual-catalogue/current/` checkpoint was not refreshed locally, so
+  `test:visual:compare` will report the new scene as a coverage change until a deliberate
+  capture/refresh.
+- Physical device/controller checks remain separate. Automated touch/gamepad coverage
+  is not hardware verification.
 - Formal visual regression remains deferred (ADR 0001).
 
 ## Verification
 
-On 2026-12-13, working tree on top of `d889ada` (itself rebased onto `main`
-`a05379c`), Node `24.22.2`, npm `11.19.1`, with
+On 2026-12-14, working tree on top of `e1c620d`, Node `24.22.2`, npm `11.19.1`, with
 `PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/ms-playwright"`:
 
-- Test-only commit `d889ada`: `npx playwright test tests/e2e/menu-session.spec.ts
---project=chromium` failed as expected after `Choose room` because the paused
-  world was replaced (`state` `paused` -> `menu`, `ticks` 2 -> 0, shell list
-  emptied, `shots` 1 -> 0).
-- `npm run verify:fast`: exit 0; format, lint and typecheck clean, 47 unit files /
-  461 tests passed.
-- `npm run maps:check`: exit 0; 19 rooms checked, 0 invalid, 44 warnings.
-- `npm run test:coverage`: exit 0; 91.71% statements, 84.77% branches, 96.06%
-  functions, 92.59% lines.
-- `npm run test:e2e -- --workers=1` (CI parity): exit 0; 129 Chromium tests
-  passed, including the new session-preservation, confirmation, keyboard/gamepad
-  parity, touch no-fire and short-landscape fit checks. Two earlier local runs at
-  2 workers each hit one unrelated timing-sensitive test (`background-touch`,
-  `hud-layout`); each of those specs passed standalone immediately afterwards.
-- `npm run test:visual`: exit 0; unapproved candidate capture completed.
-- `npm run test:release`: exit 0; 14 release tests passed (hosted, single-file,
-  context and fullscreen review).
+- `npx vitest run tests/unit/combat-pivot.test.ts`: exit 0; 12 tests passed after fixing
+  the unrun ammo-timing and shell-cancel assertions and isolating the ammo encounter from
+  room self-banks.
+- `npm run test:unit`: exit 0; 48 files / 478 tests passed.
+- `npm run test:coverage`: exit 0; 92.03% statements, 84.92% branches, 96.24%
+  functions, 92.88% lines, above the configured thresholds.
+- `npm run verify:fast`: exit 0; format, lint, typecheck and unit tests passed.
+- `npm run test:e2e:smoke` (`--grep @smoke`, Chromium): exit 0; 6 tests passed, including
+  the `?pivot=1` load, magazine HUD, R restart, campaign HUD restoration, solo pivot mode,
+  and `?pivot=baseline-speed` preset label.
+- `npm run maps:check`: exit 0; 19 campaign rooms checked, 0 invalid, 44 warnings. The
+  pivot room is validated separately by its unit test (0 errors, 0 warnings).
+- `npm run build:single`: exit 0; standalone `dist-single/index.html` built.
+- `npx playwright test --config playwright.release.config.ts tests/release/single.spec.ts
+--project=chromium`: exit 0; 3 tests passed, including the new offline
+  `file://.../index.html?pivot=1` room smoke.
+- `npm run test:e2e` (full Chromium suite), `npm run verify`, and
+  `npm run test:browsers` were not run locally for this tree, per the focused-iteration
+  request.
 
 ## Environment
 
 Node `24.22.2`, npm `11.19.1` (Volta). Raw Playwright commands need
 `PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/ms-playwright"`; the three visual workflow
-commands handle this internally. See `docs/verification.md` and `AGENTS.md` for
-the durable procedure and guardrails.
+commands handle this internally. See `docs/verification.md` and `AGENTS.md` for the
+durable procedure and guardrails.

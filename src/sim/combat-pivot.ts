@@ -64,6 +64,28 @@ export function resolveCombatPivotRules(
   return { ...base, ...input };
 }
 
+// Dev/playtest entry point: `?pivot=1` opens the room, `?pivot=baseline-speed`
+// keeps the room and encounter identical while restoring campaign movement and
+// shell speed. Any other value leaves normal boot/menu behavior alone.
+export function parseCombatPivotPreset(value: string | null): CombatPivotPreset | null {
+  if (value === null) {
+    return null;
+  }
+  switch (value.trim().toLowerCase()) {
+    case '':
+    case '1':
+    case 'true':
+    case 'pivot':
+      return 'pivot';
+    case 'baseline':
+    case 'baseline-speed':
+    case 'fast':
+      return 'baseline-speed';
+    default:
+      return null;
+  }
+}
+
 // Shared retry works during active play in the pivot room (including when one
 // co-op player is downed and the other is still alive), while preserving
 // defeat-only retry outside the pivot room.

@@ -7,6 +7,7 @@ import {
   canTriggerSharedRetry,
   COMBAT_PIVOT_MAP,
   COMBAT_PIVOT_PRESETS,
+  parseCombatPivotPreset,
 } from '../../src/sim/combat-pivot';
 import { validateMap } from '../../src/sim/maps';
 import type { Command, World } from '../../src/sim/types';
@@ -35,6 +36,19 @@ describe('combat pivot playtest room (PR 2)', () => {
     expect(result.errors).toEqual([]);
     expect(result.warnings).toEqual([]);
     expect(result.initiallyReachable).toBe(true);
+  });
+
+  it('parses the dev playtest URL entry without changing normal boot', () => {
+    expect(parseCombatPivotPreset(null)).toBeNull();
+    expect(parseCombatPivotPreset('')).toBe('pivot');
+    expect(parseCombatPivotPreset('1')).toBe('pivot');
+    expect(parseCombatPivotPreset('true')).toBe('pivot');
+    expect(parseCombatPivotPreset(' PIVOT ')).toBe('pivot');
+    expect(parseCombatPivotPreset('baseline')).toBe('baseline-speed');
+    expect(parseCombatPivotPreset('baseline-speed')).toBe('baseline-speed');
+    expect(parseCombatPivotPreset('fast')).toBe('baseline-speed');
+    expect(parseCombatPivotPreset('campaign')).toBeNull();
+    expect(parseCombatPivotPreset('0')).toBeNull();
   });
 
   it('spawns two identical 1-HP direct-fire player tanks and repeatable 1-HP sentries', () => {
@@ -163,20 +177,24 @@ describe('combat pivot contact and ownership matrix', () => {
     expect(world.shells).toHaveLength(0);
     expect(p1.alive).toBe(true);
     expect(p2.alive).toBe(true);
-    expect(world.events).toContain('Shells collided');
+    expect(world.events.some((event) => event.endsWith('Shells collided'))).toBe(true);
   });
 });
 
 describe('combat pivot ammo timing, held fire, and speed knobs', () => {
   it('enforces 2-shell magazine, minimum shot gap, sequential per-shell recharge, and held fire', () => {
-    const world = createCombatPivotWorld('solo');
-    const player = world.players[0];
-    if (player === undefined) {
-      throw new Error('Expected player 1');
-    }
-    for (const enemy of world.enemies) {
-      enemy.cooldown = 999;
-    }
+    // Open arena: shells leave the field instead of banking back into the
+    // shooter, so this test isolates ammo timing from the room geometry.
+    const world = createEmptyWorld('solo');
+    world.pivot = COMBAT_PIVOT_PRESETS.pivot;
+    const player = createTank('p1', 'player', 100, 270, null, 1);
+    const dummy = createTank('s0', 'enemy', 850, 100, 'sentry');
+    player.ammo = COMBAT_PIVOT_PRESETS.pivot.magazineSize;
+    player.ammoRecharge = 0;
+    player.angle = 0;
+    dummy.cooldown = 999;
+    world.players = [player];
+    world.enemies = [dummy];
 
     const rules = COMBAT_PIVOT_PRESETS.pivot;
     const holdFire: Command = { x: 0, y: 0, turn: 0, fire: true };
@@ -244,12 +262,16 @@ describe('combat pivot ammo timing, held fire, and speed knobs', () => {
       readonly state: World['state'];
       readonly endAmmo: number;
     } {
-      const world = createCombatPivotWorld('solo', 'pivot');
-      const player = world.players[0];
-      if (player === undefined) {
-        throw new Error('Expected player 1');
-      }
-      player.angle = -Math.PI / 2;
+      const world = createEmptyWorld('solo');
+      world.pivot = COMBAT_PIVOT_PRESETS.pivot;
+      const player = createTank('p1', 'player', 100, 270, null, 1);
+      const dummy = createTank('s0', 'enemy', 850, 100, 'sentry');
+      player.ammo = COMBAT_PIVOT_PRESETS.pivot.magazineSize;
+      player.ammoRecharge = 0;
+      player.angle = 0;
+      dummy.cooldown = 999;
+      world.players = [player];
+      world.enemies = [dummy];
 
       for (let tick = 0; tick < 240 && world.state === 'playing'; tick += 1) {
         const moveX = tick < 60 ? 1 : tick < 120 ? -1 : 0;

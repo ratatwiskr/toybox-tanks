@@ -34,7 +34,7 @@ async function readTank(page: Page, id: string): Promise<Point> {
 }
 
 test.describe('Toybox Tanks smoke', () => {
-  test('menu, real keyboard movement, pause, resume, and retry', async ({ page }) => {
+  test('menu, real keyboard movement, pause, resume, and retry @smoke', async ({ page }) => {
     const errors = collectErrors(page);
 
     await page.goto('/');
@@ -171,7 +171,7 @@ test.describe('Toybox Tanks smoke', () => {
     expect(errors, errors.join('\n')).toEqual([]);
   });
 
-  test('solo practice can launch any campaign room', async ({ page }) => {
+  test('solo practice can launch any campaign room @smoke', async ({ page }) => {
     const errors = collectErrors(page);
 
     await page.goto('/');
@@ -195,7 +195,7 @@ test.describe('Toybox Tanks smoke', () => {
     expect(errors, errors.join('\n')).toEqual([]);
   });
 
-  test('HUD pips follow ready shells for the active player', async ({ page }) => {
+  test('HUD pips follow ready shells for the active player @smoke', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('button', { name: 'Co-op 2 players', exact: true }).click();
     await page.getByRole('button', { name: /Roll out!/ }).click();

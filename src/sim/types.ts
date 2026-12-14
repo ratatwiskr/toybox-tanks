@@ -28,13 +28,7 @@ export type SimulationEvent =
 export type Mode = 'coop' | 'solo';
 
 export type GameState =
-  | 'menu'
-  | 'playing'
-  | 'paused'
-  | 'cleared'
-  | 'defeat'
-  | 'completed'
-  | 'error';
+  'menu' | 'playing' | 'paused' | 'cleared' | 'defeat' | 'completed' | 'error';
 
 export type EffectType =
   | 'spark'

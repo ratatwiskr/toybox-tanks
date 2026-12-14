@@ -32,6 +32,7 @@
     "test:unit": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test --project=chromium",
+    "test:e2e:smoke": "playwright test --project=chromium --grep @smoke",
     "test:visual": "npm run test:visual:candidates --",
     "test:visual:candidates": "playwright test --project=visual",
     "test:browsers": "npm run build && playwright test --config playwright.release.config.ts tests/release/hosted.spec.ts",

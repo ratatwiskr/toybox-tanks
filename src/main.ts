@@ -26,9 +26,15 @@ import {
   type TankImages,
 } from './render/renderer';
 import { isSplitSvgLayers, preloadSvgAssets, svgAssets } from './render/svg-loader';
+import {
+  canTriggerSharedRetry,
+  COMBAT_PIVOT_MAP,
+  COMBAT_PIVOT_PRESETS,
+  parseCombatPivotPreset,
+} from './sim/combat-pivot';
 import { enemyCounts, MAPS, validateCampaign } from './sim/maps';
-import type { Command, GameState, Mode, World } from './sim/types';
-import { activeShells, createEmptyWorld, createWorld } from './sim/world';
+import type { CombatPivotPreset, Command, GameState, Mode, World } from './sim/types';
+import { activeShells, createCombatPivotWorld, createEmptyWorld, createWorld } from './sim/world';
 import { installTestBridge } from './test-bridge';
 
 // Cheap, DOM-free boot check: every authored room is validated once so level
@@ -96,12 +102,21 @@ type Confirmation =
   | { readonly kind: 'menu' };
 let confirmation: Confirmation | null = null;
 
+const bootParams = new URLSearchParams(window.location.search);
+const bootPivotPreset = parseCombatPivotPreset(bootParams.get('pivot'));
+const bootMode: Mode = bootParams.get('mode') === 'solo' ? 'solo' : 'coop';
+let pivotPreset: CombatPivotPreset | null = bootPivotPreset;
+
 let world: World;
 try {
-  world = createWorld(0, 'coop');
-  world.state = 'menu';
+  if (bootPivotPreset !== null) {
+    world = createCombatPivotWorld(bootMode, bootPivotPreset);
+  } else {
+    world = createWorld(0, 'coop');
+    world.state = 'menu';
+  }
 } catch (error) {
-  world = createEmptyWorld('coop');
+  world = createEmptyWorld(bootMode);
   world.state = 'error';
   pauseReason = error instanceof Error ? error.message : String(error);
 }
@@ -191,28 +206,37 @@ function setAttr(element: HTMLElement, name: string, value: string): void {
   }
 }
 
-function buildPips(): void {
-  for (const pips of pipElements) {
-    pips.replaceChildren(
-      ...Array.from({ length: CONFIG.activeShellLimit }, () => document.createElement('s')),
-    );
-  }
-}
-
+let pipCapacity: number = CONFIG.activeShellLimit;
 const lastReadyShells = [-1, -1];
 
-function updatePips(playerIndex: number, active: number): void {
-  const ready = Math.max(0, CONFIG.activeShellLimit - active);
-  if (lastReadyShells[playerIndex] === ready) {
+function buildPips(): void {
+  for (const pips of pipElements) {
+    pips.replaceChildren(...Array.from({ length: pipCapacity }, () => document.createElement('s')));
+  }
+  lastReadyShells.fill(-1);
+}
+
+function syncPipCapacity(world: World): void {
+  const nextCapacity = world.pivot?.magazineSize ?? CONFIG.activeShellLimit;
+  if (nextCapacity === pipCapacity) {
     return;
   }
-  lastReadyShells[playerIndex] = ready;
+  pipCapacity = nextCapacity;
+  buildPips();
+}
+
+function updatePips(playerIndex: number, ready: number): void {
+  const clamped = Math.max(0, Math.min(pipCapacity, ready));
+  if (lastReadyShells[playerIndex] === clamped) {
+    return;
+  }
+  lastReadyShells[playerIndex] = clamped;
   const pips = pipElements[playerIndex];
   if (pips === undefined) {
     return;
   }
   for (const [index, pip] of [...pips.children].entries()) {
-    pip.classList.toggle('spent', index >= ready);
+    pip.classList.toggle('spent', index >= clamped);
   }
 }
 
@@ -355,6 +379,14 @@ function confirmationContent(): OverlayContent {
   };
 }
 
+function playtestSpeedLabel(): string {
+  const preset = world.pivot?.preset;
+  if (preset === undefined) {
+    return '';
+  }
+  return `${String(COMBAT_PIVOT_PRESETS[preset].playerSpeed)} px/s`;
+}
+
 function overlayContent(state: GameState): OverlayContent {
   if (menuScreen === 'confirm') {
     return confirmationContent();
@@ -379,7 +411,11 @@ function overlayContent(state: GameState): OverlayContent {
     case 'paused':
       return {
         head: '<h1 id="dialogTitle">Pause</h1><div id="dialogText" class="sign"></div>',
-        text: pauseReason || 'No shells move while paused.',
+        text:
+          pauseReason ||
+          (world.pivot === undefined
+            ? 'No shells move while paused.'
+            : `One-hit playtest at ${playtestSpeedLabel()}. Press R during play for a shared retry.`),
         actions:
           button('Resume', 'resume', true) +
           button('Restart room', 'retry') +
@@ -389,6 +425,16 @@ function overlayContent(state: GameState): OverlayContent {
           button('Main menu', 'menu'),
       };
     case 'cleared': {
+      if (world.pivot !== undefined) {
+        return {
+          head: '<h1 id="dialogTitle">Playtest cleared!</h1><div id="dialogText" class="sign"></div>',
+          text: `Both tanks reset for another run at ${playtestSpeedLabel()}. Press R or Retry to reset the room.`,
+          actions:
+            button('Retry (R)', 'retry', true) +
+            button('Choose room', 'levels') +
+            button('Menu', 'menu'),
+        };
+      }
       const nextMap = MAPS[world.room + 1];
       return {
         head: '<h1 id="dialogTitle">Room cleared!</h1><div id="dialogText" class="sign"></div>',
@@ -402,7 +448,10 @@ function overlayContent(state: GameState): OverlayContent {
     case 'defeat':
       return {
         head: '<h1 id="dialogTitle">A tiny setback</h1><div id="dialogText" class="sign"></div>',
-        text: 'Try a different angle. No lives to lose.',
+        text:
+          world.pivot === undefined
+            ? 'Try a different angle. No lives to lose.'
+            : `One hit and the whole team resets. Press R or Retry at ${playtestSpeedLabel()}.`,
         actions:
           button('Retry (R)', 'retry', true) +
           button('Choose room', 'levels') +
@@ -551,13 +600,18 @@ function closeOptions(): void {
   updateHUD();
 }
 
-function loadRoom(index: number, mode: Mode = world.mode): void {
+function loadRoom(
+  index: number,
+  mode: Mode = world.mode,
+  preset: CombatPivotPreset | null = null,
+): void {
   audio.reset();
   selectedMode = mode;
   selectedRoom = index;
+  pivotPreset = preset;
   menuScreen = 'modes';
   try {
-    world = createWorld(index, mode);
+    world = preset === null ? createWorld(index, mode) : createCombatPivotWorld(mode, preset);
     clearInputs();
     accumulator = 0;
     lastShownState = '';
@@ -565,6 +619,7 @@ function loadRoom(index: number, mode: Mode = world.mode): void {
     setOverlay();
     updateHUD();
   } catch (error) {
+    pivotPreset = null;
     pauseReason = error instanceof Error ? error.message : String(error);
     world = createEmptyWorld(world.mode);
     world.state = 'error';
@@ -577,13 +632,14 @@ function loadRoom(index: number, mode: Mode = world.mode): void {
 
 function restartRoom(): void {
   if (__REVIEW_BUILD__) reviewPanel?.recordEvent('restart', `room=${String(world.room + 1)}`);
-  loadRoom(world.room, world.mode);
+  loadRoom(world.room, world.mode, pivotPreset);
 }
 
 // The test bridge is the only caller that replaces a world wholesale. Keep the
 // same input/reset discipline as a normal room load.
 function replaceWorld(next: World): void {
   audio.reset();
+  pivotPreset = next.pivot?.preset ?? null;
   world = next;
   selectedMode = next.mode;
   selectedRoom = next.room;
@@ -691,6 +747,7 @@ function showMenu(): void {
   menuScreen = 'modes';
   selectedMode = 'coop';
   selectedRoom = 0;
+  pivotPreset = null;
   try {
     world = createWorld(0, 'coop');
     world.state = 'menu';
@@ -1005,12 +1062,12 @@ function act(action: string, actionButton?: HTMLButtonElement): void {
   } else if (action === 'resume') {
     resumeGame();
   } else if (action === 'retry') {
-    if (world.state === 'paused') {
+    if (world.state === 'paused' && world.pivot === undefined) {
       requestConfirmation({ kind: 'launch', room: world.room, mode: world.mode }, 'modes', 'retry');
     } else {
       restartRoom();
     }
-  } else if (action === 'next' && world.state === 'cleared') {
+  } else if (action === 'next' && world.state === 'cleared' && world.pivot === undefined) {
     loadRoom(world.room + 1);
   } else if (action === 'replay') {
     loadRoom(0);
@@ -1032,11 +1089,17 @@ function directionLabel(angle: number): string {
 }
 
 function updateHUD(): void {
+  syncPipCapacity(world);
   const choosingLevel =
     menuScreen === 'levels' || (menuScreen === 'confirm' && confirmationReturnScreen === 'levels');
   const shownRoom = choosingLevel ? selectedRoom : world.room;
   const map = MAPS[shownRoom];
-  setText(roomName, map?.name ?? 'Unknown room');
+  setText(
+    roomName,
+    choosingLevel || world.pivot === undefined
+      ? (map?.name ?? 'Unknown room')
+      : COMBAT_PIVOT_MAP.name,
+  );
 
   const shownMode = choosingLevel ? selectedMode : world.mode;
   if (hud.dataset.mode !== shownMode) {
@@ -1050,7 +1113,12 @@ function updateHUD(): void {
     setText(roomEnemies, `${String(enemies)} ${enemies === 1 ? 'enemy' : 'enemies'}`);
   } else {
     const remaining = world.enemies.filter((enemy) => enemy.alive).length;
-    setText(roomInfo, `Room ${String(world.room + 1)} / ${String(MAPS.length)}`);
+    setText(
+      roomInfo,
+      world.pivot === undefined
+        ? `Room ${String(world.room + 1)} / ${String(MAPS.length)}`
+        : `Playtest · ${playtestSpeedLabel()}`,
+    );
     setText(roomEnemies, `${String(remaining)} ${remaining === 1 ? 'enemy' : 'enemies'} left`);
   }
 
@@ -1082,9 +1150,9 @@ function updateHUD(): void {
       hpElement,
       !player.alive
         ? 'DISABLED'
-        : Array.from({ length: CONFIG.playerHealth }, (_, heart) =>
-            heart < player.hp ? '♥' : '♡',
-          ).join(' '),
+        : Array.from({ length: player.maxHp }, (_, heart) => (heart < player.hp ? '♥' : '♡')).join(
+            ' ',
+          ),
     );
 
     const keyboardHint = index === 0 ? 'WASD · Q/E · F' : 'Arrows · ,/. · Enter';
@@ -1099,15 +1167,18 @@ function updateHUD(): void {
     setAttr(pill, 'data-device', deviceText);
     setAttr(pill, 'title', pad?.id ?? 'Keyboard');
 
+    const magazine = world.pivot?.magazineSize;
     const active = activeShells(world, player.id);
+    const shownShells = magazine === undefined ? active : (player.ammo ?? 0);
+    const capacity = magazine ?? CONFIG.activeShellLimit;
     setAttr(
       pill,
       'data-aim',
       player.alive
-        ? `Turret ${directionLabel(player.angle)} · shells ${String(active)}/${String(CONFIG.activeShellLimit)}`
+        ? `Turret ${directionLabel(player.angle)} · shells ${String(shownShells)}/${String(capacity)}${magazine === undefined ? '' : ' · recharge'}`
         : 'Repairs on room completion',
     );
-    updatePips(index, active);
+    updatePips(index, magazine === undefined ? CONFIG.activeShellLimit - active : shownShells);
   }
 
   if (debugEnabled) {
@@ -1202,7 +1273,7 @@ keyboard.attach({
   isPlaying: () => world.state === 'playing',
   onPause: handleEscape,
   onRetry: () => {
-    if (world.state === 'defeat') {
+    if (canTriggerSharedRetry(world)) {
       restartRoom();
     }
   },
@@ -1471,4 +1542,7 @@ reviewPanel?.refreshLayout();
 setOverlay();
 updateHUD();
 renderer.render(world);
+if (world.pivot !== undefined) {
+  toast(`Combat pivot · ${playtestSpeedLabel()} · one hit · 2-shell recharge · R retries`);
+}
 requestAnimationFrame(frame);
