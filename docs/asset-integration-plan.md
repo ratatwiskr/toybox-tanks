@@ -236,7 +236,7 @@ human review of wall contrast.
 
 **Status: proposed.**
 
-- Draw hull with body heading and turret with aim heading; keep the shared pivot and
+- Draw hull with body heading and turret with aim heading; keep the shared center and
   authoritative muzzle aligned.
 - Preserve P1/P2 labels, disabled-player visibility, invulnerability feedback, track
   animation, and hit sparks.

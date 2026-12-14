@@ -127,8 +127,7 @@ PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/ms-playwright" npm run test:e2e
   sampling during explicit ticks, and the synthetic-gamepad flow (move, aim, fire,
   pause/resume via Start, disconnect cleanup).
 - `test:e2e:smoke` — the `@smoke`-tagged subset: real-time menu/co-op movement, pause and
-  retry, solo room launch, HUD pip readiness, and the `?pivot=1` playtest room with its
-  one-hit magazine HUD and R restart. Use it while iterating; it is not a replacement for
+  retry, solo room launch, and HUD pip readiness. Use it while iterating; it is not a replacement for
   the full `test:e2e` gate.
 - `test:visual` — captures ten scenes under `test-results/visual-candidates/`: menu,
   co-op gameplay, active shot, disabled player, pause, clear, defeat, completion, resized

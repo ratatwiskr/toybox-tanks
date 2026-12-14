@@ -561,7 +561,7 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
         : enemyLight(tank.kind);
 
     // Procedural body art points up, while the heading is a direction angle (0 = east).
-    // Body and turret use separate absolute angles around the same pivot.
+    // Body and turret use separate absolute angles around the same center.
     const heading = bodyHeading(tank);
     const bodyAngle = heading + Math.PI / 2;
 

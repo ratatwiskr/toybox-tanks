@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { CONFIG } from '../../src/config';
 
 describe('gameplay configuration', () => {
-  it('preserves the prototype logical arena and fixed-step defaults', () => {
+  it('preserves the logical arena and fixed-step defaults', () => {
     expect(CONFIG.width).toBe(960);
     expect(CONFIG.height).toBe(540);
     expect(CONFIG.tile).toBe(40);
@@ -15,20 +15,20 @@ describe('gameplay configuration', () => {
     expect(CONFIG.maxSteps).toBe(16);
   });
 
-  it('preserves the prototype combat and movement defaults', () => {
-    expect(CONFIG.playerSpeed).toBe(185);
+  it('uses the one-hit combat defaults', () => {
+    expect(CONFIG.playerSpeed).toBe(125);
     expect(CONFIG.turretRotationSpeed).toBe(2.8);
-    expect(CONFIG.shellSpeed).toBe(330);
-    expect(CONFIG.firingCooldown).toBe(0.22);
-    expect(CONFIG.activeShellLimit).toBe(4);
+    expect(CONFIG.shellSpeed).toBe(260);
+    expect(CONFIG.firingCooldown).toBe(0.35);
+    expect(CONFIG.magazineSize).toBe(2);
+    expect(CONFIG.shellRechargeTime).toBe(1.1);
     expect(CONFIG.enemyFiringInterval).toBe(2.7);
-    expect(CONFIG.playerHealth).toBe(3);
-    expect(CONFIG.postHitInvulnerability).toBe(1.25);
+    expect(CONFIG.playerHealth).toBe(1);
     expect(CONFIG.friendlyFire).toBe(true);
     expect(CONFIG.ownerGrace).toBe(0.15);
     expect(CONFIG.tankRadius).toBe(15);
     expect(CONFIG.shellRadius).toBe(3);
-    expect(CONFIG.enemyShellSpeedFactor).toBe(0.72);
+    expect(CONFIG.enemyShellSpeedFactor).toBeCloseTo(230 / 260, 10);
     expect(CONFIG.enemyTurnSpeed).toBe(1.9);
     expect(CONFIG.enemyTelegraph).toBe(0.5);
     expect(CONFIG.stickDeadzone).toBe(0.22);

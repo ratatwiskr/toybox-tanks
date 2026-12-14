@@ -76,14 +76,7 @@ export function captureScenes(): CaptureScene[] {
       options: {},
       viewport: { width: 1280, height: 720 },
     },
-    {
-      id: 'ui-combat-pivot',
-      purpose:
-        'Combat pivot playtest room with one-hit tanks, two-shell magazine HUD, and authored crossfire cover.',
-      scenario: 'combat-pivot',
-      options: { mode: 'coop' },
-      viewport,
-    },
+
     {
       id: 'ui-hud-coop',
       purpose: 'Co-op HUD pills over the top wall row at desktop size.',

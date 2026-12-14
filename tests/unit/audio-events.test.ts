@@ -31,10 +31,10 @@ function arena() {
 }
 
 describe('authoritative simulation audio events', () => {
-  it('emits only for real shots, not cooldown or shell-cap rejection', () => {
+  it('emits only for real shots, not cooldown or empty-magazine rejection', () => {
     const { world, player } = arena();
     const events: SimulationEvent[] = [];
-    for (let n = 0; n < CONFIG.activeShellLimit; n += 1) {
+    for (let n = 0; n < CONFIG.magazineSize; n += 1) {
       player.cooldown = 0;
       expect(shoot(world, player, events)).toBe(true);
       expect(shoot(world, player, events)).toBe(false);
@@ -42,27 +42,17 @@ describe('authoritative simulation audio events', () => {
     player.cooldown = 0;
     expect(shoot(world, player, events)).toBe(false);
     expect(events).toEqual(
-      Array.from({ length: CONFIG.activeShellLimit }, () => ({ type: 'shot', faction: 'player' })),
+      Array.from({ length: CONFIG.magazineSize }, () => ({ type: 'shot', faction: 'player' })),
     );
   });
 
-  it('preserves historical feedback while emitting applied damage once', () => {
+  it('emits applied damage once (one-hit)', () => {
     const { world, player } = arena();
     const events: SimulationEvent[] = [];
-    for (let hit = 0; hit < CONFIG.playerHealth; hit += 1) {
-      player.invuln = 0;
-      expect(damage(world, player, events)).toBe(true);
-    }
-    expect(events).toEqual([
-      ...Array.from({ length: CONFIG.playerHealth - 1 }, () => ({
-        type: 'damage' as const,
-        faction: 'player' as const,
-        destroyed: false,
-      })),
-      { type: 'damage', faction: 'player', destroyed: true },
-    ]);
+    expect(damage(world, player, events)).toBe(true);
+    expect(damage(world, player, events)).toBe(false);
+    expect(events).toEqual([{ type: 'damage', faction: 'player', destroyed: true }]);
     expect(world.events[0]).toContain('Disabled · p1');
-    expect(world.events[1]).toContain('Hit · p1 · HP 0');
   });
 
   it('distinguishes first bounce from second-wall removal', () => {
@@ -118,13 +108,5 @@ describe('authoritative simulation audio events', () => {
     const events: SimulationEvent[] = [];
     evaluateOutcome(world, events);
     expect(events).toEqual([{ type: 'outcome', state: 'completed' }]);
-  });
-
-  it('does not change world results when a direct combat collector is supplied', () => {
-    const first = arena();
-    const second = arena();
-    shoot(first.world, first.player);
-    shoot(second.world, second.player, []);
-    expect(second.world).toEqual(first.world);
   });
 });

@@ -69,7 +69,7 @@ export const KINDS: Record<
     dark: '#7a4a0e',
   },
   bruiser: {
-    hp: 5,
+    hp: 1,
     r: 18,
     speed: 52,
     hullTurn: 3,
@@ -90,7 +90,7 @@ export const KINDS: Record<
     dark: '#3d1230',
   },
   lobber: {
-    hp: 2,
+    hp: 1,
     r: 15,
     speed: 34,
     hullTurn: 3,
@@ -111,7 +111,7 @@ export const KINDS: Record<
     dark: '#1d5a52',
   },
   prankster: {
-    hp: 2,
+    hp: 1,
     r: 15,
     speed: 58,
     hullTurn: 4,

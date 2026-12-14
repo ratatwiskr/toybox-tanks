@@ -1,5 +1,4 @@
-// Immutable gameplay defaults carried over from the supplied prototype.
-// Speeds are logical pixels per second; angles are radians.
+// Gameplay defaults. Speeds are logical pixels per second; angles are radians.
 export const CONFIG = {
   width: 960,
   height: 540,
@@ -10,19 +9,19 @@ export const CONFIG = {
   fixedStep: 1 / 120,
   maxFrameTime: 0.1,
   maxSteps: 16,
-  playerSpeed: 185,
+  playerSpeed: 125,
   turretRotationSpeed: 2.8,
-  shellSpeed: 330,
-  firingCooldown: 0.22,
-  activeShellLimit: 4,
+  shellSpeed: 260,
+  firingCooldown: 0.35,
+  magazineSize: 2,
+  shellRechargeTime: 1.1,
   enemyFiringInterval: 2.7,
-  playerHealth: 3,
-  postHitInvulnerability: 1.25,
+  playerHealth: 1,
   friendlyFire: true,
   ownerGrace: 0.15,
   tankRadius: 15,
   shellRadius: 3,
-  enemyShellSpeedFactor: 0.72,
+  enemyShellSpeedFactor: 230 / 260,
   enemyTurnSpeed: 1.9,
   enemyTelegraph: 0.5,
   stickDeadzone: 0.22,

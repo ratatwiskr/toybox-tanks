@@ -1,7 +1,6 @@
 import { CONFIG } from '../config';
 import { moveTank } from './collision';
 import { advanceShell, altWeapon, resolveShellCollisions, shoot, updateMines } from './combat';
-import { COMBAT_PIVOT_MAP, resolveCombatPivotRules } from './combat-pivot';
 import { turnToward, updateEnemy } from './enemies';
 import { record } from './feedback';
 import { ENEMY_REGISTRY, isCoopOnlySymbol } from './enemy-registry';
@@ -9,17 +8,7 @@ import { KINDS } from './kinds';
 import { addMapBorder, MAPS, validateMap, type MapData } from './maps';
 import { updatePoms } from './poms';
 import { nextRandom } from './rng';
-import type {
-  CombatPivotPreset,
-  CombatPivotRules,
-  Command,
-  EnemyKind,
-  Faction,
-  Mode,
-  SimulationEvent,
-  Tank,
-  World,
-} from './types';
+import type { Command, EnemyKind, Faction, Mode, SimulationEvent, Tank, World } from './types';
 
 export { activeShells, damage, shoot } from './combat';
 
@@ -38,10 +27,9 @@ export function createTank(
   x: number,
   y: number,
   kind: EnemyKind | null = faction === 'enemy' ? 'sentry' : null,
-  hpOverride?: number,
 ): Tank {
   const spec = kind === null ? null : KINDS[kind];
-  const hp = hpOverride ?? (faction === 'player' ? CONFIG.playerHealth : (spec?.hp ?? 1));
+  const hp = faction === 'player' ? CONFIG.playerHealth : (spec?.hp ?? 1);
   return {
     id,
     faction,
@@ -58,6 +46,8 @@ export function createTank(
     alive: true,
     invuln: 0,
     cooldown: 0,
+    ammo: CONFIG.magazineSize,
+    ammoRecharge: 0,
     charge: 0,
     hurt: 0,
     stun: 0,
@@ -106,12 +96,7 @@ export function createEmptyWorld(mode: Mode): World {
   };
 }
 
-function populateWorldFromMap(
-  world: World,
-  data: MapData,
-  mode: Mode,
-  playerHealth?: number,
-): void {
+function populateWorldFromMap(world: World, data: MapData, mode: Mode): void {
   const checked = validateMap(data);
   if (!checked.ok) {
     throw new Error(`${data.name}:\n${checked.errors.join('\n')}`);
@@ -141,14 +126,7 @@ function populateWorldFromMap(
         });
       } else if (cell === '1' || (cell === '2' && mode === 'coop')) {
         world.players.push(
-          createTank(
-            `p${cell}`,
-            'player',
-            px + CONFIG.tile / 2,
-            py + CONFIG.tile / 2,
-            null,
-            playerHealth,
-          ),
+          createTank(`p${cell}`, 'player', px + CONFIG.tile / 2, py + CONFIG.tile / 2, null),
         );
       } else if (ENEMY_SYMBOL_KIND.has(cell)) {
         const kind = ENEMY_SYMBOL_KIND.get(cell);
@@ -193,21 +171,8 @@ export function createWorld(index: number, mode: Mode): World {
   return world;
 }
 
-export function createCombatPivotWorld(
-  mode: Mode,
-  presetOrOverrides: CombatPivotPreset | Partial<CombatPivotRules> = 'pivot',
-): World {
-  const rules = resolveCombatPivotRules(presetOrOverrides);
-  const world = createEmptyWorld(mode);
-  world.room = 0;
-  world.rngState = 1234;
-  world.pivot = rules;
-  populateWorldFromMap(world, COMBAT_PIVOT_MAP, mode, rules.playerHealth);
-  for (const player of world.players) {
-    player.ammo = rules.magazineSize;
-    player.ammoRecharge = 0;
-  }
-  return world;
+export function canTriggerSharedRetry(world: Pick<World, 'state'>): boolean {
+  return world.state === 'playing' || world.state === 'defeat' || world.state === 'cleared';
 }
 
 function commitOutcome(
@@ -245,13 +210,7 @@ export function evaluateOutcome(world: World, events?: SimulationEvent[]): void 
   if (world.players.every((player) => !player.alive)) {
     commitOutcome(world, 'defeat', events);
   } else if (world.enemies.every((enemy) => !enemy.alive)) {
-    const victoryState =
-      world.pivot !== undefined
-        ? 'cleared'
-        : world.room === MAPS.length - 1
-          ? 'completed'
-          : 'cleared';
-    commitOutcome(world, victoryState, events);
+    commitOutcome(world, world.room === MAPS.length - 1 ? 'completed' : 'cleared', events);
   }
 }
 
@@ -265,7 +224,6 @@ export function stepWorld(
   }
 
   const events: SimulationEvent[] = [];
-  const pivot = world.pivot;
   world.time += dt;
 
   for (const tank of [...world.players, ...world.enemies]) {
@@ -276,30 +234,27 @@ export function stepWorld(
     }
   }
 
-  if (pivot !== undefined) {
-    for (const player of world.players) {
-      if (!player.alive) {
-        continue;
-      }
-      const ammo = player.ammo ?? pivot.magazineSize;
-      if (ammo >= pivot.magazineSize) {
-        player.ammo = pivot.magazineSize;
-        player.ammoRecharge = 0;
-        continue;
-      }
-      let recharge = (player.ammoRecharge ?? 0) + dt;
-      let nextAmmo = ammo;
-      while (nextAmmo < pivot.magazineSize && recharge >= pivot.shellRechargeTime - 1e-9) {
-        nextAmmo += 1;
-        recharge =
-          nextAmmo >= pivot.magazineSize ? 0 : Math.max(0, recharge - pivot.shellRechargeTime);
-      }
-      player.ammo = nextAmmo;
-      player.ammoRecharge = recharge;
+  for (const player of world.players) {
+    if (!player.alive) {
+      continue;
     }
+    if (player.ammo >= CONFIG.magazineSize) {
+      player.ammo = CONFIG.magazineSize;
+      player.ammoRecharge = 0;
+      continue;
+    }
+    let recharge = player.ammoRecharge + dt;
+    let nextAmmo = player.ammo;
+    while (nextAmmo < CONFIG.magazineSize && recharge >= CONFIG.shellRechargeTime - 1e-9) {
+      nextAmmo += 1;
+      recharge =
+        nextAmmo >= CONFIG.magazineSize ? 0 : Math.max(0, recharge - CONFIG.shellRechargeTime);
+    }
+    player.ammo = nextAmmo;
+    player.ammoRecharge = recharge;
   }
 
-  const playerSpeed = pivot?.playerSpeed ?? CONFIG.playerSpeed;
+  const playerSpeed = CONFIG.playerSpeed;
 
   world.players.forEach((player, index) => {
     if (!player.alive) {
@@ -333,7 +288,7 @@ export function stepWorld(
       shoot(world, player, events);
     }
     const alt = command.alt === true;
-    if (alt && !player.altPrev && pivot?.allowAltWeapon !== false) {
+    if (alt && !player.altPrev) {
       altWeapon(world, player);
     }
     player.altPrev = alt;

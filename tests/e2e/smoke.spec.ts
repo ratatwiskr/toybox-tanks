@@ -73,9 +73,9 @@ test.describe('Toybox Tanks smoke', () => {
     await expect(page.locator('#hud')).toHaveAttribute('data-mode', 'coop');
     await expect(page.locator('#hudP1')).toHaveAttribute(
       'data-aim',
-      new RegExp(`shells 0/${String(CONFIG.activeShellLimit)}`),
+      new RegExp(`shells ${String(CONFIG.magazineSize)}/${String(CONFIG.magazineSize)}`),
     );
-    await expect(page.locator('#hudP1 .pips s')).toHaveCount(CONFIG.activeShellLimit);
+    await expect(page.locator('#hudP1 .pips s')).toHaveCount(CONFIG.magazineSize);
     await expect(page.locator('#hudP1 .pips s.spent')).toHaveCount(0);
 
     await page.keyboard.press('Backquote');
@@ -203,7 +203,7 @@ test.describe('Toybox Tanks smoke', () => {
 
     const pips = page.locator('#hudP1 .pips s');
     const spent = page.locator('#hudP1 .pips s.spent');
-    await expect(pips).toHaveCount(CONFIG.activeShellLimit);
+    await expect(pips).toHaveCount(CONFIG.magazineSize);
     await expect(spent).toHaveCount(0);
 
     await page.evaluate(() => {
@@ -215,7 +215,7 @@ test.describe('Toybox Tanks smoke', () => {
     await expect(spent).toHaveCount(1);
     await expect(page.locator('#hudP1')).toHaveAttribute(
       'data-aim',
-      new RegExp(`shells 1/${String(CONFIG.activeShellLimit)}`),
+      new RegExp(`shells ${String(CONFIG.magazineSize - 1)}/${String(CONFIG.magazineSize)}`),
     );
   });
 

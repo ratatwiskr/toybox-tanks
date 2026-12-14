@@ -2,23 +2,6 @@ export type Faction = 'player' | 'enemy';
 
 export type EnemyKind = 'sentry' | 'roamer' | 'bruiser' | 'lobber' | 'prankster';
 
-export type CombatPivotPreset = 'pivot' | 'baseline-speed';
-
-export interface CombatPivotRules {
-  readonly preset: CombatPivotPreset;
-  readonly playerHealth: number;
-  readonly playerSpeed: number;
-  readonly shellSpeed: number;
-  readonly enemyShellSpeedFactor: number;
-  readonly magazineSize: number;
-  readonly shellRechargeTime: number;
-  readonly firingCooldown: number;
-  readonly ownerGrace: number;
-  readonly friendlyFire: boolean;
-  readonly allowAltWeapon: boolean;
-  readonly allowSharedRetry: boolean;
-}
-
 export type SimulationEvent =
   | { readonly type: 'shot'; readonly faction: Faction }
   | { readonly type: 'terrain'; readonly kind: 'bounce' | 'wall' | 'cork' | 'shellCollision' }
@@ -109,8 +92,8 @@ export interface Tank {
   alive: boolean;
   invuln: number;
   cooldown: number;
-  ammo?: number;
-  ammoRecharge?: number;
+  ammo: number;
+  ammoRecharge: number;
   charge: number;
   hurt: number;
   stun: number;
@@ -214,5 +197,4 @@ export interface World {
   shots: number;
   bounces: number;
   rngState: number;
-  pivot?: CombatPivotRules;
 }
