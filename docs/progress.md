@@ -1,6 +1,6 @@
 # Toybox Tanks — current progress
 
-Updated: 2026-12-14
+Updated: 2026-12-15
 
 This file records **current state only**. Do not append a new historical section for
 completed work. When work merges or is superseded, leave one line here and move its
@@ -12,14 +12,13 @@ Live PR, CI and deployment state is authoritative on GitHub.
 
 ## Active work
 
-Issue #83 PR 4 (Striker & Mortar) is planned but not implemented on this working tree.
-Implementation plan is in `docs/plans/pr4-striker-mortar/` (index + common context +
-numbered slice plans with checkboxes). No PR 4 code changes, commits, or verification
-runs have been made in this session.
-
-Previous local note: the repo also contains an unrelated untracked root file
-`PR-4-Spec-Striker-and-Mortar.md` replaced by a pointer to the plan folder (not part
-of gameplay code).
+Issue #83 PR 4 (Striker & Mortar) slice 01, foundation and shared blast refactor, is
+implemented locally on `feature/83-pr4-add-striker-and-mortar-player-vehicles` at
+`47dc2f3` (commits `ac7918d`, `1b49cc9`, `47dc2f3`, `Refs #83`). It adds chassis/loadout
+plumbing, stable mine ownership and pom ids, one `explodeBlast` path, and a golden
+Striker+Striker replay gate; no player-visible rule changes. Full plan and per-slice
+evidence are in `docs/plans/pr4-striker-mortar/`. No PR was opened and no CI state was
+checked in this session.
 
 ## Feature summary
 
@@ -33,21 +32,21 @@ but no world entity consumes it.
 
 ## Open items
 
-- Commit PR 3 with `Refs #83` and hand off the PR text.
+- PR 4 slices 02–05 remain unimplemented locally; no PR 4 PR/issue text was prepared.
 - Physical device/controller checks remain separate. Automated touch/gamepad coverage is
   not hardware verification.
 - Formal visual regression remains deferred (ADR 0001).
 
 ## Verification
 
-On 2026-12-14, local working tree on `main`-derived PR 3 branch, Node/npm per Volta:
+On 2026-12-15, commit `1b49cc9` (working tree clean afterward), Node/npm per Volta:
 
-- `npm run maps:check`: exit 0 (19 rooms checked, 0 invalid, 44 warnings).
-- `npx vitest run tests/unit/config.test.ts tests/unit/world.test.ts tests/unit/combat.test.ts tests/unit/contact-matrix.test.ts tests/unit/touch-shot-limit.test.ts tests/unit/audio-events.test.ts tests/unit/smoke.test.ts tests/unit/body-heading-wiring.test.ts tests/unit/test-bridge.test.ts`: exit 0 (8 files, 59 tests).
-- `npm run typecheck`: exit 0.
-- `npm run lint`: exit 0.
-- `npm run build:single`: exit 0.
-- Full `verify` / browser e2e / release browser matrix deferred to CI.
+- `npm run verify:fast`: exit 0 (format, lint, typecheck, 50 files / 445 unit tests).
+- `npx vitest run` focused PR 4 foundation suite: exit 0 (12 files / 156 tests).
+- Golden replay was captured before refactor on base `471ca17` and passed again after
+  refactor; rooms 1/5/9/19, 20s scripted inputs, no mine key.
+- Full `verify`, browser e2e, visual capture, and release builds NOT RUN in this slice.
+  No visual-catalogue update because no visible Striker change was introduced.
 
 ## Environment
 
