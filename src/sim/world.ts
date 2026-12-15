@@ -316,7 +316,7 @@ export function stepWorld(
     }
     const alt = command.alt === true;
     if (alt && !player.altPrev) {
-      altWeapon(world, player);
+      altWeapon(world, player, events);
     }
     player.altPrev = alt;
   });

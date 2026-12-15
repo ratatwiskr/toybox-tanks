@@ -83,9 +83,8 @@ function snap(world: ReturnType<typeof createWorld>) {
       owner: m.ownerId,
       x: round4(m.x),
       y: round4(m.y),
-      armed: round(m.armed),
+      state: m.state,
       dead: m.dead,
-      fuse: m.fuse === undefined ? null : round(m.fuse),
     })),
     poms: world.poms.map((p) => ({
       id: p.id,

@@ -84,13 +84,16 @@ describe('curated visual fixtures', () => {
     expect(world.enemies.find((enemy) => enemy.kind === 'bruiser')?.ai.plan).not.toBeNull();
   });
 
-  it('shows unarmed, armed, and fused mines without changing their timers', () => {
+  it('shows arming, armed, fused, and warning mines without changing their timers', () => {
     const world = createVisualWorld('mines-armed');
 
     expect(world.mines).toHaveLength(4);
-    expect(world.mines.filter((mine) => mine.armed === 0)).toHaveLength(1);
+    expect(world.mines.filter((mine) => mine.state === 'arming')).toHaveLength(1);
     expect(world.mines.filter((mine) => mine.faction === 'enemy')).toHaveLength(1);
-    expect(world.mines.find((mine) => mine.fuse !== undefined)?.faction).toBe('enemy');
+    expect(
+      world.mines.find((mine) => mine.fuseLeft !== null && mine.faction === 'enemy'),
+    ).toBeDefined();
+    expect(world.mines.some((mine) => mine.state === 'warning')).toBe(true);
     expect(world.nextMine).toBe(world.mines.length);
   });
 

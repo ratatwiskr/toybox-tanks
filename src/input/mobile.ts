@@ -171,7 +171,7 @@ export function createMobileControls(host: MobileHost): MobileControls {
   altButton.type = 'button';
   altButton.id = 'altBtn';
   altButton.className = 'touch-alt';
-  altButton.setAttribute('aria-label', 'Lay or detonate mine');
+  altButton.setAttribute('aria-label', 'Lay mine');
   altButton.textContent = 'Mine';
   let altPointer: number | null = null;
 

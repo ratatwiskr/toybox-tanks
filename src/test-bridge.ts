@@ -91,9 +91,12 @@ export interface MineSnapshot {
   readonly faction: Mine['faction'];
   readonly x: number;
   readonly y: number;
-  readonly armed: number;
+  readonly state: Mine['state'];
+  readonly age: number;
+  readonly armLeft: number;
+  readonly fuseLeft: number | null;
+  readonly warnLeft: number;
   readonly dead: boolean;
-  readonly fuse?: number;
 }
 
 export interface PomSnapshot {
@@ -217,9 +220,12 @@ function snapshotMine(mine: Mine): MineSnapshot {
     faction: mine.faction,
     x: mine.x,
     y: mine.y,
-    armed: mine.armed,
+    state: mine.state,
+    age: mine.age,
+    armLeft: mine.armLeft,
+    fuseLeft: mine.fuseLeft,
+    warnLeft: mine.warnLeft,
     dead: mine.dead,
-    ...(mine.fuse === undefined ? {} : { fuse: mine.fuse }),
   };
 }
 

@@ -78,16 +78,22 @@ describe('owner/team/contact matrix (all current shell sources)', () => {
     const enemy = createTank('s0', 'enemy', 100, 120, 'sentry');
     world.players = [owner, teammate];
     world.enemies = [enemy];
-    const mine = {
+    world.mines.push({
       id: 1,
       ownerId: owner.id,
       x: 100,
       y: 100,
-      faction: 'player' as const,
-      armed: 2,
+      faction: 'player',
+      state: 'armed',
+      age: 1,
+      armLeft: 0,
+      fuseLeft: 9,
+      warnLeft: 0,
       dead: false,
-    };
+    });
 
+    const mine = world.mines[0];
+    if (mine === undefined) throw new Error('expected mine');
     boom(world, mine);
 
     expect(owner.hp).toBe(0);

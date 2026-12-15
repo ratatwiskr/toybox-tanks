@@ -10,7 +10,6 @@ import {
   shoot,
   updateMines,
 } from '../../src/sim/combat';
-import { MINE } from '../../src/sim/kinds';
 import type { Mine, Shell, SimulationEvent } from '../../src/sim/types';
 import { createEmptyWorld, createTank, createWorld, stepWorld } from '../../src/sim/world';
 
@@ -172,16 +171,22 @@ describe('mine explosions', () => {
     const owner = createTank('p1', 'player', 100, 100);
     const partner = createTank('p2', 'player', 130, 100);
     world.players = [owner, partner];
-    const mine: Mine = {
+    world.mines.push({
       id: 1,
       ownerId: owner.id,
       x: 100,
       y: 100,
       faction: 'player',
-      armed: 2,
+      state: 'armed',
+      age: 1,
+      armLeft: 0,
+      fuseLeft: 9,
+      warnLeft: 0,
       dead: false,
-    };
+    });
 
+    const mine = world.mines[0];
+    if (mine === undefined) throw new Error('expected mine');
     boom(world, mine);
 
     expect(owner.alive).toBe(false);
@@ -196,16 +201,22 @@ describe('mine explosions', () => {
     world.players = [owner, blocked];
     world.enemies = [far];
     world.walls = [{ x: 90, y: 125, w: 20, h: 10 }];
-    const mine = {
+    world.mines.push({
       id: 1,
       ownerId: owner.id,
       x: 100,
       y: 100,
-      faction: 'player' as const,
-      armed: 2,
+      faction: 'player',
+      state: 'armed',
+      age: 1,
+      armLeft: 0,
+      fuseLeft: 9,
+      warnLeft: 0,
       dead: false,
-    };
+    });
 
+    const mine = world.mines[0];
+    if (mine === undefined) throw new Error('expected mine');
     boom(world, mine);
 
     expect(owner.alive).toBe(false);
@@ -213,7 +224,7 @@ describe('mine explosions', () => {
     expect(far.alive).toBe(true);
   });
 
-  it('chains through nearby mines via a short fuse', () => {
+  it('chains through nearby mines via a short fuse and LOS snapshot', () => {
     const world = createEmptyWorld('coop');
     const owner = createTank('p1', 'player', 400, 400);
     world.players = [owner];
@@ -223,7 +234,11 @@ describe('mine explosions', () => {
       x: 100,
       y: 100,
       faction: 'player',
-      armed: 2,
+      state: 'armed',
+      age: 1,
+      armLeft: 0,
+      fuseLeft: 9,
+      warnLeft: 0,
       dead: false,
     };
     const b: Mine = {
@@ -232,21 +247,28 @@ describe('mine explosions', () => {
       x: 140,
       y: 100,
       faction: 'player',
-      armed: 2,
+      state: 'armed',
+      age: 1,
+      armLeft: 0,
+      fuseLeft: 9,
+      warnLeft: 0,
       dead: false,
     };
     world.mines = [a, b];
 
-    boom(world, a);
+    const events: SimulationEvent[] = [];
+    boom(world, a, events);
 
     expect(a.dead).toBe(true);
     expect(b.dead).toBe(false);
-    expect(b.fuse).toBeCloseTo(0.12, 5);
-    updateMines(world, 0.13);
+    expect(b.state).toBe('warning');
+    expect(b.warnLeft).toBeCloseTo(0.12, 5);
+    expect(events.some((e) => e.type === 'mine' && e.action === 'detonated')).toBe(true);
+    updateMines(world, 0.13, events);
     expect(b.dead).toBe(true);
   });
 
-  it('lays and detonates a player mine via alt weapon', () => {
+  it('lays a player mine via alt weapon but does not remote-detonate (D3)', () => {
     const world = createEmptyWorld('coop');
     const player = createTank('p1', 'player', 200, 200);
     player.angle = 0;
@@ -254,17 +276,19 @@ describe('mine explosions', () => {
     world.players = [player];
     world.enemies = [victim];
 
-    altWeapon(world, player); // lay
+    expect(altWeapon(world, player)).toBe(true); // lay
     expect(world.mines).toHaveLength(1);
-    expect(player.mineCooldown).toBe(0);
+    expect(player.mineCooldown).toBeGreaterThan(0);
+    expect(player.mines).toBe(1);
 
     const laid = world.mines[0];
     if (!laid) throw new Error('expected mine');
-    laid.armed = MINE.arm;
-    altWeapon(world, player); // detonate
-    expect(laid.dead).toBe(true);
-    expect(player.mineCooldown).toBeGreaterThan(0);
-    expect(victim.alive).toBe(false);
+    laid.state = 'armed';
+    laid.armLeft = 0;
+    laid.fuseLeft = 9;
+    expect(altWeapon(world, player)).toBe(false); // no remote detonation
+    expect(laid.dead).toBe(false);
+    expect(victim.alive).toBe(true);
   });
 });
 

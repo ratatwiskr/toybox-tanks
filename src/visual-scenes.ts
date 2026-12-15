@@ -251,7 +251,19 @@ export function createVisualWorld(name: VisualSceneId): World {
       disabled.hp = 0;
       world.players = [owner, disabled];
       world.mines = [
-        { id: 1, ownerId: owner.id, x: 470, y: 300, faction: 'player', armed: 1, dead: true },
+        {
+          id: 1,
+          ownerId: owner.id,
+          x: 470,
+          y: 300,
+          faction: 'player',
+          state: 'warning',
+          age: 1,
+          armLeft: 0,
+          fuseLeft: MINE.fusePlayer,
+          warnLeft: MINE.warn / 2,
+          dead: true,
+        },
       ];
       world.shells = [
         {
@@ -309,14 +321,30 @@ export function createVisualWorld(name: VisualSceneId): World {
       }
       world.nextMine = 4;
       world.mines = [
-        { id: 1, ownerId: owner.id, x: 420, y: 300, faction: 'player', armed: 0, dead: false },
+        {
+          id: 1,
+          ownerId: owner.id,
+          x: 420,
+          y: 300,
+          faction: 'player',
+          state: 'arming',
+          age: 0,
+          armLeft: MINE.armPlayer,
+          fuseLeft: MINE.fusePlayer,
+          warnLeft: 0,
+          dead: false,
+        },
         {
           id: 2,
           ownerId: owner.id,
           x: 520,
           y: 300,
           faction: 'player',
-          armed: MINE.arm,
+          state: 'armed',
+          age: 1,
+          armLeft: 0,
+          fuseLeft: MINE.fusePlayer,
+          warnLeft: 0,
           dead: false,
         },
         {
@@ -325,9 +353,12 @@ export function createVisualWorld(name: VisualSceneId): World {
           x: 620,
           y: 300,
           faction: 'enemy',
-          armed: MINE.arm,
+          state: 'armed',
+          age: 1,
+          armLeft: 0,
+          fuseLeft: MINE.chainDelay,
+          warnLeft: 0,
           dead: false,
-          fuse: 0.12,
         },
         {
           id: 4,
@@ -335,7 +366,11 @@ export function createVisualWorld(name: VisualSceneId): World {
           x: 720,
           y: 300,
           faction: 'player',
-          armed: MINE.arm,
+          state: 'warning',
+          age: 2,
+          armLeft: 0,
+          fuseLeft: null,
+          warnLeft: MINE.warn / 2,
           dead: false,
         },
       ];

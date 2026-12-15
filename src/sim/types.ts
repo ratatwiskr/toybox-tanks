@@ -8,6 +8,11 @@ export type SimulationEvent =
   | { readonly type: 'shot'; readonly faction: Faction }
   | { readonly type: 'terrain'; readonly kind: 'bounce' | 'wall' | 'cork' | 'shellCollision' }
   | { readonly type: 'damage'; readonly faction: Faction; readonly destroyed: boolean }
+  | {
+      readonly type: 'mine';
+      readonly action: 'laid' | 'warning' | 'detonated';
+      readonly faction: Faction;
+    }
   | { readonly type: 'outcome'; readonly state: 'cleared' | 'defeat' | 'completed' };
 
 export type Mode = 'coop' | 'solo';
@@ -126,15 +131,20 @@ export interface Shell {
   dead: boolean;
 }
 
+export type MineState = 'arming' | 'armed' | 'warning' | 'detonated';
+
 export interface Mine {
   readonly id: number;
   readonly ownerId: string;
   readonly x: number;
   readonly y: number;
   readonly faction: Faction;
-  armed: number;
+  state: MineState;
+  age: number;
+  armLeft: number;
+  fuseLeft: number | null;
+  warnLeft: number;
   dead: boolean;
-  fuse?: number;
 }
 
 export interface Pom {

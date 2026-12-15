@@ -1029,7 +1029,11 @@ describe('sprite and effect art rendering', () => {
       x: 300,
       y: 200,
       faction: 'player',
-      armed: MINE.armPlayer + 0.2,
+      state: 'armed',
+      age: 1,
+      armLeft: 0,
+      fuseLeft: MINE.fusePlayer,
+      warnLeft: 0,
       dead: false,
     };
     const unarmed: Mine = {
@@ -1038,7 +1042,11 @@ describe('sprite and effect art rendering', () => {
       x: 500,
       y: 200,
       faction: 'player',
-      armed: 0,
+      state: 'arming',
+      age: 0,
+      armLeft: MINE.armPlayer,
+      fuseLeft: MINE.fusePlayer,
+      warnLeft: 0,
       dead: false,
     };
     world.mines = [armed, unarmed];
@@ -1152,7 +1160,11 @@ describe('sprite and effect art rendering', () => {
         x: 300,
         y: 200,
         faction: 'player',
-        armed: MINE.armPlayer + 0.2,
+        state: 'armed',
+        age: 1,
+        armLeft: 0,
+        fuseLeft: MINE.fusePlayer,
+        warnLeft: 0,
         dead: false,
       },
     ];
@@ -1413,7 +1425,11 @@ describe('mine and pom rendering', () => {
       x: 300,
       y: 200,
       faction: 'player',
-      armed: MINE.armPlayer + 0.2,
+      state: 'armed',
+      age: 1,
+      armLeft: 0,
+      fuseLeft: MINE.fusePlayer,
+      warnLeft: 0,
       dead: false,
     };
     const unarmed: Mine = {
@@ -1422,7 +1438,11 @@ describe('mine and pom rendering', () => {
       x: 500,
       y: 200,
       faction: 'player',
-      armed: 0,
+      state: 'arming',
+      age: 0,
+      armLeft: MINE.armPlayer,
+      fuseLeft: MINE.fusePlayer,
+      warnLeft: 0,
       dead: false,
     };
     world.mines = [armed, unarmed];

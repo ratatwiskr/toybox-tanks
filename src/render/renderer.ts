@@ -799,7 +799,8 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
       if (mine.dead) {
         continue;
       }
-      const armed = mine.armed >= (mine.faction === 'player' ? MINE.armPlayer : MINE.arm);
+      const armed = mine.state !== 'arming';
+      const warning = mine.state === 'warning';
       const artId: SpriteArtId = armed
         ? spriteImages['tile-mine-armed'] !== undefined
           ? 'tile-mine-armed'
@@ -818,18 +819,26 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
         ctx.ellipse(0, 5, 12, 6, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        rounded(-9, -9, 18, 18, 4, armed ? '#e8b23a' : '#8b8578', armed ? '#7c4b0a' : '#5c584e');
-        rounded(-10, -11, 20, 5, 2, armed ? '#c43b3b' : '#6f6a5e', '#4d3a24');
+        rounded(
+          -9,
+          -9,
+          18,
+          18,
+          4,
+          warning ? '#ff8a3a' : armed ? '#e8b23a' : '#8b8578',
+          armed ? '#7c4b0a' : '#5c584e',
+        );
+        rounded(-10, -11, 20, 5, 2, warning ? '#d94a2b' : armed ? '#c43b3b' : '#6f6a5e', '#4d3a24');
       }
 
       if (armed) {
         ctx.globalAlpha = 0.55 + 0.45 * Math.abs(Math.sin(world.time * 7));
-        ctx.fillStyle = '#ffe36e';
+        ctx.fillStyle = warning ? '#ffd0a0' : '#ffe36e';
         ctx.beginPath();
         ctx.arc(0, 0, 3, 0, Math.PI * 2);
         ctx.fill();
         ctx.globalAlpha = 1;
-        ctx.strokeStyle = '#c43b3b';
+        ctx.strokeStyle = warning ? '#ff5a2a' : '#c43b3b';
         ctx.lineWidth = 1.5;
         ctx.setLineDash([3, 3]);
         ctx.beginPath();
@@ -846,6 +855,17 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
         ctx.setLineDash([]);
       }
       ctx.restore();
+
+      if (warning) {
+        ctx.save();
+        ctx.globalAlpha = 0.4 + 0.4 * Math.abs(Math.sin(world.time * 10));
+        ctx.strokeStyle = '#ff8a3a';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(0, 0, 10 + (1 - mine.warnLeft / MINE.warn) * 10, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
     }
   };
 

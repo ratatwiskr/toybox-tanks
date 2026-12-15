@@ -343,7 +343,7 @@ export const MAPS: readonly MapData[] = [
   },
   {
     name: 'Prank Alley',
-    hint: 'Pranksters lay jack-in-the-box mines. Shoot them from afar. Your own mine: G / Slash, press again to detonate.',
+    hint: 'Pranksters drop mines that arm, then count down. Shoot any armed mine to set it off. G / Slash lays yours.',
     expectedEnemies: 4,
     grid: `......................
 ..M....##......##..M..

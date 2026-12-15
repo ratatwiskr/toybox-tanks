@@ -1,6 +1,6 @@
 import { CONFIG } from '../config';
 import { CHASSIS, STRIKER } from './chassis';
-import { canHit, firstTerrain, hasLineOfSight, rayCircle, reflect } from './collision';
+import { canHit, firstTerrain, rayCircle, reflect } from './collision';
 import type { TerrainHit, WallHit } from './collision';
 import { addDecal, poof, record, spawnExplosion } from './feedback';
 import { KINDS, MINE } from './kinds';
@@ -20,8 +20,6 @@ import type { Faction, Mine, Shell, SimulationEvent, Tank, World } from './types
 // - Mines do not cancel shells except via explicit shot trigger handled in mine logic;
 //   blasts are area damage, not shell entities.
 const MINE_OFFSET = 20;
-const MINE_RECHARGE = 1.2;
-const MINE_CHAIN_FUSE = 0.12;
 
 function clamp(value: number, lo: number, hi: number): number {
   return Math.max(lo, Math.min(hi, value));
@@ -60,7 +58,44 @@ export function damage(world: World, tank: Tank, events?: SimulationEvent[]): bo
   return true;
 }
 
-export function layMine(world: World, owner: Tank, x = owner.x, y = owner.y): Mine {
+export function makeMine(
+  world: World,
+  owner: Tank,
+  x = owner.x,
+  y = owner.y,
+  options: { readonly fuseLeft: number | null; readonly armLeft?: number } = {
+    fuseLeft: MINE.fusePlayer,
+  },
+  events?: SimulationEvent[],
+): Mine {
+  world.nextMine += 1;
+  const armLeft = options.armLeft ?? (owner.faction === 'player' ? MINE.armPlayer : MINE.armEnemy);
+  const mine: Mine = {
+    id: world.nextMine,
+    ownerId: owner.id,
+    x,
+    y,
+    faction: owner.faction,
+    state: armLeft > 0 ? 'arming' : 'armed',
+    age: 0,
+    armLeft,
+    fuseLeft: options.fuseLeft,
+    warnLeft: 0,
+    dead: false,
+  };
+  world.mines.push(mine);
+  events?.push({ type: 'mine', action: 'laid', faction: owner.faction });
+  return mine;
+}
+
+export function layMine(
+  world: World,
+  owner: Tank,
+  x = owner.x,
+  y = owner.y,
+  options?: { readonly fuseLeft?: number | null; readonly armLeft?: number },
+  events?: SimulationEvent[],
+): Mine | null {
   let mineX = x;
   let mineY = y;
   // A placement inside terrain falls back to the owner's current position.
@@ -68,18 +103,23 @@ export function layMine(world: World, owner: Tank, x = owner.x, y = owner.y): Mi
     mineX = owner.x;
     mineY = owner.y;
   }
-
-  world.nextMine += 1;
-  const mine: Mine = {
-    id: world.nextMine,
-    ownerId: owner.id,
-    x: mineX,
-    y: mineY,
-    faction: owner.faction,
-    armed: 0,
-    dead: false,
-  };
-  world.mines.push(mine);
+  const fuseLeft =
+    options?.fuseLeft !== undefined
+      ? options.fuseLeft
+      : owner.faction === 'player'
+        ? MINE.fusePlayer
+        : null;
+  const mine = makeMine(
+    world,
+    owner,
+    mineX,
+    mineY,
+    {
+      fuseLeft,
+      ...(options?.armLeft !== undefined ? { armLeft: options.armLeft } : {}),
+    },
+    events,
+  );
   return mine;
 }
 
@@ -94,21 +134,16 @@ interface BlastSource {
   readonly chainRadius?: number;
 }
 
-function ownerFromId(world: World, ownerId: string | undefined): Tank | undefined {
-  if (ownerId === undefined) return undefined;
-  return [...world.players, ...world.enemies].find((tank) => tank.id === ownerId);
-}
-
 export function explodeBlast(world: World, blast: BlastSource, events?: SimulationEvent[]): void {
   spawnExplosion(world, blast.x, blast.y);
   addDecal(world, blast.x, blast.y, 'scorch', blast.source === 'mine' ? 1.35 : 1.2);
 
-  if (blast.source === 'mine' && blast.ownerId !== undefined) {
-    const owner = ownerFromId(world, blast.ownerId);
-    if (owner?.faction === 'player') {
-      owner.mineCooldown = MINE_RECHARGE;
-    }
-  }
+  // Pre-blast terrain snapshot for LOS (D7): live corks at blast time block this blast,
+  // and any cork destroyed by this blast still counts as blocking for this blast.
+  const liveCorks = world.corks.filter((cork) => !cork.destroyed && cork.hitsRemaining > 0);
+  const snapshotWorld: World = { ...world, corks: liveCorks };
+  const blastBlocks = (ax: number, ay: number, bx: number, by: number): boolean =>
+    firstTerrain(snapshotWorld, ax, ay, bx - ax, by - ay) !== null;
 
   for (const tank of [...world.players, ...world.enemies]) {
     if (!blastCanHurt(tank, blast.faction)) {
@@ -117,8 +152,8 @@ export function explodeBlast(world: World, blast: BlastSource, events?: Simulati
     if (Math.hypot(tank.x - blast.x, tank.y - blast.y) >= blast.radius + tank.r * 0.4) {
       continue;
     }
-    // The ground blast is blocked by permanent walls and solid corks.
-    if (!hasLineOfSight(world, blast.x, blast.y, tank.x, tank.y)) {
+    // The ground blast is blocked by permanent walls and solid corks present at blast time.
+    if (blastBlocks(blast.x, blast.y, tank.x, tank.y)) {
       continue;
     }
     damage(world, tank, events);
@@ -142,15 +177,21 @@ export function explodeBlast(world: World, blast: BlastSource, events?: Simulati
 
   const chainRadius = blast.chainRadius ?? 0;
   if (chainRadius > 0) {
-    for (const other of world.mines) {
-      if (other.dead) {
-        continue;
+    const candidates = world.mines
+      .filter(
+        (other) => !other.dead && Math.hypot(other.x - blast.x, other.y - blast.y) < chainRadius,
+      )
+      .filter((other) => !blastBlocks(blast.x, blast.y, other.x, other.y))
+      .sort((a, b) => a.id - b.id);
+    for (const other of candidates) {
+      other.warnLeft = Math.min(
+        other.warnLeft > 0 ? other.warnLeft : MINE.chainDelay,
+        MINE.chainDelay,
+      );
+      if (other.state !== 'warning') {
+        other.state = 'warning';
+        events?.push({ type: 'mine', action: 'warning', faction: other.faction });
       }
-      if (Math.hypot(other.x - blast.x, other.y - blast.y) >= chainRadius) {
-        continue;
-      }
-      other.fuse =
-        other.fuse === undefined ? MINE_CHAIN_FUSE : Math.min(other.fuse, MINE_CHAIN_FUSE);
     }
   }
 }
@@ -161,6 +202,8 @@ export function boom(world: World, mine: Mine, events?: SimulationEvent[]): void
   }
 
   mine.dead = true;
+  mine.state = 'detonated';
+  events?.push({ type: 'mine', action: 'detonated', faction: mine.faction });
   explodeBlast(
     world,
     {
@@ -177,27 +220,52 @@ export function boom(world: World, mine: Mine, events?: SimulationEvent[]): void
   );
 }
 
+function startMineWarning(mine: Mine, delay: number, events?: SimulationEvent[]): void {
+  if (mine.dead || mine.state === 'warning') return;
+  mine.state = 'warning';
+  mine.warnLeft = delay;
+  events?.push({ type: 'mine', action: 'warning', faction: mine.faction });
+}
+
 export function updateMines(world: World, dt: number, events?: SimulationEvent[]): void {
   if (!Number.isFinite(dt) || dt <= 0) {
     return;
   }
 
-  for (const mine of world.mines) {
-    if (mine.dead) {
-      continue;
-    }
+  const mines = world.mines.slice().sort((a, b) => a.id - b.id);
+  for (const mine of mines) {
+    if (mine.dead) continue;
+    mine.age += dt;
+    const wasWarning = mine.state === 'warning';
 
-    mine.armed += dt;
-    if (mine.fuse !== undefined) {
-      mine.fuse -= dt;
-      if (mine.fuse <= 0) {
-        boom(world, mine, events);
-        continue;
+    if (mine.state === 'arming') {
+      mine.armLeft = Math.max(0, mine.armLeft - dt);
+      if (mine.armLeft <= 0) {
+        mine.state = 'armed';
       }
     }
 
-    const arm = mine.faction === 'player' ? MINE.armPlayer : MINE.arm;
-    if (mine.armed < arm) {
+    // Fuse counts from lay (D6), even while arming.
+    if ((mine.state === 'arming' || mine.state === 'armed') && mine.fuseLeft !== null) {
+      mine.fuseLeft = Math.max(0, mine.fuseLeft - dt);
+      if (mine.fuseLeft <= 0) {
+        mine.fuseLeft = null;
+        startMineWarning(mine, MINE.warn, events);
+      }
+    }
+
+    if (mine.state === 'warning') {
+      if (wasWarning) {
+        mine.warnLeft = Math.max(0, mine.warnLeft - dt);
+        if (mine.warnLeft <= 0) {
+          boom(world, mine, events);
+        }
+      }
+      continue;
+    }
+
+    // Arming mines are inert to proximity/shells, but can be chain-scheduled (handled above).
+    if (mine.state !== 'armed') {
       continue;
     }
 
@@ -206,34 +274,54 @@ export function updateMines(world: World, dt: number, events?: SimulationEvent[]
         continue;
       }
       if (Math.hypot(tank.x - mine.x, tank.y - mine.y) < tank.r + MINE.r - 2) {
-        boom(world, mine, events);
+        // D5: player mines warn 0.35s on proximity/fuse expiry; Prankster mines keep instant proximity (no fuse).
+        if (mine.faction === 'player') {
+          startMineWarning(mine, MINE.warn, events);
+        } else {
+          boom(world, mine, events);
+        }
         break;
       }
     }
   }
 }
 
-export function altWeapon(world: World, player: Tank): void {
+export function altWeapon(world: World, player: Tank, events?: SimulationEvent[]): boolean {
   if (!player.alive) {
-    return;
+    return false;
   }
 
-  const mine = world.mines.find((candidate) => candidate.ownerId === player.id && !candidate.dead);
-  if (mine !== undefined) {
-    boom(world, mine);
-    return;
+  const chassis = CHASSIS[player.chassis ?? STRIKER.id];
+  if (chassis.mineStock <= 0) {
+    return false;
   }
-
+  if (player.mines <= 0) {
+    return false;
+  }
   if (player.mineCooldown > 0) {
-    return;
+    return false;
+  }
+  const activeOwn = world.mines.filter((mine) => mine.ownerId === player.id && !mine.dead).length;
+  if (activeOwn >= MINE.activeLimit) {
+    return false;
   }
 
-  layMine(
-    world,
-    player,
-    player.x - Math.cos(player.angle) * MINE_OFFSET,
-    player.y - Math.sin(player.angle) * MINE_OFFSET,
+  const x = player.x - Math.cos(player.angle) * MINE_OFFSET;
+  const y = player.y - Math.sin(player.angle) * MINE_OFFSET;
+  const layX = !passable(world, cellOf(x, y)) ? player.x : x;
+  const layY = !passable(world, cellOf(x, y)) ? player.y : y;
+
+  const tooClose = world.mines.some(
+    (mine) => !mine.dead && Math.hypot(mine.x - layX, mine.y - layY) < MINE.minSpacing,
   );
+  if (tooClose) {
+    return false;
+  }
+
+  makeMine(world, player, layX, layY, { fuseLeft: MINE.fusePlayer }, events);
+  player.mines -= 1;
+  player.mineCooldown = MINE.layGap;
+  return true;
 }
 
 export function shoot(world: World, tank: Tank, events?: SimulationEvent[]): boolean {
@@ -325,7 +413,7 @@ export function resolveShellCollisions(world: World, dt: number, events?: Simula
       }
     }
     for (const mine of world.mines) {
-      if (mine.dead || mine.faction === shell.faction) {
+      if (mine.dead || mine.state === 'arming') {
         continue;
       }
       const hit = rayCircle(shell.x, shell.y, dx, dy, { x: mine.x, y: mine.y, r: MINE.r });
@@ -472,7 +560,7 @@ export function advanceShell(
     let hitMine: Mine | null = null;
     let mineHitT = Infinity;
     for (const mine of world.mines) {
-      if (mine.dead || mine.faction === shell.faction) {
+      if (mine.dead || mine.state === 'arming') {
         continue;
       }
       const hit = rayCircle(shell.x, shell.y, dx, dy, { x: mine.x, y: mine.y, r: MINE.r });

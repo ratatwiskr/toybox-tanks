@@ -133,4 +133,16 @@ export const KINDS: Record<
   },
 };
 
-export const MINE = { r: 9, blast: 52, arm: 0.9, armPlayer: 0.4 } as const;
+export const MINE = {
+  r: 9,
+  blast: 52,
+  armPlayer: 0.4,
+  armEnemy: 0.4,
+  fusePlayer: 9.0,
+  warn: 0.35,
+  chainDelay: 0.12,
+  layGap: 0.5,
+  minSpacing: 24,
+  activeLimit: 2,
+  stock: 2,
+} as const;

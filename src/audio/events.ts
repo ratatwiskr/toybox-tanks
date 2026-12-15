@@ -31,6 +31,8 @@ export function soundForEvent(event: SimulationEvent): SoundId | null {
         : event.destroyed
           ? 'enemyDestroyed'
           : 'enemyHit';
+    case 'mine':
+      return null;
     case 'outcome':
       return event.state === 'completed'
         ? 'gameComplete'
