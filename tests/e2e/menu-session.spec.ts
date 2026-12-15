@@ -83,20 +83,9 @@ test('switching rooms from Pause confirms and Cancel keeps the run', async ({ pa
   expect(switched.shells).toHaveLength(0);
 });
 
-test('restarting from Pause confirms and Cancel keeps the run', async ({ page }) => {
+test('restarting from Pause resets the room immediately', async ({ page }) => {
   const paused = await openPausedActiveShot(page);
 
-  await page.getByRole('button', { name: 'Restart room', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Restart room?', exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Cancel', exact: true })).toBeFocused();
-  expect(await snapshot(page)).toEqual(paused);
-
-  await page.getByRole('button', { name: 'Cancel', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Pause', exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Restart room', exact: true })).toBeFocused();
-  expect(await snapshot(page)).toEqual(paused);
-
-  await page.getByRole('button', { name: 'Restart room', exact: true }).click();
   await page.getByRole('button', { name: 'Restart room', exact: true }).click();
   await expect(page.locator('#overlay')).toBeHidden();
 

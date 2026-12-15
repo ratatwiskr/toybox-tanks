@@ -382,6 +382,19 @@ canvas {
     gap: max(8px, 1.2vh);
   }
 }
+/* The shared-retry hint adds a pause-sign line; tighten tall portrait dialogs
+   so the six pause buttons still fit without scrolling at 1024x768. */
+@media (max-aspect-ratio: 3/2) and (min-height: 600px) {
+  .dialog:not(.levels):not(.level-select) {
+    padding: max(6px, 0.9vh) max(14px, 2.5vw);
+  }
+  .dialog:not(.levels):not(.level-select) .head {
+    gap: max(4px, 1vh);
+  }
+  .dialog:not(.levels):not(.level-select) .buttons {
+    gap: max(5px, 0.8vh);
+  }
+}
 .toast {
   position: fixed;
   left: 50%;

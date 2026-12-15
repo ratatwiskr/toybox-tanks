@@ -86,7 +86,9 @@ test('drive-zone touches keep focus without commands; pause remains explicit', a
     expect(afterEdge.shots).toBe(before.shots);
     await tapControl(page.locator('#pauseBtn'));
     await expect(page.locator('#overlay')).toBeVisible();
-    await expect(page.locator('#dialogText')).toHaveText('No shells move while paused.');
+    await expect(page.locator('#dialogText')).toHaveText(
+      'No shells move while paused. Press R for a shared retry.',
+    );
     expect((await snapshot()).state).toBe('paused');
     await session.send('Input.dispatchTouchEvent', {
       type: 'touchStart',
@@ -158,7 +160,7 @@ test('a HUD pill tap is not treated as background focus handling', async ({
     if (pill === null) throw new Error('Missing HUD pill');
     await tap(pill.x + pill.width / 2, pill.y + pill.height / 2);
     const pillEvent = await lastPointerDown();
-    expect(pillEvent.target).toContain('#hp1');
+    expect(pillEvent.target).toContain('#hudP1');
     expect(pillEvent.prevented, 'HUD pill must not be handled as background').toBe(false);
     const after = await snapshot();
     expect(after.state).toBe('playing');

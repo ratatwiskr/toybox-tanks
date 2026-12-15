@@ -319,6 +319,10 @@ test('blur, orientation and fullscreen changes clear held zones and the mine but
   await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   await page.getByRole('button', { name: 'Resume', exact: true }).click();
   await expect(page.locator('#overlay')).toBeHidden();
+  // A held alt press lays a mine; with PR 3 one-hit friendly fire, detonating it
+  // on the next hold would end the run before these clearance checks.
+  await page.keyboard.press('r');
+  await expect(page.locator('#overlay')).toBeHidden();
 
   await holdEverything();
   await page.setViewportSize({ width: 390, height: 844 });
@@ -342,6 +346,8 @@ test('blur, orientation and fullscreen changes clear held zones and the mine but
     .toBe('app');
   await page.getByRole('button', { name: 'Back', exact: true }).click();
   await page.getByRole('button', { name: 'Resume', exact: true }).click();
+  await expect(page.locator('#overlay')).toBeHidden();
+  await page.keyboard.press('r');
   await expect(page.locator('#overlay')).toBeHidden();
   await holdEverything();
   await page.evaluate(async () => {

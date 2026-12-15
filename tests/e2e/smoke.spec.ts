@@ -103,9 +103,6 @@ test.describe('Toybox Tanks smoke', () => {
     await page.keyboard.press('Escape');
     await expect(page.locator('#overlay')).toBeVisible();
     await page.getByRole('button', { name: 'Restart room', exact: true }).click();
-    await expect(page.getByRole('heading', { name: 'Restart room?', exact: true })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Cancel', exact: true })).toBeFocused();
-    await page.getByRole('button', { name: 'Restart room', exact: true }).click();
     await expect(page.locator('#overlay')).toBeHidden();
 
     const restarted = await readTank(page, 'P1');
