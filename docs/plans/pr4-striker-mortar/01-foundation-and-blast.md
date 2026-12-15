@@ -43,12 +43,25 @@ This slice should be behavior-neutral. The spec assigns chain-LOS (D7) and pom->
 
 ## Checklist
 
-- [ ] Golden replay fixture captured from base and committed
-- [ ] `src/sim/chassis.ts` + loadout plumbing + neutral tank fields
-- [ ] Mine `ownerId` + `world.nextPom` stable ids
-- [ ] `explodeBlast` extracted; behavior-neutral (tests/replay prove)
-- [ ] Focused tests + `npm run verify:fast` run (record SHA/command/exit)
-- [ ] No player-visible Striker+Striker behavior change
+- [x] Golden replay fixture captured from base and committed
+- [x] `src/sim/chassis.ts` + loadout plumbing + neutral tank fields
+- [x] Mine `ownerId` + `world.nextPom` stable ids
+- [x] `explodeBlast` extracted; behavior-neutral (tests/replay prove)
+- [x] Focused tests + `npm run verify:fast` run (record SHA/command/exit)
+- [x] No player-visible Striker+Striker behavior change
+
+## Evidence (2026-12-15)
+
+- Golden replay captured on base `471ca17` before refactor and committed as `ac7918d`;
+  it passes before and after the refactor (rooms 1/5/9/19, 20s scripted inputs,
+  no alt key).
+- Final code commit `1b49cc9`, clean tree. `npm run verify:fast` exit 0 on
+  `1b49cc9` (format, lint, typecheck, 50 files / 445 unit tests).
+- Focused suite during implementation: `npx vitest run` over chassis, world,
+  combat, poms, contact-matrix, test-bridge, renderer, visual-scenes, enemies,
+  body-heading, wiring, and golden replay — exit 0 (12 files / 156 tests).
+- NOT RUN: browser/e2e, visual capture, physical hardware. No visible Striker
+  changes were introduced, so no visual-catalogue update was made.
 
 ## Done when
 
