@@ -34,7 +34,6 @@ describe('svg loader', () => {
     expect(Object.keys(ASSET_MANIFEST)).toEqual(
       expect.arrayContaining([
         'tank-p1',
-        'tank-bruiser-cracked',
         'wall',
         'cork-3',
         'cork-2',
@@ -79,7 +78,6 @@ describe('svg loader', () => {
       'tank-sentry',
       'tank-roamer',
       'tank-bruiser',
-      'tank-bruiser-cracked',
       'tank-lobber',
       'tank-prankster',
     ] as const;

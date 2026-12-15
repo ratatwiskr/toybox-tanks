@@ -868,7 +868,7 @@ describe('SVG tank layer rendering', () => {
     expect(fillOf(canvas.recording, HULL, P1_BLUE).rotation).toBe(0);
   });
 
-  it('selects art for all seven tank ids', () => {
+  it('selects art for player and enemy tank ids', () => {
     const world = createWorld(0, 'coop');
     world.enemies = (['sentry', 'roamer', 'bruiser', 'lobber', 'prankster'] as const).map(
       (kind, index) => createTank(`e${index}`, 'enemy', 200 + index * 80, 180, kind),
@@ -896,7 +896,7 @@ describe('SVG tank layer rendering', () => {
       canvas.recording.drawImages.filter((draw) =>
         layersList.some((layers) => layers.hull === draw.image),
       ),
-    ).toHaveLength(7);
+    ).toHaveLength(7); /* 2 players + 5 enemies */
   });
 
   it('draws bruiser art (PR 3: 1 HP default, no damaged-bruiser state)', () => {

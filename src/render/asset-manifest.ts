@@ -34,12 +34,6 @@ export const ASSET_MANIFEST = {
     kind: 'tank',
     sizeTiles: BRUISER_SIZE,
   },
-  'tank-bruiser-cracked': {
-    id: 'tank-bruiser-cracked',
-    file: 'tank-bruiser-cracked.svg',
-    kind: 'tank',
-    sizeTiles: BRUISER_SIZE,
-  },
   'tank-lobber': {
     id: 'tank-lobber',
     file: 'tank-lobber.svg',

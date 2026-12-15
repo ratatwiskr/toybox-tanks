@@ -1377,7 +1377,6 @@ async function preloadSvgArtwork(): Promise<void> {
     'tank-sentry',
     'tank-roamer',
     'tank-bruiser',
-    'tank-bruiser-cracked',
     'tank-lobber',
     'tank-prankster',
   ] as const;

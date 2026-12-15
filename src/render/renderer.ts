@@ -58,7 +58,6 @@ export type TankArtId =
   | 'tank-sentry'
   | 'tank-roamer'
   | 'tank-bruiser'
-  | 'tank-bruiser-cracked'
   | 'tank-lobber'
   | 'tank-prankster';
 
@@ -131,9 +130,6 @@ const ENEMY_ART_IDS = {
 function tankArtId(tank: Tank): TankArtId | null {
   if (tank.faction === 'player') {
     return tank.id === 'p1' ? 'tank-p1' : 'tank-p2';
-  }
-  if (tank.kind === 'bruiser' && tank.hp > 0 && tank.hp < tank.maxHp * 0.5) {
-    return 'tank-bruiser-cracked';
   }
   return tank.kind === null ? null : ENEMY_ART_IDS[tank.kind];
 }
@@ -603,11 +599,7 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
     }
 
     const artId = tankArtId(tank);
-    const layers =
-      artId === null
-        ? undefined
-        : (tankImages[artId] ??
-          (artId === 'tank-bruiser-cracked' ? tankImages['tank-bruiser'] : undefined));
+    const layers = artId === null ? undefined : tankImages[artId];
     if (layers !== undefined && layers.turret !== null) {
       drawSvgTank(tank, world, layers.hull, layers.turret, layers.key, heading, dark, light, spec);
       ctx.restore();

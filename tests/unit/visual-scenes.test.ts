@@ -160,13 +160,13 @@ describe('curated visual fixtures', () => {
     ]);
   });
 
-  it('shows two Bruisers for bruiser silhouette/readability coverage', () => {
-    const world = createVisualWorld('bruiser-cracked');
+  it('shows a Bruiser for silhouette/readability coverage', () => {
+    const world = createVisualWorld('bruiser');
 
-    expect(world.enemies.map((enemy) => enemy.kind)).toEqual(['bruiser', 'bruiser']);
-    expect(world.enemies).toHaveLength(2);
+    expect(world.enemies.map((enemy) => enemy.kind)).toEqual(['bruiser']);
     // PR 3: all tanks are 1 HP by default (no damaged-bruiser state).
-    expect(world.enemies.every((enemy) => enemy.hp === 1 && enemy.maxHp === 1)).toBe(true);
+    expect(world.enemies[0]?.hp).toBe(1);
+    expect(world.enemies[0]?.maxHp).toBe(1);
   });
 
   it('shows a real lobber pom in flight with its landing point', () => {

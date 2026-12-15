@@ -61,8 +61,8 @@ export const VISUAL_SCENES = [
       'Sentry, Roamer, Bruiser, Lobber, and Prankster art, colors, labels, HP pips, and bank telegraph.',
   },
   {
-    id: 'bruiser-cracked',
-    purpose: 'Two Bruisers (1 HP default) for bruiser silhouette/readability coverage.',
+    id: 'bruiser',
+    purpose: 'A Bruiser at the default 1 HP ruleset for silhouette/readability coverage.',
   },
   {
     id: 'mines-armed',
@@ -291,11 +291,9 @@ export function createVisualWorld(name: VisualSceneId): World {
       }
       break;
     }
-    case 'bruiser-cracked': {
-      // PR 3 makes all tanks 1 HP; default coop players stay present for visual coverage.
-      const a = createTank('b1', 'enemy', 420, 280, 'bruiser');
-      const b = createTank('b2', 'enemy', 620, 280, 'bruiser');
-      world.enemies = [a, b];
+    case 'bruiser': {
+      // PR 3 makes all tanks 1 HP; keep the bruiser silhouette/readability coverage.
+      world.enemies = [createTank('b1', 'enemy', 480, 280, 'bruiser')];
       break;
     }
     case 'mines-armed': {

@@ -5,9 +5,9 @@
   "complete": true,
   "runError": null,
   "source": {
-    "revision": "0d05da5397b8c94d30e65e317a8396eef101cfa5",
-    "sourceStatus": " M docs/architecture.md\n M src/main.ts\n M src/render/asset-manifest.ts\n M src/render/renderer.ts\n M src/sim/combat.ts\n M src/sim/feedback.ts\n M src/sim/poms.ts\n M src/sim/types.ts\n M src/visual-motion-scenes.ts\n M src/visual-scenes.ts\n M tests/e2e/svg-loader.spec.ts\n M tests/unit/combat.test.ts\n M tests/unit/poms.test.ts\n M tests/unit/renderer.test.ts\n M tests/unit/shell-collision.test.ts\n M tests/unit/shell-timing-regression.test.ts\n M tests/unit/svg-loader.test.ts\n M tests/unit/visual-motion-scenes.test.ts\n M tests/unit/visual-scenes.test.ts\n M tests/unit/world.test.ts",
-    "sourceTreeSha256": "6f213a90b9712f99666b6385964917aebe052db19bcb04ec34b7885eebdba2f9"
+    "revision": "f8f12b8f6035066a534cf25dd9283dda0e1eb55c",
+    "sourceStatus": " M docs/audio.md\n D src/assets/svg/tank-bruiser-cracked.svg\n M src/main.ts\n M src/render/asset-manifest.ts\n M src/render/renderer.ts\n M src/visual-scenes.ts\n M tests/e2e/svg-loader.spec.ts\n M tests/unit/renderer.test.ts\n M tests/unit/svg-loader.test.ts\n M tests/unit/visual-scenes.test.ts",
+    "sourceTreeSha256": "34f66687f6e2f5c9a2e1ad54be4b75c86fda48219b55da3d9c6a26f46521cdf4"
   },
   "environment": {
     "os": "linux",
@@ -21,7 +21,7 @@
     "reducedMotion": "reduce",
     "locale": "en-US",
     "timezoneId": "UTC",
-    "baseURL": "http://127.0.0.1:36451",
+    "baseURL": "http://127.0.0.1:41463",
     "headless": "true"
   },
   "comparisonsPerformed": false,
@@ -554,10 +554,12 @@
             "spawnY": 430,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -571,10 +573,12 @@
             "spawnY": 430,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -594,6 +598,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 1.2,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -611,6 +617,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 1.58,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -646,11 +654,11 @@
       "images": [
         {
           "file": "ui-menu.full.png",
-          "sha256": "9a0792d4d25b17dc232b8c7bc9dda6d7ce36bfa36e5b69676bc48457ac1cf554"
+          "sha256": "aadb83c4cdeabb9c838d93f5f783cc66318873813d783333478fef877fc7fda9"
         },
         {
           "file": "ui-menu.arena.png",
-          "sha256": "584cc227126a9156629f17da9fb787323b6a56b801e1273983e9b765060dd4ad"
+          "sha256": "73932af9e3074ef51f1e43b893c5185399585658a1f567929d382ea0f4eb0a19"
         }
       ],
       "expectedFiles": ["ui-menu.full.png", "ui-menu.arena.png"]
@@ -1183,10 +1191,12 @@
             "spawnY": 430,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -1200,10 +1210,12 @@
             "spawnY": 430,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -1223,6 +1235,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 1.2,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -1240,6 +1254,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 1.58,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -1275,11 +1291,11 @@
       "images": [
         {
           "file": "ui-coop.full.png",
-          "sha256": "8f92cb5b52b1847102a26c154a3c0716829c8932e417eb842e547d663225e869"
+          "sha256": "0cbcde2aff2af764a411468811a66b7cf5c43c0b784d111638aea6ff9935cac4"
         },
         {
           "file": "ui-coop.arena.png",
-          "sha256": "e0e1fd08dea28f67f1182c13673fd0ca9fbdc7a225e9ff616ca25615eff8bc2c"
+          "sha256": "be3daf054c7477f94b2bfbb679df632e1e104e5a6c68a4880dde9277e35b6468"
         }
       ],
       "expectedFiles": ["ui-coop.full.png", "ui-coop.arena.png"]
@@ -1812,10 +1828,12 @@
             "spawnY": 430,
             "r": 15,
             "angle": 0,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
-            "cooldown": 0.22,
+            "cooldown": 0.35,
+            "ammo": 1,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -1829,10 +1847,12 @@
             "spawnY": 430,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -1852,6 +1872,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 1.1916666666666667,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": "p1",
             "track": 0
@@ -1869,6 +1891,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 1.5716666666666668,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": "p2",
             "track": 0
@@ -1879,9 +1903,9 @@
             "id": 1,
             "owner": "p1",
             "faction": "player",
-            "x": 205.75,
+            "x": 205.16666666666666,
             "y": 430,
-            "vx": 330,
+            "vx": 260,
             "vy": 0,
             "bounces": 0,
             "dead": false
@@ -1925,11 +1949,11 @@
       "images": [
         {
           "file": "ui-active-shot.full.png",
-          "sha256": "da05dd6378ad3fd7cb15784a04e55138ac6c070fce223a6e5aeb3f8eb9acb33d"
+          "sha256": "b1a4627620f8726a5eea9119f60c159e19cf92083589f077f7480dcac15017ed"
         },
         {
           "file": "ui-active-shot.arena.png",
-          "sha256": "e7cb3de2536cbce2b2914a0d00749e268af428d5563519c32696ca184ab165fe"
+          "sha256": "a7718bfca3201075a5d48e6a7f495203b5a5ba77b8ba1d677a75a6921fdc1d2f"
         }
       ],
       "expectedFiles": ["ui-active-shot.full.png", "ui-active-shot.arena.png"]
@@ -2462,10 +2486,12 @@
             "spawnY": 430,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -2483,6 +2509,8 @@
             "alive": false,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -2502,6 +2530,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 1.2,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -2519,6 +2549,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 1.58,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -2554,11 +2586,11 @@
       "images": [
         {
           "file": "ui-disabled-player.full.png",
-          "sha256": "13970b9f2b167ff5daf0ec4a35c356f0670cee21a20e6b9970d65292ae74ac05"
+          "sha256": "99893bc1fe8ab68307c7866a8cabcdda5dd30a0f0e7e26566f0cf8f39b35b219"
         },
         {
           "file": "ui-disabled-player.arena.png",
-          "sha256": "0bcc499ced40b7a17c01a573aa37fa9268c4ccc27be215364c717622a9b03437"
+          "sha256": "89850091d76cd8ba931f14348c8c4bb491d935e905b0b68bc0127c60d1f9994f"
         }
       ],
       "expectedFiles": ["ui-disabled-player.full.png", "ui-disabled-player.arena.png"]
@@ -3091,10 +3123,12 @@
             "spawnY": 430,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -3108,10 +3142,12 @@
             "spawnY": 430,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -3131,6 +3167,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 1.2,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -3148,6 +3186,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 1.58,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -3183,11 +3223,11 @@
       "images": [
         {
           "file": "ui-paused.full.png",
-          "sha256": "fcacee4ec56bc1289f4a375b66bfaee65f2f15e05265d091dcc78df45dede64b"
+          "sha256": "45ccc4162f2cab941ce2ba79e552a60451bb567eeea0a8fbc63d532a7f6e3667"
         },
         {
           "file": "ui-paused.arena.png",
-          "sha256": "53ec25369a0bde5c9fae7109dde2d3c03dd5f54190dd8fc57f645ae88c9b5822"
+          "sha256": "7e6aa097e1e1c612005cf1639c8860edca88c179c10aabea2238b77220d0bd82"
         }
       ],
       "expectedFiles": ["ui-paused.full.png", "ui-paused.arena.png"]
@@ -3720,10 +3760,12 @@
             "spawnY": 430,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -3737,10 +3779,12 @@
             "spawnY": 430,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -3760,6 +3804,8 @@
             "alive": false,
             "invuln": 0,
             "cooldown": 1.2,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -3777,6 +3823,8 @@
             "alive": false,
             "invuln": 0,
             "cooldown": 1.58,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -3812,11 +3860,11 @@
       "images": [
         {
           "file": "ui-cleared.full.png",
-          "sha256": "7dcb3168d5107ade65fc4bfdb6a20b105e2f6a996e71251cc34067d84a81bf62"
+          "sha256": "137a421fbb9001357ce23ca52ea62c4a3fe415c4b1f204c0a3de4d8a07fbb911"
         },
         {
           "file": "ui-cleared.arena.png",
-          "sha256": "565ddfdb8e915b13bb68d5378a10dc011fa9f2dcda71163d462405b21eaf8795"
+          "sha256": "76fe9798db97873dc3b78fdfd4d0a9cd12e2d29c0bd1116e5b919a971c017e9b"
         }
       ],
       "expectedFiles": ["ui-cleared.full.png", "ui-cleared.arena.png"]
@@ -4353,6 +4401,8 @@
             "alive": false,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -4370,6 +4420,8 @@
             "alive": false,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -4389,6 +4441,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 1.2,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -4406,6 +4460,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 1.58,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -4441,11 +4497,11 @@
       "images": [
         {
           "file": "ui-defeat.full.png",
-          "sha256": "af0180e20f83a16f8f6ab48094ba93b74c18b47e6f65f831ccf4f4d506b34109"
+          "sha256": "a780ee1108af16147b88b33cf1e72c49bb8acd0a179312263c5ca2b36de11a52"
         },
         {
           "file": "ui-defeat.arena.png",
-          "sha256": "bd9cf5667101487f4ca47b97d3e5950778b7ed1fbd1cabad52be87912201f717"
+          "sha256": "4e86bf7b9c996209ff1cc054f022930e9edc1b4a521889c13e863c1301e05a64"
         }
       ],
       "expectedFiles": ["ui-defeat.full.png", "ui-defeat.arena.png"]
@@ -5039,10 +5095,12 @@
             "spawnY": 430,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -5056,10 +5114,12 @@
             "spawnY": 430,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -5075,10 +5135,12 @@
             "spawnY": 110,
             "r": 15,
             "angle": 1.5707963267948966,
-            "hp": 2,
+            "hp": 1,
             "alive": false,
             "invuln": 0,
             "cooldown": 1.2,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -5092,10 +5154,12 @@
             "spawnY": 110,
             "r": 15,
             "angle": 1.5707963267948966,
-            "hp": 2,
+            "hp": 1,
             "alive": false,
             "invuln": 0,
             "cooldown": 1.58,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -5113,6 +5177,8 @@
             "alive": false,
             "invuln": 0,
             "cooldown": 1.96,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -5126,10 +5192,12 @@
             "spawnY": 470,
             "r": 15,
             "angle": 1.5707963267948966,
-            "hp": 2,
+            "hp": 1,
             "alive": false,
             "invuln": 0,
             "cooldown": 2.34,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -5165,11 +5233,11 @@
       "images": [
         {
           "file": "ui-completed.full.png",
-          "sha256": "3d602ea0ff8f886ded81b5a0dda24df12804c3da1e3084d1c30e2e90adc9e2b6"
+          "sha256": "5859b1560990c02abf8f4e20ac7c49a008666f82fec9ef3aa3d78b5aa153c81f"
         },
         {
           "file": "ui-completed.arena.png",
-          "sha256": "dd3b6b0df0e61d5f4dbb79ab66d6479ffa41fdd322f2d847577b6228b95befab"
+          "sha256": "b035a41c6c40e26ee061e7ffbac2adede724e59e36903137d274e7372b8f5591"
         }
       ],
       "expectedFiles": ["ui-completed.full.png", "ui-completed.arena.png"]
@@ -5705,10 +5773,12 @@
             "spawnY": 430,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -5722,10 +5792,12 @@
             "spawnY": 430,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -5745,6 +5817,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 1.2,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -5762,6 +5836,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 1.58,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -6331,10 +6407,12 @@
             "spawnY": 430,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -6348,10 +6426,12 @@
             "spawnY": 430,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -6371,6 +6451,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 1.2,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -6388,6 +6470,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 1.58,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -6423,7 +6507,7 @@
       "images": [
         {
           "file": "ui-options.full.png",
-          "sha256": "239604f53a0085207fbca936c5bdb657bc6de75d72906c4da0a76b4a0c514f05"
+          "sha256": "c7e174fbc6284ecc1d98fb07f37181cd3dcff769b214b9b359432a5e36b4fe54"
         }
       ],
       "expectedFiles": ["ui-options.full.png"]
@@ -6956,10 +7040,12 @@
             "spawnY": 430,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -6973,10 +7059,12 @@
             "spawnY": 430,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -6996,6 +7084,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 1.2,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -7013,6 +7103,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 1.58,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -7048,11 +7140,11 @@
       "images": [
         {
           "file": "ui-resized-gameplay.full.png",
-          "sha256": "11a9f69ec116e7b33ed3ec99c0f3407af5d7b068dd5404d999b6bf7c3cb0debb"
+          "sha256": "88df1c1ccf1afc6a89fe09bafa99cbaa7405ba42ac9ae7bebe599fd35edf48b8"
         },
         {
           "file": "ui-resized-gameplay.arena.png",
-          "sha256": "5ad5e10bcdd626bbc5ad69b518245c83337b4c692b2202193575d79ff2fb8526"
+          "sha256": "7fcc046578ab13f68442b81c35b85225b49e5b8a3252a3988fe8710d39691389"
         }
       ],
       "expectedFiles": ["ui-resized-gameplay.full.png", "ui-resized-gameplay.arena.png"]
@@ -7586,10 +7678,12 @@
             "spawnY": 430,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -7603,10 +7697,12 @@
             "spawnY": 430,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -7626,6 +7722,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 1.2,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -7643,6 +7741,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 1.58,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -7678,7 +7778,7 @@
       "images": [
         {
           "file": "ui-hud-coop.full.png",
-          "sha256": "8f92cb5b52b1847102a26c154a3c0716829c8932e417eb842e547d663225e869"
+          "sha256": "0cbcde2aff2af764a411468811a66b7cf5c43c0b784d111638aea6ff9935cac4"
         }
       ],
       "expectedFiles": ["ui-hud-coop.full.png"]
@@ -8212,10 +8312,12 @@
             "spawnY": 430,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -8235,6 +8337,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 1.2,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -8252,6 +8356,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 1.58,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -8287,7 +8393,7 @@
       "images": [
         {
           "file": "ui-hud-solo.full.png",
-          "sha256": "c4f357c99eb1fe8212757fb4731041aa7e93825fdd5ef8c6809be9281c7e91c0"
+          "sha256": "beb88f2cb006a55451cf4561832d926b489b047d7f0854735297aabb519e5a3d"
         }
       ],
       "expectedFiles": ["ui-hud-solo.full.png"]
@@ -8821,10 +8927,12 @@
             "spawnY": 430,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -8838,10 +8946,12 @@
             "spawnY": 430,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -8861,6 +8971,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 1.2,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -8878,6 +8990,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 1.58,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -8913,7 +9027,7 @@
       "images": [
         {
           "file": "ui-hud-844x390.full.png",
-          "sha256": "074233c0d7ddc312fe9590257a85b2bd04bb3ee7cdba6d3ff6ee9285666b9349"
+          "sha256": "3a7cba16aaae4be48e95debf73ea3f5cf45272962a2c21778c388baed35ed12d"
         }
       ],
       "expectedFiles": ["ui-hud-844x390.full.png"]
@@ -9448,10 +9562,12 @@
             "spawnY": 430,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -9465,10 +9581,12 @@
             "spawnY": 430,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -9488,6 +9606,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 1.2,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -9505,6 +9625,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 1.58,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -9562,7 +9684,7 @@
       "images": [
         {
           "file": "ui-fullscreen.full.png",
-          "sha256": "de817ea11bfe84a74122e3f99c40131a96e9517ba9a1bb369747123667244e71"
+          "sha256": "39ba45dde3bd5f06c695dc506abbedbefdade926fed835ad6e4543083849f962"
         }
       ],
       "expectedFiles": ["ui-fullscreen.full.png"]
@@ -10098,10 +10220,12 @@
             "spawnY": 430,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -10115,10 +10239,12 @@
             "spawnY": 430,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -10138,6 +10264,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 1.2,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -10155,6 +10283,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 1.58,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -10190,11 +10320,11 @@
       "images": [
         {
           "file": "campaign-first-bounce-start.full.png",
-          "sha256": "8f92cb5b52b1847102a26c154a3c0716829c8932e417eb842e547d663225e869"
+          "sha256": "0cbcde2aff2af764a411468811a66b7cf5c43c0b784d111638aea6ff9935cac4"
         },
         {
           "file": "campaign-first-bounce-start.arena.png",
-          "sha256": "e0e1fd08dea28f67f1182c13673fd0ca9fbdc7a225e9ff616ca25615eff8bc2c"
+          "sha256": "be3daf054c7477f94b2bfbb679df632e1e104e5a6c68a4880dde9277e35b6468"
         }
       ],
       "expectedFiles": [
@@ -10854,10 +10984,12 @@
             "spawnY": 430,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -10871,10 +11003,12 @@
             "spawnY": 430,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -10894,6 +11028,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 1.2,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -10911,6 +11047,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 1.58,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -10946,11 +11084,11 @@
       "images": [
         {
           "file": "campaign-the-courtyard-start.full.png",
-          "sha256": "5c9c17b1b5a49d74e113a6d5aabd6dd444844df9b4615408ca1efc61e878d884"
+          "sha256": "3e8623dbbff9526ff5a7dde27a1234efd27fa1405ce5b65bf8e644658ab8ced7"
         },
         {
           "file": "campaign-the-courtyard-start.arena.png",
-          "sha256": "837e87ebd7e9a0dcb7283f8cc63c38d38d64b20315d54b801c6b55712654211a"
+          "sha256": "dc33b1fca05f442ce8eb9b2a09f428912d64e39e411161a44684b57a5d312fa6"
         }
       ],
       "expectedFiles": [
@@ -11543,10 +11681,12 @@
             "spawnY": 430,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -11560,10 +11700,12 @@
             "spawnY": 430,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -11583,6 +11725,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 1.2,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -11600,6 +11744,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 1.58,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -11617,6 +11763,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 1.96,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -11652,11 +11800,11 @@
       "images": [
         {
           "file": "campaign-block-party-start.full.png",
-          "sha256": "d92e474bec52b94f9ac07b029e8e4db77da7059731cdec391c0302adf8aa23fa"
+          "sha256": "5bb44a7598d72578ff95d888b3a217195bcf5b71d52837c7bade528adc447380"
         },
         {
           "file": "campaign-block-party-start.arena.png",
-          "sha256": "9812ff741dfb2666b11631665926cc5bc4f966c86ac507f8b738e22d4d8ea3a4"
+          "sha256": "984dc5c1d51f4a27c4eb337e886710fb879a4e954877ca16eda01e0503d71958"
         }
       ],
       "expectedFiles": [
@@ -12237,10 +12385,12 @@
             "spawnY": 430,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -12254,10 +12404,12 @@
             "spawnY": 430,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -12277,6 +12429,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 1.2,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -12294,6 +12448,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 1.58,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -12311,6 +12467,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 1.96,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -12328,6 +12486,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 2.34,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -12363,11 +12523,11 @@
       "images": [
         {
           "file": "campaign-together-through-start.full.png",
-          "sha256": "c9c93f548f1e137dde05899d9bea4f7d7e06cfe58db3827a839abc25a7ed4191"
+          "sha256": "2a6123c0753ae13dcbe147a22c480cea77331127367e7c383269b831e51f3907"
         },
         {
           "file": "campaign-together-through-start.arena.png",
-          "sha256": "1e5b085ecd965bebc0b68340ae40b1bc5745d85be450f31cd34eef2624a39476"
+          "sha256": "9ac8242a7dbcc3dc884cd9d2acd956d3254d7dbf9d1a630c2b8f4880383887fb"
         }
       ],
       "expectedFiles": [
@@ -13003,10 +13163,12 @@
             "spawnY": 470,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -13020,10 +13182,12 @@
             "spawnY": 470,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -13043,6 +13207,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 1.2,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -13060,6 +13226,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 1.58,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -13073,10 +13241,12 @@
             "spawnY": 270,
             "r": 18,
             "angle": 1.5707963267948966,
-            "hp": 5,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 2.76,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -13094,6 +13264,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 2.34,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -13111,6 +13283,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 2.7199999999999998,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -13146,11 +13320,11 @@
       "images": [
         {
           "file": "campaign-cork-keep-start.full.png",
-          "sha256": "0e334a2348024abee03a5f74e33ed46fd78cebea6b855a1cc4cb0dfbfce366e4"
+          "sha256": "77fb14e090abb420b7f58fbb1c56bbc78f2fdf97d2a3b7dceee2bcde676c28dc"
         },
         {
           "file": "campaign-cork-keep-start.arena.png",
-          "sha256": "d688cd4c96bdd5200c31dcf08aadf18760785f0759c8f47dbd96dc6e7cd8a5b6"
+          "sha256": "4417f8e5b911db791335d7b9e710a5f456cb7c2f453e13bf11b1b1ba9ae7318e"
         }
       ],
       "expectedFiles": ["campaign-cork-keep-start.full.png", "campaign-cork-keep-start.arena.png"]
@@ -13903,10 +14077,12 @@
             "spawnY": 430,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -13920,10 +14096,12 @@
             "spawnY": 430,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -13943,6 +14121,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 1.2,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -13960,6 +14140,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 1.58,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -13977,6 +14159,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 1.96,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -13994,6 +14178,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 2.34,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -14029,11 +14215,11 @@
       "images": [
         {
           "file": "campaign-crossfire-alley-start.full.png",
-          "sha256": "ff67aa727bfd0597c81b629540a5afb54a53e46769b984a5d69ba0e8e7bf95bd"
+          "sha256": "96532db52beee2781119f56cb76d033b07b48c85807902a9feb26221a1e82842"
         },
         {
           "file": "campaign-crossfire-alley-start.arena.png",
-          "sha256": "fc81abfb116ad6ac30ba8f53f403527838378f80eedd775f6ec6e12a5d27e691"
+          "sha256": "c2c550a654ab9ffde8fdbb5aa613ac6d645e4db7e92265a6e13a8f0513f80bfd"
         }
       ],
       "expectedFiles": [
@@ -14639,10 +14825,12 @@
             "spawnY": 470,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -14656,10 +14844,12 @@
             "spawnY": 470,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -14675,10 +14865,12 @@
             "spawnY": 110,
             "r": 18,
             "angle": 1.5707963267948966,
-            "hp": 5,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 2,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -14696,6 +14888,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 1.58,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -14713,6 +14907,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 1.96,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -14730,6 +14926,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 2.34,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -14747,6 +14945,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 2.7199999999999998,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -14760,10 +14960,12 @@
             "spawnY": 310,
             "r": 18,
             "angle": 1.5707963267948966,
-            "hp": 5,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 3.9,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -14799,11 +15001,11 @@
       "images": [
         {
           "file": "campaign-pillars-of-salt-start.full.png",
-          "sha256": "1cefb480d386dfb9ffb3630ff2ff4edfde8afc0f4e171c8511cdec98e7ee7a4e"
+          "sha256": "f165ddfa0431003b999e04ba3fb1dcea49e7b28a543d855570541f39dc9a0f66"
         },
         {
           "file": "campaign-pillars-of-salt-start.arena.png",
-          "sha256": "351b5e08ee292504e9115f985c2a22faa4ef8c4b177da7bf0769256297e41b38"
+          "sha256": "cfe9dc36bcd0485c20a84dad7d7cc07f878e821d0557a6968da8d5d066e2f7cd"
         }
       ],
       "expectedFiles": [
@@ -15481,10 +15683,12 @@
             "spawnY": 470,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -15498,10 +15702,12 @@
             "spawnY": 470,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -15521,6 +15727,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 1.2,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -15538,6 +15746,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 1.58,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -15551,10 +15761,12 @@
             "spawnY": 230,
             "r": 18,
             "angle": 1.5707963267948966,
-            "hp": 5,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 2.76,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -15572,6 +15784,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 2.34,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -15607,11 +15821,11 @@
       "images": [
         {
           "file": "campaign-choke-point-start.full.png",
-          "sha256": "239350fef6e09811dd567959582ea673fbcd57c517e3b95150b9a0ad41e56a5f"
+          "sha256": "f3a83e19a2be9c4e7601926cce8081abdd04878bc455f321e005645e324893ae"
         },
         {
           "file": "campaign-choke-point-start.arena.png",
-          "sha256": "eaf5d97e7c3c27189b974fefb51382ecded00c041c2dd480ba9891d5f7abbf0f"
+          "sha256": "2312155ee35cfdae7d143f53ec6ebe5b9fd312bdb3a14e159ce4610814aaeb53"
         }
       ],
       "expectedFiles": [
@@ -16487,10 +16701,12 @@
             "spawnY": 470,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -16504,10 +16720,12 @@
             "spawnY": 470,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -16527,6 +16745,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 1.2,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -16544,6 +16764,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 1.58,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -16557,10 +16779,12 @@
             "spawnY": 70,
             "r": 15,
             "angle": 1.5707963267948966,
-            "hp": 2,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 3.26,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -16578,6 +16802,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 2.34,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -16613,11 +16839,11 @@
       "images": [
         {
           "file": "campaign-cork-sieve-start.full.png",
-          "sha256": "23694c12981f91cab5086d0e73a1f74c8e29da6695b54ee41668222faace1518"
+          "sha256": "c4be2ec3d85c347f108f6023b7ed5f132c7b45c042b8c625a2c6f4489ea25de2"
         },
         {
           "file": "campaign-cork-sieve-start.arena.png",
-          "sha256": "14f2b3cbaf1c05076c32c65c1b2e1c89c58553459dd3a1228f9a7fde8e7c556f"
+          "sha256": "dec5a7198dacbce00dd1bc65120cd9481c28e5588a9ce8c7452a64002b0661e1"
         }
       ],
       "expectedFiles": ["campaign-cork-sieve-start.full.png", "campaign-cork-sieve-start.arena.png"]
@@ -17484,10 +17710,12 @@
             "spawnY": 430,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -17501,10 +17729,12 @@
             "spawnY": 430,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -17524,6 +17754,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 1.2,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -17541,6 +17773,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 1.58,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -17558,6 +17792,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 1.96,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -17571,10 +17807,12 @@
             "spawnY": 70,
             "r": 15,
             "angle": 1.5707963267948966,
-            "hp": 2,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 3.64,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -17588,10 +17826,12 @@
             "spawnY": 270,
             "r": 18,
             "angle": 1.5707963267948966,
-            "hp": 5,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 3.52,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -17609,6 +17849,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 3.0999999999999996,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -17644,11 +17886,11 @@
       "images": [
         {
           "file": "campaign-the-fortress-start.full.png",
-          "sha256": "dd2913a1f701599577bb5da5aae120684f00807086f350802c7e2efa0ab62dc7"
+          "sha256": "e1612650c1fb9252a4e4eb1cada2e4ca225585d7572be1e9d4ccdd197aad1166"
         },
         {
           "file": "campaign-the-fortress-start.arena.png",
-          "sha256": "917f0e3b0648830cd4d6acb7496375ec33207fae406b42faec7629d31c8e111e"
+          "sha256": "a5c5b2dcd87d326b2b3b571754a7618513d5d51e0a0123ace14f10a4d7931b4c"
         }
       ],
       "expectedFiles": [
@@ -18416,10 +18658,12 @@
             "spawnY": 470,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -18433,10 +18677,12 @@
             "spawnY": 470,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -18456,6 +18702,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 1.2,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -18473,6 +18721,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 1.58,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -18486,10 +18736,12 @@
             "spawnY": 230,
             "r": 15,
             "angle": 1.5707963267948966,
-            "hp": 2,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 3.26,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -18503,10 +18755,12 @@
             "spawnY": 430,
             "r": 18,
             "angle": 1.5707963267948966,
-            "hp": 5,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 3.14,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -18542,11 +18796,11 @@
       "images": [
         {
           "file": "campaign-spiral-start.full.png",
-          "sha256": "8a90db828de0c9ffdf2e72dc64c66f9edaadeb1746d8407beb5bc22c9b3f8916"
+          "sha256": "ff0599e4c4993e165ba8018010029b59fe428a02e7507cfa546db949241a6f10"
         },
         {
           "file": "campaign-spiral-start.arena.png",
-          "sha256": "1a0216c41bc66dffc6efe2b3aff5759d751f3dd89344e48619a58efcf9db1425"
+          "sha256": "fa9ca4fcd6c0975c29a8ee21adab0953d052a421f69702a16fe72e9102d1acd4"
         }
       ],
       "expectedFiles": ["campaign-spiral-start.full.png", "campaign-spiral-start.arena.png"]
@@ -19347,10 +19601,12 @@
             "spawnY": 470,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -19364,10 +19620,12 @@
             "spawnY": 470,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -19387,6 +19645,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 1.2,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -19404,6 +19664,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 1.58,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -19421,6 +19683,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 1.96,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -19438,6 +19702,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 2.34,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -19451,10 +19717,12 @@
             "spawnY": 190,
             "r": 15,
             "angle": 1.5707963267948966,
-            "hp": 2,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 4.02,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -19468,10 +19736,12 @@
             "spawnY": 190,
             "r": 18,
             "angle": 1.5707963267948966,
-            "hp": 5,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 3.9,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -19507,11 +19777,11 @@
       "images": [
         {
           "file": "campaign-double-bunker-start.full.png",
-          "sha256": "54c445905f8f86a511f8a4e176625365e9dcb421a5e6f21b0c8b20e1cbac1d25"
+          "sha256": "5089c5625f49b6c6da36955cd76a87365317507e1d52f65e87e1ddd26676c208"
         },
         {
           "file": "campaign-double-bunker-start.arena.png",
-          "sha256": "3403621fca18d75bac34a8c773664352b4901f279bea1c848cd5d15c9bc5e0b5"
+          "sha256": "e8dc7891e8b8e538bfebe700dee806d2cdb57eb0dba88a58eb688fd412b1a398"
         }
       ],
       "expectedFiles": [
@@ -20363,10 +20633,12 @@
             "spawnY": 430,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -20380,10 +20652,12 @@
             "spawnY": 430,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -20403,6 +20677,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 1.2,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -20420,6 +20696,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 1.58,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -20433,10 +20711,12 @@
             "spawnY": 270,
             "r": 15,
             "angle": 1.5707963267948966,
-            "hp": 2,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 3.26,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -20450,10 +20730,12 @@
             "spawnY": 270,
             "r": 18,
             "angle": 1.5707963267948966,
-            "hp": 5,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 3.14,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -20489,11 +20771,11 @@
       "images": [
         {
           "file": "campaign-the-labyrinth-start.full.png",
-          "sha256": "486ab920085608b13af4441c46add3db52f40afe3c7d4f402b2f1e3bda5afe69"
+          "sha256": "8be1255bc6a4e715e8cb0dbf3ed13ffcb0734765a836944cf95a4d7407777f1c"
         },
         {
           "file": "campaign-the-labyrinth-start.arena.png",
-          "sha256": "db999fa99f2a7e343cefc14fa04ee470ce02552babdc37d08479b49956d23a9e"
+          "sha256": "e79eb948f817113b074d02b1ccb915f55bc4b5f95a486749cc6bfa88b9b62ed7"
         }
       ],
       "expectedFiles": [
@@ -21255,10 +21537,12 @@
             "spawnY": 470,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -21272,10 +21556,12 @@
             "spawnY": 470,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -21295,6 +21581,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 1.2,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -21308,10 +21596,12 @@
             "spawnY": 70,
             "r": 18,
             "angle": 1.5707963267948966,
-            "hp": 5,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 2.38,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -21329,6 +21619,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 1.96,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -21342,10 +21634,12 @@
             "spawnY": 110,
             "r": 15,
             "angle": 1.5707963267948966,
-            "hp": 2,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 3.64,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -21363,6 +21657,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 2.7199999999999998,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -21398,11 +21694,11 @@
       "images": [
         {
           "file": "campaign-the-gauntlet-start.full.png",
-          "sha256": "4f873ff0bd32e0065ecd0912ec5730d5d954e40bb59406cb3903d50c7b2af26e"
+          "sha256": "50218e93a22095387d0b67b980010eebb8ae6d5756ef67a26728eac20b763abd"
         },
         {
           "file": "campaign-the-gauntlet-start.arena.png",
-          "sha256": "bc3fa700cc3afc364172a3bf6ed45a50558232be0cd8a320b3156c38eec1d16e"
+          "sha256": "9a2093e066c8a8c59aa0c36d9cdfab10defa93f517e8492b1d173485e091aacc"
         }
       ],
       "expectedFiles": [
@@ -22080,10 +22376,12 @@
             "spawnY": 470,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -22097,10 +22395,12 @@
             "spawnY": 470,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -22120,6 +22420,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 1.2,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -22137,6 +22439,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 1.58,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -22150,10 +22454,12 @@
             "spawnY": 70,
             "r": 18,
             "angle": 1.5707963267948966,
-            "hp": 5,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 2.76,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -22167,10 +22473,12 @@
             "spawnY": 70,
             "r": 15,
             "angle": 1.5707963267948966,
-            "hp": 2,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 3.64,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -22188,6 +22496,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 2.7199999999999998,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -22205,6 +22515,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 3.0999999999999996,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -22218,10 +22530,12 @@
             "spawnY": 230,
             "r": 18,
             "angle": 1.5707963267948966,
-            "hp": 5,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 4.28,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -22239,6 +22553,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 3.8600000000000003,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -22256,6 +22572,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 4.24,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -22291,11 +22609,11 @@
       "images": [
         {
           "file": "campaign-ring-of-fire-start.full.png",
-          "sha256": "7436730a736f471c42cb14305b333d93e10bfe0da53c398a75f0824dc4ec3b89"
+          "sha256": "9be3249f40e8876107148c391a700a4289f7a4f1dd1b0f00eeb01679179c0e2a"
         },
         {
           "file": "campaign-ring-of-fire-start.arena.png",
-          "sha256": "ce0fe51eaebb35d3d3a48996e2af9fdba5102c3eb88716d621dcc326b17c4734"
+          "sha256": "e04245de9114b82476d3ade00be913b158e4ca06c5260cea45878ab6428b3895"
         }
       ],
       "expectedFiles": [
@@ -22895,10 +23213,12 @@
             "spawnY": 430,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -22912,10 +23232,12 @@
             "spawnY": 430,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -22935,6 +23257,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 1.2,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -22952,6 +23276,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 1.58,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -22969,6 +23295,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 1.96,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -23004,11 +23332,11 @@
       "images": [
         {
           "file": "campaign-roaming-patrol-start.full.png",
-          "sha256": "c3400c1ce537cc9bdc1375d3f9da75195e4016ead243dd8f42bc07fe3139bdd0"
+          "sha256": "4b2abd01b0d561dd8859febe7bdd7cd9bab660517727037842e0fd4f1e37af48"
         },
         {
           "file": "campaign-roaming-patrol-start.arena.png",
-          "sha256": "e04b4f739e1d3c73c01aee8ea40a89e03ff00430ec74415e3dd27a74b699e9c8"
+          "sha256": "6a58a155d49092eeed16dfcdf5954aa6048e5cd22af6d0fe4be7d9f99c9e2020"
         }
       ],
       "expectedFiles": [
@@ -23650,10 +23978,12 @@
             "spawnY": 430,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -23667,10 +23997,12 @@
             "spawnY": 430,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -23686,10 +24018,12 @@
             "spawnY": 150,
             "r": 18,
             "angle": 1.5707963267948966,
-            "hp": 5,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 2,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -23707,6 +24041,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 1.58,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -23720,10 +24056,12 @@
             "spawnY": 270,
             "r": 18,
             "angle": 1.5707963267948966,
-            "hp": 5,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 2.76,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -23759,11 +24097,11 @@
       "images": [
         {
           "file": "campaign-corner-shark-start.full.png",
-          "sha256": "34573d5f1807d77d94d03887562a9ff7bf237447a58c23bb0d811b7ca7401cf6"
+          "sha256": "148f3b053e3bcacf13103289c8d0ceb09ebcc9461ae1c9edf4c4d1cec5a0b056"
         },
         {
           "file": "campaign-corner-shark-start.arena.png",
-          "sha256": "4da110606a906a661ba211dc2140ba30d989c0d8b55f3a3dac666852ad3ccb7a"
+          "sha256": "6e7b1c0bc6dcaff99399e7fbbabc786cf54df8a7fd86cd6acfa4c22e01e5a1bb"
         }
       ],
       "expectedFiles": [
@@ -24393,10 +24731,12 @@
             "spawnY": 430,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -24410,10 +24750,12 @@
             "spawnY": 430,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -24429,10 +24771,12 @@
             "spawnY": 110,
             "r": 15,
             "angle": 1.5707963267948966,
-            "hp": 2,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 2.5,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -24446,10 +24790,12 @@
             "spawnY": 110,
             "r": 15,
             "angle": 1.5707963267948966,
-            "hp": 2,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 2.88,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -24463,10 +24809,12 @@
             "spawnY": 230,
             "r": 15,
             "angle": 1.5707963267948966,
-            "hp": 2,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 3.26,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -24484,6 +24832,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 2.34,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -24501,6 +24851,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 2.7199999999999998,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -24536,11 +24888,11 @@
       "images": [
         {
           "file": "campaign-confetti-cannons-start.full.png",
-          "sha256": "2945af3daa1e993a63e0786d4e460269991c854ba372e11f4980a6a741069a6d"
+          "sha256": "3b5d063ab2accbb13c8ff39d839e04fc0ac212bfd404ed0e91f90dd3f3d8cd9f"
         },
         {
           "file": "campaign-confetti-cannons-start.arena.png",
-          "sha256": "fe37d67d277e2c907a060acb87584ee194fb4082629da0a0b32ac568219bcb5b"
+          "sha256": "69e2cae04d3f7ce52c4101d3a56291d3241e36493ff5cd28985aeeaf78ed11a2"
         }
       ],
       "expectedFiles": [
@@ -25140,10 +25492,12 @@
             "spawnY": 430,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -25157,10 +25511,12 @@
             "spawnY": 430,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -25176,10 +25532,12 @@
             "spawnY": 110,
             "r": 15,
             "angle": 1.5707963267948966,
-            "hp": 2,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 1.2,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -25193,10 +25551,12 @@
             "spawnY": 110,
             "r": 15,
             "angle": 1.5707963267948966,
-            "hp": 2,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 1.58,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -25214,6 +25574,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 1.96,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -25227,10 +25589,12 @@
             "spawnY": 470,
             "r": 15,
             "angle": 1.5707963267948966,
-            "hp": 2,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 2.34,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -25266,11 +25630,11 @@
       "images": [
         {
           "file": "campaign-prank-alley-start.full.png",
-          "sha256": "d6ef884d12fe1678fa630c8d9da66605e29d65cf878fd2fec8f28852a1f53990"
+          "sha256": "df3bb1fc3942a695824d08876c80b33ad1a5c4b152986fdaebd339247926563a"
         },
         {
           "file": "campaign-prank-alley-start.arena.png",
-          "sha256": "91d0603466ef24173d15dc6f1751a3168836bc7867a8d634b8c06c25445a42aa"
+          "sha256": "e25e65e784ea8c2f4b54294706cfc1ad38dd3e58a9e432cebc1db8c7c049c081"
         }
       ],
       "expectedFiles": [
@@ -25772,10 +26136,12 @@
             "spawnY": 270,
             "r": 15,
             "angle": 0,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -25789,10 +26155,12 @@
             "spawnY": 450,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -25812,6 +26180,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -25847,11 +26217,11 @@
       "images": [
         {
           "file": "cork-atlas.full.png",
-          "sha256": "680f6a9c7e3d13ce41d0b041d23488e3d7083dcebf243b40eedfe1684173b161"
+          "sha256": "3892c6822a887d3811880918fc49797a07dbab65c7988399915dceacebe693ac"
         },
         {
           "file": "cork-atlas.arena.png",
-          "sha256": "d1606682f58793c57b7f6677db83b35cff3552692e99c381f0f00190644af80b"
+          "sha256": "e99c6acc80276b6c831e5daef12ff0d6a85aa0bf2ec860c27cb25d01af065795"
         },
         {
           "file": "cork-atlas.detail.png",
@@ -26336,10 +26706,12 @@
             "spawnY": 270,
             "r": 15,
             "angle": 0,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -26353,10 +26725,12 @@
             "spawnY": 450,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -26376,6 +26750,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -26411,11 +26787,11 @@
       "images": [
         {
           "file": "cork-isolated.full.png",
-          "sha256": "8b8382e75b6a25c94536d8d722e36ffd9ec1bf036887e489ca305c0e7bca3323"
+          "sha256": "26b1a390582f6f7adcea4d3a162d02f3bbe4ffb8ebcc70f2d86ed11588b1158c"
         },
         {
           "file": "cork-isolated.arena.png",
-          "sha256": "fcee6473cf2ed3e83dbb50e642522741191f0cffaad173bcb8d1c415fd35c3f7"
+          "sha256": "8ff38f311d1aa192f927c7ede7f5dc12e0787352760caeef9b22400462221152"
         },
         {
           "file": "cork-isolated.detail.png",
@@ -26922,10 +27298,12 @@
             "spawnY": 270,
             "r": 15,
             "angle": 0,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -26939,10 +27317,12 @@
             "spawnY": 450,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -26962,6 +27342,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -26997,11 +27379,11 @@
       "images": [
         {
           "file": "cork-adjacent.full.png",
-          "sha256": "eab25786a55067e591d781e430ae33f738960c6ac923ee8a2c29d4877dafe798"
+          "sha256": "8e8f459aa877f5e6a4d4ddf9a59e48bedcbf5d1059e81d88fbec6fb7698b4d8a"
         },
         {
           "file": "cork-adjacent.arena.png",
-          "sha256": "c443e0a0e89228226f7771ef3896804277fa6799511ccb482943404a4435847f"
+          "sha256": "75b9aa41ebc54d93e2736b025d559e65f75be62de2a7a74537c0438491db5872"
         },
         {
           "file": "cork-adjacent.detail.png",
@@ -27508,10 +27890,12 @@
             "spawnY": 270,
             "r": 15,
             "angle": 0,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -27525,10 +27909,12 @@
             "spawnY": 450,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -27548,6 +27934,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -27583,11 +27971,11 @@
       "images": [
         {
           "file": "cork-reversed.full.png",
-          "sha256": "eab25786a55067e591d781e430ae33f738960c6ac923ee8a2c29d4877dafe798"
+          "sha256": "8e8f459aa877f5e6a4d4ddf9a59e48bedcbf5d1059e81d88fbec6fb7698b4d8a"
         },
         {
           "file": "cork-reversed.arena.png",
-          "sha256": "c443e0a0e89228226f7771ef3896804277fa6799511ccb482943404a4435847f"
+          "sha256": "75b9aa41ebc54d93e2736b025d559e65f75be62de2a7a74537c0438491db5872"
         },
         {
           "file": "cork-reversed.detail.png",
@@ -28067,10 +28455,12 @@
             "spawnY": 270,
             "r": 15,
             "angle": 0,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -28084,10 +28474,12 @@
             "spawnY": 450,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -28107,6 +28499,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -28142,11 +28536,11 @@
       "images": [
         {
           "file": "cork-aim-blocked.full.png",
-          "sha256": "a3a7788bf68ba96ecfc3bb23660ab664c7ea43c42b9b563ffb92ea68a3ba0df7"
+          "sha256": "d1b8abfda61d099a77361810058cc887a22aac007c65341194cebb37dbe49efb"
         },
         {
           "file": "cork-aim-blocked.arena.png",
-          "sha256": "71ba57cde614ca00a5c1967548537d138aff182b5065db5ab48a8e6e7153fbcb"
+          "sha256": "f5ea774b54fe54720662f3596b88e0ad46b40cd249958f5ca62e4bbf613edfb1"
         },
         {
           "file": "cork-aim-blocked.detail.png",
@@ -28626,10 +29020,12 @@
             "spawnY": 270,
             "r": 15,
             "angle": 0,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -28643,10 +29039,12 @@
             "spawnY": 450,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -28666,6 +29064,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -28701,11 +29101,11 @@
       "images": [
         {
           "file": "cork-aim-cleared.full.png",
-          "sha256": "d7bb858d2251f5eb4100432ba3abdeec78fe7cce18894e08d822d1aec02f60ee"
+          "sha256": "de0bb980828604b936841f620598d6370da9d8c2869ae269aa17ef62b4b6224c"
         },
         {
           "file": "cork-aim-cleared.arena.png",
-          "sha256": "f8216926f9c750be566ff1c353a91462b4579d9522bde179180ba2b1a0ac0da8"
+          "sha256": "0c212bb34be431a72d67c601f65b6baf01a638f05bb45a8e17ed18edfc2d8c3b"
         },
         {
           "file": "cork-aim-cleared.detail.png",
@@ -29191,10 +29591,12 @@
             "spawnY": 270,
             "r": 15,
             "angle": 0.7853981633974483,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -29208,10 +29610,12 @@
             "spawnY": 450,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -29231,6 +29635,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -29266,11 +29672,11 @@
       "images": [
         {
           "file": "cork-aim-reflected.full.png",
-          "sha256": "07fd2835a7dda5cf7e82956f286c7e4f9be237efb00b7b9f13470a9b7dfb1250"
+          "sha256": "94511569bd1f213c9c95e1be4112ba6604d712e81987e7ef6d64cd380b04bbe5"
         },
         {
           "file": "cork-aim-reflected.arena.png",
-          "sha256": "3e8f8e7087614f9eea77760bbff03a1bc5e7069c9de272676d6533664d578155"
+          "sha256": "fd876e9b185b68d6bf1802bc300fc384b435b62b323c4627fa2058285d049e64"
         },
         {
           "file": "cork-aim-reflected.detail.png",
@@ -29740,10 +30146,12 @@
             "spawnY": 270,
             "r": 15,
             "angle": 0,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
-            "invuln": 1.25,
+            "invuln": 0.6,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -29757,10 +30165,12 @@
             "spawnY": 450,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -29780,6 +30190,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0.25,
             "targetId": null,
             "track": 0
@@ -29866,11 +30278,11 @@
       "images": [
         {
           "file": "combat-feedback.full.png",
-          "sha256": "c3c28bdbf0e3606fc4197b916e4951705dec90822e219f8d793e16097b6b0189"
+          "sha256": "2b23c7c8ee5e72b47f9881a78d4b3abc94314455bda1be5fdf9f843a683a06de"
         },
         {
           "file": "combat-feedback.arena.png",
-          "sha256": "b0b33088db5f5b3413fe7b12401769b1e97726bb8ad769875903bedb44537b3e"
+          "sha256": "ae0518f5007839e51b3c25717c1d70b79dde8b75a5f41384b483c40b7e76abe6"
         },
         {
           "file": "combat-feedback.detail.png",
@@ -30340,10 +30752,12 @@
             "spawnY": 270,
             "r": 15,
             "angle": 0,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -30357,10 +30771,12 @@
             "spawnY": 450,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -30380,6 +30796,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -30488,11 +30906,11 @@
       "images": [
         {
           "file": "effects-atlas.full.png",
-          "sha256": "adfb293cc64e615c6f5570c7e92d8d6a37db31b641a2b57b48f7d2d81effc3d8"
+          "sha256": "ee970d6908d962cfcd715800f919ed4fe6d1a6ff71d82b3ba87b5f209a1210dc"
         },
         {
           "file": "effects-atlas.arena.png",
-          "sha256": "dd1256a117b4719edbc4785a5e07455022490b06b8fd0f6f3617871a5d62a37a"
+          "sha256": "3eeacc2f22fc423edb345955c75e8be7f6c798b272f5861161f098b49c329649"
         },
         {
           "file": "effects-atlas.detail.png",
@@ -30962,10 +31380,12 @@
             "spawnY": 300,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -30983,6 +31403,8 @@
             "alive": false,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -31002,6 +31424,8 @@
             "alive": false,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -31082,11 +31506,11 @@
       "images": [
         {
           "file": "tank-kill.full.png",
-          "sha256": "05be96ab3f4fe788bdca5bcb1460a3de4dff3eced1e52bbec42335ec4913a815"
+          "sha256": "09930229d13f35dac76d4d5c52587684a3f069b15231f898eb4d9dd8a9f6ef54"
         },
         {
           "file": "tank-kill.arena.png",
-          "sha256": "3a8eb9766a5d04141a802611a057e9eab94dbddfbe6d9c0c114505dfcae06ec4"
+          "sha256": "9844dde45f544f6f2a6333270bd6c2633c18f29970f0f1c1131e17b0fc29bfc1"
         },
         {
           "file": "tank-kill.detail.png",
@@ -31552,10 +31976,12 @@
             "spawnY": 300,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -31573,6 +31999,8 @@
             "alive": false,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -31592,6 +32020,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -31606,7 +32036,7 @@
             "y": 210,
             "vx": 330,
             "vy": 0,
-            "bounces": 0,
+            "bounces": 1,
             "dead": false
           }
         ],
@@ -31682,15 +32112,15 @@
       "images": [
         {
           "file": "mine-blast.full.png",
-          "sha256": "e972a9f7a9532ba5fbd04d260b6489bccbd3932d8d552c33a40e66f870adbb1a"
+          "sha256": "2d64148c1eb7a25c0cb2b188abf541114342a470310b33ad5a58f13a1b2ce0ed"
         },
         {
           "file": "mine-blast.arena.png",
-          "sha256": "9391f64d1c44c7080558651dbf909527fa447821692e4ada93a0b2f3ad019536"
+          "sha256": "0c83b7925bb54c9a68de0efa9b3b7c5c7f7e4563477b6952362a41d2cfd9fea1"
         },
         {
           "file": "mine-blast.detail.png",
-          "sha256": "d76647feb76fe5e718200b98dea911b90717e5fa53c0d45460f7a9aef627fd56"
+          "sha256": "9c31cb7319a929c81f77c6bcc8b4414022f49b5168b8f12357f237140ba9831d"
         }
       ],
       "expectedFiles": ["mine-blast.full.png", "mine-blast.arena.png", "mine-blast.detail.png"]
@@ -32152,10 +32582,12 @@
             "spawnY": 270,
             "r": 15,
             "angle": 0,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -32169,10 +32601,12 @@
             "spawnY": 450,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -32192,6 +32626,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -32227,11 +32663,11 @@
       "images": [
         {
           "file": "decal-atlas.full.png",
-          "sha256": "edc8c0b8e2e077f9bfe9383c96254219f4d9b62e24ae14f5c0aa63a3ff5aac79"
+          "sha256": "5fbd9c451d023330bba89d8ea3ce8c547214150e9cb6eaf77a3ae122733b4e62"
         },
         {
           "file": "decal-atlas.arena.png",
-          "sha256": "0dd4c94af9a6155cda38e455a24ccacc54f20554c1d9056e4ef3e5c4dcbea3b8"
+          "sha256": "7332cac79951e2ed76834cacbb8a30dd55d2afd63747a14fe9ec4a91debac2be"
         },
         {
           "file": "decal-atlas.detail.png",
@@ -32697,10 +33133,12 @@
             "spawnY": 270,
             "r": 15,
             "angle": 0,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -32714,10 +33152,12 @@
             "spawnY": 450,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -32727,16 +33167,18 @@
           {
             "id": "s0",
             "faction": "enemy",
-            "x": 240,
-            "y": 150,
-            "spawnX": 240,
-            "spawnY": 150,
+            "x": 340,
+            "y": 270,
+            "spawnX": 340,
+            "spawnY": 270,
             "r": 15,
-            "angle": -2.3707963267948964,
+            "angle": -1.5707963267948966,
             "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -32744,16 +33186,18 @@
           {
             "id": "r1",
             "faction": "enemy",
-            "x": 395,
-            "y": 150,
-            "spawnX": 395,
-            "spawnY": 150,
+            "x": 460,
+            "y": 270,
+            "spawnX": 460,
+            "spawnY": 270,
             "r": 15,
-            "angle": -1.9707963267948965,
+            "angle": -1.5707963267948966,
             "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -32761,33 +33205,37 @@
           {
             "id": "b2",
             "faction": "enemy",
-            "x": 550,
-            "y": 150,
-            "spawnX": 550,
-            "spawnY": 150,
+            "x": 580,
+            "y": 270,
+            "spawnX": 580,
+            "spawnY": 270,
             "r": 18,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
-            "charge": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
+            "charge": 0.5,
             "targetId": null,
             "track": 0
           },
           {
             "id": "l3",
             "faction": "enemy",
-            "x": 705,
-            "y": 150,
-            "spawnX": 705,
-            "spawnY": 150,
+            "x": 700,
+            "y": 270,
+            "spawnX": 700,
+            "spawnY": 270,
             "r": 15,
-            "angle": -1.1707963267948966,
-            "hp": 2,
+            "angle": -1.5707963267948966,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -32795,16 +33243,18 @@
           {
             "id": "m4",
             "faction": "enemy",
-            "x": 860,
-            "y": 150,
-            "spawnX": 860,
-            "spawnY": 150,
+            "x": 820,
+            "y": 270,
+            "spawnX": 820,
+            "spawnY": 270,
             "r": 15,
-            "angle": -0.7707963267948965,
-            "hp": 2,
+            "angle": -1.5707963267948966,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -32840,26 +33290,26 @@
       "images": [
         {
           "file": "enemy-kinds.full.png",
-          "sha256": "7af561d1ba561afbf488a5c920dc631b354b15539d48c1d923fc51d3f6064408"
+          "sha256": "388971411751f6c955c6532335d0df781a01f75c80646eeb58f7144cf2b4f5b8"
         },
         {
           "file": "enemy-kinds.arena.png",
-          "sha256": "e99d34a952a776f2b3b09346388ca9a824b491f1fd769a96e3fea4f167112047"
+          "sha256": "08bf11451e911c584fc94c6bb040c1513c5cbed0d28b501e04f84e37a564f124"
         },
         {
           "file": "enemy-kinds.detail.png",
-          "sha256": "a1648a92857cb3aaae5eb5415781a5b04fc5620613a210ad3fd6e1ac374a4128"
+          "sha256": "6c5ff6b24ed614d5a1dbf2bab60ffe8904aa66cbe28587ad4a8cefc5a7e8fc5b"
         }
       ],
       "expectedFiles": ["enemy-kinds.full.png", "enemy-kinds.arena.png", "enemy-kinds.detail.png"]
     },
     {
       "scene": {
-        "id": "bruiser-cracked",
-        "purpose": "Synthetic fixture: Healthy and cracked Bruiser art side by side for low-HP damage readability.",
+        "id": "bruiser",
+        "purpose": "Synthetic fixture: A Bruiser at the default 1 HP ruleset for silhouette/readability coverage.",
         "scenario": "coop",
         "options": {},
-        "fixture": "bruiser-cracked",
+        "fixture": "bruiser",
         "viewport": {
           "width": 1440,
           "height": 1000
@@ -33310,10 +33760,12 @@
             "spawnY": 270,
             "r": 15,
             "angle": 0,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -33327,10 +33779,12 @@
             "spawnY": 450,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -33338,35 +33792,20 @@
         ],
         "enemies": [
           {
-            "id": "b0",
-            "faction": "enemy",
-            "x": 360,
-            "y": 210,
-            "spawnX": 360,
-            "spawnY": 210,
-            "r": 18,
-            "angle": 0,
-            "hp": 5,
-            "alive": true,
-            "invuln": 0,
-            "cooldown": 0,
-            "charge": 0,
-            "targetId": null,
-            "track": 0
-          },
-          {
             "id": "b1",
             "faction": "enemy",
-            "x": 620,
-            "y": 330,
-            "spawnX": 620,
-            "spawnY": 330,
+            "x": 480,
+            "y": 280,
+            "spawnX": 480,
+            "spawnY": 280,
             "r": 18,
-            "angle": 1.0471975511965976,
-            "hp": 2,
+            "angle": -1.5707963267948966,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -33376,7 +33815,7 @@
         "mines": [],
         "poms": [],
         "effects": [],
-        "events": ["Synthetic visual fixture: bruiser-cracked"]
+        "events": ["Synthetic visual fixture: bruiser"]
       },
       "renderContext": {
         "canvasBounds": {
@@ -33401,23 +33840,19 @@
       },
       "images": [
         {
-          "file": "bruiser-cracked.full.png",
-          "sha256": "b6a40f0c8a5b202423a296d3ad410f6783540929a35b18020997d166387f034b"
+          "file": "bruiser.full.png",
+          "sha256": "17bccf1924e2753b0bb8fa6a7e281b1e9bdbe4c70568b1c7f2f7be2c95dd02ba"
         },
         {
-          "file": "bruiser-cracked.arena.png",
-          "sha256": "049a0fe64a2fd5b6776e93771cf4216cac75d2b029b208f722f58d736e0834c0"
+          "file": "bruiser.arena.png",
+          "sha256": "f11a48d90a1cc0e5ddba69fbc0efbd2dbbd1753966275f2061b43b4ccb645726"
         },
         {
-          "file": "bruiser-cracked.detail.png",
-          "sha256": "aee633104a14536d5fad8aa5504895bbc9c48f4c1c91a3ef9437aa2a72b14c7e"
+          "file": "bruiser.detail.png",
+          "sha256": "7db50be4503a75b19103068a72da914a7a7bcad33aa330dfeb4cdf25d8e04dfb"
         }
       ],
-      "expectedFiles": [
-        "bruiser-cracked.full.png",
-        "bruiser-cracked.arena.png",
-        "bruiser-cracked.detail.png"
-      ]
+      "expectedFiles": ["bruiser.full.png", "bruiser.arena.png", "bruiser.detail.png"]
     },
     {
       "scene": {
@@ -33876,10 +34311,12 @@
             "spawnY": 270,
             "r": 15,
             "angle": 0,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -33893,10 +34330,12 @@
             "spawnY": 450,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -33916,23 +34355,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
-            "charge": 0,
-            "targetId": null,
-            "track": 0
-          },
-          {
-            "id": "m0",
-            "faction": "enemy",
-            "x": 760,
-            "y": 210,
-            "spawnX": 760,
-            "spawnY": 210,
-            "r": 15,
-            "angle": -1.5707963267948966,
-            "hp": 2,
-            "alive": true,
-            "invuln": 0,
-            "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -33941,40 +34365,40 @@
         "shells": [],
         "mines": [
           {
-            "id": 0,
+            "id": 1,
             "owner": "p1",
             "faction": "player",
-            "x": 320,
+            "x": 420,
             "y": 300,
             "armed": 0,
             "dead": false
           },
           {
-            "id": 1,
+            "id": 2,
             "owner": "p1",
             "faction": "player",
             "x": 520,
             "y": 300,
-            "armed": 0.4,
+            "armed": 0.9,
             "dead": false
           },
           {
-            "id": 2,
-            "owner": "m0",
+            "id": 3,
+            "owner": "s0",
             "faction": "enemy",
-            "x": 700,
+            "x": 620,
             "y": 300,
             "armed": 0.9,
             "dead": false,
             "fuse": 0.12
           },
           {
-            "id": 3,
-            "owner": "p2",
+            "id": 4,
+            "owner": "p1",
             "faction": "player",
-            "x": 420,
-            "y": 410,
-            "armed": 0.4,
+            "x": 720,
+            "y": 300,
+            "armed": 0.9,
             "dead": false
           }
         ],
@@ -34006,15 +34430,15 @@
       "images": [
         {
           "file": "mines-armed.full.png",
-          "sha256": "1a446c58a696404bcb91d1c756dbc45ea1d39ecb2f84915f152efc0fd24cda4e"
+          "sha256": "78eb1ab876077c199d27471b5cb48094e058cb3d086d84d124b3ae12174b0773"
         },
         {
           "file": "mines-armed.arena.png",
-          "sha256": "a284133a1ca438821d7ee2dbd9b6c2dd9e8195b7b9b5f6e1e31ba243acdb0c36"
+          "sha256": "33f01466af40fe83cdd67c2d9ee1d88658fb6037d3a3f0682e0e0ba8030bdd5c"
         },
         {
           "file": "mines-armed.detail.png",
-          "sha256": "a57c73c72dc3e86012d56a688c3806e1609ff03b7d0c7ee5ba484b2260db6d34"
+          "sha256": "147acad6349cac4f37990ec173cb9bd83570c368236cfdddbbeae0bfd0e35b11"
         }
       ],
       "expectedFiles": ["mines-armed.full.png", "mines-armed.arena.png", "mines-armed.detail.png"]
@@ -34057,414 +34481,6 @@
             "h": 40
           },
           {
-            "x": 80,
-            "y": 10,
-            "w": 40,
-            "h": 40
-          },
-          {
-            "x": 120,
-            "y": 10,
-            "w": 40,
-            "h": 40
-          },
-          {
-            "x": 160,
-            "y": 10,
-            "w": 40,
-            "h": 40
-          },
-          {
-            "x": 200,
-            "y": 10,
-            "w": 40,
-            "h": 40
-          },
-          {
-            "x": 240,
-            "y": 10,
-            "w": 40,
-            "h": 40
-          },
-          {
-            "x": 280,
-            "y": 10,
-            "w": 40,
-            "h": 40
-          },
-          {
-            "x": 320,
-            "y": 10,
-            "w": 40,
-            "h": 40
-          },
-          {
-            "x": 360,
-            "y": 10,
-            "w": 40,
-            "h": 40
-          },
-          {
-            "x": 400,
-            "y": 10,
-            "w": 40,
-            "h": 40
-          },
-          {
-            "x": 440,
-            "y": 10,
-            "w": 40,
-            "h": 40
-          },
-          {
-            "x": 480,
-            "y": 10,
-            "w": 40,
-            "h": 40
-          },
-          {
-            "x": 520,
-            "y": 10,
-            "w": 40,
-            "h": 40
-          },
-          {
-            "x": 560,
-            "y": 10,
-            "w": 40,
-            "h": 40
-          },
-          {
-            "x": 600,
-            "y": 10,
-            "w": 40,
-            "h": 40
-          },
-          {
-            "x": 640,
-            "y": 10,
-            "w": 40,
-            "h": 40
-          },
-          {
-            "x": 680,
-            "y": 10,
-            "w": 40,
-            "h": 40
-          },
-          {
-            "x": 720,
-            "y": 10,
-            "w": 40,
-            "h": 40
-          },
-          {
-            "x": 760,
-            "y": 10,
-            "w": 40,
-            "h": 40
-          },
-          {
-            "x": 800,
-            "y": 10,
-            "w": 40,
-            "h": 40
-          },
-          {
-            "x": 840,
-            "y": 10,
-            "w": 40,
-            "h": 40
-          },
-          {
-            "x": 880,
-            "y": 10,
-            "w": 40,
-            "h": 40
-          },
-          {
-            "x": 920,
-            "y": 10,
-            "w": 40,
-            "h": 40
-          },
-          {
-            "x": 0,
-            "y": 50,
-            "w": 40,
-            "h": 40
-          },
-          {
-            "x": 920,
-            "y": 50,
-            "w": 40,
-            "h": 40
-          },
-          {
-            "x": 0,
-            "y": 90,
-            "w": 40,
-            "h": 40
-          },
-          {
-            "x": 920,
-            "y": 90,
-            "w": 40,
-            "h": 40
-          },
-          {
-            "x": 0,
-            "y": 130,
-            "w": 40,
-            "h": 40
-          },
-          {
-            "x": 920,
-            "y": 130,
-            "w": 40,
-            "h": 40
-          },
-          {
-            "x": 0,
-            "y": 170,
-            "w": 40,
-            "h": 40
-          },
-          {
-            "x": 920,
-            "y": 170,
-            "w": 40,
-            "h": 40
-          },
-          {
-            "x": 0,
-            "y": 210,
-            "w": 40,
-            "h": 40
-          },
-          {
-            "x": 920,
-            "y": 210,
-            "w": 40,
-            "h": 40
-          },
-          {
-            "x": 0,
-            "y": 250,
-            "w": 40,
-            "h": 40
-          },
-          {
-            "x": 920,
-            "y": 250,
-            "w": 40,
-            "h": 40
-          },
-          {
-            "x": 0,
-            "y": 290,
-            "w": 40,
-            "h": 40
-          },
-          {
-            "x": 920,
-            "y": 290,
-            "w": 40,
-            "h": 40
-          },
-          {
-            "x": 0,
-            "y": 330,
-            "w": 40,
-            "h": 40
-          },
-          {
-            "x": 920,
-            "y": 330,
-            "w": 40,
-            "h": 40
-          },
-          {
-            "x": 0,
-            "y": 370,
-            "w": 40,
-            "h": 40
-          },
-          {
-            "x": 920,
-            "y": 370,
-            "w": 40,
-            "h": 40
-          },
-          {
-            "x": 0,
-            "y": 410,
-            "w": 40,
-            "h": 40
-          },
-          {
-            "x": 920,
-            "y": 410,
-            "w": 40,
-            "h": 40
-          },
-          {
-            "x": 0,
-            "y": 450,
-            "w": 40,
-            "h": 40
-          },
-          {
-            "x": 920,
-            "y": 450,
-            "w": 40,
-            "h": 40
-          },
-          {
-            "x": 0,
-            "y": 490,
-            "w": 40,
-            "h": 40
-          },
-          {
-            "x": 40,
-            "y": 490,
-            "w": 40,
-            "h": 40
-          },
-          {
-            "x": 80,
-            "y": 490,
-            "w": 40,
-            "h": 40
-          },
-          {
-            "x": 120,
-            "y": 490,
-            "w": 40,
-            "h": 40
-          },
-          {
-            "x": 160,
-            "y": 490,
-            "w": 40,
-            "h": 40
-          },
-          {
-            "x": 200,
-            "y": 490,
-            "w": 40,
-            "h": 40
-          },
-          {
-            "x": 240,
-            "y": 490,
-            "w": 40,
-            "h": 40
-          },
-          {
-            "x": 280,
-            "y": 490,
-            "w": 40,
-            "h": 40
-          },
-          {
-            "x": 320,
-            "y": 490,
-            "w": 40,
-            "h": 40
-          },
-          {
-            "x": 360,
-            "y": 490,
-            "w": 40,
-            "h": 40
-          },
-          {
-            "x": 400,
-            "y": 490,
-            "w": 40,
-            "h": 40
-          },
-          {
-            "x": 440,
-            "y": 490,
-            "w": 40,
-            "h": 40
-          },
-          {
-            "x": 480,
-            "y": 490,
-            "w": 40,
-            "h": 40
-          },
-          {
-            "x": 520,
-            "y": 490,
-            "w": 40,
-            "h": 40
-          },
-          {
-            "x": 560,
-            "y": 490,
-            "w": 40,
-            "h": 40
-          },
-          {
-            "x": 600,
-            "y": 490,
-            "w": 40,
-            "h": 40
-          },
-          {
-            "x": 640,
-            "y": 490,
-            "w": 40,
-            "h": 40
-          },
-          {
-            "x": 680,
-            "y": 490,
-            "w": 40,
-            "h": 40
-          },
-          {
-            "x": 720,
-            "y": 490,
-            "w": 40,
-            "h": 40
-          },
-          {
-            "x": 760,
-            "y": 490,
-            "w": 40,
-            "h": 40
-          },
-          {
-            "x": 800,
-            "y": 490,
-            "w": 40,
-            "h": 40
-          },
-          {
-            "x": 840,
-            "y": 490,
-            "w": 40,
-            "h": 40
-          },
-          {
-            "x": 880,
-            "y": 490,
-            "w": 40,
-            "h": 40
-          },
-          {
-            "x": 920,
-            "y": 490,
-            "w": 40,
-            "h": 40
-          },
-          {
             "x": 360,
             "y": 250,
             "w": 40,
@@ -34494,10 +34510,12 @@
             "spawnY": 270,
             "r": 15,
             "angle": 0,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -34511,10 +34529,12 @@
             "spawnY": 450,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -34534,6 +34554,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -34569,11 +34591,11 @@
       "images": [
         {
           "file": "wall-art.full.png",
-          "sha256": "603d49db9b10393e251f5a4f708eef7da1de15babb6608c88a47833e919efb5f"
+          "sha256": "bbdf3d07c8ff0f5f572737495c6cdde19e0591e293a013b0a73d6700f35f198d"
         },
         {
           "file": "wall-art.arena.png",
-          "sha256": "560cc4c60e3696f84713575885e20f1454a5559c02e804cf96656d83232a073d"
+          "sha256": "74d6579dd7d5f6a7e5a73dac77e4455a72fc4cb7c74002ad402b67bef1ab5fa0"
         },
         {
           "file": "wall-art.detail.png",
@@ -35039,10 +35061,12 @@
             "spawnY": 270,
             "r": 15,
             "angle": 0,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -35056,10 +35080,12 @@
             "spawnY": 450,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -35067,35 +35093,20 @@
         ],
         "enemies": [
           {
-            "id": "s0",
+            "id": "l0",
             "faction": "enemy",
-            "x": 800,
-            "y": 130,
-            "spawnX": 800,
-            "spawnY": 130,
+            "x": 300,
+            "y": 360,
+            "spawnX": 300,
+            "spawnY": 360,
             "r": 15,
             "angle": -1.5707963267948966,
             "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
-            "charge": 0,
-            "targetId": null,
-            "track": 0
-          },
-          {
-            "id": "l0",
-            "faction": "enemy",
-            "x": 760,
-            "y": 150,
-            "spawnX": 760,
-            "spawnY": 150,
-            "r": 15,
-            "angle": 2.356194490192345,
-            "hp": 2,
-            "alive": true,
-            "invuln": 0,
-            "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -35107,11 +35118,11 @@
           {
             "id": 1,
             "faction": "enemy",
-            "x": 560,
-            "y": 240,
+            "x": 360,
+            "y": 260,
             "tx": 420,
             "ty": 320,
-            "flight": 0.55,
+            "flight": 0.44000000000000006,
             "blast": 46,
             "dead": false
           }
@@ -35143,15 +35154,15 @@
       "images": [
         {
           "file": "lobber-pom.full.png",
-          "sha256": "0a7d9de26b6877d19e08d718de2337818be006503ccad5cd11c1300472b56ab1"
+          "sha256": "39c68642b876fb7934d24ecf8dd25eb31b5d6e15e39d143c9e9d2480c42a3f67"
         },
         {
           "file": "lobber-pom.arena.png",
-          "sha256": "db123dd61c3220f8a687ff0ac6aa0364a0b14e873f915a3bcbfd7f9ead069923"
+          "sha256": "6ed32e05075944b6e30c950d7a188c00bcda4d953bbe029bf231fd18ee3ebda0"
         },
         {
           "file": "lobber-pom.detail.png",
-          "sha256": "f288a5740bde63e84fb11e3aafc2994e2e7b9b64374c93236d17f591cbdc1334"
+          "sha256": "f128023783e581033beb76b54034f51c39fbc152478fba49b5646050d02378dd"
         }
       ],
       "expectedFiles": ["lobber-pom.full.png", "lobber-pom.arena.png", "lobber-pom.detail.png"]
@@ -35607,16 +35618,18 @@
           {
             "id": "p1",
             "faction": "player",
-            "x": 318.5000000000002,
+            "x": 312.5000000000002,
             "y": 270,
             "spawnX": 300,
             "spawnY": 270,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 1.2
@@ -35630,10 +35643,12 @@
             "spawnY": 450,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -35653,6 +35668,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 99.89166666666658,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": "p2",
             "track": 0
@@ -35688,15 +35705,15 @@
       "images": [
         {
           "file": "body-aim-independent.full.png",
-          "sha256": "417dc6f736ab6428b54ebc0680d7147ac1ed967d8454a878faa193740b6d23da"
+          "sha256": "bce0e8252672dc9ed375a54934708c3c48b8ffa8c2a4c618d313d47b0c96de79"
         },
         {
           "file": "body-aim-independent.arena.png",
-          "sha256": "23d784cf61e2d3e45f95db00e8639e0cb6d6682188da96cfc44c758df054cee3"
+          "sha256": "894cbbfe2055e2de0017077a29b0ac87e37c0f46c5f55acedeb4f09e5483ba27"
         },
         {
           "file": "body-aim-independent.detail.png",
-          "sha256": "a475747532d859978f63c3cb6759571b0bb1d6e6326f618917988b9717556672"
+          "sha256": "1705ee314bf8d4b9d06e6bcc4378145fb8f7be1b9ee30caeb4c2f4039eb82194"
         }
       ],
       "expectedFiles": [
@@ -36156,16 +36173,18 @@
           {
             "id": "p1",
             "faction": "player",
-            "x": 313.0814754519513,
-            "y": 283.0814754519513,
+            "x": 308.838834764832,
+            "y": 278.838834764832,
             "spawnX": 300,
             "spawnY": 270,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 1.2
@@ -36179,10 +36198,12 @@
             "spawnY": 450,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -36202,6 +36223,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 99.89166666666658,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": "p2",
             "track": 0
@@ -36237,15 +36260,15 @@
       "images": [
         {
           "file": "body-diagonal.full.png",
-          "sha256": "669de02e99ecf7db4d20b61a417d731dd028741a943169998f8cfa65d365182e"
+          "sha256": "adb9ad3d5ff2c4abd8dfbf3e2c464826ad807e10c1c7129e195f20fb0ace822f"
         },
         {
           "file": "body-diagonal.arena.png",
-          "sha256": "80f37f9e69159d8219aad28fe467b07e4d7427983b4602e55a131b26e53c84bd"
+          "sha256": "9c9547c9175feca671fdfcb884929e4f2bcc131ef4bb1a97380bdb48f73871c9"
         },
         {
           "file": "body-diagonal.detail.png",
-          "sha256": "f85b759debe751ac823395d695b3ebb4e3321793bca0c68fbc01335bfd3e7296"
+          "sha256": "5ee399ce2d81b59ec6c304f40b1947823ec09244621f3f1875f920e5c5d42dca"
         }
       ],
       "expectedFiles": [
@@ -36712,15 +36735,17 @@
             "id": "p1",
             "faction": "player",
             "x": 325,
-            "y": 283.0814754519513,
+            "y": 278.838834764832,
             "spawnX": 325,
             "spawnY": 270,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 1.2
@@ -36734,10 +36759,12 @@
             "spawnY": 450,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -36757,6 +36784,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 99.89166666666658,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": "p2",
             "track": 0
@@ -36792,15 +36821,15 @@
       "images": [
         {
           "file": "body-wall-slide.full.png",
-          "sha256": "eb9a8bfe4efbf8c68a544fd35fc6e35ac36564272d74c551886e990df0e70b47"
+          "sha256": "ce35ee784171ca6cd4f976e2edcba9e6282bcef3d6a83b3ace77d8a46bafb11e"
         },
         {
           "file": "body-wall-slide.arena.png",
-          "sha256": "69382ed0072c23ed731c51503ba67dad4ba31b94a7f20c0940b062ccc0133a2d"
+          "sha256": "9069fddd81577b37f1db9c5c60ee206afcba9ac95ecbf4ae0a5fb100a35b184c"
         },
         {
           "file": "body-wall-slide.detail.png",
-          "sha256": "ca0700a16c8ff5e1c3a7c3f1d85e763ef483105bbcc629b9f2082a90a0beb4f5"
+          "sha256": "206145558109954c6b6d055317d07a252ea8799c8011d289c47e2e1cd8c9f0cb"
         }
       ],
       "expectedFiles": [
@@ -37266,10 +37295,12 @@
             "spawnY": 270,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -37283,10 +37314,12 @@
             "spawnY": 450,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -37306,6 +37339,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 99.94999999999996,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": "p2",
             "track": 0
@@ -37364,11 +37399,11 @@
       "images": [
         {
           "file": "shell-head-on-before.full.png",
-          "sha256": "0f1140f64c302d659cddd6c177b9cf0ba22866ee8de7957f027aadf25be9b536"
+          "sha256": "d9de41672d0d4c4922de000c75bd49e7fc4492fc3819c6b3f459ca1a21240c29"
         },
         {
           "file": "shell-head-on-before.arena.png",
-          "sha256": "4dfe665b15067c351102ddba45f552a2357c74bec4d19704e224a414a02dcacb"
+          "sha256": "3c95bf5933b67835adbb56b5a68215a6ac484b2cb7823db1497720b114f02701"
         },
         {
           "file": "shell-head-on-before.detail.png",
@@ -37838,10 +37873,12 @@
             "spawnY": 270,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -37855,10 +37892,12 @@
             "spawnY": 450,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -37878,6 +37917,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 99.94166666666662,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": "p2",
             "track": 0
@@ -37922,11 +37963,11 @@
       "images": [
         {
           "file": "shell-head-on-contact.full.png",
-          "sha256": "9b8bd958b193112f91c754fcfdbb9daa6e1e3943ffa6855ae4fb8dadf1d02184"
+          "sha256": "37e542475125158d717fa652f14188cfb23647c95ae168a404e3e64138d32320"
         },
         {
           "file": "shell-head-on-contact.arena.png",
-          "sha256": "ecba0d51a6f5b30799fd1a21524a39e443ec7eea3bd441a23f9f7ec30790be7a"
+          "sha256": "d95fd3080a416c26ea12442e61f7bd3f2b9c1fe11e369ca0ed7adebd25a8ed3b"
         },
         {
           "file": "shell-head-on-contact.detail.png",
@@ -38396,10 +38437,12 @@
             "spawnY": 270,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -38413,10 +38456,12 @@
             "spawnY": 450,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -38436,6 +38481,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 99.84166666666654,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": "p2",
             "track": 0
@@ -38480,11 +38527,11 @@
       "images": [
         {
           "file": "shell-head-on-aged.full.png",
-          "sha256": "c40f53967815b1b45c9d24682bc236e7c6024357225af9e20ddbc5b9b684c891"
+          "sha256": "5e6b6e42c9fae458105dd52eb2f068e067b3f2ea14aba756048b064e29df834a"
         },
         {
           "file": "shell-head-on-aged.arena.png",
-          "sha256": "d6e41ab4acdc43f141f976c049364666b3a7014fc06bfdadf5459df1e02813fb"
+          "sha256": "701f8bd61ee5afbeb5241bdb1fb82617fd08f2d66fcfac0c467372195ce63585"
         },
         {
           "file": "shell-head-on-aged.detail.png",
@@ -38954,10 +39001,12 @@
             "spawnY": 270,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -38971,10 +39020,12 @@
             "spawnY": 450,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -38994,6 +39045,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 99.4166666666662,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": "p2",
             "track": 0
@@ -39029,11 +39082,11 @@
       "images": [
         {
           "file": "shell-head-on-cleared.full.png",
-          "sha256": "5da944c7001c48c0816d98ddee8eee0ce5c659a66fe27398b8d980a258d49401"
+          "sha256": "0a92872e7d60e9e746ae7c4a13aff902b5db683c35b3e3767a4d0a3ccc877e6e"
         },
         {
           "file": "shell-head-on-cleared.arena.png",
-          "sha256": "7fff179de457cb0c99bce924fd0f7d2c073e0a47256b86861bae0c5f9dc7acf7"
+          "sha256": "14ddcdf69e039bfeeb7c3286c8527b455047d95405515ff7b8c7fd01b16e2ee5"
         },
         {
           "file": "shell-head-on-cleared.detail.png",
@@ -39576,10 +39629,12 @@
             "spawnY": 430,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -39599,6 +39654,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 1.2,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -39616,6 +39673,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 1.58,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -39690,11 +39749,11 @@
       "images": [
         {
           "file": "touch-landscape-gameplay.full.png",
-          "sha256": "3a832117d8185a2e64061817096354a00197a11bfd229b05f7b7b626361dfafa"
+          "sha256": "dda456149294438d5be51972938f77c571da74b2e095938ef33670d6174938ec"
         },
         {
           "file": "touch-landscape-gameplay.arena.png",
-          "sha256": "645cdd444d4803abe685de1fe7a09cccaaba85fffdebe5ff8a35689dc39f5995"
+          "sha256": "3fd10a4e0b11c1da33639d11f7ec432b79f3c06a3149b318f1a01cdb97c53fd7"
         }
       ],
       "expectedFiles": ["touch-landscape-gameplay.full.png", "touch-landscape-gameplay.arena.png"]
@@ -40229,10 +40288,12 @@
             "spawnY": 430,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -40252,6 +40313,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 1.2,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -40269,6 +40332,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 1.58,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -40343,11 +40408,11 @@
       "images": [
         {
           "file": "touch-landscape-gutter.full.png",
-          "sha256": "8956d0179387ed595d1323700e14f1da88ef40e62b2e0166b66ecbc81fb6d9e0"
+          "sha256": "98f97fc51f8dad937a8b92a8dabac834171c207557399cc10c13309df5836b79"
         },
         {
           "file": "touch-landscape-gutter.arena.png",
-          "sha256": "abd8ee09d845c7d92c2a8e10ba6187b173177b37e70f175d59e810dc1ef2b39a"
+          "sha256": "e4ddc963e3ad7968ee957aebb7290df00283ff36ce2db561bc515d310ac8ef01"
         }
       ],
       "expectedFiles": ["touch-landscape-gutter.full.png", "touch-landscape-gutter.arena.png"]
@@ -40882,10 +40947,12 @@
             "spawnY": 430,
             "r": 15,
             "angle": -1.5707963267948966,
-            "hp": 3,
+            "hp": 1,
             "alive": true,
             "invuln": 0,
             "cooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -40905,6 +40972,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 1.2,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0
@@ -40922,6 +40991,8 @@
             "alive": true,
             "invuln": 0,
             "cooldown": 1.58,
+            "ammo": 2,
+            "ammoRecharge": 0,
             "charge": 0,
             "targetId": null,
             "track": 0

@@ -121,7 +121,6 @@ test.describe('svg loader DOM path', () => {
         'tank-sentry',
         'tank-roamer',
         'tank-bruiser',
-        'tank-bruiser-cracked',
         'tank-lobber',
         'tank-prankster',
       ];
@@ -155,7 +154,6 @@ test.describe('svg loader DOM path', () => {
       ['tank-sentry', true, true, true],
       ['tank-roamer', true, true, true],
       ['tank-bruiser', true, true, true],
-      ['tank-bruiser-cracked', true, true, true],
       ['tank-lobber', true, true, true],
       ['tank-prankster', true, true, true],
     ]);
@@ -165,7 +163,6 @@ test.describe('svg loader DOM path', () => {
       'tank-sentry',
       'tank-roamer',
       'tank-bruiser',
-      'tank-bruiser-cracked',
       'tank-lobber',
       'tank-prankster',
     ]);
