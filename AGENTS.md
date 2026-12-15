@@ -24,6 +24,9 @@ branch name, a handoff title, or this file.
   evidence except for roadmap #49 work, which uses PR descriptions instead.
 - One slice per PR when an issue lists slices, in the listed order; otherwise one
   issue per PR. Use the smallest diff that satisfies the active slice.
+- Use git for work-in-progress checkpoints: commit coherent slices/quicksaves as you
+  go (not only the final state) so work can be analyzed, undone, or reset. Use
+  `Refs #<issue>` for tracker work (never `Fixes`/`Closes` unless explicitly asked).
 - Preserve current behavior unless the active slice explicitly changes it; approved
   roadmap decisions do not apply early to unrelated work. Update affected rules and
   tests in the slice that changes the behavior or in the issue's named cleanup slice.
@@ -59,14 +62,18 @@ branch name, a handoff title, or this file.
   the 0.15 s owner grace and allies of the same faction. No tank-tank
   blocking/pushing. Any two shells that touch mid-air are both removed,
   regardless of faction.
-- Bruiser's configured HP and one-bounce behavior are not retuned by roadmap #49.
+- Default ruleset is #83 PR 3 (ADR 0006): 1 HP for players and all enemy kinds,
+  lethal teammate fire, 2-shell magazine (0.35 s gap, 1.1 s per-shell recharge),
+  no post-hit invulnerability, no 4-active-shell cap, shared retry including one
+  survivor, and defeat wins a same-step final trade. Pre-pivot behavior remains
+  on `main` and in history for A/B comparison.
+- Bruiser keeps one-bounce behavior; its configured HP follows the active ruleset.
 - Ordinary shells get one permanent-wall bounce; the next contact removes them.
   Sweep complete paths and muzzle travel, resolve earliest impact, preserve
   remaining travel and surface separation, and bound processing. Keep conservative
   ambiguous-corner termination. Cork absorbs qualifying contacts instead of
   reflecting; preserve its separate three-hit contract from ADR 0002.
-- Preserve default shell limits, cooldown, three HP per room, invulnerability,
-  visible feedback, and original invulnerable-tank contact behavior.
+- Preserve visible feedback and the original one-bounce/terrain contact contracts.
 - Disabled players stay visible; one survivor can finish; next room restores both.
 - Same-tick defeat wins over victory. Commit outcomes once, stop combat, and
   clear shells. Restart resets all world and input-adapter state, including
@@ -232,6 +239,13 @@ branch name, a handoff title, or this file.
 - `gh` is not installed and no GitHub token is available in the sandbox, so
   GitHub writes (PR title/body, comments, labels, issue updates, merges) fail.
   Do not attempt unauthenticated writes or claim a write succeeded.
+- Keep an up-to-date PR description file for the active PR in `.tmp/github/`
+  (git-ignored, e.g. `.tmp/github/pr-<n>.md`) so the owner can update GitHub and
+  it can serve as the squash-commit message / analysis aid. Update it whenever
+  the slice, verification, or status changes.
+- For non-git-tracked handoff/PR/issue-body/draft files, include YAML-style
+  frontmatter with `updated: YYYY-MM-DD HH:MM:SS TZ` and `branch: <current-branch>`
+  (and PR/issue id when relevant) so stale files are easy to identify and delete.
 - When the owner asks for a GitHub update, write the exact proposed text to a
   temporary, git-ignored file under `.tmp/github/`, for example
   `.tmp/github/pr-47.md` or `.tmp/github/issue-24.md`. Report the path and let
@@ -252,8 +266,9 @@ geometry to fit it.
 Applies only to issues under [#49](https://github.com/ratatwiskr/toybox-tanks/issues/49);
 see that issue for full decisions, constraints and rejected prototypes.
 
-- Friendly fire and shell-cap / HP / cooldown tuning belong to #54; no wall-slam
-  damage and no Pogo/bouncing-betty state machine until an issue adopts it.
+- #54 is completed baseline history; the active default combat ruleset is #83 PR 3
+  (ADR 0006). No wall-slam damage and no Pogo/bouncing-betty state machine until
+  an issue adopts it.
 - No progress persistence; room select stays free. Formal browser accessibility
   compliance is not a goal; readability and game feel win, and existing control
   rules still apply.
