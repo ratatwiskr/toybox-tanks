@@ -39,6 +39,24 @@ describe('world creation', () => {
     expect(world.players[0]?.id).toBe('p1');
   });
 
+  it('defaults players to Striker with neutral gesture and mine state', () => {
+    const world = createWorld(0, 'coop');
+
+    expect(world.players.map((player) => player.chassis)).toEqual(['striker', 'striker']);
+    expect(world.players.every((player) => player.mines === 2)).toBe(true);
+    expect(world.players.every((player) => player.fireHeld === null)).toBe(true);
+    expect(world.players.every((player) => player.firePrev)).toBe(true);
+    expect(world.enemies.every((enemy) => enemy.chassis === null)).toBe(true);
+  });
+
+  it('assigns explicit loadouts by player slot and ignores the second in solo', () => {
+    const coop = createWorld(0, 'coop', ['mortar', 'striker']);
+    expect(coop.players.map((player) => player.chassis)).toEqual(['mortar', 'striker']);
+
+    const solo = createWorld(0, 'solo', ['striker', 'mortar']);
+    expect(solo.players.map((player) => player.chassis)).toEqual(['striker']);
+  });
+
   it('rejects unknown rooms and exposes an empty error world helper', () => {
     const unknownRoom = MAPS.length;
     expect(() => createWorld(unknownRoom, 'coop')).toThrow(`Unknown room ${String(unknownRoom)}`);

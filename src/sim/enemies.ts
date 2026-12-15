@@ -396,7 +396,7 @@ function updatePrankster(world: World, enemy: Tank, dt: number): void {
 
   enemy.angle = enemy.heading;
 
-  const ownMines = world.mines.filter((mine) => mine.owner === enemy && !mine.dead).length;
+  const ownMines = world.mines.filter((mine) => mine.ownerId === enemy.id && !mine.dead).length;
   if (
     enemy.mineCooldown <= 0 &&
     ownMines < spec.maxMines &&

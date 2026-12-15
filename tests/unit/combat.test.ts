@@ -172,7 +172,15 @@ describe('mine explosions', () => {
     const owner = createTank('p1', 'player', 100, 100);
     const partner = createTank('p2', 'player', 130, 100);
     world.players = [owner, partner];
-    const mine: Mine = { id: 1, owner, x: 100, y: 100, faction: 'player', armed: 2, dead: false };
+    const mine: Mine = {
+      id: 1,
+      ownerId: owner.id,
+      x: 100,
+      y: 100,
+      faction: 'player',
+      armed: 2,
+      dead: false,
+    };
 
     boom(world, mine);
 
@@ -190,7 +198,7 @@ describe('mine explosions', () => {
     world.walls = [{ x: 90, y: 125, w: 20, h: 10 }];
     const mine = {
       id: 1,
-      owner,
+      ownerId: owner.id,
       x: 100,
       y: 100,
       faction: 'player' as const,
@@ -209,8 +217,24 @@ describe('mine explosions', () => {
     const world = createEmptyWorld('coop');
     const owner = createTank('p1', 'player', 400, 400);
     world.players = [owner];
-    const a: Mine = { id: 1, owner, x: 100, y: 100, faction: 'player', armed: 2, dead: false };
-    const b: Mine = { id: 2, owner, x: 140, y: 100, faction: 'player', armed: 2, dead: false };
+    const a: Mine = {
+      id: 1,
+      ownerId: owner.id,
+      x: 100,
+      y: 100,
+      faction: 'player',
+      armed: 2,
+      dead: false,
+    };
+    const b: Mine = {
+      id: 2,
+      ownerId: owner.id,
+      x: 140,
+      y: 100,
+      faction: 'player',
+      armed: 2,
+      dead: false,
+    };
     world.mines = [a, b];
 
     boom(world, a);

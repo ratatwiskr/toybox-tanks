@@ -80,7 +80,7 @@ function snap(world: ReturnType<typeof createWorld>) {
     })),
     mines: world.mines.map((m) => ({
       id: m.id,
-      owner: m.owner.id,
+      owner: m.ownerId,
       x: round4(m.x),
       y: round4(m.y),
       armed: round(m.armed),

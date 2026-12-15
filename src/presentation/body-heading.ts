@@ -1,4 +1,5 @@
 import { CONFIG } from '../config';
+import { STRIKER } from '../sim/chassis';
 import type { Command, SimulationEvent, Tank, World } from '../sim/types';
 import { stepWorld } from '../sim/world';
 
@@ -7,10 +8,11 @@ import { stepWorld } from '../sim/world';
 // such as "p1" are reused. Stationary sentries are never updated and keep it.
 export const INITIAL_BODY_HEADING = -Math.PI / 2;
 
-// A fixed step moves a full-speed tank by playerSpeed * fixedStep (about 1.5 px).
+// A fixed step moves a full-speed tank by chassis speed * fixedStep (about
+// 1.5 px). Striker is the fastest chassis, so its speed sets the threshold.
 // Anything below a tenth of that is contact jitter (separation pushes are far
 // smaller) or a fully blocked move, not a deliberate change of direction.
-export const MIN_BODY_TURN_DISTANCE = CONFIG.playerSpeed * CONFIG.fixedStep * 0.1;
+export const MIN_BODY_TURN_DISTANCE = STRIKER.speed * CONFIG.fixedStep * 0.1;
 
 const headings = new WeakMap<Tank, number>();
 

@@ -351,7 +351,7 @@ describe('prankster behaviour', () => {
 
     stepEnemy(world, enemy, 4);
 
-    expect(world.mines.filter((mine) => mine.owner === enemy && !mine.dead)).toHaveLength(
+    expect(world.mines.filter((mine) => mine.ownerId === enemy.id && !mine.dead)).toHaveLength(
       KINDS.prankster.maxMines,
     );
   });

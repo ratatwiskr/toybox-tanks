@@ -89,7 +89,7 @@ describe('curated visual fixtures', () => {
 
     expect(world.mines).toHaveLength(4);
     expect(world.mines.filter((mine) => mine.armed === 0)).toHaveLength(1);
-    expect(world.mines.filter((mine) => mine.owner.faction === 'enemy')).toHaveLength(1);
+    expect(world.mines.filter((mine) => mine.faction === 'enemy')).toHaveLength(1);
     expect(world.mines.find((mine) => mine.fuse !== undefined)?.faction).toBe('enemy');
     expect(world.nextMine).toBe(world.mines.length);
   });

@@ -250,7 +250,9 @@ export function createVisualWorld(name: VisualSceneId): World {
       disabled.alive = false;
       disabled.hp = 0;
       world.players = [owner, disabled];
-      world.mines = [{ id: 1, owner, x: 470, y: 300, faction: 'player', armed: 1, dead: true }];
+      world.mines = [
+        { id: 1, ownerId: owner.id, x: 470, y: 300, faction: 'player', armed: 1, dead: true },
+      ];
       world.shells = [
         {
           id: 3,
@@ -307,11 +309,19 @@ export function createVisualWorld(name: VisualSceneId): World {
       }
       world.nextMine = 4;
       world.mines = [
-        { id: 1, owner, x: 420, y: 300, faction: 'player', armed: 0, dead: false },
-        { id: 2, owner, x: 520, y: 300, faction: 'player', armed: MINE.arm, dead: false },
+        { id: 1, ownerId: owner.id, x: 420, y: 300, faction: 'player', armed: 0, dead: false },
+        {
+          id: 2,
+          ownerId: owner.id,
+          x: 520,
+          y: 300,
+          faction: 'player',
+          armed: MINE.arm,
+          dead: false,
+        },
         {
           id: 3,
-          owner: enemy,
+          ownerId: enemy.id,
           x: 620,
           y: 300,
           faction: 'enemy',
@@ -319,7 +329,15 @@ export function createVisualWorld(name: VisualSceneId): World {
           dead: false,
           fuse: 0.12,
         },
-        { id: 4, owner, x: 720, y: 300, faction: 'player', armed: MINE.arm, dead: false },
+        {
+          id: 4,
+          ownerId: owner.id,
+          x: 720,
+          y: 300,
+          faction: 'player',
+          armed: MINE.arm,
+          dead: false,
+        },
       ];
       break;
     }
@@ -334,6 +352,7 @@ export function createVisualWorld(name: VisualSceneId): World {
       break;
     case 'lobber-pom':
       world.enemies = [createTank('l0', 'enemy', 300, 360, 'lobber')];
+      world.nextPom = 1;
       world.poms = [
         {
           id: 1,

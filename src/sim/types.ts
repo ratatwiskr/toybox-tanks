@@ -1,3 +1,5 @@
+import type { ChassisId } from './chassis';
+
 export type Faction = 'player' | 'enemy';
 
 export type EnemyKind = 'sentry' | 'roamer' | 'bruiser' | 'lobber' | 'prankster';
@@ -80,6 +82,7 @@ export interface Tank {
   readonly id: string;
   readonly faction: Faction;
   readonly kind: EnemyKind | null;
+  readonly chassis: ChassisId | null;
   readonly maxHp: number;
   x: number;
   y: number;
@@ -101,7 +104,10 @@ export interface Tank {
   vx: number;
   vy: number;
   mineCooldown: number;
+  mines: number;
   altPrev: boolean;
+  fireHeld: number | null;
+  firePrev: boolean;
   targetId: string | null;
   track: number;
   ai: EnemyAi;
@@ -122,7 +128,7 @@ export interface Shell {
 
 export interface Mine {
   readonly id: number;
-  readonly owner: Tank;
+  readonly ownerId: string;
   readonly x: number;
   readonly y: number;
   readonly faction: Faction;
@@ -194,6 +200,7 @@ export interface World {
   events: string[];
   nextShell: number;
   nextMine: number;
+  nextPom: number;
   shots: number;
   bounces: number;
   rngState: number;

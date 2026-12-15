@@ -116,6 +116,7 @@ export interface TestSnapshot {
   readonly ticks: number;
   readonly nextShell: number;
   readonly nextMine: number;
+  readonly nextPom: number;
   readonly shots: number;
   readonly bounces: number;
   readonly walls: readonly Wall[];
@@ -212,7 +213,7 @@ function snapshotEffect(effect: Effect): EffectSnapshot {
 function snapshotMine(mine: Mine): MineSnapshot {
   return {
     id: mine.id,
-    owner: mine.owner.id,
+    owner: mine.ownerId,
     faction: mine.faction,
     x: mine.x,
     y: mine.y,
@@ -245,6 +246,7 @@ export function snapshotWorld(world: World): TestSnapshot {
     ticks: Math.round(world.time / CONFIG.fixedStep),
     nextShell: world.nextShell,
     nextMine: world.nextMine,
+    nextPom: world.nextPom,
     shots: world.shots,
     bounces: world.bounces,
     walls: world.walls.map((wall) => ({ ...wall })),

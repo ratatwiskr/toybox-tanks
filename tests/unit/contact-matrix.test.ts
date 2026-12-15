@@ -80,7 +80,7 @@ describe('owner/team/contact matrix (all current shell sources)', () => {
     world.enemies = [enemy];
     const mine = {
       id: 1,
-      owner,
+      ownerId: owner.id,
       x: 100,
       y: 100,
       faction: 'player' as const,

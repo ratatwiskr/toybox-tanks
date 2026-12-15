@@ -328,6 +328,7 @@ function snapshot(world: World): World {
     events: [...world.events],
     nextShell: world.nextShell,
     nextMine: world.nextMine,
+    nextPom: world.nextPom,
     shots: world.shots,
     bounces: world.bounces,
     rngState: world.rngState,
@@ -1024,7 +1025,7 @@ describe('sprite and effect art rendering', () => {
     const owner = createTank('p1', 'player', 300, 200);
     const armed: Mine = {
       id: 0,
-      owner,
+      ownerId: owner.id,
       x: 300,
       y: 200,
       faction: 'player',
@@ -1033,7 +1034,7 @@ describe('sprite and effect art rendering', () => {
     };
     const unarmed: Mine = {
       id: 1,
-      owner,
+      ownerId: owner.id,
       x: 500,
       y: 200,
       faction: 'player',
@@ -1147,7 +1148,7 @@ describe('sprite and effect art rendering', () => {
     world.mines = [
       {
         id: 0,
-        owner,
+        ownerId: owner.id,
         x: 300,
         y: 200,
         faction: 'player',
@@ -1408,7 +1409,7 @@ describe('mine and pom rendering', () => {
     const owner = createTank('p1', 'player', 300, 200);
     const armed: Mine = {
       id: 0,
-      owner,
+      ownerId: owner.id,
       x: 300,
       y: 200,
       faction: 'player',
@@ -1417,7 +1418,7 @@ describe('mine and pom rendering', () => {
     };
     const unarmed: Mine = {
       id: 1,
-      owner,
+      ownerId: owner.id,
       x: 500,
       y: 200,
       faction: 'player',

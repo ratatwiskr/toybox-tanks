@@ -799,7 +799,7 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
       if (mine.dead) {
         continue;
       }
-      const armed = mine.armed >= (mine.owner.faction === 'player' ? MINE.armPlayer : MINE.arm);
+      const armed = mine.armed >= (mine.faction === 'player' ? MINE.armPlayer : MINE.arm);
       const artId: SpriteArtId = armed
         ? spriteImages['tile-mine-armed'] !== undefined
           ? 'tile-mine-armed'
