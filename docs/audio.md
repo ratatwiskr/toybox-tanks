@@ -19,10 +19,10 @@ semantic mapping, then test the authoritative trigger. No generic event bus.
 | Successful wall reflection                                       | 18_wall_bounce_v1.wav        |
 | Cork shell contact, including conservative ambiguous termination | 05_wall_hit_soft.wav         |
 | Non-reflecting permanent-wall shell contact                      | 06_wall_hit_hard.wav         |
-| Nonlethal player damage                                          | 08_player_hit_v1.wav         |
-| Player disabled                                                  | 09_player_disabled.wav       |
-| Nonlethal enemy damage, if applicable                            | 20_enemy_hit_v1.wav          |
-| Enemy destroyed                                                  | 21_enemy_destroyed_v1.wav    |
+| Nonlethal player damage (unreachable under #83 PR 3 1 HP)        | 08_player_hit_v1.wav         |
+| Player disabled / tank kill                                      | 09_player_disabled.wav       |
+| Nonlethal enemy damage (unreachable under #83 PR 3 1 HP)         | 20_enemy_hit_v1.wav          |
+| Enemy destroyed / tank kill                                      | 21_enemy_destroyed_v1.wav    |
 | Non-final room cleared                                           | room_clear.wav               |
 | Final completion only                                            | game_complete.wav            |
 | Active gameplay music                                            | gameplay.mp3                 |
@@ -34,6 +34,9 @@ but not separately triggered at room start, avoiding a duplicate transition cue.
 Defeat has no dedicated cue: no suitable clip supplied; explicitly deferred with
 owner agreement. The original issue's defeat-sound acceptance item is not met.
 Lethal damage emits one destruction cue rather than stacking hit and destruction.
+Under #83 PR 3 every tank has 1 HP, so `playerHit`/`enemyHit` are unreachable;
+`playerDisabled`/`enemyDestroyed` are the real tank-kill (explosion) cues and
+should be replaced with explosion-boom assets when supplied (see `.tmp/handoffs/sounds.md`).
 No sound plays merely for charging, rejected fire or invulnerable damage.
 
 ## Provenance
