@@ -245,42 +245,41 @@ describe('bruiser behaviour', () => {
     expect(world.shots).toBe(0);
   });
 
-  it('shortens the fire interval when raging at hp <= 2', () => {
-    function measureInterval(hp: number): number {
-      const world = createEmptyWorld('coop');
-      world.walls = [
-        { x: 40, y: 40, w: 880, h: 40 },
-        { x: 40, y: 460, w: 880, h: 40 },
-        { x: 40, y: 40, w: 40, h: 460 },
-        { x: 880, y: 40, w: 40, h: 460 },
-      ];
-      const enemy = createTank('b0', 'enemy', 200, 250, 'bruiser');
-      enemy.hp = hp;
-      enemy.cooldown = 0;
-      const player = createTank('p1', 'player', 700, 250);
-      // Keep the target alive so the interval, not player death, is measured.
-      player.hp = 100;
-      world.enemies = [enemy];
-      world.players = [player];
+  it('uses its configured cadence (PR 3: no HP-rage branch, 1 HP)', () => {
+    const world = createEmptyWorld('coop');
+    world.walls = [
+      { x: 40, y: 40, w: 880, h: 40 },
+      { x: 40, y: 460, w: 880, h: 40 },
+      { x: 40, y: 40, w: 40, h: 460 },
+      { x: 880, y: 40, w: 40, h: 460 },
+    ];
+    const enemy = createTank('b0', 'enemy', 200, 250, 'bruiser');
+    expect(enemy.hp).toBe(1);
+    enemy.cooldown = 0;
+    // Keep a live target so AI keeps aiming; damage is lethal in PR 3.
+    const player = createTank('p1', 'player', 700, 250);
+    world.enemies = [enemy];
+    world.players = [player];
 
-      const shotTimes: number[] = [];
-      const dt = 1 / 60;
-      for (let step = 0; step < 1200; step += 1) {
-        const before = world.shots;
-        stepWorld(world, dt);
-        if (world.shots > before) shotTimes.push(step * dt);
-        if (shotTimes.length >= 4) break;
+    const dt = 1 / 60;
+    let shots = 0;
+    let cooldownAfterShot = 0;
+    for (let step = 0; step < 1200; step += 1) {
+      const before = world.shots;
+      stepWorld(world, dt);
+      if (world.shots > before) {
+        shots += 1;
+        cooldownAfterShot = enemy.cooldown;
+        // Restore target so the bruiser can line up another shot.
+        player.alive = true;
+        player.hp = 1;
       }
-      expect(shotTimes.length).toBeGreaterThanOrEqual(3);
-      return (shotTimes[3] ?? 0) - (shotTimes[2] ?? 0);
+      if (shots >= 2) break;
     }
-
-    const normal = measureInterval(5);
-    const raging = measureInterval(1);
-    expect(raging).toBeLessThan(normal);
-    // ~20% cadence reduction: allow a generous window around 0.8x.
-    expect(raging / normal).toBeGreaterThan(0.6);
-    expect(raging / normal).toBeLessThan(0.95);
+    expect(shots).toBeGreaterThanOrEqual(2);
+    // Coop bruiser cadence is spec.cd * 0.85 (1.7 * 0.85 = 1.445).
+    expect(cooldownAfterShot).toBeGreaterThan(1.2);
+    expect(cooldownAfterShot).toBeLessThan(1.8);
   });
 });
 

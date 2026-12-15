@@ -40,28 +40,22 @@ export function blastCanHurt(
   return tank.alive && (cfg.friendlyFire || tank.faction !== sourceFaction);
 }
 
+// PR 3: every tank has 1 HP, so one qualifying contact disables it. There is no
+// post-hit invulnerability, non-lethal damage branch or multi-hit state.
 export function damage(world: World, tank: Tank, events?: SimulationEvent[]): boolean {
-  if (!tank.alive || tank.invuln > 0) {
+  if (!tank.alive) {
     return false;
   }
 
-  tank.hp = Math.max(0, tank.hp - 1);
+  tank.hp = 0;
+  tank.alive = false;
   tank.hurt = 0.25;
-  record(world, `Hit · ${tank.id} · HP ${String(tank.hp)}`);
+  tank.charge = 0;
+  spawnExplosion(world, tank.x, tank.y);
+  record(world, `Hit · ${tank.id} · HP 0`);
+  record(world, `Disabled · ${tank.id}`);
 
-  if (tank.hp <= 0) {
-    tank.alive = false;
-    tank.charge = 0;
-    spawnExplosion(world, tank.x, tank.y);
-    record(world, `Disabled · ${tank.id}`);
-  } else {
-    poof(world, tank.x, tank.y, 'poof');
-    tank.invuln = 0.2;
-    tank.stun = 0.3;
-    tank.charge = 0;
-  }
-
-  events?.push({ type: 'damage', faction: tank.faction, destroyed: !tank.alive });
+  events?.push({ type: 'damage', faction: tank.faction, destroyed: true });
   return true;
 }
 

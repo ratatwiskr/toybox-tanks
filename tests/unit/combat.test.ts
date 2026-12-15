@@ -45,6 +45,21 @@ describe('friendly fire and damage', () => {
     expect(shell.dead).toBe(true);
   });
 
+  it('ignores a staged invulnerability value (PR 3: no invulnerability gate)', () => {
+    const world = createEmptyWorld('coop');
+    const target = createTank('p2', 'player', 200, 100);
+    world.players = [target];
+    target.invuln = 1;
+    const events: SimulationEvent[] = [];
+
+    expect(damage(world, target, events)).toBe(true);
+
+    expect(target.alive).toBe(false);
+    expect(target.hp).toBe(0);
+    expect(target.invuln).toBe(1);
+    expect(events).toContainEqual({ type: 'damage', faction: 'player', destroyed: true });
+  });
+
   it('lets enemy shells damage another enemy with victim-side feedback', () => {
     const world = createEmptyWorld('coop');
     const shooter = createTank('s0', 'enemy', 100, 100);

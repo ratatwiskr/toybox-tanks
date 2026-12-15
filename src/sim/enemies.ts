@@ -164,17 +164,15 @@ function updateRoamer(world: World, enemy: Tank, dt: number, events?: Simulation
   }
 }
 
-function bruiserCooldown(world: World, enemy: Tank): number {
+function bruiserCooldown(world: World, _enemy: Tank): number {
   const spec = KINDS.bruiser;
-  let cd = spec.cd;
-  if (enemy.hp <= 2) cd *= 0.8;
-  if (world.mode === 'coop') cd *= 0.85;
-  return cd;
+  // PR 3: 1 HP means no HP-based rage branch.
+  return world.mode === 'coop' ? spec.cd * 0.85 : spec.cd;
 }
 
 function updateBruiser(world: World, enemy: Tank, dt: number, events?: SimulationEvent[]): void {
   const spec = KINDS.bruiser;
-  const speed = enemy.hp <= 2 ? spec.speed * 1.3 : spec.speed;
+  const speed = spec.speed;
   enemy.ai.lost += dt;
 
   const inVision = world.players
