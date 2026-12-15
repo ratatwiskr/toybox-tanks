@@ -12,10 +12,14 @@ Live PR, CI and deployment state is authoritative on GitHub.
 
 ## Active work
 
-Issue #83 / PR 3 work is in progress locally on a PR 3 branch from `main` (`a3ef0d3`).
-This slice applies the proven combat settings as the default gameplay ruleset and
-removes the temporary PR 2 playtest-only mode/URL preset. The working tree is
-uncommitted and not pushed; no GitHub CI reflects it.
+Issue #83 PR 4 (Striker & Mortar) is planned but not implemented on this working tree.
+Implementation plan is in `docs/plans/pr4-striker-mortar/` (index + common context +
+numbered slice plans with checkboxes). No PR 4 code changes, commits, or verification
+runs have been made in this session.
+
+Previous local note: the repo also contains an unrelated untracked root file
+`PR-4-Spec-Striker-and-Mortar.md` replaced by a pointer to the plan folder (not part
+of gameplay code).
 
 ## Feature summary
 
