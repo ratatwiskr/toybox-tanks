@@ -69,7 +69,7 @@ describe('curated visual fixtures', () => {
     expect(snapshot.time / CONFIG.fixedStep).toBe(0);
   });
 
-  it('covers every enemy kind with labels and multi-hit pips', () => {
+  it('covers every enemy kind with its label and 1 HP default', () => {
     const world = createVisualWorld('enemy-kinds');
 
     expect(world.enemies.map((enemy) => enemy.kind)).toEqual([
@@ -80,7 +80,7 @@ describe('curated visual fixtures', () => {
       'prankster',
     ]);
     expect(world.enemies.map((enemy) => enemy.id)).toEqual(['s0', 'r1', 'b2', 'l3', 'm4']);
-    expect(world.enemies.find((enemy) => enemy.kind === 'bruiser')?.hp).toBe(3);
+    expect(world.enemies.find((enemy) => enemy.kind === 'bruiser')?.hp).toBe(1);
     expect(world.enemies.find((enemy) => enemy.kind === 'bruiser')?.ai.plan).not.toBeNull();
   });
 
@@ -160,12 +160,13 @@ describe('curated visual fixtures', () => {
     ]);
   });
 
-  it('places healthy and cracked Bruisers side by side', () => {
+  it('shows two Bruisers for bruiser silhouette/readability coverage', () => {
     const world = createVisualWorld('bruiser-cracked');
 
     expect(world.enemies.map((enemy) => enemy.kind)).toEqual(['bruiser', 'bruiser']);
-    expect(world.enemies.map((enemy) => enemy.hp)).toEqual([5, 2]);
-    expect(world.enemies[1]?.hp).toBeLessThan((world.enemies[1]?.maxHp ?? 0) * 0.5);
+    expect(world.enemies).toHaveLength(2);
+    // PR 3: all tanks are 1 HP by default (no damaged-bruiser state).
+    expect(world.enemies.every((enemy) => enemy.hp === 1 && enemy.maxHp === 1)).toBe(true);
   });
 
   it('shows a real lobber pom in flight with its landing point', () => {

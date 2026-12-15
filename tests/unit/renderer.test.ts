@@ -899,48 +899,19 @@ describe('SVG tank layer rendering', () => {
     ).toHaveLength(7);
   });
 
-  it('swaps to cracked Bruiser art below 50% HP and falls back when it is missing', () => {
+  it('draws bruiser art (PR 3: 1 HP default, no damaged-bruiser state)', () => {
     const normal = layerSet();
-    const cracked = layerSet();
     const world = createWorld(0, 'coop');
     world.players = [];
     const bruiser = createTank('b0', 'enemy', 300, 200, 'bruiser');
-    bruiser.hp = 3;
+    expect(bruiser.maxHp).toBe(1);
     world.enemies = [bruiser];
 
-    const healthyCanvas = new RecordingCanvas();
-    const healthyRenderer = createRenderer(healthyCanvas);
-    healthyRenderer.setTankImages({
-      'tank-bruiser': normal,
-      'tank-bruiser-cracked': cracked,
-    });
-    healthyRenderer.render(world);
-    expect(healthyCanvas.recording.drawImages.some((draw) => draw.image === normal.hull)).toBe(
-      true,
-    );
-    expect(healthyCanvas.recording.drawImages.some((draw) => draw.image === cracked.hull)).toBe(
-      false,
-    );
-
-    bruiser.hp = 2;
-    const crackedCanvas = new RecordingCanvas();
-    const crackedRenderer = createRenderer(crackedCanvas);
-    crackedRenderer.setTankImages({
-      'tank-bruiser': normal,
-      'tank-bruiser-cracked': cracked,
-    });
-    crackedRenderer.render(world);
-    expect(crackedCanvas.recording.drawImages.some((draw) => draw.image === cracked.hull)).toBe(
-      true,
-    );
-
-    const fallbackCanvas = new RecordingCanvas();
-    const fallbackRenderer = createRenderer(fallbackCanvas);
-    fallbackRenderer.setTankImages({ 'tank-bruiser': normal });
-    fallbackRenderer.render(world);
-    expect(fallbackCanvas.recording.drawImages.some((draw) => draw.image === normal.hull)).toBe(
-      true,
-    );
+    const canvas = new RecordingCanvas();
+    const renderer = createRenderer(canvas);
+    renderer.setTankImages({ 'tank-bruiser': normal });
+    renderer.render(world);
+    expect(canvas.recording.drawImages.some((draw) => draw.image === normal.hull)).toBe(true);
   });
 });
 
@@ -1387,39 +1358,14 @@ describe('enemy kind rendering', () => {
     });
   }
 
-  it('shows one HP pip per max health and fills only remaining health', () => {
-    const world = createWorld(0, 'coop');
-    world.players = [];
-    const bruiser = createTank('b0', 'enemy', 480, 200, 'bruiser');
-    bruiser.hp = 3;
-    world.enemies = [bruiser];
-
-    const context = renderRecorded(world);
-    const pips = context.fillRects.filter((fill) => fill.y === -35);
-
-    expect(pips).toHaveLength(5);
-    expect(pips.filter((pip) => pip.style === '#c77fab')).toHaveLength(3);
-    expect(pips.filter((pip) => pip.style === '#3d1230')).toHaveLength(2);
-  });
-
-  it('omits HP pips for one-hit enemies and shows both pips for damaged lobbers', () => {
-    for (const kind of ['sentry', 'roamer'] as const) {
+  it('omits HP pips for all enemy kinds (PR 3: 1 HP default)', () => {
+    for (const kind of ['sentry', 'roamer', 'bruiser', 'lobber', 'prankster'] as const) {
       const world = createWorld(0, 'coop');
       world.players = [];
       world.enemies = [createTank('e0', 'enemy', 480, 200, kind)];
       const context = renderRecorded(world);
       expect(context.fillRects.filter((fill) => fill.y === -35)).toHaveLength(0);
     }
-
-    const world = createWorld(0, 'coop');
-    world.players = [];
-    const lobber = createTank('l0', 'enemy', 480, 200, 'lobber');
-    lobber.hp = 1;
-    world.enemies = [lobber];
-    const context = renderRecorded(world);
-    const pips = context.fillRects.filter((fill) => fill.y === -35);
-    expect(pips).toHaveLength(2);
-    expect(pips.filter((pip) => pip.style === '#9be4da')).toHaveLength(1);
   });
 
   it('draws the full red Bruiser bank telegraph while a plan is active', () => {

@@ -62,7 +62,7 @@ export const VISUAL_SCENES = [
   },
   {
     id: 'bruiser-cracked',
-    purpose: 'Healthy and cracked Bruiser art side by side for low-HP damage readability.',
+    purpose: 'Two Bruisers (1 HP default) for bruiser silhouette/readability coverage.',
   },
   {
     id: 'mines-armed',
@@ -271,17 +271,15 @@ export function createVisualWorld(name: VisualSceneId): World {
     }
     case 'decal-atlas':
       world.decals = [
-        { x: 260, y: 280, type: 'scorch', angle: 0.2, scale: 1.1 },
-        { x: 420, y: 290, type: 'scorch', angle: 1.4, scale: 1.5 },
-        { x: 620, y: 290, type: 'cork-crumbs', angle: 0.7, scale: 1.0 },
-        { x: 760, y: 300, type: 'cork-crumbs', angle: 2.1, scale: 1.2 },
+        { x: 300, y: 300, type: 'scorch', angle: 0.4, scale: 1.2 },
+        { x: 520, y: 300, type: 'cork-crumbs', angle: -0.7, scale: 0.9 },
       ];
       break;
     case 'enemy-kinds': {
-      world.players = [createTank('p1', 'player', 160, 300)];
       const kinds = ['sentry', 'roamer', 'bruiser', 'lobber', 'prankster'] as const;
+      const ids = ['s0', 'r1', 'b2', 'l3', 'm4'];
       world.enemies = kinds.map((kind, index) =>
-        createTank(`e${String(index)}`, 'enemy', 340 + index * 120, 270, kind),
+        createTank(ids[index] ?? `e${String(index)}`, 'enemy', 340 + index * 120, 270, kind),
       );
       const bruiser = world.enemies[2];
       if (bruiser !== undefined) {
@@ -294,11 +292,10 @@ export function createVisualWorld(name: VisualSceneId): World {
       break;
     }
     case 'bruiser-cracked': {
-      world.players = [createTank('p1', 'player', 160, 300)];
-      const healthy = createTank('b1', 'enemy', 420, 280, 'bruiser');
-      const cracked = createTank('b2', 'enemy', 620, 280, 'bruiser');
-      cracked.hp = 2;
-      world.enemies = [healthy, cracked];
+      // PR 3 makes all tanks 1 HP; default coop players stay present for visual coverage.
+      const a = createTank('b1', 'enemy', 420, 280, 'bruiser');
+      const b = createTank('b2', 'enemy', 620, 280, 'bruiser');
+      world.enemies = [a, b];
       break;
     }
     case 'mines-armed': {
@@ -310,8 +307,9 @@ export function createVisualWorld(name: VisualSceneId): World {
       if (enemy === undefined) {
         throw new Error('Missing enemy for mine scene');
       }
+      world.nextMine = 4;
       world.mines = [
-        { id: 1, owner, x: 420, y: 300, faction: 'player', armed: 0.1, dead: false },
+        { id: 1, owner, x: 420, y: 300, faction: 'player', armed: 0, dead: false },
         { id: 2, owner, x: 520, y: 300, faction: 'player', armed: MINE.arm, dead: false },
         {
           id: 3,
@@ -323,6 +321,7 @@ export function createVisualWorld(name: VisualSceneId): World {
           dead: false,
           fuse: 0.12,
         },
+        { id: 4, owner, x: 720, y: 300, faction: 'player', armed: MINE.arm, dead: false },
       ];
       break;
     }
@@ -332,19 +331,21 @@ export function createVisualWorld(name: VisualSceneId): World {
         { x: CONFIG.tile, y: CONFIG.gridY, w: CONFIG.tile, h: CONFIG.tile },
         { x: 360, y: 250, w: CONFIG.tile, h: CONFIG.tile },
         { x: 400, y: 250, w: CONFIG.tile, h: CONFIG.tile },
+        { x: 440, y: 250, w: CONFIG.tile, h: CONFIG.tile },
       ];
       break;
     case 'lobber-pom':
+      world.enemies = [createTank('l0', 'enemy', 300, 360, 'lobber')];
       world.poms = [
         {
           id: 1,
           faction: 'enemy',
           sx: 300,
           sy: 360,
-          x: 460,
-          y: 300,
-          tx: 560,
-          ty: 260,
+          x: 360,
+          y: 260,
+          tx: 420,
+          ty: 320,
           flight: KINDS.lobber.flight * 0.4,
           life: KINDS.lobber.flight,
           blast: KINDS.lobber.blast,
