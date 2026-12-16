@@ -22,47 +22,29 @@ function armedMine(overrides: Partial<Mine> = {}): Mine {
 }
 
 describe('PR4 mine rework', () => {
-  it('lays up to stock, respects active cap/gap/spacing, and does not detonate on second press', () => {
+  it('lays one active mine and remote-detonates it on next press (no stock limit)', () => {
     const world = createEmptyWorld('coop');
-    const player = createTank('p1', 'player', 200, 200);
+    const player = createTank('p1', 'player', 400, 400);
     player.angle = 0;
     world.players = [player];
     world.enemies = [createTank('s0', 'enemy', 800, 800, 'sentry')];
 
-    expect(altWeapon(world, player)).toBe(true); // lay 1
+    expect(altWeapon(world, player)).toBe(true); // lay
     expect(world.mines).toHaveLength(1);
-    expect(player.mines).toBe(1);
-
     const mine = world.mines[0];
     if (!mine) throw new Error('expected mine');
-    expect(altWeapon(world, player)).toBe(false); // no detonate, gap refuses
     expect(mine.dead).toBe(false);
+
+    // move away so remote detonation doesn't kill the owner
+    player.x = 500;
+    player.y = 400;
+    expect(altWeapon(world, player)).toBe(true); // remote detonate
+    expect(mine.dead).toBe(true);
+
+    // can lay again (unlimited stock/uses)
+    player.mineCooldown = 0;
+    expect(altWeapon(world, player)).toBe(true);
     expect(world.mines.filter((m) => !m.dead)).toHaveLength(1);
-
-    player.mineCooldown = 0;
-    player.x = 260;
-    player.y = 200;
-    expect(altWeapon(world, player)).toBe(true);
-    expect(player.mines).toBe(0);
-    expect(world.mines.filter((m) => !m.dead)).toHaveLength(2);
-
-    player.mineCooldown = 0;
-    player.x = 320;
-    player.y = 200;
-    expect(altWeapon(world, player)).toBe(false); // stock exhausted
-    expect(world.mines.filter((m) => !m.dead)).toHaveLength(2);
-  });
-
-  it('refuses lay when another live mine is within 24px of lay point', () => {
-    const world = createEmptyWorld('coop');
-    const player = createTank('p1', 'player', 200, 200);
-    player.angle = 0;
-    world.players = [player];
-    expect(altWeapon(world, player)).toBe(true);
-    player.mineCooldown = 0;
-    player.x = 210;
-    expect(altWeapon(world, player)).toBe(false);
-    expect(player.mines).toBe(1);
   });
 
   it('any armed mine can be triggered by owner shell (D4)', () => {
@@ -90,7 +72,7 @@ describe('PR4 mine rework', () => {
 });
 
 describe('mine timing and rules (D4-D7)', () => {
-  it('unarmed mine is inert to shells but can be chain-scheduled', () => {
+  it('unarmed mine is inert to shells but can be chain-scheduled by short fuse', () => {
     const world = createEmptyWorld('coop');
     const player = createTank('p1', 'player', 100, 200);
     world.players = [player];
@@ -104,7 +86,7 @@ describe('mine timing and rules (D4-D7)', () => {
       state: 'arming',
       age: 0,
       armLeft: 0.4,
-      fuseLeft: 9,
+      fuseLeft: 20,
       warnLeft: 0,
       dead: false,
     });
@@ -136,51 +118,21 @@ describe('mine timing and rules (D4-D7)', () => {
       state: 'armed',
       age: 1,
       armLeft: 0,
-      fuseLeft: 9,
+      fuseLeft: 20,
       warnLeft: 0,
       dead: false,
     });
     const chained = world.mines.find((mine) => mine.id === 2);
     if (chained === undefined) throw new Error('expected chained mine');
     boom(world, chained, events);
-    expect(world.mines.find((mine) => mine.id === 1)?.state).toBe('warning');
+    expect(world.mines.find((mine) => mine.id === 1)?.fuseLeft).toBeCloseTo(0.12, 5);
   });
 
-  it('player mine proximity triggers 0.35s warning (non-cancellable), enemy proximity is instant', () => {
+  it('enemy proximity detonates an armed mine immediately (old behavior)', () => {
     const world = createEmptyWorld('coop');
-    const player = createTank('p1', 'player', 400, 400);
-    const enemy = createTank('s0', 'enemy', 120, 200, 'sentry');
-    enemy.cooldown = 999;
-    world.players = [player];
-    world.enemies = [enemy];
+    world.players = [createTank('p1', 'player', 120, 200)];
+    world.enemies = [createTank('s0', 'enemy', 400, 400, 'prankster')];
     world.mines.push({
-      id: 1,
-      ownerId: player.id,
-      x: 100,
-      y: 200,
-      faction: 'player',
-      state: 'armed',
-      age: 1,
-      armLeft: 0,
-      fuseLeft: 9,
-      warnLeft: 0,
-      dead: false,
-    });
-    const events: SimulationEvent[] = [];
-    updateMines(world, 1 / 60, events);
-    expect(world.mines[0]?.state).toBe('warning');
-    expect(world.mines[0]?.warnLeft).toBeCloseTo(0.35, 2);
-    expect(world.mines[0]?.dead).toBe(false);
-    updateMines(world, 0.34, events);
-    expect(world.mines[0]?.dead).toBe(false);
-    updateMines(world, 0.02, events);
-    expect(world.mines[0]?.dead).toBe(true);
-
-    // enemy mine: instant proximity
-    const world2 = createEmptyWorld('coop');
-    world2.players = [createTank('p1', 'player', 120, 200)];
-    world2.enemies = [createTank('s0', 'enemy', 400, 400, 'prankster')];
-    world2.mines.push({
       id: 1,
       ownerId: 's0',
       x: 100,
@@ -193,11 +145,11 @@ describe('mine timing and rules (D4-D7)', () => {
       warnLeft: 0,
       dead: false,
     });
-    updateMines(world2, 1 / 60);
-    expect(world2.mines.find((m) => m.id === 1)?.dead).toBe(true);
+    updateMines(world, 1 / 60);
+    expect(world.mines.find((m) => m.id === 1)?.dead).toBe(true);
   });
 
-  it('player mine fuse counts down from lay and enters warning then detonates (D6)', () => {
+  it('player mine fuse counts down from lay and self-destructs at expiry (20s fuse)', () => {
     const world = createEmptyWorld('coop');
     const player = createTank('p1', 'player', 400, 400);
     world.players = [player];
@@ -217,16 +169,12 @@ describe('mine timing and rules (D4-D7)', () => {
     const events: SimulationEvent[] = [];
     updateMines(world, 0.1, events); // arms
     expect(world.mines[0]?.state).toBe('armed');
-    updateMines(world, 0.1, events); // fuse expires -> warning
-    expect(world.mines[0]?.state).toBe('warning');
-    expect(world.mines[0]?.warnLeft).toBeCloseTo(0.35, 2);
-    expect(events).toContainEqual({ type: 'mine', action: 'warning', faction: 'player' });
-    updateMines(world, 0.35, events);
+    updateMines(world, 0.1, events); // fuse expires -> detonates
     expect(world.mines[0]?.dead).toBe(true);
     expect(events).toContainEqual({ type: 'mine', action: 'detonated', faction: 'player' });
   });
 
-  it('chain respects LOS and uses deterministic id order (D7)', () => {
+  it('chain respects LOS and uses deterministic short fuse (D7)', () => {
     const world = createEmptyWorld('coop');
     world.players = [createTank('p1', 'player', 900, 900)];
     world.walls = [{ x: 118, y: 180, w: 4, h: 40 }]; // blocks LOS from a to c but not a-b
@@ -271,8 +219,8 @@ describe('mine timing and rules (D4-D7)', () => {
     };
     world.mines = [a, b, c];
     boom(world, a);
-    expect(b.state).toBe('warning');
-    expect(c.state).toBe('armed'); // LOS blocked by wall
+    expect(b.fuseLeft).toBeCloseTo(0.12, 5);
+    expect(c.fuseLeft).toBe(9); // LOS blocked by wall
   });
 
   it('armed mine can be shot by enemy shell (D4) and shell is consumed', () => {

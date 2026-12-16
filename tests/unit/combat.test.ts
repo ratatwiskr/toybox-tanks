@@ -224,7 +224,7 @@ describe('mine explosions', () => {
     expect(far.alive).toBe(true);
   });
 
-  it('chains through nearby mines via a short fuse and LOS snapshot', () => {
+  it('chains through nearby mines via a short fuse', () => {
     const world = createEmptyWorld('coop');
     const owner = createTank('p1', 'player', 400, 400);
     world.players = [owner];
@@ -261,14 +261,12 @@ describe('mine explosions', () => {
 
     expect(a.dead).toBe(true);
     expect(b.dead).toBe(false);
-    expect(b.state).toBe('warning');
-    expect(b.warnLeft).toBeCloseTo(0.12, 5);
-    expect(events.some((e) => e.type === 'mine' && e.action === 'detonated')).toBe(true);
+    expect(b.fuseLeft).toBeCloseTo(0.12, 5);
     updateMines(world, 0.13, events);
     expect(b.dead).toBe(true);
   });
 
-  it('lays a player mine via alt weapon but does not remote-detonate (D3)', () => {
+  it('lays and detonates a player mine via alt weapon (remote detonate)', () => {
     const world = createEmptyWorld('coop');
     const player = createTank('p1', 'player', 200, 200);
     player.angle = 0;
@@ -278,17 +276,15 @@ describe('mine explosions', () => {
 
     expect(altWeapon(world, player)).toBe(true); // lay
     expect(world.mines).toHaveLength(1);
-    expect(player.mineCooldown).toBeGreaterThan(0);
-    expect(player.mines).toBe(1);
 
     const laid = world.mines[0];
     if (!laid) throw new Error('expected mine');
     laid.state = 'armed';
     laid.armLeft = 0;
-    laid.fuseLeft = 9;
-    expect(altWeapon(world, player)).toBe(false); // no remote detonation
-    expect(laid.dead).toBe(false);
-    expect(victim.alive).toBe(true);
+    laid.fuseLeft = 20;
+    expect(altWeapon(world, player)).toBe(true); // remote detonate
+    expect(laid.dead).toBe(true);
+    expect(victim.alive).toBe(false);
   });
 });
 

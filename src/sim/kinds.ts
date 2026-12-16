@@ -135,14 +135,16 @@ export const KINDS: Record<
 
 export const MINE = {
   r: 9,
-  blast: 52,
+  blast: 72,
+  arm: 0.35,
   armPlayer: 0.4,
   armEnemy: 0.4,
-  fusePlayer: 9.0,
+  fuse: 20,
+  fusePlayer: 20,
   warn: 0.35,
   chainDelay: 0.12,
   layGap: 0.5,
   minSpacing: 24,
-  activeLimit: 2,
-  stock: 2,
+  activeLimit: 1,
+  stock: 99,
 } as const;

@@ -20,6 +20,8 @@ import type { Faction, Mine, Shell, SimulationEvent, Tank, World } from './types
 // - Mines do not cancel shells except via explicit shot trigger handled in mine logic;
 //   blasts are area damage, not shell entities.
 const MINE_OFFSET = 20;
+const MINE_RECHARGE = 1.2;
+const MINE_CHAIN_FUSE = 0.12;
 
 function clamp(value: number, lo: number, hi: number): number {
   return Math.max(lo, Math.min(hi, value));
@@ -134,9 +136,21 @@ interface BlastSource {
   readonly chainRadius?: number;
 }
 
+function ownerFromId(world: World, ownerId: string | undefined): Tank | undefined {
+  if (ownerId === undefined) return undefined;
+  return [...world.players, ...world.enemies].find((tank) => tank.id === ownerId);
+}
+
 export function explodeBlast(world: World, blast: BlastSource, events?: SimulationEvent[]): void {
   spawnExplosion(world, blast.x, blast.y);
   addDecal(world, blast.x, blast.y, 'scorch', blast.source === 'mine' ? 1.35 : 1.2);
+
+  if (blast.source === 'mine' && blast.ownerId !== undefined) {
+    const owner = ownerFromId(world, blast.ownerId);
+    if (owner?.faction === 'player') {
+      owner.mineCooldown = MINE_RECHARGE;
+    }
+  }
 
   // Pre-blast terrain snapshot for LOS (D7): live corks at blast time block this blast,
   // and any cork destroyed by this blast still counts as blocking for this blast.
@@ -165,10 +179,18 @@ export function explodeBlast(world: World, blast: BlastSource, events?: Simulati
     }
     const qx = clamp(blast.x, cork.x, cork.x + cork.w);
     const qy = clamp(blast.y, cork.y, cork.y + cork.h);
-    if (Math.hypot(blast.x - qx, blast.y - qy) >= blast.corkRadius) {
+    const dist = Math.hypot(blast.x - qx, blast.y - qy);
+    if (dist >= blast.corkRadius) {
       continue;
     }
-    cork.hitsRemaining = Math.max(0, cork.hitsRemaining - 1);
+    // Mines instantly destroy cork in close proximity, but only chip edge hits.
+    // Other blasts (mortar) keep the normal one-hit chip.
+    if (blast.source === 'mine') {
+      const inner = blast.corkRadius * 0.55;
+      cork.hitsRemaining = dist <= inner ? 0 : Math.max(0, cork.hitsRemaining - 1);
+    } else {
+      cork.hitsRemaining = Math.max(0, cork.hitsRemaining - 1);
+    }
     cork.destroyed = cork.hitsRemaining === 0;
     if (cork.destroyed) {
       addDecal(world, cork.x + cork.w / 2, cork.y + cork.h / 2, 'cork-crumbs', 1);
@@ -184,14 +206,7 @@ export function explodeBlast(world: World, blast: BlastSource, events?: Simulati
       .filter((other) => !blastBlocks(blast.x, blast.y, other.x, other.y))
       .sort((a, b) => a.id - b.id);
     for (const other of candidates) {
-      other.warnLeft = Math.min(
-        other.warnLeft > 0 ? other.warnLeft : MINE.chainDelay,
-        MINE.chainDelay,
-      );
-      if (other.state !== 'warning') {
-        other.state = 'warning';
-        events?.push({ type: 'mine', action: 'warning', faction: other.faction });
-      }
+      other.fuseLeft = Math.min(other.fuseLeft ?? MINE_CHAIN_FUSE, MINE_CHAIN_FUSE);
     }
   }
 }
@@ -220,13 +235,6 @@ export function boom(world: World, mine: Mine, events?: SimulationEvent[]): void
   );
 }
 
-function startMineWarning(mine: Mine, delay: number, events?: SimulationEvent[]): void {
-  if (mine.dead || mine.state === 'warning') return;
-  mine.state = 'warning';
-  mine.warnLeft = delay;
-  events?.push({ type: 'mine', action: 'warning', faction: mine.faction });
-}
-
 export function updateMines(world: World, dt: number, events?: SimulationEvent[]): void {
   if (!Number.isFinite(dt) || dt <= 0) {
     return;
@@ -245,12 +253,13 @@ export function updateMines(world: World, dt: number, events?: SimulationEvent[]
       }
     }
 
-    // Fuse counts from lay (D6), even while arming.
+    // Fuse counts from lay, even while arming. Expiry detonates immediately (old behavior).
     if ((mine.state === 'arming' || mine.state === 'armed') && mine.fuseLeft !== null) {
       mine.fuseLeft = Math.max(0, mine.fuseLeft - dt);
       if (mine.fuseLeft <= 0) {
         mine.fuseLeft = null;
-        startMineWarning(mine, MINE.warn, events);
+        boom(world, mine, events);
+        continue;
       }
     }
 
@@ -274,12 +283,7 @@ export function updateMines(world: World, dt: number, events?: SimulationEvent[]
         continue;
       }
       if (Math.hypot(tank.x - mine.x, tank.y - mine.y) < tank.r + MINE.r - 2) {
-        // D5: player mines warn 0.35s on proximity/fuse expiry; Prankster mines keep instant proximity (no fuse).
-        if (mine.faction === 'player') {
-          startMineWarning(mine, MINE.warn, events);
-        } else {
-          boom(world, mine, events);
-        }
+        boom(world, mine, events);
         break;
       }
     }
@@ -291,36 +295,24 @@ export function altWeapon(world: World, player: Tank, events?: SimulationEvent[]
     return false;
   }
 
-  const chassis = CHASSIS[player.chassis ?? STRIKER.id];
-  if (chassis.mineStock <= 0) {
-    return false;
+  const mine = world.mines.find((candidate) => candidate.ownerId === player.id && !candidate.dead);
+  if (mine !== undefined) {
+    boom(world, mine, events);
+    return true;
   }
-  if (player.mines <= 0) {
-    return false;
-  }
+
   if (player.mineCooldown > 0) {
     return false;
   }
-  const activeOwn = world.mines.filter((mine) => mine.ownerId === player.id && !mine.dead).length;
-  if (activeOwn >= MINE.activeLimit) {
-    return false;
-  }
 
-  const x = player.x - Math.cos(player.angle) * MINE_OFFSET;
-  const y = player.y - Math.sin(player.angle) * MINE_OFFSET;
-  const layX = !passable(world, cellOf(x, y)) ? player.x : x;
-  const layY = !passable(world, cellOf(x, y)) ? player.y : y;
-
-  const tooClose = world.mines.some(
-    (mine) => !mine.dead && Math.hypot(mine.x - layX, mine.y - layY) < MINE.minSpacing,
+  makeMine(
+    world,
+    player,
+    player.x - Math.cos(player.angle) * MINE_OFFSET,
+    player.y - Math.sin(player.angle) * MINE_OFFSET,
+    { fuseLeft: MINE.fuse },
+    events,
   );
-  if (tooClose) {
-    return false;
-  }
-
-  makeMine(world, player, layX, layY, { fuseLeft: MINE.fusePlayer }, events);
-  player.mines -= 1;
-  player.mineCooldown = MINE.layGap;
   return true;
 }
 
