@@ -67,9 +67,10 @@ test.describe('Toybox Tanks smoke', () => {
     await page.getByRole('button', { name: /Roll out!/ }).click();
     await expect(page.locator('#overlay')).toBeHidden();
 
-    const hearts = Array.from({ length: CONFIG.playerHealth }, () => '♥').join(' ');
-    await expect(page.locator('#hp1')).toHaveText(hearts);
-    await expect(page.locator('#hp2')).toHaveText(hearts);
+    await expect(page.locator('#chassis1')).toHaveText('STR');
+    await expect(page.locator('#chassis2')).toHaveText('STR');
+    await expect(page.locator('#status1')).toBeEmpty();
+    await expect(page.locator('#status2')).toBeEmpty();
     await expect(page.locator('#hud')).toHaveAttribute('data-mode', 'coop');
     await expect(page.locator('#hudP1')).toHaveAttribute(
       'data-aim',
@@ -77,6 +78,8 @@ test.describe('Toybox Tanks smoke', () => {
     );
     await expect(page.locator('#hudP1 .pips s')).toHaveCount(CONFIG.magazineSize);
     await expect(page.locator('#hudP1 .pips s.spent')).toHaveCount(0);
+    await expect(page.locator('#minePips1 s')).toHaveCount(2);
+    await expect(page.locator('#minePips1 s.spent')).toHaveCount(0);
 
     await page.keyboard.press('Backquote');
     await expect(page.locator('#debug')).toBeVisible();

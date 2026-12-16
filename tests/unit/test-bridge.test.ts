@@ -27,6 +27,7 @@ interface Harness {
   errors(): string;
   levelSelectMode(): string | null;
   optionsShown(): boolean;
+  tanksShown(): boolean;
   setCommands(commands: readonly Command[]): void;
 }
 
@@ -38,6 +39,7 @@ function harness(): Harness {
   let errorMessage = '';
   let levelSelectMode: string | null = null;
   let options = false;
+  let tanks = false;
   let sampled: readonly Command[] = [neutral(), neutral()];
 
   const host: TestBridgeHost = {
@@ -67,6 +69,9 @@ function harness(): Harness {
     showOptions: () => {
       options = true;
     },
+    showTanks: () => {
+      tanks = true;
+    },
   };
 
   return {
@@ -78,6 +83,7 @@ function harness(): Harness {
     errors: () => errorMessage,
     levelSelectMode: () => levelSelectMode,
     optionsShown: () => options,
+    tanksShown: () => tanks,
     setCommands: (commands) => {
       sampled = commands;
     },
@@ -128,6 +134,27 @@ describe('test bridge', () => {
     expect(options.state).toBe('menu');
     expect(options.players).toHaveLength(2);
     expect(state.optionsShown()).toBe(true);
+  });
+
+  it('loads chassis-aware scenarios for the loadout UI and new weapon states', () => {
+    const state = harness();
+    const bridge = createTestBridge(state.host);
+
+    const tanks = bridge.loadScenario('tanks');
+    expect(tanks.state).toBe('menu');
+    expect(tanks.players.map((player) => player.chassis)).toEqual(['striker', 'mortar']);
+    expect(state.tanksShown()).toBe(true);
+
+    const charge = bridge.loadScenario('mortar-charge');
+    expect(charge.players[0]?.chassis).toBe('mortar');
+    expect(charge.players[0]?.fireHeld).toBeGreaterThan(0.25);
+
+    const chain = bridge.loadScenario('mine-chain');
+    expect(chain.mines).toHaveLength(1);
+    expect(chain.mines[0]?.state).toBe('warning');
+
+    const custom = bridge.loadScenario('coop', { chassis: 'mortar,striker' });
+    expect(custom.players.map((player) => player.chassis)).toEqual(['mortar', 'striker']);
   });
 
   it('rejects invalid room options and advance counts', () => {

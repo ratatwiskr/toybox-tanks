@@ -48,6 +48,18 @@ describe('level select markup', () => {
     expect(html).toContain('data-action="launch"');
   });
 
+  it('shows the loadout chip and preview line when supplied', () => {
+    const html = markup({ tanksLabel: 'Tanks: Striker · Mortar' });
+    expect(html).toContain(
+      '<button type="button" class="wood-btn wood-btn-small level-select__tanks" data-action="tanks">Tanks: Striker · Mortar</button>',
+    );
+    expect(html).toContain('<small>Tanks: Striker · Mortar</small>');
+
+    const without = markup();
+    expect(without).not.toContain('data-action="tanks"');
+    expect(without).not.toContain('Tanks:');
+  });
+
   it('marks only the chosen row selected and clamps an out-of-range room', () => {
     const html = markup({ mode: 'solo', selectedRoom: 4 });
 

@@ -57,6 +57,18 @@ export type PlayerLoadout = readonly [ChassisId, ChassisId];
 
 export const DEFAULT_LOADOUT: PlayerLoadout = ['striker', 'striker'];
 
+export function isChassisId(value: string): value is ChassisId {
+  return value === 'striker' || value === 'mortar';
+}
+
+export function parseLoadout(raw: string | null | undefined): PlayerLoadout {
+  if (raw === null || raw === undefined || raw.trim() === '') return DEFAULT_LOADOUT;
+  const parts = raw.split(',').map((part) => part.trim().toLowerCase());
+  const p1 = parts[0] !== undefined && isChassisId(parts[0]) ? parts[0] : DEFAULT_LOADOUT[0];
+  const p2 = parts[1] !== undefined && isChassisId(parts[1]) ? parts[1] : DEFAULT_LOADOUT[1];
+  return [p1, p2];
+}
+
 export function chassisForId(id: ChassisId): ChassisSpec {
   return CHASSIS[id];
 }

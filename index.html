@@ -14,8 +14,10 @@
         <canvas id="game" aria-label="Top-down toy tank arena"></canvas>
         <div id="hud" class="hud" data-mode="coop">
           <div id="hudP1" class="pill p1" data-device="" data-aim="">
-            <i class="dot" aria-hidden="true"></i><b>P1</b><span class="hearts" id="hp1"></span
-            ><span class="pips" id="pips1"></span>
+            <i class="dot" aria-hidden="true"></i><b>P1</b
+            ><span class="chassis" id="chassis1"></span><span class="status" id="status1"></span
+            ><span class="pips" id="pips1"></span><span class="mine-pips" id="minePips1"></span
+            ><span class="cooldown" id="cooldown1" hidden><i id="cooldownFill1"></i></span>
           </div>
           <div class="pill room">
             <small id="roomInfo"></small>
@@ -24,8 +26,10 @@
           </div>
           <div class="hud-actions">
             <div id="hudP2" class="pill p2" data-device="" data-aim="">
-              <i class="dot" aria-hidden="true"></i><b>P2</b><span class="hearts" id="hp2"></span
-              ><span class="pips" id="pips2"></span>
+              <i class="dot" aria-hidden="true"></i><b>P2</b
+              ><span class="chassis" id="chassis2"></span><span class="status" id="status2"></span
+              ><span class="pips" id="pips2"></span><span class="mine-pips" id="minePips2"></span
+              ><span class="cooldown" id="cooldown2" hidden><i id="cooldownFill2"></i></span>
             </div>
             <button
               id="pauseBtn"

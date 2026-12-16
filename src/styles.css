@@ -730,3 +730,139 @@ canvas {
     padding: 10px;
   }
 }
+
+.chassis {
+  font-size: 0.72em;
+  letter-spacing: 0.04em;
+  opacity: 0.9;
+}
+.status {
+  color: #dc2626;
+  letter-spacing: 1px;
+}
+.status:empty {
+  display: none;
+}
+.mine-pips {
+  display: inline-flex;
+  gap: 2px;
+}
+.mine-pips[hidden],
+.pips[hidden],
+.cooldown[hidden] {
+  display: none !important;
+}
+.mine-pips s {
+  display: block;
+  width: 0.55em;
+  height: 0.55em;
+  border-radius: 50%;
+  background: #f59e0b;
+  border: 1px solid #78350f;
+}
+.mine-pips s.spent {
+  opacity: 0.25;
+}
+.pips s.recharging {
+  background: linear-gradient(
+    to top,
+    #fbbf24 calc(var(--fill, 0) * 100%),
+    #8b7355 calc(var(--fill, 0) * 100%)
+  );
+  opacity: 0.75;
+}
+.cooldown {
+  display: inline-flex;
+  width: 3.2em;
+  height: 0.7em;
+  border-radius: 4px;
+  border: 1px solid #78350f;
+  background: #7a5a3a66;
+  overflow: hidden;
+}
+.cooldown > i {
+  display: block;
+  height: 100%;
+  width: 0%;
+  background: #f59e0b;
+}
+.cooldown.ready > i {
+  background: #84cc16;
+}
+
+.tanks-select {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  align-items: center;
+  color: #fff8e9;
+}
+.tanks-select__title {
+  margin: 0;
+  font-size: clamp(20px, 4vh, 38px);
+}
+.tanks-select__note {
+  margin: 0;
+  opacity: 0.85;
+  font-size: 0.9em;
+  text-align: center;
+}
+.tanks-select__rows {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(92vw, 560px);
+}
+.tank-pick-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.tank-pick-row__label {
+  min-width: 72px;
+  font-weight: 700;
+}
+.tank-pick-row__cards {
+  display: flex;
+  gap: 8px;
+  flex: 1;
+}
+.tank-card {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 2px solid #bca784;
+  background: #fffaf0;
+  color: #303b41;
+  cursor: pointer;
+  text-align: left;
+  box-shadow: 0 2px 0 #ad956d;
+}
+.tank-card--selected {
+  border-color: #2f7d32;
+  background: #f3fff1;
+  box-shadow:
+    0 0 0 2px #7cc67f inset,
+    0 2px 0 #ad956d;
+}
+.tank-card__name {
+  display: block;
+}
+.tank-card__desc {
+  display: block;
+  font-size: 0.78em;
+  color: #5a5f5c;
+}
+.tank-card__icon {
+  flex: 0 0 auto;
+}
+.tanks-select__actions {
+  margin-top: 4px;
+}
+.level-select__tanks {
+  margin-left: 8px;
+  white-space: nowrap;
+}

@@ -296,3 +296,37 @@ test('an unsampled tap is discarded by pause rather than firing after resume', a
   expect((await sample(page)).shots).toBe(1);
   await session.detach();
 });
+
+test('blur during a Mortar charge discards the gesture and leaves no lob', async ({ page }) => {
+  await page.goto('/?tanks=mortar');
+  await page.getByRole('button', { name: 'Solo', exact: true }).click();
+  await page.getByRole('button', { name: /Roll out!/ }).click();
+  const session = await touchSession(page);
+  const origin = await centre(page, '#aimZone');
+  const point = { ...origin, id: 4 };
+  await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] });
+  await session.send('Input.dispatchTouchEvent', {
+    type: 'touchMove',
+    touchPoints: [{ ...point, x: origin.x + 55 }],
+  });
+
+  const charging = await sample(page, 30);
+  const charger = charging.players[0];
+  if (charger === undefined) throw new Error('Solo mortar missing');
+  expect(charger.chassis).toBe('mortar');
+  expect(charger.fireHeld).toBeGreaterThan(0.2);
+  expect(charging.poms).toHaveLength(0);
+
+  await signal(page, 'blur');
+  const paused = await sample(page, 0);
+  expect(paused.state).toBe('paused');
+  expect(paused.players[0]?.fireHeld).toBeNull();
+
+  await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await page.getByRole('button', { name: 'Resume', exact: true }).click();
+  const resumed = await sample(page, 5);
+  expect(resumed.state).toBe('playing');
+  expect(resumed.poms).toHaveLength(0);
+  expect(resumed.players[0]?.cooldown).toBe(0);
+  await session.detach();
+});

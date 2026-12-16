@@ -6,6 +6,7 @@ const viewports = [
   { width: 1024, height: 768, overshoot: 2 },
   { width: 844, height: 390, overshoot: 2 },
   { width: 667, height: 375, overshoot: 1 },
+  { width: 640, height: 300, overshoot: 1 },
 ];
 
 interface HudGroup {
@@ -81,7 +82,7 @@ for (const viewport of viewports) {
       `pill bottom ${pillBottom.toFixed(2)} vs wall row ${wallRow.toFixed(2)}`,
     ).toBeLessThanOrEqual(wallRow + viewport.overshoot);
 
-    if (viewport.width === 667) {
+    if (viewport.width === 667 || viewport.width === 640) {
       const [p1, room, p2] = metrics.groups;
       if (p1 === undefined || room === undefined || p2 === undefined) {
         throw new Error('Missing HUD groups');

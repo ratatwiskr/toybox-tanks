@@ -138,3 +138,104 @@ test('Back from the room picker returns to the originating result screen', async
   await expect(page.getByRole('button', { name: 'Choose room', exact: true })).toBeFocused();
   expect(await snapshot(page)).toEqual(cleared);
 });
+
+test('browsing Tanks from the room picker changes the next loadout without touching the pause', async ({
+  page,
+}) => {
+  const paused = await openPausedActiveShot(page);
+
+  await page.getByRole('button', { name: 'Choose room', exact: true }).click();
+  await expect(
+    page.getByRole('button', { name: 'Tanks: Striker · Striker', exact: true }),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Tanks: Striker · Striker', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Choose tanks', exact: true })).toBeVisible();
+  expect(await snapshot(page)).toEqual(paused);
+
+  await page.locator('[data-action="tank-pick"][data-player="1"][data-chassis="mortar"]').click();
+  await expect(
+    page.locator('[data-action="tank-pick"][data-player="1"][data-chassis="mortar"]'),
+  ).toHaveAttribute('aria-checked', 'true');
+  await page.getByRole('button', { name: 'Done', exact: true }).click();
+  await expect(
+    page.getByRole('button', { name: 'Tanks: Striker · Mortar', exact: true }),
+  ).toBeFocused();
+  expect(await snapshot(page)).toEqual(paused);
+
+  await page.getByRole('button', { name: /Roll out!/ }).click();
+  await expect(page.getByRole('heading', { name: 'Restart room?', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Restart room', exact: true }).click();
+  const launched = await snapshot(page);
+  expect(launched.state).toBe('playing');
+  expect(launched.players.map((player) => player.chassis)).toEqual(['striker', 'mortar']);
+});
+
+test('Tanks from a result screen returns to that result with focus restored', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/');
+  await page.waitForFunction(() => window.__TOYBOX_TEST__ !== undefined);
+  await page.evaluate(() => {
+    const bridge = window.__TOYBOX_TEST__;
+    if (bridge === undefined) throw new Error('Bridge missing');
+    bridge.loadScenario('cleared');
+  });
+  const cleared = await snapshot(page);
+
+  await page.getByRole('button', { name: 'Tanks', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Choose tanks', exact: true })).toBeVisible();
+  expect(await snapshot(page)).toEqual(cleared);
+  await page.locator('[data-action="tank-pick"][data-player="0"][data-chassis="mortar"]').click();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('heading', { name: 'Room cleared!', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Tanks', exact: true })).toBeFocused();
+  expect(await snapshot(page)).toEqual(cleared);
+});
+
+test('Pause has no Tanks entry', async ({ page }) => {
+  await openPausedActiveShot(page);
+  await expect(page.getByRole('button', { name: 'Tanks', exact: true })).toHaveCount(0);
+});
+
+test('Tanks screen supports keyboard selection and Escape', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Co-op 2 players', exact: true }).click();
+  await page.getByRole('button', { name: 'Tanks: Striker · Striker', exact: true }).click();
+
+  const p1Striker = page.locator(
+    '[data-action="tank-pick"][data-player="0"][data-chassis="striker"]',
+  );
+  const p1Mortar = page.locator(
+    '[data-action="tank-pick"][data-player="0"][data-chassis="mortar"]',
+  );
+  const p2Mortar = page.locator(
+    '[data-action="tank-pick"][data-player="1"][data-chassis="mortar"]',
+  );
+  await expect(p1Striker).toBeFocused();
+  await page.keyboard.press('ArrowRight');
+  await expect(p1Mortar).toHaveAttribute('aria-checked', 'true');
+  await expect(p1Mortar).toBeFocused();
+  await page.keyboard.press('ArrowDown');
+  await expect(p2Mortar).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(
+    page.getByRole('button', { name: 'Tanks: Mortar · Striker', exact: true }),
+  ).toBeFocused();
+});
+
+test('?tanks= selects the loadout for a fresh room', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/?tanks=mortar,striker');
+  await page.getByRole('button', { name: 'Co-op 2 players', exact: true }).click();
+  await expect(
+    page.getByRole('button', { name: 'Tanks: Mortar · Striker', exact: true }),
+  ).toBeVisible();
+  await page.getByRole('button', { name: /Roll out!/ }).click();
+  const started = await snapshot(page);
+  expect(started.state).toBe('playing');
+  expect(started.players.map((player) => player.chassis)).toEqual(['mortar', 'striker']);
+  await expect(page.locator('#chassis1')).toHaveText('MTR');
+  await expect(page.locator('#chassis2')).toHaveText('STR');
+  await expect(page.locator('#cooldown1')).toBeVisible();
+  await expect(page.locator('#pips1')).toBeHidden();
+});

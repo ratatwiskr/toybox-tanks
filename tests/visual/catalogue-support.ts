@@ -70,6 +70,14 @@ export function captureScenes(): CaptureScene[] {
       views: ['full'],
     },
     {
+      id: 'ui-tanks',
+      purpose: 'Tanks loadout screen with both chassis cards and the selected P1/P2 rows.',
+      scenario: 'tanks',
+      options: {},
+      viewport,
+      views: ['full'],
+    },
+    {
       id: 'ui-resized-gameplay',
       purpose: 'Gameplay at the existing resized viewport.',
       scenario: 'coop',
@@ -99,6 +107,14 @@ export function captureScenes(): CaptureScene[] {
       scenario: 'coop',
       options: {},
       viewport: { width: 844, height: 390 },
+      views: ['full'],
+    },
+    {
+      id: 'ui-hud-mortar',
+      purpose: 'Mixed loadout HUD: mortar P1 cooldown meter and striker P2 shell/mine pips.',
+      scenario: 'coop',
+      options: { chassis: ['mortar', 'striker'] },
+      viewport,
       views: ['full'],
     },
     {

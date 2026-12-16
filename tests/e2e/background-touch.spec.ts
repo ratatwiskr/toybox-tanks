@@ -127,6 +127,7 @@ test('a HUD pill tap is not treated as background focus handling', async ({
       const target = event.target;
       document.body.dataset.pointerDown = JSON.stringify({
         target: target instanceof Element ? `${target.tagName}#${target.id}` : 'non-element',
+        inHudPill: target instanceof Element && target.closest('#hudP1') !== null,
         prevented: event.defaultPrevented,
       });
     });
@@ -148,11 +149,15 @@ test('a HUD pill tap is not treated as background focus handling', async ({
     });
     await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   }
-  async function lastPointerDown(): Promise<{ target: string; prevented: boolean }> {
+  async function lastPointerDown(): Promise<{
+    target: string;
+    inHudPill: boolean;
+    prevented: boolean;
+  }> {
     return page.evaluate(() => {
       const raw = document.body.dataset.pointerDown;
       if (raw === undefined) throw new Error('No pointerdown observed');
-      return JSON.parse(raw) as { target: string; prevented: boolean };
+      return JSON.parse(raw) as { target: string; inHudPill: boolean; prevented: boolean };
     });
   }
   try {
@@ -160,7 +165,7 @@ test('a HUD pill tap is not treated as background focus handling', async ({
     if (pill === null) throw new Error('Missing HUD pill');
     await tap(pill.x + pill.width / 2, pill.y + pill.height / 2);
     const pillEvent = await lastPointerDown();
-    expect(pillEvent.target).toContain('#hudP1');
+    expect(pillEvent.inHudPill, `Expected a #hudP1 descendant, got ${pillEvent.target}`).toBe(true);
     expect(pillEvent.prevented, 'HUD pill must not be handled as background').toBe(false);
     const after = await snapshot();
     expect(after.state).toBe('playing');

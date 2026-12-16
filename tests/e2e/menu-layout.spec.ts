@@ -19,6 +19,7 @@ const touchViewports = [
 const states = [
   { name: 'title', scenario: 'menu' },
   { name: 'levels', scenario: 'level-select' },
+  { name: 'tanks', scenario: 'tanks' },
   { name: 'options', scenario: 'options' },
   { name: 'pause', scenario: 'paused' },
   { name: 'cleared', scenario: 'cleared' },

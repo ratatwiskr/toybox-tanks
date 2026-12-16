@@ -15,6 +15,8 @@ import {
   validRoomOrFirst,
   type MenuScreen,
 } from './presentation/level-select';
+import { tanksLabel, tanksSelectMarkup } from './presentation/tanks-select';
+import { formatHudStatus, hudAimText } from './presentation/hud-model';
 import { listWindow } from './presentation/level-list';
 import { AssetLoadError } from './render/assets';
 import { FLOOR_WOOD_WARM } from './render/floor-data';
@@ -27,7 +29,8 @@ import {
 } from './render/renderer';
 import { isSplitSvgLayers, preloadSvgAssets, svgAssets } from './render/svg-loader';
 import { enemyCounts, MAPS, validateCampaign } from './sim/maps';
-import type { Command, GameState, Mode, World } from './sim/types';
+import { parseLoadout, type ChassisId, type PlayerLoadout } from './sim/chassis';
+import type { Command, GameState, Mode, Tank, World } from './sim/types';
 import { canTriggerSharedRetry, createEmptyWorld, createWorld, discardGestures } from './sim/world';
 import { installTestBridge } from './test-bridge';
 
@@ -65,8 +68,12 @@ const hudPlayers = [requireElement('hudP1'), requireElement('hudP2')];
 const roomName = requireElement('roomName');
 const roomInfo = requireElement('roomInfo');
 const roomEnemies = requireElement('roomEnemies');
-const hpElements = [requireElement('hp1'), requireElement('hp2')];
+const statusElements = [requireElement('status1'), requireElement('status2')];
+const chassisElements = [requireElement('chassis1'), requireElement('chassis2')];
 const pipElements = [requireElement('pips1'), requireElement('pips2')];
+const minePipElements = [requireElement('minePips1'), requireElement('minePips2')];
+const cooldownElements = [requireElement('cooldown1'), requireElement('cooldown2')];
+const cooldownFillElements = [requireElement('cooldownFill1'), requireElement('cooldownFill2')];
 
 const audio = createAudioSession(createBrowserPlayback());
 const settings: AudioSettings = { muted: false, music: 0.2, effects: 0.7 };
@@ -91,6 +98,7 @@ let levelPreviewKey = '';
 let returnFocusAction: string | null = null;
 let confirmationReturnScreen: 'levels' | 'modes' = 'modes';
 let confirmationFocusAction: string | null = null;
+let tanksReturnScreen: 'levels' | 'modes' = 'levels';
 type Confirmation =
   | { readonly kind: 'launch'; readonly room: number; readonly mode: Mode }
   | { readonly kind: 'menu' };
@@ -98,10 +106,11 @@ let confirmation: Confirmation | null = null;
 
 const bootParams = new URLSearchParams(window.location.search);
 const bootMode: Mode = bootParams.get('mode') === 'solo' ? 'solo' : 'coop';
+let loadout: PlayerLoadout = parseLoadout(bootParams.get('tanks'));
 
 let world: World;
 try {
-  world = createWorld(0, bootMode);
+  world = createWorld(0, bootMode, loadout);
   world.state = 'menu';
 } catch (error) {
   world = createEmptyWorld('coop');
@@ -167,6 +176,7 @@ const mobile = createMobileControls({
     setOverlay();
   },
 });
+mobile.setPlayerChassis(loadout[0]);
 
 let toastTimer: number | undefined;
 
@@ -194,41 +204,86 @@ function setAttr(element: HTMLElement, name: string, value: string): void {
   }
 }
 
-let pipCapacity: number = CONFIG.magazineSize;
-const lastReadyShells = [-1, -1];
-
-function buildPips(): void {
-  for (const pips of pipElements) {
-    pips.replaceChildren(...Array.from({ length: pipCapacity }, () => document.createElement('s')));
+function ensurePips(container: HTMLElement, count: number, cls: string): void {
+  while (container.children.length < count) {
+    const el = document.createElement('s');
+    if (cls) el.className = cls;
+    container.append(el);
   }
-  lastReadyShells.fill(-1);
-}
-
-function syncPipCapacity(): void {
-  const nextCapacity = CONFIG.magazineSize;
-  if (nextCapacity === pipCapacity) {
-    return;
-  }
-  pipCapacity = nextCapacity;
-  buildPips();
-}
-
-function updatePips(playerIndex: number, ready: number): void {
-  const clamped = Math.max(0, Math.min(pipCapacity, ready));
-  if (lastReadyShells[playerIndex] === clamped) {
-    return;
-  }
-  lastReadyShells[playerIndex] = clamped;
-  const pips = pipElements[playerIndex];
-  if (pips === undefined) {
-    return;
-  }
-  for (const [index, pip] of [...pips.children].entries()) {
-    pip.classList.toggle('spent', index >= clamped);
+  while (container.children.length > count) {
+    container.lastElementChild?.remove();
   }
 }
 
-buildPips();
+function renderHudStatus(index: number, player: Tank | undefined): void {
+  const statusEl = statusElements[index];
+  const chassisEl = chassisElements[index];
+  const pips = pipElements[index];
+  const minePips = minePipElements[index];
+  const cooldown = cooldownElements[index];
+  const cooldownFill = cooldownFillElements[index];
+  const pill = hudPlayers[index];
+  if (!statusEl || !chassisEl || !pips || !minePips || !cooldown || !cooldownFill || !pill) return;
+
+  if (player === undefined) {
+    setText(chassisEl, '');
+    setText(statusEl, '— SOLO');
+    pips.hidden = true;
+    minePips.hidden = true;
+    cooldown.hidden = true;
+    setAttr(pill, 'data-aim', 'Solo team size: 1');
+    return;
+  }
+
+  if (!player.alive) {
+    setText(chassisEl, formatHudStatus(player).chassisLabel);
+    setText(statusEl, 'DISABLED');
+    pips.hidden = true;
+    minePips.hidden = true;
+    cooldown.hidden = true;
+    setAttr(pill, 'data-aim', hudAimText(player));
+    return;
+  }
+
+  const status = formatHudStatus(player);
+  setText(chassisEl, status.chassisLabel);
+  setText(statusEl, '');
+  setAttr(pill, 'data-aim', hudAimText(player));
+
+  if (status.shells) {
+    pips.hidden = false;
+    ensurePips(pips, status.shells.capacity, '');
+    for (const [i, pip] of [...pips.children].entries()) {
+      const ready = i < status.shells.ready;
+      pip.classList.toggle('spent', !ready);
+      pip.classList.toggle('recharging', i === status.shells.ready && status.shells.recharge > 0);
+      (pip as HTMLElement).style.setProperty(
+        '--fill',
+        i === status.shells.ready ? String(status.shells.recharge) : ready ? '1' : '0',
+      );
+    }
+  } else {
+    pips.hidden = true;
+  }
+
+  if (status.minePips.length > 0) {
+    minePips.hidden = false;
+    ensurePips(minePips, status.minePips.length, 'mine-pip');
+    for (const [i, pip] of [...minePips.children].entries()) {
+      pip.classList.toggle('spent', !status.minePips[i]);
+    }
+  } else {
+    minePips.hidden = true;
+  }
+
+  if (status.cooldown) {
+    cooldown.hidden = false;
+    cooldown.classList.toggle('ready', status.cooldown.ready);
+    cooldownFill.style.width = `${String(status.cooldown.ratio * 100)}%`;
+  } else {
+    cooldown.hidden = true;
+  }
+}
 
 function focusGame(): void {
   stage.focus({ preventScroll: true });
@@ -339,7 +394,17 @@ function levelSelectContent(): OverlayContent {
       mode: selectedMode,
       selectedRoom,
       checks: mapChecks,
+      tanksLabel: tanksLabel(loadout, selectedMode),
     }),
+  };
+}
+
+function tanksContent(): OverlayContent {
+  return {
+    head: '',
+    actions: '',
+    className: 'tanks-select-screen',
+    body: tanksSelectMarkup({ mode: selectedMode, loadout }),
   };
 }
 
@@ -377,6 +442,9 @@ function overlayContent(state: GameState): OverlayContent {
   if (menuScreen === 'levels') {
     return levelSelectContent();
   }
+  if (menuScreen === 'tanks') {
+    return tanksContent();
+  }
   if (menuScreen === 'options') {
     return optionsContent();
   }
@@ -411,6 +479,7 @@ function overlayContent(state: GameState): OverlayContent {
         actions:
           button('Next room', 'next', true) +
           button('Replay', 'retry') +
+          button('Tanks', 'tanks') +
           button('Choose room', 'levels'),
       };
     }
@@ -420,6 +489,7 @@ function overlayContent(state: GameState): OverlayContent {
         text: 'One hit and the whole team resets. Press R or Retry.',
         actions:
           button('Retry (R)', 'retry', true) +
+          button('Tanks', 'tanks') +
           button('Choose room', 'levels') +
           button('Menu', 'menu'),
       };
@@ -427,7 +497,10 @@ function overlayContent(state: GameState): OverlayContent {
       return {
         head: '<h1 id="dialogTitle">A clean toybox sweep!</h1><div id="dialogText" class="sign"></div>',
         text: `All ${String(MAPS.length)} rooms cleared. The tabletop belongs to the team.`,
-        actions: button('Replay all rooms', 'replay', true) + button('Choose room', 'levels'),
+        actions:
+          button('Replay all rooms', 'replay', true) +
+          button('Tanks', 'tanks') +
+          button('Choose room', 'levels'),
       };
     case 'error':
       return {
@@ -452,11 +525,13 @@ function setOverlay(): void {
       ? `confirm:${confirmation?.kind ?? 'none'}`
       : menuScreen === 'levels'
         ? 'levels'
-        : menuScreen === 'options'
-          ? 'options'
-          : world.state === 'menu'
-            ? `menu:${menuScreen}`
-            : world.state;
+        : menuScreen === 'tanks'
+          ? `tanks:${selectedMode}:${loadout.join(',')}`
+          : menuScreen === 'options'
+            ? 'options'
+            : world.state === 'menu'
+              ? `menu:${menuScreen}`
+              : world.state;
   if (lastShownState === overlayKey) {
     return;
   }
@@ -482,6 +557,8 @@ function setOverlay(): void {
     dialog.innerHTML = content.body ?? '';
     levelPreviewKey = '';
     updateLevelWindow();
+  } else if (content.className === 'tanks-select-screen') {
+    dialog.innerHTML = content.body ?? '';
   } else {
     const actions = content.actions === '' ? '' : `<div class="buttons">${content.actions}</div>`;
     dialog.innerHTML = `<div class="head">${content.head}</div>${content.body ?? ''}${actions}`;
@@ -509,7 +586,10 @@ function setOverlay(): void {
     requested ??
     (menuScreen === 'levels'
       ? (dialog.querySelector('.lrow--selected') ?? dialog.querySelector('button'))
-      : (dialog.querySelector('.wood-btn-green') ?? dialog.querySelector('button')));
+      : menuScreen === 'tanks'
+        ? (dialog.querySelector<HTMLButtonElement>('.tank-card--selected') ??
+          dialog.querySelector<HTMLButtonElement>('button'))
+        : (dialog.querySelector('.wood-btn-green') ?? dialog.querySelector('button')));
   if (first instanceof HTMLButtonElement) {
     first.focus({ preventScroll: true });
   }
@@ -520,6 +600,8 @@ function mountOptions(): void {
   if (rows === null) {
     return;
   }
+  // The static sound row lives in the markup above; append only the mounted
+  // control rows. setOverlay resets dialog HTML whenever Options is opened.
   rows.append(audioControls.musicRow, audioControls.effectsRow);
   if (mobile.touchCapable) {
     const row = document.createElement('label');
@@ -535,6 +617,12 @@ function mountOptions(): void {
     holdFireLabel.textContent = 'Hold to fire';
     holdFireRow.append(holdFireLabel, mobile.holdFireInput);
     rows.append(holdFireRow, mobile.holdFireDistanceRow);
+    if (loadout[0] === 'mortar') {
+      const note = document.createElement('p');
+      note.className = 'option-note';
+      note.textContent = 'Hold to fire is forced for Mortar (hold to charge, release to lob).';
+      rows.append(note);
+    }
   }
   const fullscreenRow = document.createElement('div');
   fullscreenRow.className = 'option-row';
@@ -572,7 +660,7 @@ function loadRoom(index: number, mode: Mode = world.mode): void {
   selectedRoom = index;
   menuScreen = 'modes';
   try {
-    world = createWorld(index, mode);
+    world = createWorld(index, mode, loadout);
     clearInputs();
     accumulator = 0;
     lastShownState = '';
@@ -602,6 +690,13 @@ function replaceWorld(next: World): void {
   world = next;
   selectedMode = next.mode;
   selectedRoom = next.room;
+  // Bridge scenarios can request a chassis; keep menu previews and touch
+  // affordances in sync with the world the bridge installed.
+  const first = next.players[0];
+  if (first !== undefined) {
+    loadout = [first.chassis ?? loadout[0], next.players[1]?.chassis ?? loadout[1]];
+    mobile.setPlayerChassis(loadout[0]);
+  }
   menuScreen = 'modes';
   clearInputs();
   accumulator = 0;
@@ -655,6 +750,8 @@ function togglePause(): void {
     cancelConfirmation();
   } else if (menuScreen === 'options') {
     closeOptions();
+  } else if (menuScreen === 'tanks') {
+    closeTanks();
   } else if (menuScreen === 'levels') {
     closeLevelSelect();
   } else if (world.state === 'playing') {
@@ -673,6 +770,10 @@ function menuBack(): void {
   }
   if (menuScreen === 'options') {
     closeOptions();
+    return;
+  }
+  if (menuScreen === 'tanks') {
+    closeTanks();
     return;
   }
   if (menuScreen === 'levels') {
@@ -707,7 +808,7 @@ function showMenu(): void {
   selectedMode = 'coop';
   selectedRoom = 0;
   try {
-    world = createWorld(0, 'coop');
+    world = createWorld(0, 'coop', loadout);
     world.state = 'menu';
     pauseReason = '';
   } catch (error) {
@@ -742,6 +843,34 @@ function openLevelSelect(mode: Mode): void {
   lastShownState = '';
   clearInputs();
   accumulator = 0;
+  setOverlay();
+  updateHUD();
+}
+
+function openTanks(from: 'levels' | 'modes'): void {
+  tanksReturnScreen = from;
+  menuScreen = 'tanks';
+  lastShownState = '';
+  clearInputs();
+  setOverlay();
+  updateHUD();
+}
+
+function closeTanks(): void {
+  menuScreen = tanksReturnScreen;
+  returnFocusAction = 'tanks';
+  lastShownState = '';
+  clearInputs();
+  setOverlay();
+  updateHUD();
+}
+
+function pickTank(playerIndex: number, chassis: ChassisId): void {
+  const next: [ChassisId, ChassisId] = [loadout[0], loadout[1]];
+  if (playerIndex === 0 || playerIndex === 1) next[playerIndex] = chassis;
+  loadout = next;
+  mobile.setPlayerChassis(loadout[0]);
+  lastShownState = '';
   setOverlay();
   updateHUD();
 }
@@ -866,6 +995,49 @@ function adjustFocusedRange(delta: number): void {
   active.dispatchEvent(new Event('input', { bubbles: true }));
 }
 
+function tanksFocusables(): HTMLButtonElement[] {
+  return [
+    ...dialog.querySelectorAll<HTMLButtonElement>(
+      '[data-action="tank-pick"], [data-action="tanks-done"]',
+    ),
+  ];
+}
+
+function tanksMove(direction: MenuDirection): void {
+  const items = tanksFocusables();
+  if (items.length === 0) return;
+  const active = document.activeElement;
+  const current = active instanceof HTMLButtonElement ? items.indexOf(active) : -1;
+  const rowOf = (el: HTMLButtonElement): number => {
+    const p = el.dataset.player;
+    return p === '0' ? 0 : p === '1' ? 1 : 2;
+  };
+  const colOf = (el: HTMLButtonElement): number => {
+    if (el.dataset.action === 'tanks-done') return 0;
+    return el.dataset.chassis === 'mortar' ? 1 : 0;
+  };
+  const cur = current >= 0 ? items[current] : items[0];
+  if (cur === undefined) return;
+  const row = rowOf(cur);
+  const col = colOf(cur);
+  const rows = [...new Set(items.map(rowOf))].sort((a, b) => a - b);
+  const rowIndex = Math.max(0, rows.indexOf(row));
+  let targetRow = row;
+  let targetCol = col;
+  if (direction === 'up') targetRow = rows[Math.max(0, rowIndex - 1)] ?? row;
+  else if (direction === 'down') targetRow = rows[Math.min(rows.length - 1, rowIndex + 1)] ?? row;
+  else if (direction === 'left') targetCol = Math.max(0, col - 1);
+  else targetCol = Math.min(1, col + 1);
+  const target =
+    items.find((el) => rowOf(el) === targetRow && colOf(el) === targetCol) ??
+    items.find((el) => rowOf(el) === targetRow) ??
+    cur;
+  target.focus({ preventScroll: true });
+  if ((direction === 'left' || direction === 'right') && target.dataset.action === 'tank-pick') {
+    target.click();
+  }
+}
+
 function menuDirection(direction: MenuDirection): void {
   if (world.state === 'playing') {
     return;
@@ -880,6 +1052,10 @@ function menuDirection(direction: MenuDirection): void {
     } else {
       stepLevelSelection(levelWindowRows);
     }
+    return;
+  }
+  if (menuScreen === 'tanks') {
+    tanksMove(direction);
     return;
   }
   if (direction === 'up') {
@@ -1005,6 +1181,23 @@ function act(action: string, actionButton?: HTMLButtonElement): void {
     closeLevelSelect();
   } else if (action === 'levels') {
     openLevelSelect(world.mode);
+  } else if (action === 'tanks') {
+    openTanks(menuScreen === 'levels' ? 'levels' : 'modes');
+  } else if (action === 'tanks-done') {
+    closeTanks();
+  } else if (action === 'tank-pick') {
+    const player = Number(actionButton?.dataset.player);
+    const chassis = actionButton?.dataset.chassis;
+    if ((player === 0 || player === 1) && (chassis === 'striker' || chassis === 'mortar')) {
+      pickTank(player, chassis);
+      // pickTank re-renders the dialog; the clicked node is detached. Focus the
+      // new card so keyboard/pad Left/Right can keep walking the row.
+      dialog
+        .querySelector<HTMLButtonElement>(
+          `[data-action="tank-pick"][data-player="${String(player)}"][data-chassis="${chassis}"]`,
+        )
+        ?.focus({ preventScroll: true });
+    }
   } else if (action === 'confirm-cancel') {
     cancelConfirmation();
   } else if (action === 'confirm-accept') {
@@ -1034,16 +1227,7 @@ function act(action: string, actionButton?: HTMLButtonElement): void {
   }
 }
 
-function directionLabel(angle: number): string {
-  const degrees = ((angle * 180) / Math.PI) % 360;
-  const normalized = ((degrees % 360) + 360) % 360;
-  const arrows = ['→', '↘', '↓', '↙', '←', '↖', '↑', '↗'];
-  const arrow = arrows[Math.round(normalized / 45) % 8] ?? '→';
-  return `${arrow} · ${String(Math.round(normalized) % 360)}°`;
-}
-
 function updateHUD(): void {
-  syncPipCapacity();
   const choosingLevel =
     menuScreen === 'levels' || (menuScreen === 'confirm' && confirmationReturnScreen === 'levels');
   const shownRoom = choosingLevel ? selectedRoom : world.room;
@@ -1069,35 +1253,14 @@ function updateHUD(): void {
   for (let index = 0; index < 2; index += 1) {
     const player = world.players[index];
     const pill = hudPlayers[index];
-    const hpElement = hpElements[index];
-
-    if (pill === undefined || hpElement === undefined) {
-      continue;
-    }
+    if (pill === undefined) continue;
 
     if (player === undefined) {
-      setText(hpElement, '— SOLO');
-      setAttr(pill, 'data-device', 'No second tank spawned');
-      setAttr(pill, 'data-aim', 'Solo team size: 1');
-      if (!pill.hidden) {
-        pill.hidden = true;
-      }
-      updatePips(index, 0);
+      if (!pill.hidden) pill.hidden = true;
+      renderHudStatus(index, undefined);
       continue;
     }
-
-    if (pill.hidden) {
-      pill.hidden = false;
-    }
-
-    setText(
-      hpElement,
-      !player.alive
-        ? 'DISABLED'
-        : Array.from({ length: player.maxHp }, (_, heart) => (heart < player.hp ? '♥' : '♡')).join(
-            ' ',
-          ),
-    );
+    if (pill.hidden) pill.hidden = false;
 
     const keyboardHint = index === 0 ? 'WASD · Q/E · F' : 'Arrows · ,/. · Enter';
     const slot = gamepadSlot(index, world.mode, mobile.enabled);
@@ -1110,17 +1273,7 @@ function updateHUD(): void {
           : `${keyboardHint} + Pad ${String(pad.index + 1)}`;
     setAttr(pill, 'data-device', deviceText);
     setAttr(pill, 'title', pad?.id ?? 'Keyboard');
-
-    const shownShells = player.ammo;
-    const capacity = CONFIG.magazineSize;
-    setAttr(
-      pill,
-      'data-aim',
-      player.alive
-        ? `Turret ${directionLabel(player.angle)} · shells ${String(shownShells)}/${String(capacity)} · recharge`
-        : 'Repairs on room completion',
-    );
-    updatePips(index, shownShells);
+    renderHudStatus(index, player);
   }
 
   if (debugEnabled) {
@@ -1239,6 +1392,26 @@ window.addEventListener('keydown', (event) => {
     }
     // Enter keeps native button activation: a room row selects and moves focus
     // to the launch button; only the launch button starts a room.
+    return;
+  }
+  if (menuScreen === 'tanks') {
+    if (
+      event.code === 'ArrowUp' ||
+      event.code === 'ArrowDown' ||
+      event.code === 'ArrowLeft' ||
+      event.code === 'ArrowRight'
+    ) {
+      event.preventDefault();
+      const dir =
+        event.code === 'ArrowUp'
+          ? 'up'
+          : event.code === 'ArrowDown'
+            ? 'down'
+            : event.code === 'ArrowLeft'
+              ? 'left'
+              : 'right';
+      menuDirection(dir);
+    }
     return;
   }
   if (event.code === 'ArrowUp' || event.code === 'ArrowDown') {
@@ -1474,6 +1647,9 @@ if (__TEST_BUILD__) {
     },
     showOptions: () => {
       openOptions();
+    },
+    showTanks: () => {
+      openTanks('modes');
     },
   });
 }

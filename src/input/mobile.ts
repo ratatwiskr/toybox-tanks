@@ -1,3 +1,4 @@
+import type { ChassisId } from '../sim/chassis';
 import type { Command, GameState, Mode } from '../sim/types';
 import { retainBackgroundTouchFocus } from './background-touch';
 import {
@@ -108,8 +109,10 @@ export interface MobileControls {
   readonly holdFireInput: HTMLInputElement;
   readonly holdFireDistanceRow: HTMLElement;
   readonly fullscreenButton: HTMLButtonElement;
+  readonly altButton: HTMLButtonElement;
   activeStickCount(): number;
   clear(): void;
+  setPlayerChassis(chassis: ChassisId): void;
   sync(mode: Mode, state: GameState): void;
   readCommand(fallback: Command): Command;
 }
@@ -166,6 +169,7 @@ export function createMobileControls(host: MobileHost): MobileControls {
   let active = false;
   let fullscreenFailed = false;
   let immersive = false;
+  let playerChassis: ChassisId = 'striker';
   const surfaces: Surface[] = [];
   const altButton = document.createElement('button');
   altButton.type = 'button';
@@ -228,6 +232,30 @@ export function createMobileControls(host: MobileHost): MobileControls {
     adapter.setHoldFireConfig(touchSettings);
     writeTouchSettings(touchSettings);
     syncHoldFireVisuals();
+  }
+
+  function syncHoldFireMode(): void {
+    // Mortar uses hold as a fire gesture (charge), so force hold-fire on.
+    // Releasing the aim stick below threshold emits fire=false, which the sim
+    // interprets as a Mortar release (tap/lob by held duration) — intentional.
+    const forced = playerChassis === 'mortar';
+    holdFireInput.disabled = forced;
+    holdFireInput.checked = forced ? true : touchSettings.holdFire;
+    holdFireInput.title = forced
+      ? 'Hold to fire is required for Mortar (hold to charge, release to lob).'
+      : 'Keep firing while the aim stick is held past the hold-fire distance.';
+    adapter.setHoldFireConfig({
+      holdFire: forced ? true : touchSettings.holdFire,
+      holdFireStart: touchSettings.holdFireStart,
+    });
+    syncHoldFireVisuals();
+  }
+
+  function syncAltMode(): void {
+    const show = playerChassis === 'striker';
+    altButton.hidden = !show;
+    altButton.disabled = !show;
+    altButton.setAttribute('aria-label', 'Lay mine');
   }
 
   function updateTouchLayout(): void {
@@ -558,10 +586,18 @@ export function createMobileControls(host: MobileHost): MobileControls {
     get fullscreenButton() {
       return fullscreen;
     },
+    get altButton() {
+      return altButton;
+    },
     activeStickCount() {
       return active ? adapter.activeStickCount() : 0;
     },
     clear,
+    setPlayerChassis(chassis) {
+      playerChassis = chassis;
+      syncHoldFireMode();
+      syncAltMode();
+    },
     get holdFireInput() {
       return holdFireInput;
     },
@@ -579,7 +615,8 @@ export function createMobileControls(host: MobileHost): MobileControls {
       host.app.classList.toggle('immersive', immersive);
       host.app.classList.toggle('mobile-solo', mode === 'solo');
       host.app.classList.toggle('touch-enabled', toggle.checked);
-      syncHoldFireVisuals();
+      syncHoldFireMode();
+      syncAltMode();
       updateTouchLayout();
       rotate.hidden = canPlay();
       fullscreen.disabled = false;

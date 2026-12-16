@@ -1,0 +1,63 @@
+import type { ChassisId, PlayerLoadout } from '../sim/chassis';
+import type { Mode } from '../sim/types';
+
+export interface TanksSelectOptions {
+  readonly mode: Mode;
+  readonly loadout: PlayerLoadout;
+}
+
+interface ChassisCard {
+  readonly id: ChassisId;
+  readonly label: string;
+  readonly description: string;
+}
+
+const CARDS: readonly ChassisCard[] = [
+  { id: 'striker', label: 'Striker', description: 'Fast direct fire. Lays mines.' },
+  { id: 'mortar', label: 'Mortar', description: 'Lobs over walls. Tap or hold to fire.' },
+];
+
+function escapeHtml(value: string): string {
+  return value
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;');
+}
+
+function chassisName(id: ChassisId): string {
+  return id === 'mortar' ? 'Mortar' : 'Striker';
+}
+
+function silhouette(id: ChassisId, color: string): string {
+  // Tiny inline SVG silhouette; decorative only.
+  const barrel =
+    id === 'mortar'
+      ? `<rect x="17" y="5" width="6" height="10" rx="1.5" fill="${color}" stroke="#1f2937" stroke-width="1"/>`
+      : `<rect x="18" y="2" width="4" height="13" rx="1" fill="${color}" stroke="#1f2937" stroke-width="1"/>`;
+  return `<svg class="tank-card__icon" viewBox="0 0 40 32" width="40" height="32" aria-hidden="true" focusable="false"><rect x="6" y="12" width="28" height="14" rx="5" fill="${color}" stroke="#1f2937" stroke-width="1.2"/><circle cx="20" cy="17" r="6" fill="${color}" stroke="#1f2937" stroke-width="1.2"/>${barrel}</svg>`;
+}
+
+function cardMarkup(player: number, selected: ChassisId, card: ChassisCard, color: string): string {
+  const checked = card.id === selected;
+  return `<button type="button" class="tank-card${checked ? ' tank-card--selected' : ''}" role="radio" aria-checked="${String(checked)}" data-action="tank-pick" data-player="${String(player)}" data-chassis="${card.id}">${silhouette(card.id, color)}<span class="tank-card__body"><b class="tank-card__name">${escapeHtml(card.label)}</b><small class="tank-card__desc">${escapeHtml(card.description)}</small></span></button>`;
+}
+
+function rowMarkup(player: number, selected: ChassisId, label: string, color: string): string {
+  const cards = CARDS.map((card) => cardMarkup(player, selected, card, color)).join('');
+  return `<div class="tank-pick-row"><span class="tank-pick-row__label">${escapeHtml(label)}</span><div class="tank-pick-row__cards" role="radiogroup" aria-label="${escapeHtml(label)} chassis">${cards}</div></div>`;
+}
+
+export function tanksLabel(loadout: PlayerLoadout, mode: Mode): string {
+  if (mode === 'solo') return `Tank: ${chassisName(loadout[0])}`;
+  return `Tanks: ${chassisName(loadout[0])} · ${chassisName(loadout[1])}`;
+}
+
+export function tanksSelectMarkup(options: TanksSelectOptions): string {
+  const rows =
+    options.mode === 'solo'
+      ? rowMarkup(0, options.loadout[0], 'P1 tank', '#4a90d9')
+      : rowMarkup(0, options.loadout[0], 'P1 tank', '#4a90d9') +
+        rowMarkup(1, options.loadout[1], 'P2 tank', '#d97a4a');
+  return `<div class="tanks-select"><div class="tanks-select__head"><h2 id="dialogTitle" class="tanks-select__title">Choose tanks</h2><p class="tanks-select__note">Pick for the next room. Changes apply on restart or next launch.</p></div><div class="tanks-select__rows">${rows}</div><div class="tanks-select__actions"><button type="button" class="wood-btn wood-btn-green" data-action="tanks-done">Done</button></div></div>`;
+}
