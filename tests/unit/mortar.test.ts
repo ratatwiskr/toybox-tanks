@@ -21,6 +21,17 @@ function mortarWorld() {
   return { world, player, enemy };
 }
 
+function tap(
+  world: ReturnType<typeof createEmptyWorld>,
+  player: ReturnType<typeof createTank>,
+  aim: number,
+): void {
+  player.angle = aim;
+  for (const fire of [false, true, false]) {
+    stepWorld(world, CONFIG.fixedStep, [{ x: 0, y: 0, turn: 0, fire, aim }]);
+  }
+}
+
 describe('mortar sim (PR4 slice 03)', () => {
   it('tap fires a direct round on release, not on press', () => {
     const { world, player } = mortarWorld();
@@ -80,7 +91,7 @@ describe('mortar sim (PR4 slice 03)', () => {
       stepWorld(world, CONFIG.fixedStep, [{ x: 0, y: 0, turn: 0, fire: true, aim: 0 }]);
     // still held, not fired
     expect(world.poms).toHaveLength(0);
-    expect(player.fireHeld).toBeCloseTo(1.25, 5);
+    expect(world.shells).toHaveLength(0);
     stepWorld(world, CONFIG.fixedStep, [{ x: 0, y: 0, turn: 0, fire: false, aim: 0 }]);
     const pom = world.poms[0];
     expect(pom).toBeDefined();
@@ -93,8 +104,8 @@ describe('mortar sim (PR4 slice 03)', () => {
     player.x = 200;
     player.y = 200;
     player.angle = 0;
-    // wall directly in landing path (range will be 165px at 0.5s hold => landing 365, place wall there)
-    world.walls.push({ x: 340, y: 180, w: 40, h: 40 });
+    // Tile-aligned wall in the landing path (0.5s hold => landing at x=365, y=200).
+    world.walls.push({ x: 360, y: 170, w: 40, h: 40 });
     stepWorld(world, CONFIG.fixedStep, [{ x: 0, y: 0, turn: 0, fire: false, aim: 0 }]);
     stepWorld(world, CONFIG.fixedStep, [{ x: 0, y: 0, turn: 0, fire: true, aim: 0 }]);
     for (let i = 0; i < 60; i += 1)
@@ -103,7 +114,7 @@ describe('mortar sim (PR4 slice 03)', () => {
     const pom = world.poms[0];
     expect(pom).toBeDefined();
     if (!pom) return;
-    expect(pom.tx).toBeLessThan(340);
+    expect(pom.tx).toBeLessThan(360);
     expect(pom.tx).toBeGreaterThanOrEqual(player.x);
   });
 
@@ -122,17 +133,23 @@ describe('mortar sim (PR4 slice 03)', () => {
       stepWorld(world, CONFIG.fixedStep, [{ x: 0, y: 0, turn: 0, fire: true, aim: 0 }]);
     stepWorld(world, CONFIG.fixedStep, [{ x: 0, y: 0, turn: 0, fire: false, aim: 0 }]);
     expect(world.poms).toHaveLength(1);
+    expect(world.shells).toHaveLength(0);
     player.alive = false;
     player.hp = 0;
-    // Launch tick advances poms once, so remaining 0.9917s lands after 119 more ticks.
-    let landed = false;
-    for (let i = 0; i < 120; i += 1) {
+    // Count in seconds, not ticks: the launch step also advances the pom, so an
+    // exact tick assertion would depend on ordering inside stepWorld.
+    let landedAt = -1;
+    for (let i = 0; i < 130; i += 1) {
       const events = stepWorld(world, CONFIG.fixedStep, []);
       if (events.some((event) => event.type === 'arc' && event.action === 'landed')) {
-        landed = true;
+        landedAt = i;
+        break;
       }
     }
-    expect(landed).toBe(true);
+    expect(landedAt).toBeGreaterThanOrEqual(0);
+    const flightSeconds = (landedAt + 1) * CONFIG.fixedStep;
+    expect(flightSeconds).toBeGreaterThanOrEqual(MORTAR_WEAPON.flight - CONFIG.fixedStep * 2);
+    expect(flightSeconds).toBeLessThanOrEqual(MORTAR_WEAPON.flight + CONFIG.fixedStep * 2);
     expect(world.poms).toHaveLength(0);
   });
 
@@ -196,6 +213,66 @@ describe('mortar sim (PR4 slice 03)', () => {
     expect(
       mine === undefined || mine.dead || (mine.fuseLeft !== null && mine.fuseLeft <= 0.12),
     ).toBe(true);
+  });
+
+  it.each([
+    ['ally', 'player'],
+    ['enemy', 'enemy'],
+  ] as const)('tap shell follows normal damage rules against an %s', (_label, faction) => {
+    const world = createEmptyWorld('coop');
+    const player = createTank('p1', 'player', 100, 100, null, 'mortar');
+    const target =
+      faction === 'player'
+        ? createTank('p2', 'player', 300, 100, null, 'striker')
+        : createTank('s0', 'enemy', 300, 100, 'sentry');
+    target.cooldown = 999;
+    // A distant enemy keeps the room live; an empty enemy list would clear it immediately.
+    const bystander = createTank('s9', 'enemy', 900, 500, 'sentry');
+    bystander.cooldown = 999;
+    world.players = faction === 'player' ? [player, target] : [player];
+    world.enemies = faction === 'enemy' ? [target, bystander] : [bystander];
+
+    tap(world, player, 0);
+    for (let i = 0; i < 200; i += 1) stepWorld(world, CONFIG.fixedStep, []);
+
+    expect(target.alive).toBe(false);
+    expect(player.alive).toBe(true);
+  });
+
+  it('tap shell detonates an armed mine like any other direct shell', () => {
+    const world = createEmptyWorld('solo');
+    const player = createTank('p1', 'player', 100, 100, null, 'mortar');
+    const enemy = createTank('s0', 'enemy', 900, 500, 'sentry');
+    enemy.cooldown = 999;
+    world.players = [player];
+    world.enemies = [enemy];
+    world.mines.push({
+      id: 1,
+      ownerId: 's0',
+      x: 250,
+      y: 100,
+      faction: 'enemy',
+      state: 'armed',
+      age: 1,
+      armLeft: 0,
+      fuseLeft: 20,
+      warnLeft: 0,
+      dead: false,
+    });
+    world.nextMine = 1;
+
+    tap(world, player, 0);
+    for (let i = 0; i < 200; i += 1) stepWorld(world, CONFIG.fixedStep, []);
+
+    expect(world.mines).toHaveLength(0);
+  });
+
+  it('tap uses the mortar cooldown without consuming magazine ammo', () => {
+    const { world, player } = mortarWorld();
+    expect(player.ammo).toBe(1);
+    tap(world, player, 0);
+    expect(player.cooldown).toBeCloseTo(MORTAR_WEAPON.tapCooldown, 5);
+    expect(player.ammo).toBe(1);
   });
 
   it('cooldowns and no-buffer/no-hold-through-cooldown', () => {
