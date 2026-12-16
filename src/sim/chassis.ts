@@ -42,9 +42,10 @@ export const MORTAR_WEAPON = {
   rangeRate: 260,
   flight: 1.0,
   blast: 46,
-  tapCooldown: 1.0,
+  // A tap is an ordinary mortar shell, so it reuses the chassis fire stats.
+  tapCooldown: MORTAR.firingCooldown,
   lobCooldown: 1.8,
-  directShellSpeed: 150,
+  directShellSpeed: MORTAR.shellSpeed,
 } as const;
 
 export const CHASSIS: Record<ChassisId, ChassisSpec> = {
