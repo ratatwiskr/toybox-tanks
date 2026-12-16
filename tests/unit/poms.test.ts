@@ -10,7 +10,9 @@ function pomAt(tx: number, ty: number): Pom {
   const flight = KINDS.lobber.flight;
   return {
     id: 1,
+    kind: 'pom',
     faction: 'enemy',
+    ownerId: 'l0',
     sx: tx,
     sy: ty,
     x: tx,

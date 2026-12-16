@@ -391,7 +391,9 @@ export function createVisualWorld(name: VisualSceneId): World {
       world.poms = [
         {
           id: 1,
+          kind: 'pom',
           faction: 'enemy',
+          ownerId: 'l0',
           sx: 300,
           sy: 360,
           x: 360,

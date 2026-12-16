@@ -13,6 +13,7 @@ export type SimulationEvent =
       readonly action: 'laid' | 'warning' | 'detonated';
       readonly faction: Faction;
     }
+  | { readonly type: 'arc'; readonly action: 'launched' | 'landed'; readonly faction: Faction }
   | { readonly type: 'outcome'; readonly state: 'cleared' | 'defeat' | 'completed' };
 
 export type Mode = 'coop' | 'solo';
@@ -147,9 +148,13 @@ export interface Mine {
   dead: boolean;
 }
 
+export type PomKind = 'pom' | 'arc';
+
 export interface Pom {
   readonly id: number;
+  readonly kind: PomKind;
   readonly faction: Faction;
+  readonly ownerId: string;
   readonly sx: number;
   readonly sy: number;
   x: number;

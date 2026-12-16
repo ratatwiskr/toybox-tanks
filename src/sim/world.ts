@@ -2,6 +2,8 @@ import { CONFIG } from '../config';
 import { CHASSIS, DEFAULT_LOADOUT, STRIKER, type ChassisId, type PlayerLoadout } from './chassis';
 import { moveTank } from './collision';
 import { advanceShell, altWeapon, resolveShellCollisions, shoot, updateMines } from './combat';
+import { fireMortarTap, launchArc } from './combat';
+import { MORTAR_WEAPON } from './chassis';
 import { turnToward, updateEnemy } from './enemies';
 import { record } from './feedback';
 import { ENEMY_REGISTRY, isCoopOnlySymbol } from './enemy-registry';
@@ -202,6 +204,51 @@ export function canTriggerSharedRetry(world: Pick<World, 'state'>): boolean {
   return world.state === 'playing' || world.state === 'defeat' || world.state === 'cleared';
 }
 
+export function discardGestures(world: World): void {
+  for (const player of world.players) {
+    player.fireHeld = null;
+    player.firePrev = true;
+  }
+}
+
+function updateMortarGesture(
+  world: World,
+  player: Tank,
+  fire: boolean,
+  dt: number,
+  events?: SimulationEvent[],
+): void {
+  if (!player.alive) {
+    player.fireHeld = null;
+    player.firePrev = fire;
+    return;
+  }
+
+  if (player.fireHeld === null) {
+    // Press edge starts gesture only when cooldown is ready.
+    if (fire && !player.firePrev && player.cooldown <= 1e-8) {
+      player.fireHeld = 0;
+    }
+    // else ignore: held-through-start, held-through-cooldown, or no press.
+  } else {
+    // Gesture active.
+    if (fire) {
+      player.fireHeld = Math.min(1.25, player.fireHeld + dt);
+    } else {
+      // Release resolves gesture.
+      const held = player.fireHeld;
+      player.fireHeld = null;
+      if (held < MORTAR_WEAPON.tapMax - 1e-8) {
+        fireMortarTap(world, player, events);
+      } else {
+        launchArc(world, player, held, events);
+      }
+    }
+  }
+
+  player.firePrev = fire;
+}
+
 function commitOutcome(
   world: World,
   state: 'defeat' | 'cleared' | 'completed',
@@ -311,14 +358,22 @@ export function stepWorld(
       player.angle += command.turn * CONFIG.turretRotationSpeed * dt;
     }
 
-    if (command.fire) {
-      shoot(world, player, events);
-    }
     const alt = command.alt === true;
     if (alt && !player.altPrev) {
       altWeapon(world, player, events);
     }
     player.altPrev = alt;
+
+    // Weapon firing / gesture (PR4): Striker uses press-to-shoot; Mortar uses hold-to-lob release.
+    if (chassis.id === 'mortar') {
+      updateMortarGesture(world, player, command.fire, dt, events);
+    } else {
+      if (command.fire) {
+        shoot(world, player, events);
+      }
+      player.firePrev = command.fire;
+      player.fireHeld = null;
+    }
   });
 
   for (const enemy of world.enemies) {

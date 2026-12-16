@@ -35,6 +35,18 @@ export const MORTAR: ChassisSpec = {
   mineLayCooldown: 0.5,
 };
 
+export const MORTAR_WEAPON = {
+  tapMax: 0.25,
+  minRange: 100,
+  maxRange: 360,
+  rangeRate: 260,
+  flight: 1.0,
+  blast: 46,
+  tapCooldown: 1.0,
+  lobCooldown: 1.8,
+  directShellSpeed: 150,
+} as const;
+
 export const CHASSIS: Record<ChassisId, ChassisSpec> = {
   striker: STRIKER,
   mortar: MORTAR,

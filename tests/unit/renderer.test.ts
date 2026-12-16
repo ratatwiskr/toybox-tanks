@@ -1191,7 +1191,9 @@ describe('sprite and effect art rendering', () => {
     world.enemies = [];
     const pom: Pom = {
       id: 1,
+      kind: 'pom',
       faction: 'enemy',
+      ownerId: 'l0',
       sx: 300,
       sy: 200,
       x: 400,
@@ -1461,7 +1463,9 @@ describe('mine and pom rendering', () => {
     world.enemies = [];
     const pom: Pom = {
       id: 1,
+      kind: 'pom',
       faction: 'enemy',
+      ownerId: 'l0',
       sx: 300,
       sy: 200,
       x: 400,

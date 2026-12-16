@@ -28,7 +28,7 @@ import {
 import { isSplitSvgLayers, preloadSvgAssets, svgAssets } from './render/svg-loader';
 import { enemyCounts, MAPS, validateCampaign } from './sim/maps';
 import type { Command, GameState, Mode, World } from './sim/types';
-import { canTriggerSharedRetry, createEmptyWorld, createWorld } from './sim/world';
+import { canTriggerSharedRetry, createEmptyWorld, createWorld, discardGestures } from './sim/world';
 import { installTestBridge } from './test-bridge';
 
 // Cheap, DOM-free boot check: every authored room is validated once so level
@@ -242,6 +242,7 @@ function clearInputs(): void {
   keyboard.clear();
   gamepads.clear();
   mobile.clear();
+  discardGestures(world);
 }
 
 function pollGamepads(): void {

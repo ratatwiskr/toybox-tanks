@@ -29,7 +29,9 @@ export function spawnPom(world: World, enemy: Tank, target: Tank): Pom {
   world.nextPom += 1;
   const pom: Pom = {
     id: world.nextPom,
+    kind: 'pom',
     faction: enemy.faction,
+    ownerId: enemy.id,
     sx: enemy.x,
     sy: enemy.y,
     x: enemy.x,
@@ -47,6 +49,9 @@ export function spawnPom(world: World, enemy: Tank, target: Tank): Pom {
 }
 
 function explode(world: World, pom: Pom, events?: SimulationEvent[]): void {
+  if (pom.kind === 'arc') {
+    events?.push({ type: 'arc', action: 'landed', faction: pom.faction });
+  }
   explodeBlast(
     world,
     {
@@ -56,7 +61,7 @@ function explode(world: World, pom: Pom, events?: SimulationEvent[]): void {
       corkRadius: pom.blast,
       faction: pom.faction,
       source: 'pom',
-      chainRadius: 0,
+      chainRadius: pom.kind === 'arc' ? pom.blast : 0,
     },
     events,
   );
@@ -83,7 +88,7 @@ export function updatePoms(world: World, dt: number, events?: SimulationEvent[])
 
     pom.x = pom.tx;
     pom.y = pom.ty;
-    explode(world, pom, events);
     pom.dead = true;
+    explode(world, pom, events);
   }
 }

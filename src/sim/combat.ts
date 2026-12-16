@@ -1,5 +1,5 @@
 import { CONFIG } from '../config';
-import { CHASSIS, STRIKER } from './chassis';
+import { CHASSIS, MORTAR_WEAPON, STRIKER } from './chassis';
 import { canHit, firstTerrain, rayCircle, reflect } from './collision';
 import type { TerrainHit, WallHit } from './collision';
 import { addDecal, poof, record, spawnExplosion } from './feedback';
@@ -51,6 +51,8 @@ export function damage(world: World, tank: Tank, events?: SimulationEvent[]): bo
   tank.alive = false;
   tank.hurt = 0.25;
   tank.charge = 0;
+  tank.fireHeld = null;
+  tank.firePrev = true;
   spawnExplosion(world, tank.x, tank.y);
   record(world, `Hit · ${tank.id} · HP 0`);
   record(world, `Disabled · ${tank.id}`);
@@ -305,6 +307,181 @@ export function altWeapon(world: World, player: Tank, events?: SimulationEvent[]
   }
 
   makeMine(world, player, player.x, player.y, { fuseLeft: MINE.fuse }, events);
+  return true;
+}
+
+export function launchArc(
+  world: World,
+  tank: Tank,
+  hold: number,
+  events?: SimulationEvent[],
+): boolean {
+  if (!tank.alive || tank.cooldown > 1e-8) return false;
+  const range = Math.min(
+    MORTAR_WEAPON.maxRange,
+    MORTAR_WEAPON.minRange + Math.max(0, hold - MORTAR_WEAPON.tapMax) * MORTAR_WEAPON.rangeRate,
+  );
+  const rawTx = tank.x + Math.cos(tank.angle) * range;
+  const rawTy = tank.y + Math.sin(tank.angle) * range;
+  // pullback: avoid walls/live corks by stepping back along aim line
+  const minX = 24;
+  const maxX = CONFIG.width - 24;
+  const minY = CONFIG.gridY + 24;
+  const maxY = CONFIG.gridY + CONFIG.rows * CONFIG.tile - 24;
+  const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
+  let tx = clamp(rawTx, minX, maxX);
+  let ty = clamp(rawTy, minY, maxY);
+  const isPassableCell = (x: number, y: number): boolean => {
+    if (!passable(world, cellOf(x, y))) return false;
+    for (const wall of world.walls) {
+      if (x >= wall.x && x < wall.x + wall.w && y >= wall.y && y < wall.y + wall.h) return false;
+    }
+    for (const cork of world.corks) {
+      if (cork.destroyed || cork.hitsRemaining <= 0) continue;
+      if (x >= cork.x && x < cork.x + cork.w && y >= cork.y && y < cork.y + cork.h) return false;
+    }
+    return true;
+  };
+  if (!isPassableCell(tx, ty)) {
+    const dx = tx - tank.x;
+    const dy = ty - tank.y;
+    const dist = Math.hypot(dx, dy);
+    if (dist < 1e-6) {
+      tx = tank.x;
+      ty = tank.y;
+    } else {
+      const steps = Math.ceil(dist);
+      let found = false;
+      for (let i = steps - 1; i >= 0; i -= 1) {
+        const t = i / steps;
+        const px = clamp(tank.x + dx * t, minX, maxX);
+        const py = clamp(tank.y + dy * t, minY, maxY);
+        if (isPassableCell(px, py)) {
+          tx = px;
+          ty = py;
+          found = true;
+          break;
+        }
+      }
+      if (!found) {
+        tx = clamp(tank.x, minX, maxX);
+        ty = clamp(tank.y, minY, maxY);
+      }
+    }
+  }
+  world.nextPom += 1;
+  world.poms.push({
+    id: world.nextPom,
+    kind: 'arc',
+    faction: tank.faction,
+    ownerId: tank.id,
+    sx: tank.x,
+    sy: tank.y,
+    x: tank.x,
+    y: tank.y,
+    tx,
+    ty,
+    flight: MORTAR_WEAPON.flight,
+    life: MORTAR_WEAPON.flight,
+    blast: MORTAR_WEAPON.blast,
+    dead: false,
+  });
+  tank.cooldown = MORTAR_WEAPON.lobCooldown;
+  tank.fireHeld = null;
+  events?.push({ type: 'arc', action: 'launched', faction: tank.faction });
+  return true;
+}
+
+export function fireMortarTap(world: World, tank: Tank, events?: SimulationEvent[]): boolean {
+  if (!tank.alive || tank.cooldown > 1e-8) return false;
+  // Direct round: shell with normal rules. Uses mortar direct shell speed/cooldown.
+  world.nextShell += 1;
+  const speed = MORTAR_WEAPON.directShellSpeed;
+  const shell: Shell = {
+    id: world.nextShell,
+    owner: tank.id,
+    faction: tank.faction,
+    x: tank.x,
+    y: tank.y,
+    vx: Math.cos(tank.angle) * speed,
+    vy: Math.sin(tank.angle) * speed,
+    bounces: 0,
+    age: 0,
+    dead: false,
+  };
+  tank.cooldown = MORTAR_WEAPON.tapCooldown;
+  // Muzzle sweep like normal shoot
+  const nose = tank.r + CONFIG.shellRadius + 3;
+  const muzzleDx = Math.cos(tank.angle) * nose;
+  const muzzleDy = Math.sin(tank.angle) * nose;
+  const muzzleTerrain = firstTerrain(world, tank.x, tank.y, muzzleDx, muzzleDy);
+  let muzzleTankHit: Tank | null = null;
+  let muzzleTankT = muzzleTerrain === null ? 1 : muzzleTerrain.t;
+  for (const target of [...world.players, ...world.enemies]) {
+    if (!canHit(shell, target, CONFIG)) continue;
+    const hit = rayCircle(tank.x, tank.y, muzzleDx, muzzleDy, target);
+    if (hit !== null && hit < muzzleTankT) {
+      muzzleTankT = hit;
+      muzzleTankHit = target;
+    }
+  }
+  for (const mine of world.mines) {
+    if (mine.dead || mine.state === 'arming') continue;
+    const hit = rayCircle(tank.x, tank.y, muzzleDx, muzzleDy, { x: mine.x, y: mine.y, r: MINE.r });
+    if (hit !== null && hit < muzzleTankT) {
+      muzzleTankT = hit;
+      muzzleTankHit = null; /* handled below */
+    }
+  }
+  if (muzzleTankHit !== null) {
+    world.nextShell -= 1;
+    damage(world, muzzleTankHit, events);
+    poof(world, tank.x + muzzleDx * muzzleTankT, tank.y + muzzleDy * muzzleTankT, 'spark');
+    record(world, `Shot · ${tank.id}`);
+    world.shots += 1;
+    events?.push({ type: 'shot', faction: tank.faction });
+    return true;
+  }
+  // mine at muzzle?
+  let muzzleMine: Mine | null = null;
+  let muzzleMineT = muzzleTerrain === null ? 1 : muzzleTerrain.t;
+  for (const mine of world.mines) {
+    if (mine.dead || mine.state === 'arming') continue;
+    const hit = rayCircle(tank.x, tank.y, muzzleDx, muzzleDy, { x: mine.x, y: mine.y, r: MINE.r });
+    if (hit !== null && hit < muzzleMineT) {
+      muzzleMineT = hit;
+      muzzleMine = mine;
+    }
+  }
+  if (muzzleMine !== null && (muzzleTerrain === null || muzzleMineT < muzzleTerrain.t - 1e-7)) {
+    world.nextShell -= 1;
+    shell.dead = true;
+    shell.x = tank.x + muzzleDx * muzzleMineT;
+    shell.y = tank.y + muzzleDy * muzzleMineT;
+    boom(world, muzzleMine, events);
+    poof(world, shell.x, shell.y, 'spark');
+    record(world, `Shot · ${tank.id}`);
+    world.shots += 1;
+    events?.push({ type: 'shot', faction: tank.faction });
+    return true;
+  }
+  if (muzzleTerrain !== null) {
+    world.nextShell -= 1;
+    shell.dead = true;
+    shell.x = tank.x + muzzleDx * muzzleTerrain.t;
+    shell.y = tank.y + muzzleDy * muzzleTerrain.t;
+    shellTerrainContact(world, shell, muzzleTerrain, events);
+    record(world, `Shot · ${tank.id}`);
+    world.shots += 1;
+    events?.push({ type: 'shot', faction: tank.faction });
+    return true;
+  }
+  shell.x = tank.x + muzzleDx;
+  shell.y = tank.y + muzzleDy;
+  world.shells.push(shell);
+  world.shots += 1;
+  record(world, `Shot · ${tank.id}`);
+  events?.push({ type: 'shot', faction: tank.faction });
   return true;
 }
 
