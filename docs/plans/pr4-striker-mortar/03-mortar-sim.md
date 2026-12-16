@@ -2,6 +2,15 @@
 
 **Goal:** implement Mortar weapon rules in the sim, fully testable without UI. Striker unchanged.
 
+## Status
+
+Implemented locally on `feature/83-pr4-add-striker-and-mortar-player-vehicles` at `5a58832`
+(commits `4522bd4`, `f402f8a`, `82c2659`, `44e19d1`, `5a58832`, `Refs #83`), building on the
+WIP sim commit `d0be45c`. At `5a58832`, `npm run verify:fast` exited 0 (52 files / 468 tests);
+focused mortar (14), combat/collision/world (64), golden Striker replay (1), and audio/reset
+(25) tests also passed. Browser/e2e, visual capture, release and single-HTML checks NOT RUN —
+this slice is sim-only; no Mortar presentation was added here.
+
 ## Depends on
 
 Slice 01 (chassis plumbing, stable ids) and slice 02 (`explodeBlast` supports LOS/chaining/cork chip options).
@@ -59,12 +68,12 @@ Also update `audio-events.test.ts`, `poms.test.ts` (ids), world/reset tests for 
 
 ## Checklist
 
-- [ ] Gesture state (`fireHeld`/`firePrev`) + discard/reset/damage rules
-- [ ] Tap direct round (150, cooldown 1.0, muzzle sweep, normal shell rules)
-- [ ] Arc launch/landing pullback/flight/blast/chain/cork chip (D8-D11)
-- [ ] `arc` sim event + exhaustive handlers
-- [ ] Mortar unit tests (timing/range/determinism/catch-up/reset)
-- [ ] `npm run verify:fast` recorded
+- [x] Gesture state (`fireHeld`/`firePrev`) + discard/reset/damage rules
+- [x] Tap direct round (150, cooldown 1.0, muzzle sweep, normal shell rules)
+- [x] Arc launch/landing pullback/flight/blast/chain/cork chip (D8-D11)
+- [x] `arc` sim event + exhaustive handlers
+- [x] Mortar unit tests (timing/range/determinism/catch-up/reset)
+- [x] `npm run verify:fast` recorded (exit 0 at `5a58832`, 52 files / 468 tests)
 
 ## Done when
 
