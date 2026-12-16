@@ -1167,9 +1167,17 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
       ctx.clearRect(0, 0, CONFIG.width, CONFIG.height);
       drawFloor(world);
       drawDecals(world);
+      for (const player of world.players) {
+        if (!player.alive) {
+          drawTank(player, world);
+        }
+      }
+      drawMines(world);
 
       for (const player of world.players) {
-        drawAim(world, player);
+        if (player.alive) {
+          drawAim(world, player);
+        }
       }
       for (const wall of world.walls) {
         drawWall(wall);
@@ -1181,12 +1189,13 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
       }
       drawTelegraphs(world);
       drawPomMarkers(world);
-      drawMines(world);
       for (const enemy of world.enemies) {
         drawTank(enemy, world);
       }
       for (const player of world.players) {
-        drawTank(player, world);
+        if (player.alive) {
+          drawTank(player, world);
+        }
       }
       for (const shell of world.shells) {
         drawShell(shell);

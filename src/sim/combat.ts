@@ -19,7 +19,6 @@ import type { Faction, Mine, Shell, SimulationEvent, Tank, World } from './types
 // - Direct shells cancel any other direct shell on contact, regardless of faction.
 // - Mines do not cancel shells except via explicit shot trigger handled in mine logic;
 //   blasts are area damage, not shell entities.
-const MINE_OFFSET = 20;
 const MINE_RECHARGE = 1.2;
 const MINE_CHAIN_FUSE = 0.12;
 
@@ -305,14 +304,7 @@ export function altWeapon(world: World, player: Tank, events?: SimulationEvent[]
     return false;
   }
 
-  makeMine(
-    world,
-    player,
-    player.x - Math.cos(player.angle) * MINE_OFFSET,
-    player.y - Math.sin(player.angle) * MINE_OFFSET,
-    { fuseLeft: MINE.fuse },
-    events,
-  );
+  makeMine(world, player, player.x, player.y, { fuseLeft: MINE.fuse }, events);
   return true;
 }
 

@@ -405,13 +405,7 @@ function updatePrankster(world: World, enemy: Tank, dt: number): void {
     ) &&
     world.mines.every((mine) => mine.dead || Math.hypot(mine.x - enemy.x, mine.y - enemy.y) > 55)
   ) {
-    const mine = layMine(
-      world,
-      enemy,
-      enemy.x - Math.cos(enemy.heading) * 20,
-      enemy.y - Math.sin(enemy.heading) * 20,
-      { fuseLeft: null, armLeft: 0.4 },
-    );
+    const mine = layMine(world, enemy, enemy.x, enemy.y, { fuseLeft: null, armLeft: 0.4 });
     if (mine !== null) {
       enemy.mineCooldown = seen ? spec.mineCdSeen : spec.mineCd;
     }

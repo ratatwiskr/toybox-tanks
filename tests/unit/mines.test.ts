@@ -22,6 +22,19 @@ function armedMine(overrides: Partial<Mine> = {}): Mine {
 }
 
 describe('PR4 mine rework', () => {
+  it('places mine at the vehicle position', () => {
+    const world = createEmptyWorld('coop');
+    const player = createTank('p1', 'player', 400, 300);
+    player.angle = Math.PI / 3;
+    world.players = [player];
+    world.enemies = [createTank('s0', 'enemy', 800, 800, 'sentry')];
+
+    expect(altWeapon(world, player)).toBe(true);
+    const mine = world.mines[0];
+    expect(mine?.x).toBe(400);
+    expect(mine?.y).toBe(300);
+  });
+
   it('lays one active mine and remote-detonates it on next press (no stock limit)', () => {
     const world = createEmptyWorld('coop');
     const player = createTank('p1', 'player', 400, 400);
