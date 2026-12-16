@@ -331,17 +331,9 @@ export function launchArc(
   const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
   let tx = clamp(rawTx, minX, maxX);
   let ty = clamp(rawTy, minY, maxY);
-  const isPassableCell = (x: number, y: number): boolean => {
-    if (!passable(world, cellOf(x, y))) return false;
-    for (const wall of world.walls) {
-      if (x >= wall.x && x < wall.x + wall.w && y >= wall.y && y < wall.y + wall.h) return false;
-    }
-    for (const cork of world.corks) {
-      if (cork.destroyed || cork.hitsRemaining <= 0) continue;
-      if (x >= cork.x && x < cork.x + cork.w && y >= cork.y && y < cork.y + cork.h) return false;
-    }
-    return true;
-  };
+  // Same cell-based passability the mover and lobber use, so a destroyed cork
+  // immediately becomes a valid landing cell.
+  const isPassableCell = (x: number, y: number): boolean => passable(world, cellOf(x, y));
   if (!isPassableCell(tx, ty)) {
     const dx = tx - tank.x;
     const dy = ty - tank.y;
@@ -387,7 +379,7 @@ export function launchArc(
     dead: false,
   });
   tank.cooldown = MORTAR_WEAPON.lobCooldown;
-  tank.fireHeld = null;
+  // Gesture state is cleared by updateMortarGesture before launch.
   events?.push({ type: 'arc', action: 'launched', faction: tank.faction });
   return true;
 }

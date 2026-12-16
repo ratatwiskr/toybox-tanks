@@ -1,9 +1,22 @@
 import { CONFIG } from '../config';
-import { CHASSIS, DEFAULT_LOADOUT, STRIKER, type ChassisId, type PlayerLoadout } from './chassis';
+import {
+  CHASSIS,
+  DEFAULT_LOADOUT,
+  MORTAR_WEAPON,
+  STRIKER,
+  type ChassisId,
+  type PlayerLoadout,
+} from './chassis';
 import { moveTank } from './collision';
-import { advanceShell, altWeapon, resolveShellCollisions, shoot, updateMines } from './combat';
-import { fireMortarTap, launchArc } from './combat';
-import { MORTAR_WEAPON } from './chassis';
+import {
+  advanceShell,
+  altWeapon,
+  fireMortarTap,
+  launchArc,
+  resolveShellCollisions,
+  shoot,
+  updateMines,
+} from './combat';
 import { turnToward, updateEnemy } from './enemies';
 import { record } from './feedback';
 import { ENEMY_REGISTRY, isCoopOnlySymbol } from './enemy-registry';
