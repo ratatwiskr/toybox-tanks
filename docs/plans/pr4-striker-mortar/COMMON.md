@@ -32,11 +32,11 @@ This file is the shared context for every implementation session. Read it before
 | ID  | Default                                                                                                                                                                                                                     |
 | --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | D1  | Default loadout `['striker','striker']` (solo uses `[0]`).                                                                                                                                                                  |
-| D2  | Mine stock 2 per tank per room, active 2, no refill, no refund, 0.5s lay gap.                                                                                                                                               |
-| D3  | Remote detonation removed; Mine button lays only.                                                                                                                                                                           |
+| D2  | Mine stock 2 per tank per room, active 2, no refill, no refund, 0.5s lay gap. **Owner override (2026-12-16, playtested):** unlimited uses, one active mine at a time, no stock limit.                                       |
+| D3  | Remote detonation removed; Mine button lays only. **Owner override (2026-12-16, playtested):** remote detonation restored (second press detonates active mine).                                                             |
 | D4  | Any shell triggers any _armed_ mine (owner/teammate/enemy). Unarmed mines inert to shells.                                                                                                                                  |
 | D5  | Proximity/fuse expiry -> 0.35s warning (non-cancellable). Shell hit = instant. Chain = 0.12s. Prankster mines keep instant proximity/no fuse for now.                                                                       |
-| D6  | Player mine fuse 9.0s after lay, then warning (total 9.35s).                                                                                                                                                                |
+| D6  | Player mine fuse 9.0s after lay, then warning (total 9.35s). **Owner override (2026-12-16, playtested):** 20s self-destruct fuse (explosion).                                                                               |
 | D7  | Blast LOS uses pre-blast terrain snapshot (walls + live corks). Cork destroyed by this blast still blocks this blast; later blasts see it gone. Chain scheduling uses same LOS test. Cork chip keeps distance-to-rect rule. |
 | D8  | Mortar: speed 85; direct 150px/s cooldown 1.0s; arc tapMax 0.25s, minRange 100, maxRange 360, rangeRate 260px/s, flight 1.0s, blast 46, cooldown 1.8s.                                                                      |
 | D9  | Mortar fires on release; no auto-fire at max charge; no in-game cancel; pause/retry/death discard gesture.                                                                                                                  |
@@ -49,9 +49,11 @@ This file is the shared context for every implementation session. Read it before
 
 Numbers marked **[hypothesis]** in spec are isolated table values, not hard-coded magic.
 
-## Open decisions (resolved for implementation; owner can override on #83)
+## Open decisions / overrides
 
-These were discussed and accepted as the plan defaults. Implement them unless the owner overrides on #83. Record any override in the PR description and in this file.
+These were discussed and accepted as plan defaults. Implement them unless the owner overrides on #83. Record any override in the PR description and in this file.
+
+**2026-12-16 owner override (playtested):** D2/D3/D6 mine defaults changed as noted in the table above (one active mine, remote detonate, 20s fuse, unlimited uses). Mine blast radius increased and close-vs-edge cork damage added.
 
 1. **D1 default loadout:** `['striker','striker']` (solo `[0]`). Keep for clean A/B vs `main`. Co-op can pick Mortar from Tanks screen.
 2. **D2/D3/D6/D8 values:** accept spec defaults as isolated table values in `src/sim/chassis.ts` (and mine constants where shared). No scattered literals; owner override is a one-line value change.
@@ -78,6 +80,7 @@ If an unresolved player-visible rule appears during implementation, stop and com
 | No fire press/release in Command                         | `sim/types.ts`, `input/*`                                | Sim gesture state, not command fields.                                                                                 |
 | Mine trigger ignores friendly shell                      | `combat.ts` `advanceShell`/`resolveShellCollisions`      | D4: allow any armed mine hit by any shell; keep unarmed inert.                                                         |
 | Mine owner object ref                                    | `types.ts`/`combat.ts`/`enemies.ts`/`renderer.ts`/bridge | `ownerId:string` + lookup.                                                                                             |
+| Mine blast radius/cork chip (owner adjustment)           | `combat.ts`/`kinds.ts`/tests                             | Blast radius 72; close cork destroyed, edge cork chipped (mines only).                                                 |
 | Pom id not stable after removal                          | `poms.ts`                                                | `world.nextPom`.                                                                                                       |
 | Player stats from global CONFIG                          | `world.ts`, `combat.ts`, `main.ts`, `body-heading.ts`    | chassis table; `MIN_BODY_TURN_DISTANCE` uses fastest chassis.                                                          |
 | Chain ignores LOS; tank blast respects LOS               | `combat.ts`/`poms.ts`                                    | unify with pre-blast snapshot LOS (D7).                                                                                |

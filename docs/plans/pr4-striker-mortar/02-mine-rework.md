@@ -1,36 +1,59 @@
-# 02 — Mine rework (accepted rule changes)
+# 02 — Mine rework (accepted rule changes + owner adjustment)
 
-**Goal:** make Striker mines the PR 4 tool: finite, readable, shootable by anyone, no remote detonation. Keep Prankster behavior stable except where spec requires shared rule consistency.
+**Goal:** make mines readable/shareable hazards while keeping the old player control feel the owner confirmed in playtest: one active mine, remote detonation, 20s self-destruct, bigger blast.
 
 ## Depends on
 
 Slice 01 (`ownerId`, `explodeBlast`, chassis/loadout plumbing).
 
-## Scope
+## Owner adjustment (2026-12-16)
+
+The earlier D2/D3/D6 draft in this slice was a misunderstanding and was reverted in code.
+Owner-confirmed behavior (playtested):
+
+- Unlimited mine uses/stock, but **only one active mine at a time** per player.
+- Mine self-destructs by explosion (normal damage rules) after **20 seconds**.
+- Pressing mine again **remotely detonates** the player's active mine.
+- Mine splash radius increased.
+- Mine blast **instantly destroys cork in close proximity** and only chips/damages cork near
+  the blast edge (distance-based). All enemy/player vehicles still have 1 HP.
+
+## Scope (as implemented)
 
 ### Sim
 
-- Mine state fields: `ownerId`, `state`/derived booleans as needed, `age`, `armed` timing, `warnLeft`/warning state, `fuseLeft` (9.0s for player mines), keep `fuse` compatibility only if needed internally. Initialize/reset fully.
-- Laying (`altWeapon`/mine-lay path): only Striker (or chassis with mines). Edge-triggered lay only. Refuse when dead, stock 0, active own mines >= 2, lay gap < 0.5s, or another live mine within 24px of lay point. No cooldown recharge after blast. Successful lay decrements stock, sets lay-gap timer (`mineCooldown` repurposed as lay gap for players; Prankster keeps current cooldown semantics).
-- `updateMines`: arm after 0.4s. Unarmed inert to shells/proximity but can be chain-scheduled. Fuse countdown from lay; at 0 enter 0.35s warning (non-cancellable). Proximity (opposite faction only) enters warning. Warning expiry detonates. Shell hit on armed mine detonates instantly.
-- Shell interaction: any shell can trigger any _armed_ mine (remove faction==shell.faction skip). Shell consumed. Earliest-contact ordering preserved.
-- `explodeBlast`: apply D7. Snapshot pre-blast terrain for tank LOS and chain LOS. Cork chip remains distance-to-cork-rect; mine chip uses 0.8*radius as before. Chain sets `fuseLeft=min(...)`/0.12s for any live mine in radius passing LOS.
-- Prankster mines: keep instant proximity (warning 0) and no fuse unless explicitly required; but apply shared shell-trigger/arming/chain rules that spec states ("applies to enemy mines too, for one rule"). Confirm via tests.
-- Events: add `mine` event (`laid|warning|detonated`) to sim/types + exhaustive handlers (`audio/events.ts` returns null) + bridge/tests.
+- Mine state fields: `ownerId`, `state`, `age`, `armLeft`, `fuseLeft`, `warnLeft`, `dead`.
+- Laying/detonation (`altWeapon`): edge-triggered. If player has a live mine, second press
+  detonates it. Otherwise lay a mine (if alive and mine cooldown allows). One active mine per
+  owner; no finite stock/countdown in HUD. Player mine fuse is 20s from lay.
+- `updateMines`: arm after 0.4s player / 0.4s enemy (`MINE.armPlayer`/`MINE.armEnemy`).
+  Unarmed inert to shells/proximity but chain can schedule it via short fuse. Fuse expiry
+  detonates immediately. Proximity (opposite faction only) detonates immediately.
+- Shell interaction: any shell can trigger any _armed_ mine (owner/teammate/enemy). Shell
+  consumed. Earliest-contact ordering preserved.
+- `explodeBlast`: pre-blast terrain snapshot used for tank LOS and chain LOS (D7). Mine blast
+  radius increased to 72. Mine cork damage is distance-based: close hit destroys cork, edge
+  hit chips one hit; mortar/pom blasts keep normal one-hit chip. Chain sets short fuse
+  (`0.12s`) for live mines in radius passing LOS.
+- Events: `mine` event (`laid|warning|detonated`) in sim/types + exhaustive handlers +
+  bridge/tests (warning event remains supported).
 
-### UI/copy that must move with rule
+### UI/copy
 
-- `src/input/mobile.ts` Mine button aria-label -> "Lay mine" (and label stays Mine).
-- `src/sim/maps.ts` Prank Alley hint updated (<=120 chars) to remove "press again to detonate" and explain shoot-to-trigger.
+- Mine button/touch label remains "Mine"; mobile aria-label is "Lay mine" in current input code.
+- Prank Alley hint currently explains shooting mines and mine button lays a mine.
 
-### Tests (TDD)
+## Tests (TDD)
 
-New `tests/unit/mines.test.ts` covering spec cases: lay limits/gap/spacing/wall fallback/dead/no cost on refusal; arming inertness; shell triggers by owner/teammate/enemy; proximity opposite-faction only; warning/fuse timing; chain delay+LOS+bounded+deterministic order; defeat-wins final-trade chain case; reset/retry restores stock. Update contact-matrix, world reset, enemies, combat, bridge, audio-events tests.
+Updated/added unit tests cover: remote detonation, one-active-mine lay behavior, owner/enemy
+shell triggering armed mine, arming inertness, chain short-fuse + LOS, 20s fuse self-destruct,
+contact matrix, renderer/visual/test-bridge fixture shape.
 
-## Risks
+## Risks / follow-ups
 
-- Breaking Prankster behavior. Keep Prankster tests green; add explicit case for enemy mine shell-trigger/warning policy per D4/D5.
-- Changing mine cooldown field meaning. Rename/repurpose carefully (`mineCooldown` currently means recharge for player, cooldown for prankster) — prefer a clear name if touch is local, or document in code.
+- Prankster mines still need explicit confirmation against any future mine-rule changes;
+  current behavior/tests remain green under `verify:fast`.
+- Hardware/mobile feel is NOT RUN (automated checks only).
 
 ## Session workflow
 
@@ -39,15 +62,23 @@ New `tests/unit/mines.test.ts` covering spec cases: lay limits/gap/spacing/wall 
 
 ## Checklist
 
-- [ ] Mine state/stock/lay-gap/spacing/arming/warning/fuse implemented (D2-D6)
-- [ ] Any armed shell can trigger any armed mine; unarmed inert to shells (D4)
-- [ ] Chain uses LOS + pre-blast snapshot ordering (D7)
-- [ ] `mine` sim event + audio/bridge/tests wired
-- [ ] Prank Alley hint + mine button aria updated
-- [ ] New/updated tests pass; `npm run verify:fast` + `npm run maps:check` recorded
+- [x] Mine state/arming/fuse/one-active-mine/remote-detonation implemented (owner-adjusted D2/D3/D6)
+- [x] Any armed shell can trigger any armed mine; unarmed inert to shells (D4)
+- [x] Chain uses LOS + pre-blast snapshot ordering / short fuse (D7)
+- [x] `mine` sim event + audio/bridge/tests wired
+- [x] Mine blast radius increased; close cork destroyed / edge cork chipped
+- [x] Updated tests pass; `npm run verify:fast` recorded; `npm run maps:check` run by owner (warnings only, OK)
+
+## Evidence (local)
+
+- Branch/commit: `feature/83-pr4-add-striker-and-mortar-player-vehicles` @ `f380937` (local, not pushed).
+- `npm run verify:fast` — exit 0 (format/lint/typecheck/unit passed; 51 files, 452 tests).
+- `npm run maps:check` — run by owner, reported OK (warnings only).
+- Playtest — owner confirmed behavior matches intent.
+- NOT RUN: Playwright e2e/browser suites, visual capture/compare/report, release build/single-HTML smoke, real device/Safari/hardware gamepad checks.
 
 ## Done when
 
-- Old press-to-detonate path removed.
-- Mines behave per D2–D7.
-- `npm run verify:fast` and `npm run maps:check` green.
+- Old mine behavior requested by owner is restored (one active, remote detonate, 20s fuse).
+- Mines remain shootable/chain-safe per implemented rules.
+- `npm run verify:fast` green; `npm run maps:check` OK (owner).
