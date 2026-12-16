@@ -5,9 +5,9 @@
   "complete": true,
   "runError": null,
   "source": {
-    "revision": "f8f12b8f6035066a534cf25dd9283dda0e1eb55c",
-    "sourceStatus": " M docs/audio.md\n D src/assets/svg/tank-bruiser-cracked.svg\n M src/main.ts\n M src/render/asset-manifest.ts\n M src/render/renderer.ts\n M src/visual-scenes.ts\n M tests/e2e/svg-loader.spec.ts\n M tests/unit/renderer.test.ts\n M tests/unit/svg-loader.test.ts\n M tests/unit/visual-scenes.test.ts",
-    "sourceTreeSha256": "34f66687f6e2f5c9a2e1ad54be4b75c86fda48219b55da3d9c6a26f46521cdf4"
+    "revision": "86b0da6890a43c8e426c52254ac860992be0812c",
+    "sourceStatus": "",
+    "sourceTreeSha256": "1d1af3fc9a62795b39bcd6224955776ccd3c9b895d163ea5095f60a93b6a7b7e"
   },
   "environment": {
     "os": "linux",
@@ -21,7 +21,7 @@
     "reducedMotion": "reduce",
     "locale": "en-US",
     "timezoneId": "UTC",
-    "baseURL": "http://127.0.0.1:41463",
+    "baseURL": "http://127.0.0.1:42677",
     "headless": "true"
   },
   "comparisonsPerformed": false,
@@ -47,6 +47,7 @@
         "ticks": 0,
         "nextShell": 0,
         "nextMine": 0,
+        "nextPom": 0,
         "shots": 0,
         "bounces": 0,
         "walls": [
@@ -684,6 +685,7 @@
         "ticks": 0,
         "nextShell": 0,
         "nextMine": 0,
+        "nextPom": 0,
         "shots": 0,
         "bounces": 0,
         "walls": [
@@ -1321,6 +1323,7 @@
         "ticks": 1,
         "nextShell": 1,
         "nextMine": 0,
+        "nextPom": 0,
         "shots": 1,
         "bounces": 0,
         "walls": [
@@ -1979,6 +1982,7 @@
         "ticks": 0,
         "nextShell": 0,
         "nextMine": 0,
+        "nextPom": 0,
         "shots": 0,
         "bounces": 0,
         "walls": [
@@ -2586,11 +2590,11 @@
       "images": [
         {
           "file": "ui-disabled-player.full.png",
-          "sha256": "99893bc1fe8ab68307c7866a8cabcdda5dd30a0f0e7e26566f0cf8f39b35b219"
+          "sha256": "a28db75e227a423bc547a60e76bb15719cb28ec10d5882f263bfa41e2240ad1e"
         },
         {
           "file": "ui-disabled-player.arena.png",
-          "sha256": "89850091d76cd8ba931f14348c8c4bb491d935e905b0b68bc0127c60d1f9994f"
+          "sha256": "293b52383e6fa0c01e8241cd99ffa611fc5782dbbf7758f3ee185c98b6beae5b"
         }
       ],
       "expectedFiles": ["ui-disabled-player.full.png", "ui-disabled-player.arena.png"]
@@ -2616,6 +2620,7 @@
         "ticks": 0,
         "nextShell": 0,
         "nextMine": 0,
+        "nextPom": 0,
         "shots": 0,
         "bounces": 0,
         "walls": [
@@ -3253,6 +3258,7 @@
         "ticks": 0,
         "nextShell": 0,
         "nextMine": 0,
+        "nextPom": 0,
         "shots": 0,
         "bounces": 0,
         "walls": [
@@ -3890,6 +3896,7 @@
         "ticks": 0,
         "nextShell": 0,
         "nextMine": 0,
+        "nextPom": 0,
         "shots": 0,
         "bounces": 0,
         "walls": [
@@ -4527,6 +4534,7 @@
         "ticks": 0,
         "nextShell": 0,
         "nextMine": 0,
+        "nextPom": 0,
         "shots": 0,
         "bounces": 0,
         "walls": [
@@ -5266,6 +5274,7 @@
         "ticks": 0,
         "nextShell": 0,
         "nextMine": 0,
+        "nextPom": 0,
         "shots": 0,
         "bounces": 0,
         "walls": [
@@ -5900,6 +5909,7 @@
         "ticks": 0,
         "nextShell": 0,
         "nextMine": 0,
+        "nextPom": 0,
         "shots": 0,
         "bounces": 0,
         "walls": [
@@ -6533,6 +6543,7 @@
         "ticks": 0,
         "nextShell": 0,
         "nextMine": 0,
+        "nextPom": 0,
         "shots": 0,
         "bounces": 0,
         "walls": [
@@ -7171,6 +7182,7 @@
         "ticks": 0,
         "nextShell": 0,
         "nextMine": 0,
+        "nextPom": 0,
         "shots": 0,
         "bounces": 0,
         "walls": [
@@ -7805,6 +7817,7 @@
         "ticks": 0,
         "nextShell": 0,
         "nextMine": 0,
+        "nextPom": 0,
         "shots": 0,
         "bounces": 0,
         "walls": [
@@ -8420,6 +8433,7 @@
         "ticks": 0,
         "nextShell": 0,
         "nextMine": 0,
+        "nextPom": 0,
         "shots": 0,
         "bounces": 0,
         "walls": [
@@ -9055,6 +9069,7 @@
         "ticks": 0,
         "nextShell": 0,
         "nextMine": 0,
+        "nextPom": 0,
         "shots": 0,
         "bounces": 0,
         "walls": [
@@ -9713,6 +9728,7 @@
         "ticks": 0,
         "nextShell": 0,
         "nextMine": 0,
+        "nextPom": 0,
         "shots": 0,
         "bounces": 0,
         "walls": [
@@ -10356,6 +10372,7 @@
         "ticks": 0,
         "nextShell": 0,
         "nextMine": 0,
+        "nextPom": 0,
         "shots": 0,
         "bounces": 0,
         "walls": [
@@ -11120,6 +11137,7 @@
         "ticks": 0,
         "nextShell": 0,
         "nextMine": 0,
+        "nextPom": 0,
         "shots": 0,
         "bounces": 0,
         "walls": [
@@ -11836,6 +11854,7 @@
         "ticks": 0,
         "nextShell": 0,
         "nextMine": 0,
+        "nextPom": 0,
         "shots": 0,
         "bounces": 0,
         "walls": [
@@ -12559,6 +12578,7 @@
         "ticks": 0,
         "nextShell": 0,
         "nextMine": 0,
+        "nextPom": 0,
         "shots": 0,
         "bounces": 0,
         "walls": [
@@ -13353,6 +13373,7 @@
         "ticks": 0,
         "nextShell": 0,
         "nextMine": 0,
+        "nextPom": 0,
         "shots": 0,
         "bounces": 0,
         "walls": [
@@ -14251,6 +14272,7 @@
         "ticks": 0,
         "nextShell": 0,
         "nextMine": 0,
+        "nextPom": 0,
         "shots": 0,
         "bounces": 0,
         "walls": [
@@ -15037,6 +15059,7 @@
         "ticks": 0,
         "nextShell": 0,
         "nextMine": 0,
+        "nextPom": 0,
         "shots": 0,
         "bounces": 0,
         "walls": [
@@ -15857,6 +15880,7 @@
         "ticks": 0,
         "nextShell": 0,
         "nextMine": 0,
+        "nextPom": 0,
         "shots": 0,
         "bounces": 0,
         "walls": [
@@ -16872,6 +16896,7 @@
         "ticks": 0,
         "nextShell": 0,
         "nextMine": 0,
+        "nextPom": 0,
         "shots": 0,
         "bounces": 0,
         "walls": [
@@ -17922,6 +17947,7 @@
         "ticks": 0,
         "nextShell": 0,
         "nextMine": 0,
+        "nextPom": 0,
         "shots": 0,
         "bounces": 0,
         "walls": [
@@ -18829,6 +18855,7 @@
         "ticks": 0,
         "nextShell": 0,
         "nextMine": 0,
+        "nextPom": 0,
         "shots": 0,
         "bounces": 0,
         "walls": [
@@ -19813,6 +19840,7 @@
         "ticks": 0,
         "nextShell": 0,
         "nextMine": 0,
+        "nextPom": 0,
         "shots": 0,
         "bounces": 0,
         "walls": [
@@ -20807,6 +20835,7 @@
         "ticks": 0,
         "nextShell": 0,
         "nextMine": 0,
+        "nextPom": 0,
         "shots": 0,
         "bounces": 0,
         "walls": [
@@ -21730,6 +21759,7 @@
         "ticks": 0,
         "nextShell": 0,
         "nextMine": 0,
+        "nextPom": 0,
         "shots": 0,
         "bounces": 0,
         "walls": [
@@ -22645,6 +22675,7 @@
         "ticks": 0,
         "nextShell": 0,
         "nextMine": 0,
+        "nextPom": 0,
         "shots": 0,
         "bounces": 0,
         "walls": [
@@ -23368,6 +23399,7 @@
         "ticks": 0,
         "nextShell": 0,
         "nextMine": 0,
+        "nextPom": 0,
         "shots": 0,
         "bounces": 0,
         "walls": [
@@ -24133,6 +24165,7 @@
         "ticks": 0,
         "nextShell": 0,
         "nextMine": 0,
+        "nextPom": 0,
         "shots": 0,
         "bounces": 0,
         "walls": [
@@ -24924,6 +24957,7 @@
         "ticks": 0,
         "nextShell": 0,
         "nextMine": 0,
+        "nextPom": 0,
         "shots": 0,
         "bounces": 0,
         "walls": [
@@ -25664,6 +25698,7 @@
         "ticks": 0,
         "nextShell": 0,
         "nextMine": 0,
+        "nextPom": 0,
         "shots": 0,
         "bounces": 0,
         "walls": [
@@ -26252,6 +26287,7 @@
         "ticks": 0,
         "nextShell": 0,
         "nextMine": 0,
+        "nextPom": 0,
         "shots": 0,
         "bounces": 0,
         "walls": [
@@ -26826,6 +26862,7 @@
         "ticks": 0,
         "nextShell": 0,
         "nextMine": 0,
+        "nextPom": 0,
         "shots": 0,
         "bounces": 0,
         "walls": [
@@ -27418,6 +27455,7 @@
         "ticks": 0,
         "nextShell": 0,
         "nextMine": 0,
+        "nextPom": 0,
         "shots": 0,
         "bounces": 0,
         "walls": [
@@ -28010,6 +28048,7 @@
         "ticks": 0,
         "nextShell": 0,
         "nextMine": 0,
+        "nextPom": 0,
         "shots": 0,
         "bounces": 0,
         "walls": [
@@ -28575,6 +28614,7 @@
         "ticks": 0,
         "nextShell": 0,
         "nextMine": 0,
+        "nextPom": 0,
         "shots": 0,
         "bounces": 0,
         "walls": [
@@ -29140,6 +29180,7 @@
         "ticks": 0,
         "nextShell": 0,
         "nextMine": 0,
+        "nextPom": 0,
         "shots": 0,
         "bounces": 0,
         "walls": [
@@ -29711,6 +29752,7 @@
         "ticks": 0,
         "nextShell": 3,
         "nextMine": 0,
+        "nextPom": 0,
         "shots": 3,
         "bounces": 0,
         "walls": [
@@ -30317,6 +30359,7 @@
         "ticks": 0,
         "nextShell": 0,
         "nextMine": 0,
+        "nextPom": 0,
         "shots": 0,
         "bounces": 0,
         "walls": [
@@ -30945,6 +30988,7 @@
         "ticks": 0,
         "nextShell": 0,
         "nextMine": 0,
+        "nextPom": 0,
         "shots": 0,
         "bounces": 0,
         "walls": [
@@ -31506,15 +31550,15 @@
       "images": [
         {
           "file": "tank-kill.full.png",
-          "sha256": "09930229d13f35dac76d4d5c52587684a3f069b15231f898eb4d9dd8a9f6ef54"
+          "sha256": "d103bac5aecf09ff348c2fca0f6b426706fdbe6f5569fbb5580c467d4399c6f5"
         },
         {
           "file": "tank-kill.arena.png",
-          "sha256": "9844dde45f544f6f2a6333270bd6c2633c18f29970f0f1c1131e17b0fc29bfc1"
+          "sha256": "15e95fa830990ca7a4d23cabdb8e28309f18c6b64d593afef3a7e54cdcc7b1a7"
         },
         {
           "file": "tank-kill.detail.png",
-          "sha256": "ee3206406aee5807feb82bec5f45253aa02d3893e77f645466b34cf683e8b8f1"
+          "sha256": "c0098485058162ba03e2a272e2c85692100c4efc2e273efc4c1409ff34a77a9c"
         }
       ],
       "expectedFiles": ["tank-kill.full.png", "tank-kill.arena.png", "tank-kill.detail.png"]
@@ -31541,6 +31585,7 @@
         "ticks": 0,
         "nextShell": 0,
         "nextMine": 0,
+        "nextPom": 0,
         "shots": 0,
         "bounces": 0,
         "walls": [
@@ -32047,7 +32092,11 @@
             "faction": "player",
             "x": 470,
             "y": 300,
-            "armed": 1,
+            "state": "warning",
+            "age": 1,
+            "armLeft": 0,
+            "fuseLeft": 20,
+            "warnLeft": 0.175,
             "dead": true
           }
         ],
@@ -32112,15 +32161,15 @@
       "images": [
         {
           "file": "mine-blast.full.png",
-          "sha256": "2d64148c1eb7a25c0cb2b188abf541114342a470310b33ad5a58f13a1b2ce0ed"
+          "sha256": "cef5cd6ddd61af275ffe498ac9615a70b43e17f4bc4e957dd7832e816c822356"
         },
         {
           "file": "mine-blast.arena.png",
-          "sha256": "0c83b7925bb54c9a68de0efa9b3b7c5c7f7e4563477b6952362a41d2cfd9fea1"
+          "sha256": "fbacfd8d1f5a52d1018850fa787111f134a550ce57cc8d197e2f4aafbca2dbe8"
         },
         {
           "file": "mine-blast.detail.png",
-          "sha256": "9c31cb7319a929c81f77c6bcc8b4414022f49b5168b8f12357f237140ba9831d"
+          "sha256": "3c624db994bd74dc1858875b7d149cce014f786abb6920934da699cacd285ba4"
         }
       ],
       "expectedFiles": ["mine-blast.full.png", "mine-blast.arena.png", "mine-blast.detail.png"]
@@ -32147,6 +32196,7 @@
         "ticks": 0,
         "nextShell": 0,
         "nextMine": 0,
+        "nextPom": 0,
         "shots": 0,
         "bounces": 0,
         "walls": [
@@ -32698,6 +32748,7 @@
         "ticks": 0,
         "nextShell": 0,
         "nextMine": 0,
+        "nextPom": 0,
         "shots": 0,
         "bounces": 0,
         "walls": [
@@ -33325,6 +33376,7 @@
         "ticks": 0,
         "nextShell": 0,
         "nextMine": 0,
+        "nextPom": 0,
         "shots": 0,
         "bounces": 0,
         "walls": [
@@ -33876,6 +33928,7 @@
         "ticks": 0,
         "nextShell": 0,
         "nextMine": 4,
+        "nextPom": 0,
         "shots": 0,
         "bounces": 0,
         "walls": [
@@ -34370,7 +34423,11 @@
             "faction": "player",
             "x": 420,
             "y": 300,
-            "armed": 0,
+            "state": "arming",
+            "age": 0,
+            "armLeft": 0.4,
+            "fuseLeft": 20,
+            "warnLeft": 0,
             "dead": false
           },
           {
@@ -34379,7 +34436,11 @@
             "faction": "player",
             "x": 520,
             "y": 300,
-            "armed": 0.9,
+            "state": "armed",
+            "age": 1,
+            "armLeft": 0,
+            "fuseLeft": 20,
+            "warnLeft": 0,
             "dead": false
           },
           {
@@ -34388,9 +34449,12 @@
             "faction": "enemy",
             "x": 620,
             "y": 300,
-            "armed": 0.9,
-            "dead": false,
-            "fuse": 0.12
+            "state": "armed",
+            "age": 1,
+            "armLeft": 0,
+            "fuseLeft": 0.12,
+            "warnLeft": 0,
+            "dead": false
           },
           {
             "id": 4,
@@ -34398,7 +34462,11 @@
             "faction": "player",
             "x": 720,
             "y": 300,
-            "armed": 0.9,
+            "state": "warning",
+            "age": 2,
+            "armLeft": 0,
+            "fuseLeft": null,
+            "warnLeft": 0.175,
             "dead": false
           }
         ],
@@ -34430,15 +34498,15 @@
       "images": [
         {
           "file": "mines-armed.full.png",
-          "sha256": "78eb1ab876077c199d27471b5cb48094e058cb3d086d84d124b3ae12174b0773"
+          "sha256": "ae2cf5bc41786ad6a626c90590d6eee8b6a3889b24227c16c9333e8d6635520b"
         },
         {
           "file": "mines-armed.arena.png",
-          "sha256": "33f01466af40fe83cdd67c2d9ee1d88658fb6037d3a3f0682e0e0ba8030bdd5c"
+          "sha256": "fe49071abe70a97f83ff7a4b16daa5691de17132cc9e30b391a71923206e3e3d"
         },
         {
           "file": "mines-armed.detail.png",
-          "sha256": "147acad6349cac4f37990ec173cb9bd83570c368236cfdddbbeae0bfd0e35b11"
+          "sha256": "a3d17d5c7144d0933f796de7587da6246bebc442e31c7f33b8c50a9922370c90"
         }
       ],
       "expectedFiles": ["mines-armed.full.png", "mines-armed.arena.png", "mines-armed.detail.png"]
@@ -34465,6 +34533,7 @@
         "ticks": 0,
         "nextShell": 0,
         "nextMine": 0,
+        "nextPom": 0,
         "shots": 0,
         "bounces": 0,
         "walls": [
@@ -34626,6 +34695,7 @@
         "ticks": 0,
         "nextShell": 0,
         "nextMine": 0,
+        "nextPom": 1,
         "shots": 0,
         "bounces": 0,
         "walls": [
@@ -35189,6 +35259,7 @@
         "ticks": 13,
         "nextShell": 0,
         "nextMine": 0,
+        "nextPom": 0,
         "shots": 0,
         "bounces": 0,
         "walls": [
@@ -35744,6 +35815,7 @@
         "ticks": 13,
         "nextShell": 0,
         "nextMine": 0,
+        "nextPom": 0,
         "shots": 0,
         "bounces": 0,
         "walls": [
@@ -36299,6 +36371,7 @@
         "ticks": 13,
         "nextShell": 0,
         "nextMine": 0,
+        "nextPom": 0,
         "shots": 0,
         "bounces": 0,
         "walls": [
@@ -36860,6 +36933,7 @@
         "ticks": 6,
         "nextShell": 2,
         "nextMine": 0,
+        "nextPom": 0,
         "shots": 2,
         "bounces": 0,
         "walls": [
@@ -37438,6 +37512,7 @@
         "ticks": 7,
         "nextShell": 2,
         "nextMine": 0,
+        "nextPom": 0,
         "shots": 2,
         "bounces": 0,
         "walls": [
@@ -38002,6 +38077,7 @@
         "ticks": 19,
         "nextShell": 2,
         "nextMine": 0,
+        "nextPom": 0,
         "shots": 2,
         "bounces": 0,
         "walls": [
@@ -38566,6 +38642,7 @@
         "ticks": 70,
         "nextShell": 2,
         "nextMine": 0,
+        "nextPom": 0,
         "shots": 2,
         "bounces": 0,
         "walls": [
@@ -39122,6 +39199,7 @@
         "ticks": 0,
         "nextShell": 0,
         "nextMine": 0,
+        "nextPom": 0,
         "shots": 0,
         "bounces": 0,
         "walls": [
@@ -39781,6 +39859,7 @@
         "ticks": 0,
         "nextShell": 0,
         "nextMine": 0,
+        "nextPom": 0,
         "shots": 0,
         "bounces": 0,
         "walls": [
@@ -40440,6 +40519,7 @@
         "ticks": 0,
         "nextShell": 0,
         "nextMine": 0,
+        "nextPom": 0,
         "shots": 0,
         "bounces": 0,
         "walls": [
