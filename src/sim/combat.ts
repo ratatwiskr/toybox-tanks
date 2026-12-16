@@ -392,96 +392,65 @@ export function launchArc(
   return true;
 }
 
-export function fireMortarTap(world: World, tank: Tank, events?: SimulationEvent[]): boolean {
-  if (!tank.alive || tank.cooldown > 1e-8) return false;
-  // Direct round: shell with normal rules. Uses mortar direct shell speed/cooldown.
+interface DirectShot {
+  readonly speed: number;
+  readonly cooldown: number;
+  readonly consumeAmmo: boolean;
+}
+
+// One path for every direct shell: create it, spend its cooldown/ammo, then let
+// advanceShell sweep the barrel with the same terrain/tank/mine rules. Mortar
+// taps use this too, so they inherit one bounce, owner grace, friendly fire,
+// mine triggers and cork chips without a second implementation.
+function fireDirectShell(
+  world: World,
+  tank: Tank,
+  shot: DirectShot,
+  events?: SimulationEvent[],
+): void {
   world.nextShell += 1;
-  const speed = MORTAR_WEAPON.directShellSpeed;
   const shell: Shell = {
     id: world.nextShell,
     owner: tank.id,
     faction: tank.faction,
     x: tank.x,
     y: tank.y,
-    vx: Math.cos(tank.angle) * speed,
-    vy: Math.sin(tank.angle) * speed,
+    vx: Math.cos(tank.angle) * shot.speed,
+    vy: Math.sin(tank.angle) * shot.speed,
     bounces: 0,
     age: 0,
     dead: false,
   };
-  tank.cooldown = MORTAR_WEAPON.tapCooldown;
-  // Muzzle sweep like normal shoot
-  const nose = tank.r + CONFIG.shellRadius + 3;
-  const muzzleDx = Math.cos(tank.angle) * nose;
-  const muzzleDy = Math.sin(tank.angle) * nose;
-  const muzzleTerrain = firstTerrain(world, tank.x, tank.y, muzzleDx, muzzleDy);
-  let muzzleTankHit: Tank | null = null;
-  let muzzleTankT = muzzleTerrain === null ? 1 : muzzleTerrain.t;
-  for (const target of [...world.players, ...world.enemies]) {
-    if (!canHit(shell, target, CONFIG)) continue;
-    const hit = rayCircle(tank.x, tank.y, muzzleDx, muzzleDy, target);
-    if (hit !== null && hit < muzzleTankT) {
-      muzzleTankT = hit;
-      muzzleTankHit = target;
-    }
-  }
-  for (const mine of world.mines) {
-    if (mine.dead || mine.state === 'arming') continue;
-    const hit = rayCircle(tank.x, tank.y, muzzleDx, muzzleDy, { x: mine.x, y: mine.y, r: MINE.r });
-    if (hit !== null && hit < muzzleTankT) {
-      muzzleTankT = hit;
-      muzzleTankHit = null; /* handled below */
-    }
-  }
-  if (muzzleTankHit !== null) {
-    world.nextShell -= 1;
-    damage(world, muzzleTankHit, events);
-    poof(world, tank.x + muzzleDx * muzzleTankT, tank.y + muzzleDy * muzzleTankT, 'spark');
-    record(world, `Shot · ${tank.id}`);
-    world.shots += 1;
-    events?.push({ type: 'shot', faction: tank.faction });
-    return true;
-  }
-  // mine at muzzle?
-  let muzzleMine: Mine | null = null;
-  let muzzleMineT = muzzleTerrain === null ? 1 : muzzleTerrain.t;
-  for (const mine of world.mines) {
-    if (mine.dead || mine.state === 'arming') continue;
-    const hit = rayCircle(tank.x, tank.y, muzzleDx, muzzleDy, { x: mine.x, y: mine.y, r: MINE.r });
-    if (hit !== null && hit < muzzleMineT) {
-      muzzleMineT = hit;
-      muzzleMine = mine;
-    }
-  }
-  if (muzzleMine !== null && (muzzleTerrain === null || muzzleMineT < muzzleTerrain.t - 1e-7)) {
-    world.nextShell -= 1;
-    shell.dead = true;
-    shell.x = tank.x + muzzleDx * muzzleMineT;
-    shell.y = tank.y + muzzleDy * muzzleMineT;
-    boom(world, muzzleMine, events);
-    poof(world, shell.x, shell.y, 'spark');
-    record(world, `Shot · ${tank.id}`);
-    world.shots += 1;
-    events?.push({ type: 'shot', faction: tank.faction });
-    return true;
-  }
-  if (muzzleTerrain !== null) {
-    world.nextShell -= 1;
-    shell.dead = true;
-    shell.x = tank.x + muzzleDx * muzzleTerrain.t;
-    shell.y = tank.y + muzzleDy * muzzleTerrain.t;
-    shellTerrainContact(world, shell, muzzleTerrain, events);
-    record(world, `Shot · ${tank.id}`);
-    world.shots += 1;
-    events?.push({ type: 'shot', faction: tank.faction });
-    return true;
-  }
-  shell.x = tank.x + muzzleDx;
-  shell.y = tank.y + muzzleDy;
   world.shells.push(shell);
+  if (shot.consumeAmmo) {
+    tank.ammo = Math.max(0, tank.ammo - 1);
+  }
+  tank.cooldown = shot.cooldown;
   world.shots += 1;
-  record(world, `Shot · ${tank.id}`);
   events?.push({ type: 'shot', faction: tank.faction });
+  poof(
+    world,
+    tank.x + Math.cos(tank.angle) * 24,
+    tank.y + Math.sin(tank.angle) * 24,
+    'muzzle',
+    tank.angle,
+  );
+  // Sweep all the way out of the barrel, never spawn beyond nearby terrain.
+  advanceShell(world, shell, 23, events);
+}
+
+export function fireMortarTap(world: World, tank: Tank, events?: SimulationEvent[]): boolean {
+  if (!tank.alive || tank.cooldown > 1e-8) return false;
+  fireDirectShell(
+    world,
+    tank,
+    {
+      speed: MORTAR_WEAPON.directShellSpeed,
+      cooldown: MORTAR_WEAPON.tapCooldown,
+      consumeAmmo: false,
+    },
+    events,
+  );
   return true;
 }
 
@@ -506,38 +475,11 @@ export function shoot(world: World, tank: Tank, events?: SimulationEvent[]): boo
       : kind === 'sentry'
         ? CONFIG.shellSpeed * CONFIG.enemyShellSpeedFactor
         : CONFIG.shellSpeed * shellFactor;
-  world.nextShell += 1;
-  const shell: Shell = {
-    id: world.nextShell,
-    owner: tank.id,
-    faction: tank.faction,
-    x: tank.x,
-    y: tank.y,
-    vx: Math.cos(tank.angle) * speed,
-    vy: Math.sin(tank.angle) * speed,
-    bounces: 0,
-    age: 0,
-    dead: false,
-  };
-
-  world.shells.push(shell);
-  if (tank.faction === 'player') {
-    tank.ammo = Math.max(0, tank.ammo - 1);
-    tank.cooldown = playerChassis?.firingCooldown ?? CONFIG.firingCooldown;
-  } else {
-    tank.cooldown = KINDS[kind ?? 'sentry'].cd;
-  }
-  world.shots += 1;
-  events?.push({ type: 'shot', faction: tank.faction });
-  poof(
-    world,
-    tank.x + Math.cos(tank.angle) * 24,
-    tank.y + Math.sin(tank.angle) * 24,
-    'muzzle',
-    tank.angle,
-  );
-  // Sweep all the way out of the barrel, never spawn beyond nearby terrain.
-  advanceShell(world, shell, 23, events);
+  const cooldown =
+    tank.faction === 'player'
+      ? (playerChassis?.firingCooldown ?? CONFIG.firingCooldown)
+      : KINDS[kind ?? 'sentry'].cd;
+  fireDirectShell(world, tank, { speed, cooldown, consumeAmmo: tank.faction === 'player' }, events);
   return true;
 }
 
