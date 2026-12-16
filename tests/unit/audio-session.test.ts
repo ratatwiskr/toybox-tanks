@@ -27,6 +27,12 @@ describe('audio session', () => {
     expect(soundForEvent({ type: 'outcome', state: 'completed' })).toBe('gameComplete');
   });
 
+  it('maps area-effect events to silence until they get their own sound', () => {
+    expect(soundForEvent({ type: 'mine', action: 'detonated', faction: 'player' })).toBeNull();
+    expect(soundForEvent({ type: 'arc', action: 'launched', faction: 'player' })).toBeNull();
+    expect(soundForEvent({ type: 'arc', action: 'landed', faction: 'enemy' })).toBeNull();
+  });
+
   it('drops cues before activation rather than replaying them', async () => {
     const { audio, playback } = setup();
     const batch: SimulationEvent[] = [{ type: 'shot', faction: 'player' }];
