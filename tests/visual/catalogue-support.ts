@@ -212,10 +212,9 @@ export function captureScenes(): CaptureScene[] {
     },
     {
       id: 'touch-landscape-mortar',
-      purpose:
-        'Mortar charge in compact landscape: hold gesture, floor preview, and hidden mine button.',
-      scenario: 'mortar-charge',
-      options: { chassis: ['mortar', 'striker'] },
+      purpose: 'Solo Mortar in compact landscape: loaded HUD, touch zones, and hidden mine button.',
+      scenario: 'solo',
+      options: { mode: 'solo', chassis: ['mortar', 'striker'] },
       viewport: { width: 640, height: 300 },
       mobile: 'landscape',
       views: ['full', 'arena'],

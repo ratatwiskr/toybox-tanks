@@ -15,6 +15,13 @@ test('mobile capture metadata and meaningful views are shared with comparison', 
   expect(imageKinds(portrait)).toEqual(['full']);
   expect(landscape.scenario).toBe('solo');
   expect(portrait.scenario).toBe('solo');
+  const mortar = scenes.find((scene) => scene.id === 'touch-landscape-mortar');
+  if (mortar === undefined) throw new Error('Mortar mobile capture missing');
+  expect(mortar.mobile).toBe('landscape');
+  expect(mortar.scenario).toBe('solo');
+  expect(mortar.options.chassis).toEqual(['mortar', 'striker']);
+  expect(imageKinds(mortar)).toEqual(['full', 'arena']);
+
   expect(scenes.some((scene) => scene.id === 'ui-menu')).toBe(true);
   expect(scenes.some((scene) => scene.id === 'body-wall-slide')).toBe(true);
   expect(scenes.some((scene) => scene.id === 'shell-head-on-contact')).toBe(true);
