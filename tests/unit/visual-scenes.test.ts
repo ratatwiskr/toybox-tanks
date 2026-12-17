@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { CONFIG } from '../../src/config';
+import { MORTAR_WEAPON } from '../../src/sim/chassis';
 import { firstTerrain, reflect } from '../../src/sim/collision';
 import { MAPS } from '../../src/sim/maps';
 import { createWorld } from '../../src/sim/world';
@@ -87,8 +88,9 @@ describe('curated visual fixtures', () => {
   it('shows arming, armed, fused, and warning mines without changing their timers', () => {
     const world = createVisualWorld('mines-armed');
 
-    expect(world.mines).toHaveLength(4);
+    expect(world.mines).toHaveLength(5);
     expect(world.mines.filter((mine) => mine.state === 'arming')).toHaveLength(1);
+    expect(world.mines.filter((mine) => mine.ownerId === 'p2')).toHaveLength(1);
     expect(world.mines.filter((mine) => mine.faction === 'enemy')).toHaveLength(1);
     expect(
       world.mines.find((mine) => mine.fuseLeft !== null && mine.faction === 'enemy'),
@@ -170,6 +172,34 @@ describe('curated visual fixtures', () => {
     // PR 3: all tanks are 1 HP by default (no damaged-bruiser state).
     expect(world.enemies[0]?.hp).toBe(1);
     expect(world.enemies[0]?.maxHp).toBe(1);
+  });
+
+  it('stages Mortar charge, clamped landing, and player arc flight fixtures', () => {
+    const charge = createVisualWorld('mortar-charge-preview');
+    const p1 = charge.players[0];
+    expect(p1).toMatchObject({ id: 'p1', chassis: 'mortar' });
+    expect(p1?.fireHeld).toBeGreaterThan(0);
+
+    const p2Charge = createVisualWorld('mortar-charge-p2-preview');
+    expect(p2Charge.players[1]).toMatchObject({ id: 'p2', chassis: 'mortar' });
+    expect(p2Charge.players[1]?.fireHeld).toBeGreaterThan(0);
+
+    const clamped = createVisualWorld('mortar-range-clamped');
+    expect(clamped.players[0]?.chassis).toBe('mortar');
+    expect(clamped.players[0]?.fireHeld).toBe(MORTAR_WEAPON.groundLock);
+    expect(clamped.corks.some((cell) => cell.x === 520 && cell.y === 200)).toBe(true);
+
+    const flight = createVisualWorld('mortar-arc-in-flight');
+    expect(flight.poms).toEqual([
+      expect.objectContaining({
+        kind: 'arc',
+        faction: 'player',
+        ownerId: 'p1',
+        blast: MORTAR_WEAPON.blast,
+      }),
+    ]);
+    expect(flight.poms[0]?.flight).toBeGreaterThan(0);
+    expect(flight.poms[0]?.flight).toBeLessThan(MORTAR_WEAPON.flight);
   });
 
   it('shows a real lobber pom in flight with its landing point', () => {
