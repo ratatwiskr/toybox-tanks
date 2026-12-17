@@ -900,6 +900,34 @@ describe('SVG tank layer rendering', () => {
     ).toHaveLength(7); /* 2 players + 5 enemies */
   });
 
+  it('selects Mortar art by player id while Strikers keep their player art', () => {
+    const world = createWorld(0, 'coop');
+    world.players = [
+      createTank('p1', 'player', 300, 300, null, 'mortar'),
+      createTank('p2', 'player', 500, 300, null, 'striker'),
+    ];
+    const strikerP1 = layerSet();
+    const strikerP2 = layerSet();
+    const mortarP1 = layerSet();
+    const mortarP2 = layerSet();
+    const canvas = new RecordingCanvas();
+    const renderer = createRenderer(canvas);
+    renderer.setTankImages({
+      'tank-p1': strikerP1,
+      'tank-p2': strikerP2,
+      'tank-mortar-p1': mortarP1,
+      'tank-mortar-p2': mortarP2,
+    });
+
+    renderer.render(world);
+
+    const drawn = canvas.recording.drawImages.map((image) => image.image);
+    expect(drawn).toContain(mortarP1.hull);
+    expect(drawn).toContain(strikerP2.hull);
+    expect(drawn).not.toContain(strikerP1.hull);
+    expect(drawn).not.toContain(mortarP2.hull);
+  });
+
   it('draws bruiser art (PR 3: 1 HP default, no damaged-bruiser state)', () => {
     const normal = layerSet();
     const world = createWorld(0, 'coop');
@@ -988,6 +1016,63 @@ describe('sprite and effect art rendering', () => {
     expect(canvas.recording.arcs.some((arc) => arc.style === '#fff' && arc.radius === 5)).toBe(
       true,
     );
+  });
+
+  it('draws the Mortar shell sprite for player arcs and the round pom for enemy lobs', () => {
+    const world = createWorld(0, 'coop');
+    world.players = [];
+    world.enemies = [];
+    world.poms = [
+      {
+        id: 1,
+        kind: 'arc',
+        faction: 'player',
+        ownerId: 'p1',
+        sx: 300,
+        sy: 200,
+        x: 350,
+        y: 200,
+        tx: 400,
+        ty: 200,
+        flight: 1,
+        life: 1,
+        blast: 72,
+        dead: false,
+      },
+      {
+        id: 2,
+        kind: 'pom',
+        faction: 'enemy',
+        ownerId: 'e1',
+        sx: 600,
+        sy: 200,
+        x: 550,
+        y: 200,
+        tx: 500,
+        ty: 200,
+        flight: 1,
+        life: 1,
+        blast: 46,
+        dead: false,
+      },
+    ];
+    const images = {
+      'shell-mortar': {} as unknown as CanvasImageSource,
+      pom: {} as unknown as CanvasImageSource,
+    };
+    const canvas = new RecordingCanvas();
+    const renderer = createRenderer(canvas);
+    const before = snapshot(world);
+
+    renderer.setSpriteImages(images);
+    renderer.render(world);
+
+    expect(snapshot(world)).toEqual(before);
+    const half = (ASSET_MANIFEST['shell-mortar'].sizeTiles * CONFIG.tile) / 2;
+    expect(canvas.recording.drawImageWorldPositions).toEqual([
+      { image: images['shell-mortar'], x: 350 - half, y: 200 - half },
+      { image: images.pom, x: 550 - half, y: 200 - half },
+    ]);
   });
 
   it('falls back procedurally for a shell faction without an image', () => {

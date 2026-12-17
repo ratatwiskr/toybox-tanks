@@ -1,0 +1,166 @@
+Based on the bundled `index.html.txt` and the existing SVG assets, here is an analysis of the game's art style and technical requirements, followed by the new SVG assets designed specifically to drop right into your `svg-loader.ts` pipeline.
+
+### Art Style & Technical Constraints (from `index.html.txt`)
+
+* **Aesthetic:** Clean, chunky, top-down **tabletop wind-up toy** style with warm wood tones, bold dark outlines (`stroke-width: 3–4.5`), glossy capsule highlights (`opacity: 0.34–0.4`), subtle drop shadows (`opacity: 0.22`), and brass wind-up keys (`#fbbf24` / `#d97706`).
+
+
+* **Layer Splitting (`splitTank()`):** Your renderer splits every tank SVG into three independently rotated layers by **direct child `<g>` ID**:
+
+
+* `#hull` — Rotates with movement heading (`bodyHeading`). Includes treads, shadow, chassis, and stabilizer claws.
+
+
+* `#windup-key` — Sits at the rear and oscillates (`scale(1, Math.cos(time * 22))`) during cooldown/charging.
+
+
+* `#turret` — Rotates freely with aim (`tank.angle`).
+
+
+
+
+* **Canvas / ViewBox:** `128x128` for tanks (`viewBox="0 0 128 128"`), facing **right (`+X`)** by default. `64x64` for projectiles (`pom.svg`).
+
+
+* **Colors:** Player 1 (`tank-p1`) uses **Sky/Steel Blue** (`#378ebb` main, `#184760` outline, `#8bd5ec` highlight); Player 2 (`tank-p2`) uses **Warm Amber/Orange** (`#ed9c40` main, `#7d4616` outline, `#ffd89c` highlight).
+
+
+
+---
+
+### 1. Player Mortar / Artillery Vehicle (`tank-mortar-p1.svg`)
+
+Designed as a chunky toy self-propelled howitzer inspired by StarCraft Siege Tanks and real-world artillery. It keeps the blue P1 toybox palette, brass wind-up key, and bold outlines, while introducing:
+
+* **Rear/Corner Outrigger Spades & Claws:** Heavy-duty dark steel stabilizing claws mounted to the hull corners with hazard-striped hydraulic struts that visually brace the vehicle to the tabletop floor.
+* **Wide Treads & Armoured Deck:** Slightly wider track footprint with chunky tread lugs and a recessed breech/ammunition bay.
+* **Free-Rotating Artillery Turret:** A short, thick, wide-bore mortar barrel with a slotted muzzle brake, recoil dampers, and an elevated brass elevation ring.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <g id="hull">
+    
+    <ellipse cx="64" cy="68" rx="48" ry="46" fill="#1b1410" opacity="0.24" />
+
+    
+    
+    <g stroke="#182226" stroke-width="3.5" stroke-linejoin="round">
+      
+      <path d="M36 30 L16 14 L24 8 L44 26 Z" fill="#475569" />
+      <path d="M16 14 L10 10 L14 6 L22 10 Z" fill="#fbbf24" />
+      
+      <path d="M36 98 L16 114 L24 120 L44 102 Z" fill="#475569" />
+      <path d="M16 114 L10 118 L14 122 L22 118 Z" fill="#fbbf24" />
+      
+      <path d="M88 30 L108 14 L100 8 L80 26 Z" fill="#475569" />
+      <path d="M108 14 L114 10 L110 6 L102 10 Z" fill="#fbbf24" />
+      
+      <path d="M88 98 L108 114 L100 120 L80 102 Z" fill="#475569" />
+      <path d="M108 114 L114 118 L110 122 L102 118 Z" fill="#fbbf24" />
+    </g>
+
+    
+    <rect x="24" y="18" width="76" height="18" rx="6" fill="#324146" stroke="#182226" stroke-width="4" />
+    <rect x="24" y="92" width="76" height="18" rx="6" fill="#324146" stroke="#182226" stroke-width="4" />
+    <path d="M38 21v12M54 21v12M70 21v12M86 21v12M38 95v12M54 95v12M70 95v12M86 95v12" stroke="#182226" stroke-width="3.2" />
+
+    
+    <rect x="28" y="30" width="70" height="68" rx="12" fill="#378ebb" stroke="#184760" stroke-width="4.5" />
+    <rect x="36" y="38" width="54" height="52" rx="8" fill="#8bd5ec" opacity="0.34" />
+
+    
+    <path d="M40 40v48" stroke="#facc15" stroke-width="5" stroke-dasharray="7 6" stroke-linecap="round" />
+
+    
+    <rect x="32" y="45" width="6" height="14" rx="2" fill="#184760" />
+    <rect x="32" y="69" width="6" height="14" rx="2" fill="#184760" />
+    <path d="M84 40v48" stroke="#f0fbff" stroke-width="3" stroke-linecap="round" opacity="0.75" />
+
+    
+    <circle cx="88" cy="40" r="2.8" fill="#184760" />
+    <circle cx="88" cy="88" r="2.8" fill="#184760" />
+  </g>
+
+  <g id="windup-key">
+    
+    <rect x="16" y="59" width="14" height="10" rx="2" fill="#d97706" stroke="#3b1604" stroke-width="3.5" />
+    <circle cx="11" cy="54" r="7.5" fill="#fbbf24" stroke="#3b1604" stroke-width="3.5" />
+    <circle cx="11" cy="74" r="7.5" fill="#fbbf24" stroke="#3b1604" stroke-width="3.5" />
+    <circle cx="11" cy="54" r="2.3" fill="#3b1604" />
+    <circle cx="11" cy="74" r="2.3" fill="#3b1604" />
+  </g>
+
+  <g id="turret">
+    
+    <rect x="64" y="46" width="30" height="7" rx="3" fill="#64748b" stroke="#182226" stroke-width="3" />
+    <rect x="64" y="75" width="30" height="7" rx="3" fill="#64748b" stroke="#182226" stroke-width="3" />
+
+    
+    <rect x="62" y="52" width="44" height="24" rx="5" fill="#378ebb" stroke="#184760" stroke-width="4.5" />
+    
+    <path d="M68 57h30" stroke="#d9f6ff" stroke-width="3" stroke-linecap="round" opacity="0.7" />
+    
+    <rect x="102" y="48" width="14" height="32" rx="4" fill="#b4ecfc" stroke="#184760" stroke-width="4" />
+    
+    <ellipse cx="112" cy="64" rx="4" ry="10" fill="#182226" />
+
+    
+    <circle cx="58" cy="64" r="21" fill="#378ebb" stroke="#184760" stroke-width="4.5" />
+    <path d="M46 52a15 15 0 0 1 23-2" fill="none" stroke="#d9f6ff" stroke-width="3" stroke-linecap="round" opacity="0.8" />
+    
+    <circle cx="58" cy="64" r="8.5" fill="#fbbf24" stroke="#3b1604" stroke-width="3.2" />
+    <circle cx="56" cy="62" r="2.2" fill="#fef9c3" />
+  </g>
+</svg>
+```
+
+---
+
+### 2. Player 2 Variant (`tank-mortar-p2.svg`)
+
+Same silhouette and mechanical details, recolored to match P2's warm amber/orange palette from `tank-p2.svg`:
+
+* Replace `#378ebb` → `#ed9c40`
+* Replace `#184760` → `#7d4616`
+* Replace `#8bd5ec` → `#ffd89c`
+* Replace `#b4ecfc` → `#ffe4b5`
+* Replace `#d9f6ff` → `#fff7e6`
+
+---
+
+### 3. Lobbed Artillery Shell (`shell-mortar.svg`)
+
+Replaces the round bomb-like `pom.svg` with a chunky, playful **fin-stabilized mortar shell** oriented horizontally (matching `shell-player.svg` / `shell-enemy.svg` flight direction `+X`). It reads clearly at `0.4` tiles size against warm wood floors and scorch marks.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  
+  <ellipse cx="32" cy="40" rx="20" ry="6" fill="#182226" opacity="0.2" />
+
+  
+  <g stroke="#184760" stroke-width="3" stroke-linejoin="round">
+    <path d="M18 27 L8 20 L14 32 L8 44 L18 37 Z" fill="#475569" />
+  </g>
+
+  
+  <path d="M18 24 H36 C46 24 54 28 56 32 C54 36 46 40 36 40 H18 Z" fill="#378ebb" stroke="#184760" stroke-width="3.5" stroke-linejoin="round" />
+
+  
+  <rect x="26" y="24" width="6" height="16" fill="#fbbf24" stroke="#3b1604" stroke-width="2" />
+
+  
+  <path d="M44 25.2 C49.5 26.8 54.2 29.5 56 32 C54.2 34.5 49.5 37.2 44 38.8 Z" fill="#ef4444" stroke="#7f1d1d" stroke-width="2.5" stroke-linejoin="round" />
+
+  
+  <path d="M21 28 H40" stroke="#e0f2fe" stroke-width="2.8" stroke-linecap="round" opacity="0.85" />
+</svg>
+```
+
+---
+
+### Integration Notes
+
+* **Manifest & Loader:** Register the new SVGs in `src/render/asset-manifest.ts` and `src/render/svg-loader.ts` just like `tank-p1.svg` and `pom.svg`.
+
+
+* **Siege / Standstill Mechanic:** Since `hull` is already drawn independently from `turret`, you can visually animate the locking state in `renderer.ts` either by swapping to a deployed-claw hull SVG when `player.fireHeld !== null` (charging/braced), or by drawing the 4 claws as a separate `<g id="claws">` layer that slides outward slightly during standstill.

@@ -55,6 +55,8 @@ export type CorkImages = Partial<Record<CorkImageId, CanvasImageSource>>;
 export type TankArtId =
   | 'tank-p1'
   | 'tank-p2'
+  | 'tank-mortar-p1'
+  | 'tank-mortar-p2'
   | 'tank-sentry'
   | 'tank-roamer'
   | 'tank-bruiser'
@@ -77,6 +79,7 @@ export type SpriteArtId =
   | 'pom-marker'
   | 'shell-player'
   | 'shell-enemy'
+  | 'shell-mortar'
   | 'fx-spark'
   | 'fx-poof'
   | 'fx-explosion'
@@ -129,7 +132,11 @@ const ENEMY_ART_IDS = {
 
 function tankArtId(tank: Tank): TankArtId | null {
   if (tank.faction === 'player') {
-    return tank.id === 'p1' ? 'tank-p1' : 'tank-p2';
+    const blue = tank.id === 'p1';
+    if (tank.chassis === 'mortar') {
+      return blue ? 'tank-mortar-p1' : 'tank-mortar-p2';
+    }
+    return blue ? 'tank-p1' : 'tank-p2';
   }
   return tank.kind === null ? null : ENEMY_ART_IDS[tank.kind];
 }
@@ -909,13 +916,27 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
       }
       const progress = pom.life > 0 ? 1 - pom.flight / pom.life : 1;
       const lift = Math.sin(progress * Math.PI) * 18;
+      const isArc = pom.kind === 'arc';
+      const artId: SpriteArtId = isArc ? 'shell-mortar' : 'pom';
+      const image = spriteImages[artId];
 
-      const image = spriteImages.pom;
       ctx.save();
       ctx.translate(pom.x, pom.y - lift);
+      // Player Mortar arcs rotate like the direct shells; enemy poms stay round.
+      if (isArc) {
+        ctx.rotate(Math.atan2(pom.ty - pom.sy, pom.tx - pom.sx));
+      }
       if (image !== undefined) {
-        const size = spriteSize('pom');
+        const size = spriteSize(artId);
         ctx.drawImage(image, -size / 2, -size / 2, size, size);
+      } else if (isArc) {
+        // Procedural fallback keeps a lob distinct from an enemy bomb.
+        ctx.fillStyle = '#378ebb';
+        ctx.strokeStyle = '#184760';
+        ctx.lineWidth = 1.5;
+        rounded(-7, -4, 13, 8, 3, ctx.fillStyle, ctx.strokeStyle);
+        ctx.fillStyle = '#fbbf24';
+        ctx.fillRect(-4, -2, 3, 4);
       } else {
         ctx.fillStyle = '#46b3a4';
         ctx.strokeStyle = '#1d5a52';

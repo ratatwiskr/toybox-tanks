@@ -16,6 +16,18 @@ const POM_MARKER_SIZE = (KINDS.lobber.blast * 2) / CONFIG.tile;
 export const ASSET_MANIFEST = {
   'tank-p1': { id: 'tank-p1', file: 'tank-p1.svg', kind: 'tank', sizeTiles: TANK_SIZE },
   'tank-p2': { id: 'tank-p2', file: 'tank-p2.svg', kind: 'tank', sizeTiles: TANK_SIZE },
+  'tank-mortar-p1': {
+    id: 'tank-mortar-p1',
+    file: 'tank-mortar.svg',
+    kind: 'tank',
+    sizeTiles: TANK_SIZE,
+  },
+  'tank-mortar-p2': {
+    id: 'tank-mortar-p2',
+    file: 'tank-mortar-p2.svg',
+    kind: 'tank',
+    sizeTiles: TANK_SIZE,
+  },
   'tank-sentry': {
     id: 'tank-sentry',
     file: 'tank-sentry.svg',
@@ -81,6 +93,12 @@ export const ASSET_MANIFEST = {
     file: 'shell-enemy.svg',
     kind: 'sprite',
     sizeTiles: 0.35,
+  },
+  'shell-mortar': {
+    id: 'shell-mortar',
+    file: 'shell-mortar.svg',
+    kind: 'sprite',
+    sizeTiles: 0.4,
   },
   'fx-spark': { id: 'fx-spark', file: 'fx-spark.svg', kind: 'fx', sizeTiles: 1.2 },
   'fx-poof': { id: 'fx-poof', file: 'fx-poof.svg', kind: 'fx', sizeTiles: 1.2 },

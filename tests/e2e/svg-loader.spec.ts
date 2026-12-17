@@ -123,6 +123,8 @@ test.describe('svg loader DOM path', () => {
         'tank-bruiser',
         'tank-lobber',
         'tank-prankster',
+        'tank-mortar-p1',
+        'tank-mortar-p2',
       ];
       const isDecoded = (value: unknown): boolean =>
         value instanceof HTMLImageElement && value.naturalWidth === 128;
@@ -156,6 +158,8 @@ test.describe('svg loader DOM path', () => {
       ['tank-bruiser', true, true, true],
       ['tank-lobber', true, true, true],
       ['tank-prankster', true, true, true],
+      ['tank-mortar-p1', true, true, true],
+      ['tank-mortar-p2', true, true, true],
     ]);
     expect(results.filter((result) => result.keyPresent).map((result) => result.id)).toEqual([
       'tank-p1',
@@ -165,6 +169,8 @@ test.describe('svg loader DOM path', () => {
       'tank-bruiser',
       'tank-lobber',
       'tank-prankster',
+      'tank-mortar-p1',
+      'tank-mortar-p2',
     ]);
     expect(results.every((result) => !result.keyPresent || result.keyDecoded)).toBe(true);
   });
@@ -181,6 +187,7 @@ test.describe('svg loader DOM path', () => {
         'pom-marker',
         'shell-player',
         'shell-enemy',
+        'shell-mortar',
         'fx-spark',
         'fx-poof',
         'fx-explosion',
@@ -217,6 +224,7 @@ test.describe('svg loader DOM path', () => {
       'pom-marker': 100,
       'shell-player': 64,
       'shell-enemy': 64,
+      'shell-mortar': 64,
       'fx-spark': 160,
       'fx-poof': 160,
       'fx-explosion': 160,

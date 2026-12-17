@@ -1548,6 +1548,8 @@ async function preloadSvgArtwork(): Promise<void> {
   const tankIds = [
     'tank-p1',
     'tank-p2',
+    'tank-mortar-p1',
+    'tank-mortar-p2',
     'tank-sentry',
     'tank-roamer',
     'tank-bruiser',
@@ -1562,6 +1564,7 @@ async function preloadSvgArtwork(): Promise<void> {
     'pom-marker',
     'shell-player',
     'shell-enemy',
+    'shell-mortar',
     'fx-spark',
     'fx-poof',
     'fx-explosion',

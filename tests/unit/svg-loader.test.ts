@@ -34,6 +34,9 @@ describe('svg loader', () => {
     expect(Object.keys(ASSET_MANIFEST)).toEqual(
       expect.arrayContaining([
         'tank-p1',
+        'tank-mortar-p1',
+        'tank-mortar-p2',
+        'shell-mortar',
         'wall',
         'cork-3',
         'cork-2',
@@ -72,19 +75,21 @@ describe('svg loader', () => {
   });
 
   it('keeps checked-in tank art in the documented split-layer contract', () => {
-    const ids = [
-      'tank-p1',
-      'tank-p2',
-      'tank-sentry',
-      'tank-roamer',
-      'tank-bruiser',
-      'tank-lobber',
-      'tank-prankster',
+    const files = [
+      ['tank-p1', 'tank-p1.svg'],
+      ['tank-p2', 'tank-p2.svg'],
+      ['tank-sentry', 'tank-sentry.svg'],
+      ['tank-roamer', 'tank-roamer.svg'],
+      ['tank-bruiser', 'tank-bruiser.svg'],
+      ['tank-lobber', 'tank-lobber.svg'],
+      ['tank-prankster', 'tank-prankster.svg'],
+      ['tank-mortar-p1', 'tank-mortar.svg'],
+      ['tank-mortar-p2', 'tank-mortar-p2.svg'],
     ] as const;
 
-    for (const id of ids) {
+    for (const [id, file] of files) {
       const svg = readFileSync(
-        fileURLToPath(new URL(`../../src/assets/svg/${id}.svg`, import.meta.url)),
+        fileURLToPath(new URL(`../../src/assets/svg/${file}`, import.meta.url)),
         'utf8',
       );
       expect(validateSvg(svg), id).toEqual([]);
@@ -93,6 +98,20 @@ describe('svg loader', () => {
       expect(svg, id).toContain('<g id="hull">');
       expect(svg.includes('<g id="windup-key">'), id).toBe(true);
     }
+  });
+
+  it('keeps the two Mortar tank variants in the P1 blue / P2 amber palettes', () => {
+    const read = (file: string): string =>
+      readFileSync(fileURLToPath(new URL(`../../src/assets/svg/${file}`, import.meta.url)), 'utf8');
+    const p1 = read('tank-mortar.svg');
+    const p2 = read('tank-mortar-p2.svg');
+
+    expect(p1).toContain('#378ebb');
+    expect(p1).toContain('#184760');
+    expect(p2).toContain('#ed9c40');
+    expect(p2).toContain('#7d4616');
+    expect(p2).not.toContain('#378ebb');
+    expect(p2).not.toContain('#184760');
   });
 
   it('keeps checked-in A4 and decal/FX art in the documented viewBox contract', () => {
@@ -104,6 +123,7 @@ describe('svg loader', () => {
       'pom-marker': '0 0 100 100',
       'shell-player': '0 0 64 64',
       'shell-enemy': '0 0 64 64',
+      'shell-mortar': '0 0 64 64',
       'fx-spark': '0 0 160 160',
       'fx-poof': '0 0 160 160',
       'fx-explosion': '0 0 160 160',

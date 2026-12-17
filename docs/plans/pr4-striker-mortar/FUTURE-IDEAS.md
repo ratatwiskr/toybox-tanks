@@ -13,7 +13,5 @@ approved rule, asset, or acceptance criterion.
   or rules limiting duplicates. Requires its own balance pass and maps review.
 - **Map rebalancing for Mortar lanes:** any room layout or order change needs an explicit
   assignment (AGENTS.md) and a fresh golden replay baseline.
-- **Distinct projectile art:** revisit a rocket/artillery-shell sprite only if the kept
-  bomb sprite stays hard to read after slice 05's shadow/zoom work.
 - **Hardware feel validation:** real phones/controllers and shared-keyboard rollover are
   separate validation work; automated touch/gamepad coverage is not a substitute.

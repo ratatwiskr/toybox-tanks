@@ -24,15 +24,21 @@ Read-only visualizations from world state:
 
 ### Assets
 
-- Add `tank-p1-mortar.svg`, `tank-p2-mortar.svg` (128x128, `hull`/`turret` groups, optional `windup-key` per contract). Shorter/heavier silhouette, wide short barrel.
-- Register in `src/assets/asset-manifest.ts`, preload in `src/main.ts`, update `svg-loader.test.ts` and manifest expectations.
+- Owner supplied `tank-mortar.svg` (P1 blue) and `shell-mortar.svg` (64x64) plus the color
+  substitutions for a P2 variant; see the notes file beside the assets. Register the supplied
+  tank as `tank-mortar-p1`, add `tank-mortar-p2.svg` as the documented recolor (do not edit the
+  supplied file), and register `shell-mortar`. Player arcs use `shell-mortar`; enemy Lobber poms
+  keep `pom`. No gameplay geometry changes for art.
+- Register in `src/render/asset-manifest.ts`, preload in `src/main.ts`, update
+  `svg-loader.test.ts`, `renderer.test.ts` and the real-glob `svg-loader.spec.ts`.
 
 ### Test bridge / visual scenes
 
 - Add scenarios/scenes used by catalogue: `ui-tanks-coop`, `ui-tanks-solo`, `ui-level-select-tanks-chip`, `ui-cleared-swap`, `ui-defeat-tanks`, `ui-hud-striker-mortar`, `ui-hud-compact-844x390-mixed`, `mortar-threshold-ring`, `mortar-charge-landing-ring`, `mortar-arc-in-flight`, `mortar-pulled-back-landing`, `mine-armed-radius`, `mine-warning`, `mine-chain-three`, `touch-landscape-mortar` (mobile). (Names can be adjusted to existing catalogue conventions, but cover the same states.)
 - Slice 04 already added `ui-tanks` and `ui-hud-mortar` to the registry; reconcile those names with this list when implementing 05 (no duplicate IDs).
 - Extend `tests/visual/catalogue-support.ts` only; no separate renderer/fake fullscreen/fixed sleeps.
-- No rocket/artillery-shell asset and no audio work in this slice (owner decisions; see [`FUTURE-IDEAS.md`](./FUTURE-IDEAS.md)).
+- The supplied artillery-shell asset is in scope for player arcs; no audio work in this slice
+  (owner decisions; see [`FUTURE-IDEAS.md`](./FUTURE-IDEAS.md)).
 
 ### Docs
 
@@ -69,7 +75,7 @@ Read-only visualizations from world state:
 
 - [ ] Mine/mortar visual states rendered (read-only from state)
 - [ ] Floor aim preview reuses incoming `pom-marker` + P1/P2 color overlay; in-flight bomb shadow/zoom from 04b state (no new rules)
-- [ ] Mortar SVGs + manifest/preload/svg-loader tests + procedural fallback
+- [x] Mortar SVGs + manifest/preload/svg-loader tests + procedural fallback
 - [ ] Catalogue scenes added/updated; slice 04 registry names reconciled (not approved baselines)
 - [ ] Docs/ADR/README/AGENTS updates (durable only)
 - [ ] `maps:check`, `test:coverage`, `test:e2e`, `test:visual`, `test:release`, `build:single/context` recorded as run/not-run
