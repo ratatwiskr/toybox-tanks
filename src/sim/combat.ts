@@ -1,5 +1,6 @@
 import { CONFIG } from '../config';
 import { CHASSIS, MORTAR_WEAPON, STRIKER } from './chassis';
+import { arcLandingPoint } from './ballistics';
 import { canHit, firstTerrain, rayCircle, reflect } from './collision';
 import type { TerrainHit, WallHit } from './collision';
 import { addDecal, poof, record, spawnExplosion } from './feedback';
@@ -15,7 +16,8 @@ import type { Faction, Mine, Shell, SimulationEvent, Tank, World } from './types
 //   ownerGrace; hurts shooter after ownerGrace. Friendly fire is globally on.
 // - Mine blast (player/prankster): hurts every living tank except none; blocked by
 //   solid walls/cork line-of-sight. Mines do not use ownerGrace.
-// - Mortar/pom blast (lobber): same as mine blast (all factions, LOS-blocked, no grace).
+// - Player Mortar arc: mine-level radius/cork/chain blast (all factions, LOS-blocked, no grace).
+// - Enemy Lobber pom: smaller r46 chip blast with the same faction/LOS rules.
 // - Direct shells cancel any other direct shell on contact, regardless of faction.
 // - Mines do not cancel shells except via explicit shot trigger handled in mine logic;
 //   blasts are area damage, not shell entities.
@@ -133,7 +135,7 @@ interface BlastSource {
   readonly corkRadius: number;
   readonly faction: Faction;
   readonly ownerId?: string;
-  readonly source: 'mine' | 'pom';
+  readonly source: 'mine' | 'pom' | 'arc';
   readonly chainRadius?: number;
 }
 
@@ -143,8 +145,11 @@ function ownerFromId(world: World, ownerId: string | undefined): Tank | undefine
 }
 
 export function explodeBlast(world: World, blast: BlastSource, events?: SimulationEvent[]): void {
+  // Player Mortar arcs are ground blasts with mine-level behavior; enemy poms
+  // keep the smaller r46 chip blast from the original Lobber.
+  const mineLike = blast.source === 'mine' || blast.source === 'arc';
   spawnExplosion(world, blast.x, blast.y);
-  addDecal(world, blast.x, blast.y, 'scorch', blast.source === 'mine' ? 1.35 : 1.2);
+  addDecal(world, blast.x, blast.y, 'scorch', mineLike ? 1.35 : 1.2);
 
   if (blast.source === 'mine' && blast.ownerId !== undefined) {
     const owner = ownerFromId(world, blast.ownerId);
@@ -184,9 +189,9 @@ export function explodeBlast(world: World, blast: BlastSource, events?: Simulati
     if (dist >= blast.corkRadius) {
       continue;
     }
-    // Mines instantly destroy cork in close proximity, but only chip edge hits.
-    // Other blasts (mortar) keep the normal one-hit chip.
-    if (blast.source === 'mine') {
+    // Mines and player Mortar arcs instantly destroy close cork but chip edge
+    // hits. Enemy poms keep the ordinary one-hit chip.
+    if (mineLike) {
       const inner = blast.corkRadius * 0.55;
       cork.hitsRemaining = dist <= inner ? 0 : Math.max(0, cork.hitsRemaining - 1);
     } else {
@@ -317,50 +322,9 @@ export function launchArc(
   events?: SimulationEvent[],
 ): boolean {
   if (!tank.alive || tank.cooldown > 1e-8) return false;
-  const range = Math.min(
-    MORTAR_WEAPON.maxRange,
-    MORTAR_WEAPON.minRange + Math.max(0, hold - MORTAR_WEAPON.tapMax) * MORTAR_WEAPON.rangeRate,
-  );
-  const rawTx = tank.x + Math.cos(tank.angle) * range;
-  const rawTy = tank.y + Math.sin(tank.angle) * range;
-  // pullback: avoid walls/live corks by stepping back along aim line
-  const minX = 24;
-  const maxX = CONFIG.width - 24;
-  const minY = CONFIG.gridY + 24;
-  const maxY = CONFIG.gridY + CONFIG.rows * CONFIG.tile - 24;
-  const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
-  let tx = clamp(rawTx, minX, maxX);
-  let ty = clamp(rawTy, minY, maxY);
-  // Same cell-based passability the mover and lobber use, so a destroyed cork
-  // immediately becomes a valid landing cell.
-  const isPassableCell = (x: number, y: number): boolean => passable(world, cellOf(x, y));
-  if (!isPassableCell(tx, ty)) {
-    const dx = tx - tank.x;
-    const dy = ty - tank.y;
-    const dist = Math.hypot(dx, dy);
-    if (dist < 1e-6) {
-      tx = tank.x;
-      ty = tank.y;
-    } else {
-      const steps = Math.ceil(dist);
-      let found = false;
-      for (let i = steps - 1; i >= 0; i -= 1) {
-        const t = i / steps;
-        const px = clamp(tank.x + dx * t, minX, maxX);
-        const py = clamp(tank.y + dy * t, minY, maxY);
-        if (isPassableCell(px, py)) {
-          tx = px;
-          ty = py;
-          found = true;
-          break;
-        }
-      }
-      if (!found) {
-        tx = clamp(tank.x, minX, maxX);
-        ty = clamp(tank.y, minY, maxY);
-      }
-    }
-  }
+  // The floor preview calls the same pure helper, so the marker and the shell
+  // always agree, including after a cork is destroyed.
+  const { x: tx, y: ty } = arcLandingPoint(world, tank, hold);
   world.nextPom += 1;
   world.poms.push({
     id: world.nextPom,

@@ -112,19 +112,20 @@ events)` for both taps and holds. `launchArc` already clamps hold to `minRange` 
 ## Checklist
 
 - [x] Owner decisions locked: D5 `alt` disabled, D6 ground lock 1.25 s (see `PLAYTEST-FOLLOWUPS.md`)
-- [ ] Stand-still aim/fire + charge discard tested at sim layer
-- [ ] Mortar-only lob (tap = min range) + unused weapon fields removed
-- [ ] 1.25 s ground lock after every player lob and Lobber lob; `groundLock` decay once; reset clean
-- [ ] `alt` disabled for Mortar on keyboard/pad/touch
-- [ ] Mine-level blast parity for player arcs; enemy pom unchanged
-- [ ] `arcRange` / `arcLandingPoint` shared with slice 05 preview
+- [x] Stand-still aim/fire + charge discard tested at sim layer
+- [x] Mortar-only lob (tap = min range) + unused weapon fields removed
+- [x] 1.25 s ground lock after every player lob and Lobber lob; `groundLock` decay once; reset clean
+- [x] `alt` disabled for Mortar on keyboard/pad/touch (sim gate; UI already hidden for touch/HUD)
+- [x] Mine-level blast parity for player arcs; enemy pom unchanged
+- [x] `arcRange` / `arcLandingPoint` shared with slice 05 preview
 - [ ] Focused tests + `npm run verify:fast` recorded with SHA/commands/exits
 
 ## Done when
 
 - Driving in a Mortar disables aiming/firing; a tap and a hold both lob and ground lock the
-  shooter for 1.25 s; Lobbers ground lock the same way; Mortar blast matches mines; Striker+Striker
-  golden replay is unchanged; `verify:fast` is green.
+  shooter for 1.25 s; Lobbers ground lock the same way; Mortar blast matches mines; the golden
+  replay is re-baselined only for room 9's lobbed Lobber (rooms 1/5/19 unchanged);
+  `verify:fast` is green.
 
 ## Out of scope
 

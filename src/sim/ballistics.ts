@@ -1,6 +1,8 @@
 import { CONFIG } from '../config';
+import { MORTAR_WEAPON } from './chassis';
 import { firstTerrain, rayCircle } from './collision';
 import { reflect } from './collision';
+import { cellOf, passable } from './nav';
 import type { BankSolution, Point, Tank, TraceSegment, TraceTarget, World } from './types';
 
 export function hasLineOfSight(
@@ -161,4 +163,59 @@ export function solveBank(world: World, shooter: Tank, target: Tank): BankSoluti
   // Aim at the middle of the group's angular span.
   const sorted = [...bestGroup].sort((a, b) => normalizeAngle(a.angle) - normalizeAngle(b.angle));
   return sorted[Math.floor((sorted.length - 1) / 2)] ?? null;
+}
+
+function clamp(value: number, lo: number, hi: number): number {
+  return Math.max(lo, Math.min(hi, value));
+}
+
+// Pure range curve for the Mortar hold gesture. A tap starts at minRange and a
+// held button extends linearly to maxRange; launch and the floor preview share
+// this one implementation.
+export function arcRange(hold: number): number {
+  const elapsed = Math.max(0, hold - MORTAR_WEAPON.tapMax);
+  return Math.min(
+    MORTAR_WEAPON.maxRange,
+    MORTAR_WEAPON.minRange + elapsed * MORTAR_WEAPON.rangeRate,
+  );
+}
+
+// Pure landing point: clamp to the arena, then walk back along the aim line to
+// the last passable cell. Uses the same cell test as movement and enemy lobs,
+// so a destroyed cork changes the preview immediately. No mutation or events.
+export function arcLandingPoint(world: World, tank: Tank, hold: number): Point {
+  const range = arcRange(hold);
+  const rawTx = tank.x + Math.cos(tank.angle) * range;
+  const rawTy = tank.y + Math.sin(tank.angle) * range;
+  const minX = 24;
+  const maxX = CONFIG.width - 24;
+  const minY = CONFIG.gridY + 24;
+  const maxY = CONFIG.gridY + CONFIG.rows * CONFIG.tile - 24;
+  const isPassableCell = (x: number, y: number): boolean => passable(world, cellOf(x, y));
+
+  const tx = clamp(rawTx, minX, maxX);
+  const ty = clamp(rawTy, minY, maxY);
+  if (isPassableCell(tx, ty)) {
+    return { x: tx, y: ty };
+  }
+
+  const dx = tx - tank.x;
+  const dy = ty - tank.y;
+  const dist = Math.hypot(dx, dy);
+  if (dist < 1e-6) {
+    return { x: tank.x, y: tank.y };
+  }
+  const steps = Math.ceil(dist);
+  for (let i = steps - 1; i >= 0; i -= 1) {
+    const t = i / steps;
+    const px = clamp(tank.x + dx * t, minX, maxX);
+    const py = clamp(tank.y + dy * t, minY, maxY);
+    if (isPassableCell(px, py)) {
+      return { x: px, y: py };
+    }
+  }
+  return {
+    x: clamp(tank.x, minX, maxX),
+    y: clamp(tank.y, minY, maxY),
+  };
 }

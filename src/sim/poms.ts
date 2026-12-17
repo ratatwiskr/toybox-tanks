@@ -50,7 +50,8 @@ export function spawnPom(world: World, enemy: Tank, target: Tank): Pom {
 }
 
 function explode(world: World, pom: Pom, events?: SimulationEvent[]): void {
-  if (pom.kind === 'arc') {
+  const isArc = pom.kind === 'arc';
+  if (isArc) {
     events?.push({ type: 'arc', action: 'landed', faction: pom.faction });
   }
   explodeBlast(
@@ -59,10 +60,11 @@ function explode(world: World, pom: Pom, events?: SimulationEvent[]): void {
       x: pom.tx,
       y: pom.ty,
       radius: pom.blast,
-      corkRadius: pom.blast,
+      // Arcs match mine cork behavior; enemy poms keep the plain chip radius.
+      corkRadius: isArc ? pom.blast * 0.8 : pom.blast,
       faction: pom.faction,
-      source: 'pom',
-      chainRadius: pom.kind === 'arc' ? pom.blast : 0,
+      source: isArc ? 'arc' : 'pom',
+      chainRadius: isArc ? pom.blast : 0,
     },
     events,
   );

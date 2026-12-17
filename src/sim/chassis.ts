@@ -1,5 +1,5 @@
 import { CONFIG } from '../config';
-import { GROUND_LOCK_TIME } from './kinds';
+import { GROUND_LOCK_TIME, MINE } from './kinds';
 
 export type ChassisId = 'striker' | 'mortar';
 
@@ -42,7 +42,8 @@ export const MORTAR_WEAPON = {
   maxRange: 360,
   rangeRate: 260,
   flight: 1.0,
-  blast: 46,
+  // Player arcs hit as hard as mines; enemy Lobber poms keep KINDS.lobber.blast.
+  blast: MINE.blast,
   lobCooldown: 1.8,
   // After launch the mortar stays locked to the floor; the same value caps a
   // hold so charge time and recovery time cannot drift apart.
