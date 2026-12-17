@@ -52,7 +52,7 @@
         "alive": false,
         "cooldown": 0.266667,
         "charge": 0,
-        "stun": 0,
+        "groundLock": 0,
         "targetId": "p1"
       },
       {
@@ -65,7 +65,7 @@
         "alive": false,
         "cooldown": 0.646667,
         "charge": 0,
-        "stun": 0,
+        "groundLock": 0,
         "targetId": "p2"
       }
     ],
@@ -136,7 +136,7 @@
         "alive": true,
         "cooldown": 1.875,
         "charge": 0,
-        "stun": 0,
+        "groundLock": 0,
         "targetId": "p1"
       },
       {
@@ -149,7 +149,7 @@
         "alive": true,
         "cooldown": 0,
         "charge": 0,
-        "stun": 0,
+        "groundLock": 0,
         "targetId": null
       },
       {
@@ -162,7 +162,7 @@
         "alive": true,
         "cooldown": 0.278333,
         "charge": 0,
-        "stun": 0,
+        "groundLock": 0,
         "targetId": "p1"
       },
       {
@@ -175,7 +175,7 @@
         "alive": true,
         "cooldown": 0,
         "charge": 0,
-        "stun": 0,
+        "groundLock": 0,
         "targetId": null
       },
       {
@@ -188,7 +188,7 @@
         "alive": true,
         "cooldown": 2.158333,
         "charge": 0,
-        "stun": 0,
+        "groundLock": 0,
         "targetId": "p1"
       }
     ],
@@ -264,7 +264,7 @@
         "alive": true,
         "cooldown": 0,
         "charge": 0,
-        "stun": 0,
+        "groundLock": 0,
         "targetId": null
       },
       {
@@ -277,7 +277,7 @@
         "alive": true,
         "cooldown": 0,
         "charge": 0,
-        "stun": 0,
+        "groundLock": 0,
         "targetId": null
       },
       {
@@ -290,7 +290,7 @@
         "alive": true,
         "cooldown": 0,
         "charge": 0,
-        "stun": 0,
+        "groundLock": 0,
         "targetId": null
       },
       {
@@ -303,7 +303,7 @@
         "alive": true,
         "cooldown": 0,
         "charge": 0.425,
-        "stun": 0,
+        "groundLock": 0,
         "targetId": "p1"
       }
     ],
@@ -398,7 +398,7 @@
         "alive": true,
         "cooldown": 0,
         "charge": 0,
-        "stun": 0,
+        "groundLock": 0,
         "targetId": "p1"
       },
       {
@@ -411,7 +411,7 @@
         "alive": true,
         "cooldown": 0,
         "charge": 0,
-        "stun": 0,
+        "groundLock": 0,
         "targetId": null
       },
       {
@@ -424,7 +424,7 @@
         "alive": true,
         "cooldown": 0.875,
         "charge": 0,
-        "stun": 0,
+        "groundLock": 0,
         "targetId": null
       },
       {
@@ -437,7 +437,7 @@
         "alive": true,
         "cooldown": 0,
         "charge": 0,
-        "stun": 0,
+        "groundLock": 0,
         "targetId": null
       }
     ],

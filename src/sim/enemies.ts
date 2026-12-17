@@ -422,8 +422,9 @@ export function updateEnemy(
     return;
   }
   enemy.hurt = Math.max(0, enemy.hurt - dt);
-  enemy.stun = Math.max(0, enemy.stun - dt);
-  if (enemy.stun > 0) {
+  // groundLock decays in the shared stepWorld tick, not here, so it cannot
+  // decay twice for enemies and players get the same timing.
+  if (enemy.groundLock > 0) {
     enemy.vx = 0;
     enemy.vy = 0;
     return;

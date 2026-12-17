@@ -105,7 +105,7 @@ export interface Tank {
   ammoRecharge: number;
   charge: number;
   hurt: number;
-  stun: number;
+  groundLock: number;
   phase: number;
   vx: number;
   vy: number;

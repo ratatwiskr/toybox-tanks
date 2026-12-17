@@ -64,7 +64,7 @@ function snap(world: ReturnType<typeof createWorld>) {
       alive: e.alive,
       cooldown: round(e.cooldown),
       charge: round(e.charge),
-      stun: round(e.stun),
+      groundLock: round(e.groundLock),
       targetId: e.targetId,
     })),
     shells: world.shells.map((s) => ({

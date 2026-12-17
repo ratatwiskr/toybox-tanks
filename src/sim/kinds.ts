@@ -133,6 +133,10 @@ export const KINDS: Record<
   },
 };
 
+// Time a mobile artillery piece stays locked to the floor after launching so
+// it cannot drive, turn, aim or fire. Shared by player Mortars and Lobbers.
+export const GROUND_LOCK_TIME = 1.25;
+
 export const MINE = {
   r: 9,
   blast: 72,

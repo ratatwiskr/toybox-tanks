@@ -69,7 +69,7 @@ export function createTank(
     ammoRecharge: 0,
     charge: 0,
     hurt: 0,
-    stun: 0,
+    groundLock: 0,
     phase: 0,
     vx: 0,
     vy: 0,
@@ -316,6 +316,10 @@ export function stepWorld(
   for (const tank of [...world.players, ...world.enemies]) {
     tank.cooldown = Math.max(0, tank.cooldown - dt);
     tank.invuln = Math.max(0, tank.invuln - dt);
+    tank.groundLock = Math.max(0, tank.groundLock - dt);
+    if (tank.groundLock < 1e-8) {
+      tank.groundLock = 0;
+    }
     if (tank.faction === 'player') {
       tank.mineCooldown = Math.max(0, tank.mineCooldown - dt);
     }
