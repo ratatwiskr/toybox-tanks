@@ -6,6 +6,11 @@
 
 Slices 01–03 (chassis, mine rules, mortar sim, events).
 
+**Playtest follow-ups:** the owner's 2026-12-17 notes are partitioned in
+[`PLAYTEST-FOLLOWUPS.md`](./PLAYTEST-FOLLOWUPS.md) into slice `04b` (sim rules), slice 05
+(visuals) and `FUTURE-IDEAS.md`. Do not pull them into this slice; finish and commit the UI
+work listed below as its own coherent slice.
+
 ## Design principle (input abstraction)
 
 - **Do not add device-specific command semantics.** `Command` stays `{x,y,turn,fire,aim?,alt?}`.

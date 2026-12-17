@@ -10,21 +10,23 @@ Detailed source spec: [`../../PR-4-Spec-Striker-and-Mortar.md`](../../PR-4-Spec-
 
 1. [`COMMON.md`](./COMMON.md) — invariants, defaults, file map, hazards, verification.
 2. The active slice plan below.
-3. `AGENTS.md`, `docs/progress.md`, `docs/architecture.md`, `docs/verification.md`, ADR 0006.
+3. [`PLAYTEST-FOLLOWUPS.md`](./PLAYTEST-FOLLOWUPS.md) — 2026-12-17 owner notes partition and decisions; [`FUTURE-IDEAS.md`](./FUTURE-IDEAS.md) lists concepts explicitly **not** in PR4.
+4. `AGENTS.md`, `docs/progress.md`, `docs/architecture.md`, `docs/verification.md`, ADR 0006.
 
 Do not start from memory. Confirm base SHA / working tree before coding; if base moved, recheck assumptions.
 
 ## Slice order
 
-| #   | Plan                                                                              | Outcome                                                                                                         | Behavior change                  |
-| --- | --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | -------------------------------- |
-| 01  | [Foundation & blast refactor](./01-foundation-and-blast.md)                       | Chassis/loadout plumbing, ids/ownership cleanup, shared `explodeBlast`, golden replay + contact-matrix baseline | None (Striker == current player) |
-| 02  | [Mine rework](./02-mine-rework.md)                                                | Shootable armed mines, chain LOS/order, mine events, plus owner-adjusted lay/detonate/fuse/radius behavior      | Yes (owner-adjusted mine rules)  |
-| 03  | [Mortar sim](./03-mortar-sim.md)                                                  | Tap/hold gesture, direct round, arc/lob, landing, cooldown, discard/reset                                       | Yes (new chassis)                |
-| 04  | [Input, loadout, HUD, menus, bridge](./04-input-loadout-ui.md)                    | `?tanks=`, Tanks screen/menu entries, HUD model, touch mapping, test bridge                                     | Yes (UI + controls)              |
-| 05  | [Rendering, art, catalogue, docs, evidence](./05-rendering-art-catalogue-docs.md) | Canvas feedback, Mortar SVG/fallback, visual scenes, docs/ADR, release evidence                                 | Visual/docs only                 |
+| #   | Plan                                                                              | Outcome                                                                                                                                | Behavior change                  |
+| --- | --------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
+| 01  | [Foundation & blast refactor](./01-foundation-and-blast.md)                       | Chassis/loadout plumbing, ids/ownership cleanup, shared `explodeBlast`, golden replay + contact-matrix baseline                        | None (Striker == current player) |
+| 02  | [Mine rework](./02-mine-rework.md)                                                | Shootable armed mines, chain LOS/order, mine events, plus owner-adjusted lay/detonate/fuse/radius behavior                             | Yes (owner-adjusted mine rules)  |
+| 03  | [Mortar sim](./03-mortar-sim.md)                                                  | Tap/hold gesture, direct round, arc/lob, landing, cooldown, discard/reset                                                              | Yes (new chassis)                |
+| 04  | [Input, loadout, HUD, menus, bridge](./04-input-loadout-ui.md)                    | `?tanks=`, Tanks screen/menu entries, HUD model, touch mapping, test bridge                                                            | Yes (UI + controls)              |
+| 04b | [Mortar gameplay follow-ups](./04b-mortar-gameplay.md)                            | Stand-still aim/fire, mortar-only lob, 1.25 s freeze for player/Lobber, mine-level blast parity, `alt` disabled, shared landing helper | Yes (playtest rule changes)      |
+| 05  | [Rendering, art, catalogue, docs, evidence](./05-rendering-art-catalogue-docs.md) | Canvas feedback + playtest preview/VFX, Mortar SVG/fallback, visual scenes, docs/ADR, release evidence                                 | Visual/docs only                 |
 
-Each slice leaves the game playable and `npm run verify:fast` green. Do not pull the next slice's scope forward except the refactors named in that slice.
+Each slice leaves the game playable and `npm run verify:fast` green. Do not pull the next slice's scope forward except the refactors named in that slice. The owner's 2026-12-17 playtest notes do **not** add scope to slice 04; they are partitioned in [`PLAYTEST-FOLLOWUPS.md`](./PLAYTEST-FOLLOWUPS.md) between 04b, 05 and `FUTURE-IDEAS.md`.
 
 ## Session workflow (for agents)
 
@@ -36,7 +38,7 @@ Each slice leaves the game playable and `npm run verify:fast` green. Do not pull
 
 ## Definition of done (whole PR)
 
-- D1–D15 defaults implemented (or explicit owner overrides recorded).
+- D1–D20 defaults implemented (or explicit owner overrides recorded).
 - Striker+Striker no-mine play matches PR 3 baseline (golden replay).
 - Contact matrix tests cover the spec table; new sim events are exhaustively handled.
 - Menu/input/HUD/renderer/bridge updated; touch/gamepad/keyboard paths work through the same `Command` model.
