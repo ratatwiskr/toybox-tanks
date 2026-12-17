@@ -78,8 +78,8 @@ export type SpriteArtId =
   | 'pom'
   | 'pom-marker'
   | 'shell-player'
+  | 'shell-p2'
   | 'shell-enemy'
-  | 'shell-mortar'
   | 'fx-spark'
   | 'fx-poof'
   | 'fx-explosion'
@@ -890,20 +890,6 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
       if (image !== undefined) {
         const size = spriteSize('pom-marker');
         ctx.drawImage(image, -size / 2, -size / 2, size, size);
-      } else {
-        ctx.strokeStyle = '#d61f3f';
-        ctx.lineWidth = 2;
-        ctx.setLineDash([6, 5]);
-        ctx.beginPath();
-        ctx.arc(0, 0, pom.blast, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.setLineDash([]);
-        ctx.beginPath();
-        ctx.moveTo(-6, 0);
-        ctx.lineTo(6, 0);
-        ctx.moveTo(0, -6);
-        ctx.lineTo(0, 6);
-        ctx.stroke();
       }
       ctx.restore();
     }
@@ -916,52 +902,29 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
       }
       const progress = pom.life > 0 ? 1 - pom.flight / pom.life : 1;
       const lift = Math.sin(progress * Math.PI) * 18;
-      const isArc = pom.kind === 'arc';
-      const artId: SpriteArtId = isArc ? 'shell-mortar' : 'pom';
+      const artId: SpriteArtId =
+        pom.faction === 'enemy' ? 'pom' : pom.ownerId === 'p2' ? 'shell-p2' : 'shell-player';
       const image = spriteImages[artId];
 
       ctx.save();
       ctx.translate(pom.x, pom.y - lift);
-      // Player Mortar arcs rotate like the direct shells; enemy poms stay round.
-      if (isArc) {
-        ctx.rotate(Math.atan2(pom.ty - pom.sy, pom.tx - pom.sx));
-      }
+      // One shell silhouette for Mortar arcs and Lobber poms; color carries ownership.
+      ctx.rotate(Math.atan2(pom.ty - pom.sy, pom.tx - pom.sx));
       if (image !== undefined) {
         const size = spriteSize(artId);
         ctx.drawImage(image, -size / 2, -size / 2, size, size);
-      } else if (isArc) {
-        // Procedural fallback keeps a lob distinct from an enemy bomb.
-        ctx.fillStyle = '#378ebb';
-        ctx.strokeStyle = '#184760';
-        ctx.lineWidth = 1.5;
-        rounded(-7, -4, 13, 8, 3, ctx.fillStyle, ctx.strokeStyle);
-        ctx.fillStyle = '#fbbf24';
-        ctx.fillRect(-4, -2, 3, 4);
-      } else {
-        ctx.fillStyle = '#46b3a4';
-        ctx.strokeStyle = '#1d5a52';
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.arc(0, 0, 6, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = '#ffffffaa';
-        ctx.beginPath();
-        ctx.arc(-2, -2, 2, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = '#d61f3f';
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.moveTo(4, -5);
-        ctx.lineTo(8, -9);
-        ctx.stroke();
       }
       ctx.restore();
     }
   };
 
   const drawShell = (shell: Shell): void => {
-    const artId: SpriteArtId = shell.faction === 'enemy' ? 'shell-enemy' : 'shell-player';
+    const artId: SpriteArtId =
+      shell.faction === 'enemy'
+        ? 'shell-enemy'
+        : shell.owner === 'p2'
+          ? 'shell-p2'
+          : 'shell-player';
     const image = spriteImages[artId];
     ctx.save();
     ctx.translate(shell.x, shell.y);
@@ -969,13 +932,6 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
     if (image !== undefined) {
       const size = spriteSize(artId);
       ctx.drawImage(image, -size / 2, -size / 2, size, size);
-    } else {
-      ctx.strokeStyle = shell.faction === 'enemy' ? '#7a274e' : '#6d5c2d';
-      ctx.lineWidth = 1;
-      ctx.fillStyle = shell.faction === 'enemy' ? '#f589ac' : '#fff5b1';
-      rounded(-5, -3, 10, 6, 3, ctx.fillStyle, ctx.strokeStyle);
-      ctx.fillStyle = '#ffffffb0';
-      ctx.fillRect(-1, -1, 3, 1.5);
     }
     if (shell.bounces > 0) {
       ctx.strokeStyle = '#fff';

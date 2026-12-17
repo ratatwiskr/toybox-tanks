@@ -1,6 +1,21 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
-  <ellipse cx="28" cy="37" rx="21" ry="6" fill="#7a274e" opacity="0.2" />
-  <path d="M8 32c0-7 19-11 37-8l11 8-11 8c-18 3-37-1-37-8Z" fill="#f589ac" stroke="#7a274e" stroke-width="3" stroke-linejoin="round" />
-  <path d="M15 28h22" fill="none" stroke="#ffe9f2" stroke-width="3" stroke-linecap="round" opacity="0.75" />
-  <circle cx="50" cy="32" r="3.5" fill="#c43b3b" />
+  
+  <ellipse cx="32" cy="40" rx="20" ry="6" fill="#182226" opacity="0.2" />
+
+  
+  <g stroke="#78384e" stroke-width="3" stroke-linejoin="round">
+    <path d="M18 27 L8 20 L14 32 L8 44 L18 37 Z" fill="#475569" />
+  </g>
+
+  
+  <path d="M18 24 H36 C46 24 54 28 56 32 C54 36 46 40 36 40 H18 Z" fill="#b86280" stroke="#78384e" stroke-width="3.5" stroke-linejoin="round" />
+
+  
+  <rect x="26" y="24" width="6" height="16" fill="#fbbf24" stroke="#3b1604" stroke-width="2" />
+
+  
+  <path d="M44 25.2 C49.5 26.8 54.2 29.5 56 32 C54.2 34.5 49.5 37.2 44 38.8 Z" fill="#ef4444" stroke="#7f1d1d" stroke-width="2.5" stroke-linejoin="round" />
+
+  
+  <path d="M21 28 H40" stroke="#fbe6ed" stroke-width="2.8" stroke-linecap="round" opacity="0.85" />
 </svg>

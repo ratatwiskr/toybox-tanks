@@ -36,7 +36,7 @@ describe('svg loader', () => {
         'tank-p1',
         'tank-mortar-p1',
         'tank-mortar-p2',
-        'shell-mortar',
+        'shell-p2',
         'wall',
         'cork-3',
         'cork-2',
@@ -114,6 +114,52 @@ describe('svg loader', () => {
     expect(p2).not.toContain('#184760');
   });
 
+  it('keeps the projectile family as one silhouette with palette-only differences', () => {
+    const read = (file: string): string =>
+      readFileSync(fileURLToPath(new URL(`../../src/assets/svg/${file}`, import.meta.url)), 'utf8');
+    const paletteFree = (svg: string): string =>
+      svg
+        .replace(/#[0-9a-fA-F]{3,8}\b/g, '#COLOR')
+        .replace(/\s+/g, ' ')
+        .trim();
+    const shells = ['shell-player.svg', 'shell-p2.svg', 'shell-enemy.svg', 'pom.svg'].map(read);
+
+    for (const svg of shells) {
+      expect(validateSvg(svg)).toEqual([]);
+      expect(paletteFree(svg)).toBe(paletteFree(read('shell-mortar.svg')));
+    }
+    expect(read('shell-player.svg')).toContain('#378ebb');
+    expect(read('shell-p2.svg')).toContain('#ed9c40');
+    expect(read('shell-enemy.svg')).toContain('#b86280');
+  });
+
+  it('keeps the Lobber tank in the Mortar silhouette with enemy colors', () => {
+    const read = (file: string): string =>
+      readFileSync(fileURLToPath(new URL(`../../src/assets/svg/${file}`, import.meta.url)), 'utf8');
+    const paletteFree = (svg: string): string =>
+      svg
+        .replace(/#[0-9a-fA-F]{3,8}\b/g, '#COLOR')
+        .replace(/\s+/g, ' ')
+        .trim();
+    const lobber = read('tank-lobber.svg');
+
+    expect(validateSvg(lobber)).toEqual([]);
+    expect(paletteFree(lobber)).toBe(paletteFree(read('tank-mortar.svg')));
+    expect(lobber).toContain('#b86280');
+    expect(lobber).toContain('#78384e');
+  });
+
+  it('uses a neutral landing marker so the renderer can color it by owner', () => {
+    const marker = readFileSync(
+      fileURLToPath(new URL('../../src/assets/svg/pom-marker.svg', import.meta.url)),
+      'utf8',
+    );
+
+    expect(validateSvg(marker)).toEqual([]);
+    expect(marker).toContain('#f8fafc');
+    expect(marker).not.toContain('#d61f3f');
+  });
+
   it('keeps checked-in A4 and decal/FX art in the documented viewBox contract', () => {
     const viewBoxes = {
       'mine-armed': '0 0 64 64',
@@ -123,7 +169,7 @@ describe('svg loader', () => {
       'pom-marker': '0 0 100 100',
       'shell-player': '0 0 64 64',
       'shell-enemy': '0 0 64 64',
-      'shell-mortar': '0 0 64 64',
+      'shell-p2': '0 0 64 64',
       'fx-spark': '0 0 160 160',
       'fx-poof': '0 0 160 160',
       'fx-explosion': '0 0 160 160',

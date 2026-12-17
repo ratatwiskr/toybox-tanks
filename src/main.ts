@@ -1564,7 +1564,7 @@ async function preloadSvgArtwork(): Promise<void> {
     'pom-marker',
     'shell-player',
     'shell-enemy',
-    'shell-mortar',
+    'shell-p2',
     'fx-spark',
     'fx-poof',
     'fx-explosion',
