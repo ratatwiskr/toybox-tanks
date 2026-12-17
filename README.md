@@ -17,9 +17,15 @@ latest commit. Its `playtest-source.json` records the deployed source revision.
   ordinary bank-shot behavior.
 - Sentries, chasing roamers, bank-shot bruisers, lobbing poms, and mine-laying
   pranksters.
-- Keyboard controls, a player mine on `G` (P1) / `/` (P2), and optional
-  two-gamepad input. Touch P1 lays or detonates that mine with a secondary
-  button above the aim pad.
+- Keyboard controls, optional two-gamepad input, and a Tanks screen to choose
+  Striker or Mortar per player (default Striker/Striker; solo uses P1). The
+  `?tanks=striker,mortar` boot parameter can preselect a loadout.
+- Striker: `G` (P1) / `/` (P2), pad X, or the touch button above the aim pad lays
+  a mine; press again to detonate it. One mine is active at a time.
+- Mortar: hold fire to charge and extend range, then release to lob; a short tap
+  lobs at minimum range. It cannot aim or fire while moving and is locked to the
+  ground for 1.25 s after each shot. It has no mine, so the touch mine button and
+  HUD mine pips are hidden.
 - Static hosted and self-contained single-HTML releases.
 
 ## Status and scope
@@ -51,7 +57,8 @@ https://github.com/ratatwiskr/toybox-tanks-playtest.
 - Solo: Touch P1 uses the left pad to move and the right pad to drag-aim. Lift to
   retain heading without firing; a short tap fires once in the current direction.
   The separate round button above the right pad lays a mine, then detonates it on
-  the next press.
+  the next press. With Mortar, holding fire charges range for a lob and that mine
+  button is hidden.
 - Mixed co-op: enable Touch P1; the first assigned gamepad controls P2.
 - Two-controller co-op: disable Touch P1; the gamepads use the ordinary P1/P2 slots.
 - Gamepads: left stick moves, right stick aims, A/right trigger fires, Start pauses.

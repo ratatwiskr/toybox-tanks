@@ -118,7 +118,9 @@ events)` for both taps and holds. `launchArc` already clamps hold to `minRange` 
 - [x] `alt` disabled for Mortar on keyboard/pad/touch (sim gate; UI already hidden for touch/HUD)
 - [x] Mine-level blast parity for player arcs; enemy pom unchanged
 - [x] `arcRange` / `arcLandingPoint` shared with slice 05 preview
-- [ ] Focused tests + `npm run verify:fast` recorded with SHA/commands/exits
+- [x] Focused tests + `npm run verify:fast` recorded with SHA/commands/exits: at
+      `378057d`, focused sim/visual suites passed and `npm run verify:fast` exit 0
+      (56 files / 511 tests); full `CI=1 npm run verify` exit 0. See `docs/progress.md`.
 
 ## Done when
 

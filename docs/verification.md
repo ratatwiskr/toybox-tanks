@@ -186,6 +186,20 @@ fresh actuals against the overwriteable checkpoint in `docs/visual-catalogue/cur
 It is not part of `verify` or CI and does not constitute the pending approval gate. See
 `docs/development-workflow.md` for capture, comparison and report commands.
 
+## PR 4 manual and hardware checks (not run locally)
+
+The automated suites cover simulation, DOM/UI and browser smoke only. These PR 4
+checks remain **NOT RUN** by agents and need the owner on real hardware:
+
+- two physical gamepads in co-op, including Start and secondary-button timing;
+- phone/tablet touch feel for the Mortar hold-to-range gesture and hidden mine button;
+- shared-keyboard rollover with two players;
+- real Safari/iOS (automated WebKit is not a device check);
+- legibility of overlapping arc markers, blast rings and cooldown rings in a live room.
+
+Synthetic gamepads and scripted touch do not substitute for these. Record results
+against the actual build SHA; do not mark them pass from automated runs.
+
 ## CI
 
 `.github/workflows/verify.yml` runs on pushes to `main` and on pull requests:

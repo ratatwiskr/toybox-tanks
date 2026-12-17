@@ -2,10 +2,10 @@
 
 **Goal:** make the new rules legible and ship the PR with evidence. No new gameplay rules beyond what slices 01-04 and 04b defined.
 
-**Current state:** this is the last PR4 slice. Owner playtest additions are folded in below;
-read [`PLAYTEST-FOLLOWUPS.md`](./PLAYTEST-FOLLOWUPS.md) and [`04b`](./04b-mortar-gameplay.md)
-first. The floor preview depends on 04b's pure `arcLandingPoint` and final blast value, so
-stop if 04b has not landed.
+**Current state:** completed locally at `378057d` on
+`feature/83-pr4-add-striker-and-mortar-player-vehicles`; all PR4 slices are implemented
+and `CI=1 npm run verify` is green. Owner playtest additions are folded in below. The
+floor preview uses 04b's pure `arcLandingPoint` and final blast value.
 
 ## Depends on
 
@@ -24,11 +24,12 @@ Read-only visualizations from world state:
 
 ### Assets
 
-- Owner supplied `tank-mortar.svg` (P1 blue) and `shell-mortar.svg` (64x64) plus the color
-  substitutions for a P2 variant; see the notes file beside the assets. Register the supplied
-  tank as `tank-mortar-p1`, add `tank-mortar-p2.svg` as the documented recolor (do not edit the
-  supplied file), and register `shell-mortar`. Player arcs use `shell-mortar`; enemy Lobber poms
-  keep `pom`. No gameplay geometry changes for art.
+- Owner supplied `tank-mortar.svg` (P1 blue) and a 64×64 artillery shell, kept unedited.
+  Registered as `tank-mortar-p1`, `tank-mortar-p2` (documented recolor) and one shell
+  silhouette with palette-only P1/P2/enemy variants. Player arcs, Lobber poms, mines
+  and markers use that one silhouette; `shell-mortar.svg` stays source art with no
+  runtime id. No gameplay geometry changes and no new procedural fallback for these
+  paths; pre-existing fallbacks elsewhere were left alone.
 - Register in `src/render/asset-manifest.ts`, preload in `src/main.ts`, update
   `svg-loader.test.ts`, `renderer.test.ts` and the real-glob `svg-loader.spec.ts`.
 
@@ -45,7 +46,7 @@ Read-only visualizations from world state:
 - `docs/progress.md`: only real status/evidence if needed; keep current-state only (AGENTS). #49 rule says PR descriptions instead for roadmap #49 work — follow that.
 - `docs/architecture.md`: mention chassis/loadout, shared blast, mine/arc entities/events, gesture state as sim-owned.
 - `docs/verification.md`: add PR 4 manual/hardware NOT RUN checklist.
-- ADR 0007 `docs/decisions/0007-chassis-shootable-mines-and-arcs.md` (short): records D2-D11, links #83, Striker-no-mine == PR 3 player, pre-pivot/PR3 history remains in git/main.
+- ADR 0007 `docs/adr/0007-chassis-shootable-mines-and-arcs.md` (short): records D2-D11, links #83, Striker-no-mine == PR 3 player, pre-pivot/PR3 history remains in git/main.
 - `README.md`: controls/loadout note (G / `/` lays mine; tap/hold mortar).
 - `AGENTS.md`: only if durable rule changed (chassis exist, mines shootable by any armed-shell rule, arcs not cancellable, detonation removed). Merge into existing sections; no bloat.
 
@@ -73,14 +74,23 @@ Read-only visualizations from world state:
 
 ## Checklist
 
-- [ ] Mine/mortar visual states rendered (read-only from state)
-- [ ] Floor aim preview reuses incoming `pom-marker` + P1/P2 color overlay; in-flight bomb shadow/zoom from 04b state (no new rules)
-- [x] Mortar SVGs + manifest/preload/svg-loader tests + procedural fallback
-- [ ] Catalogue scenes added/updated; slice 04 registry names reconciled (not approved baselines)
-- [ ] Docs/ADR/README/AGENTS updates (durable only)
-- [ ] `maps:check`, `test:coverage`, `test:e2e`, `test:visual`, `test:release`, `build:single/context` recorded as run/not-run
-- [ ] Offline single HTML `file://` smoke recorded
-- [ ] PR draft + `.tmp/github/issue-83.md` prepared (not posted)
+- [x] Mine/mortar visual states rendered (read-only from state)
+- [x] Floor aim preview reuses incoming `pom-marker` + P1/P2 color overlay; in-flight bomb shadow/zoom from 04b state (no new rules)
+- [x] Mortar SVGs + manifest/preload/svg-loader tests; no procedural fallback added for these paths (pre-existing fallbacks left alone)
+- [x] Catalogue scenes added/updated; slice 04 registry names reconciled (development evidence, not approved baselines)
+- [x] Docs/ADR/README/AGENTS updates (durable only): ADR 0007, architecture, verification, README, progress, AGENTS
+- [x] `maps:check`, `test:coverage`, `test:e2e`, `test:visual`, `test:release`, `build:single/context` recorded in `docs/progress.md`
+- [x] Offline single HTML `file://` smoke recorded via `test:release` (`single.spec.ts`); manual interactive smoke NOT RUN
+- [x] PR draft `.tmp/github/pr-92.md` + `.tmp/github/issue-83.md` prepared (not posted)
+
+Evidence at `378057d`: `npm run verify:fast` exit 0; `CI=1 npm run verify` exit 0
+(maps 19 rooms / 0 invalid / 44 warnings, coverage 511 tests with all thresholds met,
+e2e 147 passed, candidate capture 1 passed, release 14 passed); `CI=1 npm run
+test:browsers` exit 0 (9 across three engines); `capture:visual:baseline` exit 0 and
+`test:visual:compare` exit 0 (75 scenes). Non-CI standalone `test:coverage` hit the
+30 s global timeout on the golden replay and `test:release` hit the known
+`fullscreen-review-clip` flake; both passed under CI=1 conditions. Logs are under
+`.tmp/`. No config, test or assertion was weakened.
 
 ## Done when
 

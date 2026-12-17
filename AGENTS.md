@@ -67,6 +67,13 @@ branch name, a handoff title, or this file.
   no post-hit invulnerability, no 4-active-shell cap, shared retry including one
   survivor, and defeat wins a same-step final trade. Pre-pivot behavior remains
   on `main` and in history for A/B comparison.
+- Player chassis are Striker or Mortar (default Striker/Striker; solo uses P1);
+  ADR 0007 owns the #83 PR 4 rules. Armed mines are shootable by any shell; one
+  mine is active per tank and remote detonation is kept. Mortar lobs only (tap =
+  minimum range, hold extends it), cannot aim or fire while driving, and ground
+  locks for 1.25 s after every player or Lobber launch. Player arcs share mine
+  blast; Lobber poms keep their chip blast. Tap/hold and lock state stay in the
+  sim, not in `Command`; tuning lives in `src/sim/chassis.ts`.
 - Bruiser keeps one-bounce behavior; its configured HP follows the active ruleset.
 - Ordinary shells get one permanent-wall bounce; the next contact removes them.
   Sweep complete paths and muzzle travel, resolve earliest impact, preserve

@@ -20,6 +20,7 @@ export type SplitSvgLayers = {
   readonly hull: CanvasImageSource;
   readonly turret: CanvasImageSource | null;
   readonly key: CanvasImageSource | null;
+  readonly clamps: CanvasImageSource | null;
 };
 
 export type SingleSvgLayers = {

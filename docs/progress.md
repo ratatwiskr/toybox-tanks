@@ -1,6 +1,6 @@
 # Toybox Tanks — current progress
 
-Updated: 2026-12-15
+Updated: 2026-12-17
 
 This file records **current state only**. Do not append a new historical section for
 completed work. When work merges or is superseded, leave one line here and move its
@@ -12,41 +12,62 @@ Live PR, CI and deployment state is authoritative on GitHub.
 
 ## Active work
 
-Issue #83 PR 4 (Striker & Mortar) slice 01, foundation and shared blast refactor, is
-implemented locally on `feature/83-pr4-add-striker-and-mortar-player-vehicles` at
-`47dc2f3` (commits `ac7918d`, `1b49cc9`, `47dc2f3`, `Refs #83`). It adds chassis/loadout
-plumbing, stable mine ownership and pom ids, one `explodeBlast` path, and a golden
-Striker+Striker replay gate; no player-visible rule changes. Full plan and per-slice
-evidence are in `docs/plans/pr4-striker-mortar/`. No PR was opened and no CI state was
-checked in this session.
+Issue #83 PR 4 (Striker & Mortar) slices 01–05 are implemented locally on
+`feature/83-pr4-add-striker-and-mortar-player-vehicles` at `378057d`
+(all commits `Refs #83` except the earlier `2a89e37` UI checkpoint). PR #92 is open
+against `main` (`b8c34ea`) with remote head `9590e33`; the local branch is ahead and
+unpushed, so CI has not run on `378057d`. No push, merge, or GitHub write was made.
+The full plan, per-slice evidence and proposed PR text are in
+`docs/plans/pr4-striker-mortar/` and `.tmp/github/pr-92.md`.
 
 ## Feature summary
 
-PR #90 (`cd68583`) keeps paused sessions while browsing rooms; PR #80 (`a05379c`) adds
-the touch-control layout; PR #86 (`0d0f00c`) adds the PR 1 explosion SVGs. The temporary
-PR 2 playtest room/mode was superseded by this default-rollout work. All manifest-listed
-SVG art is merged and checked in. The renderer draws each through the manifest with
-independent procedural fallback. Decals are capped at 48 and reset with the world.
-`fx-explosion` remains deliberately unused. `drawPickupGlow()` is exported and covered,
-but no world entity consumes it.
+PR 4 adds a Striker/Mortar loadout (default Striker/Striker), shootable armed mines
+with restored remote detonation and one-active-mine/unlimited-uses rules, and a
+tap/hold Mortar lob with shared landing math, stand-still firing, a 1.25 s
+post-launch ground lock for players and Lobbers, and mine-level player-arc blast.
+Renderer, UI, SVG art and a development visual catalogue cover the new states.
+Room geometry and order are unchanged; the golden replay was re-baselined only for
+room 9's Lobber. ADR 0007 records the durable rules; ADR 0006 remains the default
+combat ruleset.
 
 ## Open items
 
-- PR 4 slices 02–05 remain unimplemented locally; no PR 4 PR/issue text was prepared.
-- Physical device/controller checks remain separate. Automated touch/gamepad coverage is
-  not hardware verification.
-- Formal visual regression remains deferred (ADR 0001).
+- Owner playtest and GitHub update/push/merge for PR #92; CI is authoritative once
+  the local head is pushed.
+- The development visual catalogue at `docs/visual-catalogue/current/` is refreshed
+  evidence, not an approved baseline; formal visual regression remains deferred
+  (ADR 0001).
+- Physical device/controller, shared-keyboard, real Safari/iOS and touch-feel checks
+  are separate (see `docs/verification.md`).
 
 ## Verification
 
-On 2026-12-15, commit `1b49cc9` (working tree clean afterward), Node/npm per Volta:
+At `378057d`, clean tree, Node `24.22.2` / npm `11.19.1` (Volta):
 
-- `npm run verify:fast`: exit 0 (format, lint, typecheck, 50 files / 445 unit tests).
-- `npx vitest run` focused PR 4 foundation suite: exit 0 (12 files / 156 tests).
-- Golden replay was captured before refactor on base `471ca17` and passed again after
-  refactor; rooms 1/5/9/19, 20s scripted inputs, no mine key.
-- Full `verify`, browser e2e, visual capture, and release builds NOT RUN in this slice.
-  No visual-catalogue update because no visible Striker change was introduced.
+- `npm run verify:fast` — exit 0 (56 files / 511 tests).
+- `CI=1 PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/ms-playwright" npm run verify` —
+  exit 0: format/lint/typecheck clean; `maps:check` 19 rooms, 0 invalid, 44 warnings;
+  coverage 511 tests, 94.78% statements / 88.99% branches / 98.01% functions /
+  95.52% lines; `test:e2e` 147 passed; candidate capture 1 passed; `test:release`
+  14 passed.
+- `CI=1 PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/ms-playwright" npm run test:browsers`
+  — exit 0 (9 passed across Chromium, Firefox and WebKit).
+- `npm run capture:visual:baseline` — exit 0 (development checkpoint replaced);
+  `npm run test:visual:compare` — exit 0 (75 scenes passed). Gallery:
+  `docs/visual-catalogue/current/index.html`.
+- `npm run maps:check`, `npm run build:single`, `npm run build:context` — each exit 0.
+- Non-CI standalone caveats: `npm run test:coverage` hit the 30 s global timeout on
+  the golden replay; `npx vitest run --coverage --testTimeout=120000` and the CI=1
+  `verify` coverage run passed. Non-CI `npm run test:release` failed once on
+  `fullscreen-review-clip.spec.ts` (13 passed / 1 failed); the isolated spec passed
+  6/6 and the CI=1 full release run passed 14/14. No config or test was weakened.
+  Logs: `.tmp/verify-pr4-final.log`, `.tmp/verify-fast-pr4-final.log`,
+  `.tmp/test-browsers-pr4.log`, `.tmp/coverage-pr4-extended.log`,
+  `.tmp/test-release-pr4.log`.
+- Offline single-HTML `file://` smoke passed inside `test:release`
+  (`tests/release/single.spec.ts`); a manual interactive playtest of the new controls
+  on that build remains NOT RUN.
 
 ## Environment
 
