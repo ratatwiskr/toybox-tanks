@@ -8,7 +8,7 @@ Insert 04b after 04 and **land it before 05**: the renderer's floor preview must
 same pure landing helper and final blast value defined here.
 
 **Next decision:** none. The owner confirmed D5 (`alt` disabled) and set the post-shot
-freeze to 1.25 s in D6. Stop and ask on #83 only if a new ambiguity appears.
+ground lock to 1.25 s in D6. Stop and ask on #83 only if a new ambiguity appears.
 
 ## Depends on
 
@@ -17,23 +17,23 @@ freeze to 1.25 s in D6. Stop and ask on #83 only if a new ambiguity appears.
 
 ## Decisions
 
-| ID  | Decision                                                                                                                                                                                                          | Reasoning                                                                                                                                                                                         |
-| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| D1  | Mortar may not aim or fire while driving. Gate turret rotation **and** the charge gesture on zero movement input; starting to drive during a charge discards it (no lob, no cooldown) and requires a fresh press. | Owner wants to even out the weapon's advantage. Using command input (not velocity) keeps the sim deterministic; "aim or fire" covers both paths.                                                  |
-| D2  | Mortar has no direct shell. Every press/release lobs; a short tap lobs at `minRange`, holding extends range. All arcs use `MORTAR_WEAPON.lobCooldown`.                                                            | Owner locked "minimum-range lob" and "solely use its mortar". Supersedes the slice 03 tap-direct-shell decision.                                                                                  |
-| D3  | Player Mortar arcs get mine-level blast: radius = `MINE.blast` (72), cork close-destroy / edge-chip, chain radius = blast. Enemy lobber poms keep r46 chip behavior.                                              | "Damage of mortar rounds identical to mines" while preserving the Striker golden replay and enemy balance.                                                                                        |
-| D4  | Extract pure `arcRange(hold)` and `arcLandingPoint(world, tank, hold)` into `src/sim/ballistics.ts`; `launchArc` and the slice 05 preview both call them.                                                         | One combat implementation; no duplicated landing math in the renderer.                                                                                                                            |
-| D5  | **Confirmed:** disable `alt` for Mortar. Arc launches keep the existing muzzle poof; the 23 px direct-shell muzzle sweep goes away with the shell.                                                                | Touch hides the mine button and the HUD hides mine pips, so keyboard/pad `alt` is the last inconsistency with "solely use its mortar".                                                            |
-| D6  | **1.25 s post-shot freeze** after every Mortar launch (tap or hold) and every Lobber lob. Reuse `Tank.stun`; while frozen the shooter ignores move/turn/aim/fire commands. Starts on launch, not on press.        | Owner wants blind tap shots to carry a cost and applied the same rule to Lobbers. 1.25 s is shorter than Mortar `lobCooldown` (1.8 s) and Lobber cooldown, so it changes mobility, not fire rate. |
+| ID  | Decision                                                                                                                                                                                                                            | Reasoning                                                                                                                                                                                         |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| D1  | Mortar may not aim or fire while driving. Gate turret rotation **and** the charge gesture on zero movement input; starting to drive during a charge discards it (no lob, no cooldown) and requires a fresh press.                   | Owner wants to even out the weapon's advantage. Using command input (not velocity) keeps the sim deterministic; "aim or fire" covers both paths.                                                  |
+| D2  | Mortar has no direct shell. Every press/release lobs; a short tap lobs at `minRange`, holding extends range. All arcs use `MORTAR_WEAPON.lobCooldown`.                                                                              | Owner locked "minimum-range lob" and "solely use its mortar". Supersedes the slice 03 tap-direct-shell decision.                                                                                  |
+| D3  | Player Mortar arcs get mine-level blast: radius = `MINE.blast` (72), cork close-destroy / edge-chip, chain radius = blast. Enemy lobber poms keep r46 chip behavior.                                                                | "Damage of mortar rounds identical to mines" while preserving the Striker golden replay and enemy balance.                                                                                        |
+| D4  | Extract pure `arcRange(hold)` and `arcLandingPoint(world, tank, hold)` into `src/sim/ballistics.ts`; `launchArc` and the slice 05 preview both call them.                                                                           | One combat implementation; no duplicated landing math in the renderer.                                                                                                                            |
+| D5  | **Confirmed:** disable `alt` for Mortar. Arc launches keep the existing muzzle poof; the 23 px direct-shell muzzle sweep goes away with the shell.                                                                                  | Touch hides the mine button and the HUD hides mine pips, so keyboard/pad `alt` is the last inconsistency with "solely use its mortar".                                                            |
+| D6  | **1.25 s post-shot ground lock** after every Mortar launch (tap or hold) and every Lobber lob. Reuse `Tank.groundLock`; while locked to the ground the shooter ignores move/turn/aim/fire commands. Starts on launch, not on press. | Owner wants blind tap shots to carry a cost and applied the same rule to Lobbers. 1.25 s is shorter than Mortar `lobCooldown` (1.8 s) and Lobber cooldown, so it changes mobility, not fire rate. |
 
 ## Scope
 
 ### `src/sim/world.ts`
 
-- Move the `stun` decrement into the shared per-tank tick at the top of `stepWorld` (both
+- Move the `groundLock` decrement into the shared per-tank tick at the top of `stepWorld` (both
   factions); remove the duplicate decrement in `updateEnemy` so enemies do not decay twice.
-  For players, skip the whole command block while `stun > 0`: zero `vx`/`vy`, keep
-  `fireHeld = null`, and set `firePrev = command.fire` so a button held through the freeze
+  For players, skip the whole command block while `groundLock > 0`: zero `vx`/`vy`, keep
+  `fireHeld = null`, and set `firePrev = command.fire` so a button held through the ground lock
   cannot start a fresh charge when it ends.
 - In the player command loop, after movement input is normalized: when `chassis.id ===
 'mortar'` and `Math.hypot(mx, my) > 0`, skip turret `aim`/`turn` and skip
@@ -41,9 +41,9 @@ freeze to 1.25 s in D6. Stop and ask on #83 only if a new ambiguity appears.
   `firePrev = true`). A later stop does not resume the old charge.
 - Gate `alt` for Mortar (D5 confirmed): never call `altWeapon` for that chassis.
 - Keep `discardGestures(world)` for pause/blur/hidden-tab; add a single-tank variant if
-  needed so the driving discard shares the same state transition. Freeze persists through
+  needed so the driving discard shares the same state transition. Ground lock persists through
   pause because sim time does not advance; retry/death reset via `createTank`, which already
-  initializes `stun` to 0.
+  initializes `groundLock` to 0.
 
 ### `src/sim/combat.ts`
 
@@ -51,8 +51,8 @@ freeze to 1.25 s in D6. Stop and ask on #83 only if a new ambiguity appears.
 - On gesture release, call `launchArc(world, player, Math.max(held, MORTAR_WEAPON.tapMax),
 events)` for both taps and holds. `launchArc` already clamps hold to `minRange` at
   `tapMax`; no second gesture path. Remove the separate `fireMortarTap` release branch.
-- In `launchArc`, set `tank.stun = MORTAR_WEAPON.fireFreeze` (1.25 s) after a successful
-  launch; this is the only freeze source for players. Keep it next to `cooldown` assignment
+- In `launchArc`, set `tank.groundLock = MORTAR_WEAPON.groundLock` (1.25 s) after a successful
+  launch; this is the only ground lock source for players. Keep it next to `cooldown` assignment
   so tap and hold share one transition.
 - Extend `BlastSource.source` to `'mine' | 'pom' | 'arc'`. Apply the hard cork rule
   (close destroy / edge chip) and `corkRadius = blast * 0.8` to `mine` **and** `arc`; keep
@@ -64,16 +64,16 @@ events)` for both taps and holds. `launchArc` already clamps hold to `minRange` 
 - Remove now-unused `tapCooldown` and `directShellSpeed` from `MORTAR_WEAPON` after checking
   references (tests included); D8/D17 supersede the slice 03 direct-shell stats.
 - Set `MORTAR_WEAPON.blast` from a shared constant (`MINE.blast`) to avoid drift.
-- Add `fireFreeze: 1.25` (owner-set value). The existing gesture clamp `Math.min(1.25, ...)`
-  in `updateMortarGesture` should reuse this constant so hold cap and freeze do not drift.
+- Add `groundLock: 1.25` (owner-set value). The existing gesture clamp `Math.min(1.25, ...)`
+  in `updateMortarGesture` should reuse this constant so hold cap and ground lock do not drift.
 
 ### `src/sim/poms.ts`
 
 - `explode` passes `source: pom.kind === 'arc' ? 'arc' : 'pom'`, arc `corkRadius = blast *
 0.8`, arc `chainRadius = blast`; enemy poms unchanged.
-- `spawnPom` sets `enemy.stun = POST_LOB_FREEZE` (1.25 s) at launch. Define the shared
-  constant once in `src/sim/kinds.ts` and reuse it as `MORTAR_WEAPON.fireFreeze` so player
-  and Lobber freeze cannot drift; no duplicate magic number.
+- `spawnPom` sets `enemy.groundLock = GROUND_LOCK_TIME` (1.25 s) at launch. Define the shared
+  constant once in `src/sim/kinds.ts` and reuse it as `MORTAR_WEAPON.groundLock` so player
+  and Lobber ground lock cannot drift; no duplicate magic number.
 
 ### `src/sim/ballistics.ts`
 
@@ -86,16 +86,16 @@ events)` for both taps and holds. `launchArc` already clamps hold to `minRange` 
   `lobCooldown`; replace tap-direct-shell damage/mine-trigger cases with arc equivalents;
   add driving cases (no turret turn, no charge start, discard on drive start, fresh press
   needed after stopping); add `alt` disabled for Mortar (D5 confirmed).
-- Freeze cases at sim layer: after tap and after hold, player position/angle stay fixed for
+- Ground-lock cases at sim layer: after tap and after hold, player position/angle stay fixed for
   1.25 s under full movement/aim/fire commands; commands resume afterwards; held fire
-  through the freeze does not start a new charge. Lobber `stun` is 1.25 s after `spawnPom`
-  and decays exactly once per fixed step. Reset/retry restores `stun = 0`.
+  through the ground lock does not start a new charge. Lobber `groundLock` is 1.25 s after `spawnPom`
+  and decays exactly once per fixed step. Reset/retry restores `groundLock = 0`.
 - Extend `tests/unit/mines.test.ts` or add `tests/unit/blast-parity.test.ts`: arc matches
   mine radius/cork/chain/LOS; enemy pom keeps r46 chip.
 - Cover `arcLandingPoint` (including a destroyed cork immediately changing the landing
   point) and confirm it matches the actual landed pom for the same hold.
 - Keep the Striker+Striker no-mine golden replay unchanged. Its fixture has one Lobber but
-  no poms, so launch-only freeze should not affect it; verify rather than assume, and stop
+  no poms, so launch-only ground lock should not affect it; verify rather than assume, and stop
   for owner review instead of silently re-baselining if it changes.
 - e2e touch (`tests/e2e/mobile.spec.ts`): tap produces a pom, not a shell. Existing
   blur/charge-discard coverage in `tests/e2e/input-ownership.spec.ts` stays green.
@@ -105,14 +105,14 @@ events)` for both taps and holds. `launchArc` already clamps hold to `minRange` 
 - Update [`COMMON.md`](./COMMON.md) D8/D11/D16–D20 and the override note; mark the slice 03
   tap-direct-shell decision superseded.
 - Confirm the PR description records these as deliberate behavior changes: stand-still,
-  mortar-only lob, freeze for players and Lobbers, mine-level player blast, `alt` disabled.
+  mortar-only lob, ground lock for players and Lobbers, mine-level player blast, `alt` disabled.
 
 ## Checklist
 
-- [x] Owner decisions locked: D5 `alt` disabled, D6 freeze 1.25 s (see `PLAYTEST-FOLLOWUPS.md`)
+- [x] Owner decisions locked: D5 `alt` disabled, D6 ground lock 1.25 s (see `PLAYTEST-FOLLOWUPS.md`)
 - [ ] Stand-still aim/fire + charge discard tested at sim layer
 - [ ] Mortar-only lob (tap = min range) + unused weapon fields removed
-- [ ] 1.25 s freeze after every player lob and Lobber lob; `stun` decay once; reset clean
+- [ ] 1.25 s ground lock after every player lob and Lobber lob; `groundLock` decay once; reset clean
 - [ ] `alt` disabled for Mortar on keyboard/pad/touch
 - [ ] Mine-level blast parity for player arcs; enemy pom unchanged
 - [ ] `arcRange` / `arcLandingPoint` shared with slice 05 preview
@@ -120,8 +120,8 @@ events)` for both taps and holds. `launchArc` already clamps hold to `minRange` 
 
 ## Done when
 
-- Driving in a Mortar disables aiming/firing; a tap and a hold both lob and freeze the
-  shooter for 1.25 s; Lobbers freeze the same way; Mortar blast matches mines; Striker+Striker
+- Driving in a Mortar disables aiming/firing; a tap and a hold both lob and ground lock the
+  shooter for 1.25 s; Lobbers ground lock the same way; Mortar blast matches mines; Striker+Striker
   golden replay is unchanged; `verify:fast` is green.
 
 ## Out of scope

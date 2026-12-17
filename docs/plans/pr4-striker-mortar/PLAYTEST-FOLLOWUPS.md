@@ -15,17 +15,17 @@ This file records the partition and decisions only. Actionable plans:
 
 ## Partition of the notes
 
-| Playtest note                                                             | Destination  | Why                                                                      |
-| ------------------------------------------------------------------------- | ------------ | ------------------------------------------------------------------------ |
-| Floor target preview for mortar aim                                       | 05 (visual)  | Renderer reads sim state; needs the pure landing helper from 04b.        |
-| Use the existing incoming-shot target marker, colored per Mortar player   | 05 (visual)  | Reuse `pom-marker`; overlay P1 blue / P2 orange so two Mortars differ.   |
-| No aiming/firing while driving                                            | 04b (sim)    | New player-visible rule, lowest test at sim layer; 05 forbids new rules. |
-| Post-shot freeze so tap shots have a cost; also applies to Lobber enemies | 04b (sim)    | New player-visible rule; 1.25 s, starts at launch.                       |
-| Mortar looks identical to Striker                                         | 05 (visual)  | Already in the existing slice 05 plan (new hull/turret SVGs).            |
-| Sounds missing                                                            | Future ideas | Separate audio pass; explicitly "another slice" by the owner.            |
-| Bomb vs rocket/artillery + shadow/zoom                                    | 05 (visual)  | Locked below: keep bomb, add shadow/zoom, no new shell art in PR4.       |
-| Mortar damage identical to mines                                          | 04b (sim)    | Currently unequal: 46 vs 72 blast; cork/chain rules differ.              |
-| Mortar only uses its mortar, no Striker shells                            | 04b (sim)    | Removes `fireMortarTap`; supersedes a slice 03 decision.                 |
+| Playtest note                                                                  | Destination  | Why                                                                      |
+| ------------------------------------------------------------------------------ | ------------ | ------------------------------------------------------------------------ |
+| Floor target preview for mortar aim                                            | 05 (visual)  | Renderer reads sim state; needs the pure landing helper from 04b.        |
+| Use the existing incoming-shot target marker, colored per Mortar player        | 05 (visual)  | Reuse `pom-marker`; overlay P1 blue / P2 orange so two Mortars differ.   |
+| No aiming/firing while driving                                                 | 04b (sim)    | New player-visible rule, lowest test at sim layer; 05 forbids new rules. |
+| Post-shot ground lock so tap shots have a cost; also applies to Lobber enemies | 04b (sim)    | New player-visible rule; 1.25 s, starts at launch.                       |
+| Mortar looks identical to Striker                                              | 05 (visual)  | Already in the existing slice 05 plan (new hull/turret SVGs).            |
+| Sounds missing                                                                 | Future ideas | Separate audio pass; explicitly "another slice" by the owner.            |
+| Bomb vs rocket/artillery + shadow/zoom                                         | 05 (visual)  | Locked below: keep bomb, add shadow/zoom, no new shell art in PR4.       |
+| Mortar damage identical to mines                                               | 04b (sim)    | Currently unequal: 46 vs 72 blast; cork/chain rules differ.              |
+| Mortar only uses its mortar, no Striker shells                                 | 04b (sim)    | Removes `fireMortarTap`; supersedes a slice 03 decision.                 |
 
 Nothing new goes into slice 04: all notes are sim, renderer/art, or audio work.
 
@@ -36,7 +36,7 @@ Nothing new goes into slice 04: all notes are sim, renderer/art, or audio work.
    a direct shell".
 2. **Keep the bomb/pom projectile sprite.** Add a gray floor shadow and a scale/lift "zoom"
    cue while it flies. No rocket/artillery-shell art in this PR.
-3. **Post-shot freeze = 1.25 s**, after every Mortar launch including a tap, and after every
+3. **Post-shot ground lock = 1.25 s**, after every Mortar launch including a tap, and after every
    Lobber enemy lob. Starts on launch; the shooter cannot drive, turn, aim or fire (and
    Mortar `alt` is disabled anyway) until it expires. Freezing at release keeps the
    "choose your spot before shooting" trade-off symmetric for player and enemy.
@@ -58,13 +58,13 @@ Nothing new goes into slice 04: all notes are sim, renderer/art, or audio work.
 - **Stale D8 numbers:** `COMMON.md` still lists the slice 03 direct-shell stats (150 px/s,
   1.0 s cooldown) even though D17 removes them. Mark them superseded and remove unused
   `MORTAR_WEAPON` fields in 04b.
-- **Shared `stun` field:** `Tank.stun` exists but only `updateEnemy` decrements it, and
-  nothing currently sets it. It is the natural freeze state, but the decrement must move
+- **Shared `groundLock` field:** `Tank.groundLock` exists but only `updateEnemy` decrements it, and
+  nothing currently sets it. It is the natural ground lock state, but the decrement must move
   to the shared per-tank tick (or be removed from `updateEnemy`) so enemies do not decay
   twice and players get the same behavior.
-- **Golden replay contains one Lobber** (rooms 1/5/9/19 fixture) but no poms. A freeze set
+- **Golden replay contains one Lobber** (rooms 1/5/9/19 fixture) but no poms. A ground lock set
   only at `spawnPom` should leave that fixture unchanged; verify it after 04b. If it does
   change, stop and report — do not silently re-baseline the golden replay.
 - **Blast parity scope:** player Mortar arcs get full mine parity (72 radius, close-cork
   destroy / edge-chip, chain radius = blast); enemy Lobber poms keep r46 chip behavior.
-  Freeze parity does not imply blast parity for enemies.
+  Ground lock parity does not imply blast parity for enemies.
