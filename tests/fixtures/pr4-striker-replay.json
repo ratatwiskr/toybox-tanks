@@ -196,10 +196,26 @@
     "mines": [],
     "poms": [],
     "corks": [
-      { "id": "c9,6", "hitsRemaining": 2, "destroyed": false },
-      { "id": "c9,7", "hitsRemaining": 0, "destroyed": true },
-      { "id": "c10,7", "hitsRemaining": 0, "destroyed": true },
-      { "id": "c11,7", "hitsRemaining": 2, "destroyed": false }
+      {
+        "id": "c9,6",
+        "hitsRemaining": 2,
+        "destroyed": false
+      },
+      {
+        "id": "c9,7",
+        "hitsRemaining": 0,
+        "destroyed": true
+      },
+      {
+        "id": "c10,7",
+        "hitsRemaining": 0,
+        "destroyed": true
+      },
+      {
+        "id": "c11,7",
+        "hitsRemaining": 2,
+        "destroyed": false
+      }
     ],
     "effectsCount": 6,
     "decalsCount": 2,
@@ -214,28 +230,28 @@
   "room8": {
     "room": 8,
     "mode": "coop",
-    "state": "playing",
-    "time": 20,
-    "nextShell": 23,
+    "state": "defeat",
+    "time": 18.233333,
+    "nextShell": 22,
     "nextMine": 0,
-    "shots": 23,
-    "bounces": 14,
+    "shots": 22,
+    "bounces": 12,
     "rngState": 1767625858,
     "players": [
       {
         "id": "p1",
-        "x": 316.2684,
-        "y": 425,
-        "angle": 20.198475,
-        "hp": 1,
-        "alive": true,
-        "ammo": 1,
-        "ammoRecharge": 0.191667,
-        "cooldown": 0,
+        "x": 461.5248,
+        "y": 430.1133,
+        "angle": 18.728407,
+        "hp": 0,
+        "alive": false,
+        "ammo": 0,
+        "ammoRecharge": 0.625,
+        "cooldown": 0.008333,
         "mineCooldown": 0,
-        "vx": -88.3883,
-        "vy": 0,
-        "track": 228.1
+        "vx": 0,
+        "vy": 125,
+        "track": 206.9
       },
       {
         "id": "p2",
@@ -270,9 +286,9 @@
       {
         "id": "r1",
         "kind": "roamer",
-        "x": 245.9356,
+        "x": 218.169,
         "y": 150,
-        "angle": 0,
+        "angle": 3.141593,
         "hp": 1,
         "alive": true,
         "cooldown": 0,
@@ -283,66 +299,93 @@
       {
         "id": "l2",
         "kind": "lobber",
-        "x": 868.0268,
-        "y": 268.849,
-        "angle": 9.275693,
+        "x": 707.0333,
+        "y": 70,
+        "angle": 8.761083,
         "hp": 1,
         "alive": true,
-        "cooldown": 0,
+        "cooldown": 1.79,
         "charge": 0,
-        "groundLock": 0,
-        "targetId": null
+        "groundLock": 0.15,
+        "targetId": "p1"
       },
       {
         "id": "r3",
         "kind": "roamer",
         "x": 694.2143,
         "y": 430,
-        "angle": 3.187171,
+        "angle": 2.941267,
         "hp": 1,
         "alive": true,
-        "cooldown": 0,
-        "charge": 0.425,
+        "cooldown": 1.341667,
+        "charge": 0,
         "groundLock": 0,
         "targetId": "p1"
       }
     ],
-    "shells": [
-      {
-        "id": 21,
-        "owner": "r3",
-        "x": 540.5532,
-        "y": 340.7138,
-        "vx": 184.3758,
-        "vy": -32.3947,
-        "bounces": 1,
-        "age": 2.633333,
-        "dead": false
-      }
-    ],
+    "shells": [],
     "mines": [],
     "poms": [],
     "corks": [
-      { "id": "c2,5", "hitsRemaining": 2, "destroyed": false },
-      { "id": "c3,5", "hitsRemaining": 0, "destroyed": true },
-      { "id": "c4,5", "hitsRemaining": 0, "destroyed": true },
-      { "id": "c5,5", "hitsRemaining": 1, "destroyed": false },
-      { "id": "c6,5", "hitsRemaining": 2, "destroyed": false },
-      { "id": "c9,5", "hitsRemaining": 2, "destroyed": false },
-      { "id": "c10,5", "hitsRemaining": 1, "destroyed": false },
-      { "id": "c12,5", "hitsRemaining": 1, "destroyed": false },
-      { "id": "c16,5", "hitsRemaining": 2, "destroyed": false },
-      { "id": "c18,5", "hitsRemaining": 2, "destroyed": false },
-      { "id": "c19,5", "hitsRemaining": 2, "destroyed": false }
+      {
+        "id": "c2,5",
+        "hitsRemaining": 1,
+        "destroyed": false
+      },
+      {
+        "id": "c3,5",
+        "hitsRemaining": 0,
+        "destroyed": true
+      },
+      {
+        "id": "c4,5",
+        "hitsRemaining": 0,
+        "destroyed": true
+      },
+      {
+        "id": "c5,5",
+        "hitsRemaining": 0,
+        "destroyed": true
+      },
+      {
+        "id": "c6,5",
+        "hitsRemaining": 1,
+        "destroyed": false
+      },
+      {
+        "id": "c9,5",
+        "hitsRemaining": 2,
+        "destroyed": false
+      },
+      {
+        "id": "c10,5",
+        "hitsRemaining": 1,
+        "destroyed": false
+      },
+      {
+        "id": "c12,5",
+        "hitsRemaining": 1,
+        "destroyed": false
+      },
+      {
+        "id": "c16,5",
+        "hitsRemaining": 2,
+        "destroyed": false
+      },
+      {
+        "id": "c19,5",
+        "hitsRemaining": 2,
+        "destroyed": false
+      }
     ],
-    "effectsCount": 0,
-    "decalsCount": 3,
+    "effectsCount": 8,
+    "decalsCount": 7,
     "eventsTail": [
+      "18.23  Hit · p1 · HP 0",
       "15.64  Bounce · p1",
       "14.52  Bounce · r3",
       "10.99  Bounce · p1",
-      "10.04  Bounce · p1",
-      "7.88  Bounce · p1"
+      "10.04  Bounce · p1"
     ]
   },
   "room18": {
@@ -444,7 +487,13 @@
     "shells": [],
     "mines": [],
     "poms": [],
-    "corks": [{ "id": "c4,5", "hitsRemaining": 1, "destroyed": false }],
+    "corks": [
+      {
+        "id": "c4,5",
+        "hitsRemaining": 1,
+        "destroyed": false
+      }
+    ],
     "effectsCount": 5,
     "decalsCount": 0,
     "eventsTail": [

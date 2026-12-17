@@ -1,4 +1,5 @@
 import { CONFIG } from '../config';
+import { GROUND_LOCK_TIME } from './kinds';
 
 export type ChassisId = 'striker' | 'mortar';
 
@@ -42,10 +43,10 @@ export const MORTAR_WEAPON = {
   rangeRate: 260,
   flight: 1.0,
   blast: 46,
-  // A tap is an ordinary mortar shell, so it reuses the chassis fire stats.
-  tapCooldown: MORTAR.firingCooldown,
   lobCooldown: 1.8,
-  directShellSpeed: MORTAR.shellSpeed,
+  // After launch the mortar stays locked to the floor; the same value caps a
+  // hold so charge time and recovery time cannot drift apart.
+  groundLock: GROUND_LOCK_TIME,
 } as const;
 
 export const CHASSIS: Record<ChassisId, ChassisSpec> = {

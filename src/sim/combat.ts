@@ -379,6 +379,15 @@ export function launchArc(
     dead: false,
   });
   tank.cooldown = MORTAR_WEAPON.lobCooldown;
+  tank.groundLock = MORTAR_WEAPON.groundLock;
+  // Keep the muzzle poof, but not the direct shell's 23px barrel sweep.
+  poof(
+    world,
+    tank.x + Math.cos(tank.angle) * 24,
+    tank.y + Math.sin(tank.angle) * 24,
+    'muzzle',
+    tank.angle,
+  );
   // Gesture state is cleared by updateMortarGesture before launch.
   events?.push({ type: 'arc', action: 'launched', faction: tank.faction });
   return true;
@@ -392,8 +401,7 @@ interface DirectShot {
 
 // One path for every direct shell: create it, spend its cooldown/ammo, then let
 // advanceShell sweep the barrel with the same terrain/tank/mine rules. Mortar
-// taps use this too, so they inherit one bounce, owner grace, friendly fire,
-// mine triggers and cork chips without a second implementation.
+// arcs never use this path: their only weapon is the lobbed pom.
 function fireDirectShell(
   world: World,
   tank: Tank,
@@ -429,21 +437,6 @@ function fireDirectShell(
   );
   // Sweep all the way out of the barrel, never spawn beyond nearby terrain.
   advanceShell(world, shell, 23, events);
-}
-
-export function fireMortarTap(world: World, tank: Tank, events?: SimulationEvent[]): boolean {
-  if (!tank.alive || tank.cooldown > 1e-8) return false;
-  fireDirectShell(
-    world,
-    tank,
-    {
-      speed: MORTAR_WEAPON.directShellSpeed,
-      cooldown: MORTAR_WEAPON.tapCooldown,
-      consumeAmmo: false,
-    },
-    events,
-  );
-  return true;
 }
 
 export function shoot(world: World, tank: Tank, events?: SimulationEvent[]): boolean {

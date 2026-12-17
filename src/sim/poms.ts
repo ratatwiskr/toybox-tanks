@@ -1,6 +1,6 @@
 import { CONFIG } from '../config';
 import { explodeBlast } from './combat';
-import { KINDS } from './kinds';
+import { GROUND_LOCK_TIME, KINDS } from './kinds';
 import { cellOf, passable } from './nav';
 import type { Pom, SimulationEvent, Tank, World } from './types';
 
@@ -45,6 +45,7 @@ export function spawnPom(world: World, enemy: Tank, target: Tank): Pom {
   };
   world.poms.push(pom);
   enemy.cooldown = spec.cd * (world.mode === 'coop' ? 0.85 : 1);
+  enemy.groundLock = GROUND_LOCK_TIME;
   return pom;
 }
 

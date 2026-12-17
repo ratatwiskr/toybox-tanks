@@ -58,13 +58,13 @@ Nothing new goes into slice 04: all notes are sim, renderer/art, or audio work.
 - **Stale D8 numbers:** `COMMON.md` still lists the slice 03 direct-shell stats (150 px/s,
   1.0 s cooldown) even though D17 removes them. Mark them superseded and remove unused
   `MORTAR_WEAPON` fields in 04b.
-- **Shared `groundLock` field:** `Tank.groundLock` exists but only `updateEnemy` decrements it, and
-  nothing currently sets it. It is the natural ground lock state, but the decrement must move
-  to the shared per-tank tick (or be removed from `updateEnemy`) so enemies do not decay
-  twice and players get the same behavior.
-- **Golden replay contains one Lobber** (rooms 1/5/9/19 fixture) but no poms. A ground lock set
-  only at `spawnPom` should leave that fixture unchanged; verify it after 04b. If it does
-  change, stop and report — do not silently re-baseline the golden replay.
+- **Shared `groundLock` field:** the old enemy-only timing field is now `Tank.groundLock`; its
+  decrement moved to the shared per-tank tick so enemies do not decay twice and players get the
+  same behavior.
+- **Golden replay contains one Lobber** (rooms 1/5/9/19 fixture) but no poms in the final
+  snapshot. The room 9 Lobber does lob during the script, so the new ground lock changed that
+  room. Owner approved re-baselining room 9 on 2026-12-17; rooms 1/5/19 are unchanged. This is a
+  recorded deliberate behavior change, not a silent golden-replay update.
 - **Blast parity scope:** player Mortar arcs get full mine parity (72 radius, close-cork
   destroy / edge-chip, chain radius = blast); enemy Lobber poms keep r46 chip behavior.
   Ground lock parity does not imply blast parity for enemies.

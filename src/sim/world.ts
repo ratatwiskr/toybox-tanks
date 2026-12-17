@@ -11,7 +11,6 @@ import { moveTank } from './collision';
 import {
   advanceShell,
   altWeapon,
-  fireMortarTap,
   launchArc,
   resolveShellCollisions,
   shoot,
@@ -246,16 +245,13 @@ function updateMortarGesture(
   } else {
     // Gesture active.
     if (fire) {
-      player.fireHeld = Math.min(1.25, player.fireHeld + dt);
+      player.fireHeld = Math.min(MORTAR_WEAPON.groundLock, player.fireHeld + dt);
     } else {
-      // Release resolves gesture.
+      // Every press/release lobs. A tap is just a 0s hold: launchArc clamps it
+      // to minRange, so there is no separate direct-shell gesture.
       const held = player.fireHeld;
       player.fireHeld = null;
-      if (held < MORTAR_WEAPON.tapMax - 1e-8) {
-        fireMortarTap(world, player, events);
-      } else {
-        launchArc(world, player, held, events);
-      }
+      launchArc(world, player, Math.max(held, MORTAR_WEAPON.tapMax), events);
     }
   }
 
@@ -352,6 +348,16 @@ export function stepWorld(
     }
 
     const command = commands[index] ?? NEUTRAL_COMMAND;
+    if (player.groundLock > 0) {
+      // Artillery is locked to the floor while it recovers. A button held
+      // through the lock must not become a fresh press when it ends.
+      player.vx = 0;
+      player.vy = 0;
+      player.fireHeld = null;
+      player.firePrev = command.fire;
+      return;
+    }
+
     let mx = command.x;
     let my = command.y;
     const length = Math.hypot(mx, my);
@@ -369,21 +375,29 @@ export function stepWorld(
     player.vy = (player.y - py) / Math.max(dt, 1e-6);
     player.track += Math.hypot(mx, my) * dt * 12;
 
-    if (command.aim !== undefined) {
+    // A Mortar must be stationary to aim or charge. "Driving" is command
+    // input, not measured velocity, so the rule stays deterministic.
+    const drivingMortar = chassis.id === 'mortar' && Math.hypot(mx, my) > 0;
+    if (drivingMortar) {
+      player.fireHeld = null;
+      if (command.fire) player.firePrev = true;
+    } else if (command.aim !== undefined) {
       player.angle = turnToward(player.angle, command.aim, CONFIG.turretRotationSpeed * dt);
     } else {
       player.angle += command.turn * CONFIG.turretRotationSpeed * dt;
     }
 
     const alt = command.alt === true;
-    if (alt && !player.altPrev) {
+    if (alt && !player.altPrev && chassis.id !== 'mortar') {
       altWeapon(world, player, events);
     }
     player.altPrev = alt;
 
     // Weapon firing / gesture (PR4): Striker uses press-to-shoot; Mortar uses hold-to-lob release.
     if (chassis.id === 'mortar') {
-      updateMortarGesture(world, player, command.fire, dt, events);
+      if (!drivingMortar) {
+        updateMortarGesture(world, player, command.fire, dt, events);
+      }
     } else {
       if (command.fire) {
         shoot(world, player, events);

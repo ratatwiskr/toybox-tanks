@@ -94,9 +94,11 @@ events)` for both taps and holds. `launchArc` already clamps hold to `minRange` 
   mine radius/cork/chain/LOS; enemy pom keeps r46 chip.
 - Cover `arcLandingPoint` (including a destroyed cork immediately changing the landing
   point) and confirm it matches the actual landed pom for the same hold.
-- Keep the Striker+Striker no-mine golden replay unchanged. Its fixture has one Lobber but
-  no poms, so launch-only ground lock should not affect it; verify rather than assume, and stop
-  for owner review instead of silently re-baselining if it changes.
+- Golden replay check: the fixture's final snapshot had no poms, but room 9's Lobber does lob
+  during the 20s script. Adding its ground lock changes that room's outcome and enemy timing.
+  Owner approved re-baselining on 2026-12-17; rooms 1/5/19 remain byte-for-byte unchanged and
+  only room 9 was updated. Record this as a deliberate Lobber behavior change in the PR
+  description; do not present the replay as still matching PR 3.
 - e2e touch (`tests/e2e/mobile.spec.ts`): tap produces a pom, not a shell. Existing
   blur/charge-discard coverage in `tests/e2e/input-ownership.spec.ts` stays green.
 

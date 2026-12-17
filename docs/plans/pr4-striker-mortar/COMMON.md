@@ -70,7 +70,7 @@ These were discussed and accepted as plan defaults. Implement them unless the ow
 6. **Copy cleanup split:** change Prank Alley hint in slice 02 (required by D3) and Mine aria-label. Defer Corner Shark "5 hits to kill" and "Confetti Cannons" rename unless owner asks now (stale, not mechanics-blocking).
 7. **D16 stand-still:** "driving" means nonzero movement **command** (deterministic), not measured velocity. Starting to drive during a charge discards it; a later stop does not resume it.
 8. **D17/D18 range cue:** touch range still follows hold duration; stick magnitude only gates `fire`. If the owner wants drag distance to set range, that is a future concept (`FUTURE-IDEAS.md`), not 04b/05.
-9. **D19 ground lock mechanics:** reuse `Tank.groundLock` (already on the type) for the post-launch lock; move its decrement to the shared per-tank tick so enemy lobs do not decay twice. `groundLock` is in the golden replay snapshot, but the fixture's lone Lobber never fires (no poms); verify unchanged rather than re-baseline silently.
+9. **D19 ground lock mechanics:** add `Tank.groundLock` for the post-launch floor lock; move its decrement to the shared per-tank tick so enemy lobs do not decay twice. The room 9 Lobber fires during the golden replay, so the owner approved re-baselining that one room on 2026-12-17; rooms 1/5/19 are unchanged. Record the replay change as deliberate Lobber behavior, not as preserved PR 3 behavior.
 10. **D20 alt key:** confirmed disabled for Mortar; no keyboard/pad exception to the hidden touch mine button.
 
 If an unresolved player-visible rule appears during implementation, stop and comment (do not guess).
