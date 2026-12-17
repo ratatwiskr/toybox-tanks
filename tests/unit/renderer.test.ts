@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { CONFIG } from '../../src/config';
 import { bodyHeading, updateBodyHeading } from '../../src/presentation/body-heading';
 import { ASSET_MANIFEST } from '../../src/render/asset-manifest';
+import { arcLandingPoint } from '../../src/sim/ballistics';
+import { MORTAR_WEAPON } from '../../src/sim/chassis';
 import { createRenderer, drawPickupGlow } from '../../src/render/renderer';
 import type { RenderCanvas, RenderContext, TankImages } from '../../src/render/renderer';
 import { KINDS, MINE } from '../../src/sim/kinds';
@@ -104,6 +106,7 @@ interface RecordedArc {
   readonly y: number;
   readonly radius: number;
   readonly style: string;
+  readonly fillStyle: string;
   readonly lineWidth: number;
 }
 
@@ -160,6 +163,7 @@ class RecordingContext extends StubContext {
       y,
       radius,
       style: typeof this.strokeStyle === 'string' ? this.strokeStyle : '',
+      fillStyle: typeof this.fillStyle === 'string' ? this.fillStyle : '',
       lineWidth: this.lineWidth,
     });
   }
@@ -1539,6 +1543,216 @@ describe('enemy kind rendering', () => {
       { x: 400, y: 200 },
       { x: 520, y: 300 },
     ]);
+  });
+});
+
+describe('mortar and lobbed-shot visual cues', () => {
+  it('draws the floor preview from the shared landing helper while a Mortar is charged', () => {
+    const world = createWorld(0, 'coop');
+    const mortar = createTank('p1', 'player', 300, 300, null, 'mortar');
+    mortar.angle = 0;
+    mortar.fireHeld = 0.6;
+    world.players = [mortar];
+    world.enemies = [];
+    world.corks = [];
+    const landing = arcLandingPoint(world, mortar, mortar.fireHeld);
+    const marker = {} as unknown as CanvasImageSource;
+    const canvas = new RecordingCanvas();
+    const renderer = createRenderer(canvas);
+    const before = snapshot(world);
+
+    renderer.setSpriteImages({ 'pom-marker': marker });
+    renderer.render(world);
+
+    expect(snapshot(world)).toEqual(before);
+    const half = (ASSET_MANIFEST['pom-marker'].sizeTiles * CONFIG.tile) / 2;
+    expect(canvas.recording.drawImageWorldPositions).toContainEqual({
+      image: marker,
+      x: landing.x - half,
+      y: landing.y - half,
+    });
+    expect(
+      canvas.recording.arcs.some(
+        (arc) => arc.radius === MORTAR_WEAPON.blast && arc.style.includes('#378ebb'),
+      ),
+    ).toBe(true);
+    expect(
+      canvas.recording.strokes.some(
+        (stroke) =>
+          stroke.points.length === 2 &&
+          Math.abs((stroke.points[0]?.x ?? 0) - (mortar.x + 27)) < 1e-6 &&
+          Math.abs((stroke.points[1]?.x ?? 0) - landing.x) < 1e-6,
+      ),
+    ).toBe(true);
+  });
+
+  it('colors incoming landing markers by owner and keeps a blast ring for each shot', () => {
+    const world = createWorld(0, 'coop');
+    world.players = [];
+    world.enemies = [];
+    world.poms = [
+      {
+        id: 1,
+        kind: 'arc',
+        faction: 'player',
+        ownerId: 'p1',
+        sx: 300,
+        sy: 200,
+        x: 350,
+        y: 200,
+        tx: 400,
+        ty: 200,
+        flight: 0.3,
+        life: 1,
+        blast: 72,
+        dead: false,
+      },
+      {
+        id: 2,
+        kind: 'pom',
+        faction: 'enemy',
+        ownerId: 'l0',
+        sx: 600,
+        sy: 200,
+        x: 550,
+        y: 200,
+        tx: 500,
+        ty: 200,
+        flight: 0.3,
+        life: 1,
+        blast: 46,
+        dead: false,
+      },
+    ];
+    const marker = {} as unknown as CanvasImageSource;
+    const canvas = new RecordingCanvas();
+    const renderer = createRenderer(canvas);
+    const before = snapshot(world);
+
+    renderer.setSpriteImages({ 'pom-marker': marker });
+    renderer.render(world);
+
+    expect(snapshot(world)).toEqual(before);
+    expect(
+      canvas.recording.arcs.some((arc) => arc.radius === 72 && arc.style.includes('#378ebb')),
+    ).toBe(true);
+    expect(
+      canvas.recording.arcs.some((arc) => arc.radius === 46 && arc.style.includes('#b86280')),
+    ).toBe(true);
+  });
+
+  it('adds a ground shadow and lift zoom to a shell in flight', () => {
+    const world = createWorld(0, 'coop');
+    world.players = [];
+    world.enemies = [];
+    const pom: Pom = {
+      id: 1,
+      kind: 'arc',
+      faction: 'player',
+      ownerId: 'p1',
+      sx: 300,
+      sy: 200,
+      x: 400,
+      y: 260,
+      tx: 500,
+      ty: 300,
+      flight: 0.5,
+      life: 1,
+      blast: 72,
+      dead: false,
+    };
+    world.poms = [pom];
+    const shell = {} as unknown as CanvasImageSource;
+    const canvas = new RecordingCanvas();
+    const renderer = createRenderer(canvas);
+    const before = snapshot(world);
+
+    renderer.setSpriteImages({ 'shell-player': shell });
+    renderer.render(world);
+
+    expect(snapshot(world)).toEqual(before);
+    expect(
+      canvas.recording.arcs.some(
+        (arc) => arc.x === pom.x && arc.y === pom.y && arc.fillStyle === '#1b141055',
+      ),
+    ).toBe(true);
+    expect(imageTransformOf(canvas.recording, shell).scaleX).toBeCloseTo(1.07, 9);
+  });
+
+  it('draws a cooldown ring under a recently launched Mortar', () => {
+    const world = createWorld(0, 'coop');
+    const mortar = createTank('p1', 'player', 300, 300, null, 'mortar');
+    mortar.cooldown = 0.9;
+    mortar.groundLock = 1.25;
+    world.players = [mortar];
+    world.enemies = [];
+    const context = renderRecorded(world);
+
+    expect(context.arcs.some((arc) => arc.radius === 24 && arc.style.includes('#378ebb'))).toBe(
+      true,
+    );
+  });
+
+  it('adds owner-colored blast rings to armed and warning mines', () => {
+    const world = createWorld(0, 'coop');
+    world.players = [createTank('p1', 'player', 200, 300), createTank('p2', 'player', 800, 300)];
+    world.enemies = [];
+    const owner = world.players[0];
+    const partner = world.players[1];
+    if (owner === undefined || partner === undefined) {
+      throw new Error('Mine owners missing');
+    }
+    world.mines = [
+      {
+        id: 1,
+        ownerId: owner.id,
+        x: 350,
+        y: 300,
+        faction: 'player',
+        state: 'armed',
+        age: 1,
+        armLeft: 0,
+        fuseLeft: MINE.fusePlayer,
+        warnLeft: 0,
+        dead: false,
+      },
+      {
+        id: 2,
+        ownerId: partner.id,
+        x: 550,
+        y: 300,
+        faction: 'player',
+        state: 'warning',
+        age: 2,
+        armLeft: 0,
+        fuseLeft: null,
+        warnLeft: MINE.warn / 2,
+        dead: false,
+      },
+    ];
+    const image = {} as unknown as CanvasImageSource;
+    const canvas = new RecordingCanvas();
+    const renderer = createRenderer(canvas);
+    const before = snapshot(world);
+
+    renderer.setSpriteImages({
+      'mine-armed': image,
+      'tile-mine-armed': image,
+      'mine-unarmed': image,
+    });
+    renderer.render(world);
+
+    expect(snapshot(world)).toEqual(before);
+    expect(
+      canvas.recording.arcs.some(
+        (arc) => arc.radius === MINE.blast && arc.style.includes('#378ebb'),
+      ),
+    ).toBe(true);
+    expect(
+      canvas.recording.arcs.some(
+        (arc) => arc.radius === MINE.blast && arc.style.includes('#ed9c40'),
+      ),
+    ).toBe(true);
   });
 });
 

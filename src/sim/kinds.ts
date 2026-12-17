@@ -107,8 +107,8 @@ export const KINDS: Record<
     mineCd: 0,
     mineCdSeen: 0,
     maxMines: 0,
-    color: '#46b3a4',
-    dark: '#1d5a52',
+    color: '#b86280',
+    dark: '#78384e',
   },
   prankster: {
     hp: 1,
