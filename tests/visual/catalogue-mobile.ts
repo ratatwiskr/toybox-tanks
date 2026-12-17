@@ -22,6 +22,7 @@ export async function verifyMobileCapture(page: Page, scene: CaptureScene): Prom
   expect(initial.mode).toBe('solo');
   expect(initial.state).toBe('playing');
   expect(initial.ticks).toBe(0);
+  const hasMortar = initial.players.some((player) => player.chassis === 'mortar');
 
   if (scene.mobile === 'portrait') {
     await page.setViewportSize(scene.viewport);
@@ -56,7 +57,11 @@ export async function verifyMobileCapture(page: Page, scene: CaptureScene): Prom
   await expect(page.locator('#aimZone')).toBeVisible();
   await expect(page.locator('#driveRest')).toBeVisible();
   await expect(page.locator('#aimRest')).toBeVisible();
-  await expect(page.locator('#altBtn')).toBeVisible();
+  if (hasMortar) {
+    await expect(page.locator('#altBtn')).toBeHidden();
+  } else {
+    await expect(page.locator('#altBtn')).toBeVisible();
+  }
   await expect(page.locator('#overlay')).toBeHidden();
 
   const free = Math.floor((scene.viewport.width - ((scene.viewport.height - 12) * 16) / 9) / 2) - 6;
@@ -78,7 +83,8 @@ export async function verifyMobileCapture(page: Page, scene: CaptureScene): Prom
   const aim = await box('#aimZone');
   const driveRest = await box('#driveRest');
   const aimRest = await box('#aimRest');
-  const alt = await box('#altBtn');
+  const alt = hasMortar ? null : await box('#altBtn');
+  const layout = [app, arena, drive, aim, driveRest, aimRest, ...(alt === null ? [] : [alt])];
 
   expect(arena.width / arena.height).toBeCloseTo(16 / 9, 2);
   expect(drive.x).toBeCloseTo(app.x, 1);
@@ -88,13 +94,15 @@ export async function verifyMobileCapture(page: Page, scene: CaptureScene): Prom
   expect(aim.x).toBeCloseTo(app.x + app.width / 2, 1);
   expect(aim.width).toBeCloseTo(app.width / 2, 1);
   expect(aim.height).toBeCloseTo(app.height, 1);
-  expect(alt.width).toBeCloseTo(alt.height, 2);
-  expect(alt.width).toBeGreaterThanOrEqual(44);
+  if (alt !== null) {
+    expect(alt.width).toBeCloseTo(alt.height, 2);
+    expect(alt.width).toBeGreaterThanOrEqual(44);
+    expect(aimRest.y - (alt.y + alt.height)).toBeGreaterThanOrEqual(12);
+  }
   expect(driveRest.width).toBeCloseTo(driveRest.height, 2);
   expect(aimRest.width).toBeCloseTo(aimRest.height, 2);
-  expect(aimRest.y - (alt.y + alt.height)).toBeGreaterThanOrEqual(12);
 
-  for (const bounds of [app, arena, drive, aim, driveRest, aimRest, alt]) {
+  for (const bounds of layout) {
     expect(bounds.x).toBeGreaterThanOrEqual(-1);
     expect(bounds.y).toBeGreaterThanOrEqual(-1);
     expect(bounds.x + bounds.width).toBeLessThanOrEqual(scene.viewport.width + 1);
@@ -103,7 +111,9 @@ export async function verifyMobileCapture(page: Page, scene: CaptureScene): Prom
   if (expectedGutter > 0) {
     expect(driveRest.x + driveRest.width).toBeLessThanOrEqual(arena.x + 1);
     expect(aimRest.x).toBeGreaterThanOrEqual(arena.x + arena.width - 1);
-    expect(alt.x).toBeGreaterThanOrEqual(arena.x + arena.width - 1);
+    if (alt !== null) {
+      expect(alt.x).toBeGreaterThanOrEqual(arena.x + arena.width - 1);
+    }
   } else {
     expect(driveRest.x).toBeLessThan(arena.x + arena.width);
     expect(aimRest.x + aimRest.width).toBeGreaterThan(arena.x);
