@@ -5,9 +5,9 @@
   "complete": true,
   "runError": null,
   "source": {
-    "revision": "c59e133f793d8ec9600c6b17b73bc23afd3263b1",
-    "sourceStatus": " M tests/visual/catalogue-mobile.ts",
-    "sourceTreeSha256": "f4e5fc5b84a68aaed0ace475d0964f346e9fd87f04e8b2b9ce660b39521a7b90"
+    "revision": "e9e3a30b8e55552ff786a47a25892de7d0c52028",
+    "sourceStatus": "",
+    "sourceTreeSha256": "dc7d8341400f9389f0aa8cec5055c941da2f47ae16de7e351840244c0f2e0b40"
   },
   "environment": {
     "os": "linux",
@@ -21,7 +21,7 @@
     "reducedMotion": "reduce",
     "locale": "en-US",
     "timezoneId": "UTC",
-    "baseURL": "http://127.0.0.1:43247",
+    "baseURL": "http://127.0.0.1:42317",
     "headless": "true"
   },
   "comparisonsPerformed": false,
@@ -1988,11 +1988,11 @@
       "images": [
         {
           "file": "ui-active-shot.full.png",
-          "sha256": "449bdbb082000bdefaf4b9a8f660a4e6c52d5004baaea1ad227258018ff9245d"
+          "sha256": "6ba6a40c40440c76d2e13e1832b0075e0c04b08b892ba47373ec30533bdb242f"
         },
         {
           "file": "ui-active-shot.arena.png",
-          "sha256": "7aaf4bf463e552fcdda9d987551cd14c04eeb1c4b425b990d96dc12800a14ea3"
+          "sha256": "e59e2151bc78a8b176ca8e67500d8aa4488869c69fe48da736438ff5bbeed4d1"
         }
       ],
       "expectedFiles": ["ui-active-shot.full.png", "ui-active-shot.arena.png"]
@@ -7940,7 +7940,7 @@
       "images": [
         {
           "file": "ui-tanks.full.png",
-          "sha256": "60a442d455fecf8b0d6bc6d04c816a2a65db2b85c07d1c02d3bd9c5fd677aea9"
+          "sha256": "ecc63f9340531d902c10d878a261e8b24787ec7e7d4562514940eb4218435f9a"
         }
       ],
       "expectedFiles": ["ui-tanks.full.png"]
@@ -8568,7 +8568,7 @@
       "images": [
         {
           "file": "ui-tanks-solo.full.png",
-          "sha256": "37b1ff919033bda3c1361c09db98732b1e1b24cd834ddc8f6dbbc190274ad801"
+          "sha256": "155f08ecb8bc6db91f477a134aac2f8c63f7af371a0dbfea00f5d4a02e9c84e4"
         }
       ],
       "expectedFiles": ["ui-tanks-solo.full.png"]
@@ -11786,7 +11786,7 @@
       "images": [
         {
           "file": "ui-hud-mortar.full.png",
-          "sha256": "198d701da4650f01f6cbcb5dc2e5fd696533a97e82989d331dec6f4258a2736a"
+          "sha256": "02b0d6dbc2f098ad87533bb903e9be317e2d252059024e5f1e9d121e3d9e2b92"
         }
       ],
       "expectedFiles": ["ui-hud-mortar.full.png"]
@@ -12435,7 +12435,7 @@
       "images": [
         {
           "file": "ui-hud-compact-844x390-mixed.full.png",
-          "sha256": "9d7ce054871a54bceab0cc403552b1d4965bb88b46f2e7a8614c08816337274a"
+          "sha256": "a61f7d58d79018116b87ab3c6e2ebdf483ec496b78b992a3f089fe616beccf23"
         }
       ],
       "expectedFiles": ["ui-hud-compact-844x390-mixed.full.png"]
@@ -13749,11 +13749,11 @@
       "images": [
         {
           "file": "ui-cleared-swap.full.png",
-          "sha256": "26d353f121b8feccca006842ce537dd6b68d83907f2dfb6f9de7f92e50413037"
+          "sha256": "41a2c32400daec423c45b8fdaf4997aeaa7beb306caab374b3acc0f6ede907da"
         },
         {
           "file": "ui-cleared-swap.arena.png",
-          "sha256": "d7c45336a23f08dc1ac882b0f8122b6e0a77717b2998ab1e7f62cd791cbf6b2c"
+          "sha256": "74b55914526100d3e1cb1840fcd91faa87eaa481da8b0ce83be518695fac2d2e"
         }
       ],
       "expectedFiles": ["ui-cleared-swap.full.png", "ui-cleared-swap.arena.png"]
@@ -22395,11 +22395,11 @@
       "images": [
         {
           "file": "campaign-cork-sieve-start.full.png",
-          "sha256": "07df991ab30c983b00353b6e3f2fa564d0dc5e4c068ace94f7be0fdd9550f73f"
+          "sha256": "bb1d67288997edd55c26f439be049f9d7d92b5328d37d04b9f59c31120e7774a"
         },
         {
           "file": "campaign-cork-sieve-start.arena.png",
-          "sha256": "f1d06d2eea1270db7b39f52df279e78283e0d278f6777cbbb540d944153b347d"
+          "sha256": "1074644cdf4cea1bff32097b244a14602e14442ecfb820305bd4b9d78961bd95"
         }
       ],
       "expectedFiles": ["campaign-cork-sieve-start.full.png", "campaign-cork-sieve-start.arena.png"]
@@ -23467,11 +23467,11 @@
       "images": [
         {
           "file": "campaign-the-fortress-start.full.png",
-          "sha256": "8d485837d53071217be78b0dfb9952eb93114d896974df0f73fd4ce7ddc99cb5"
+          "sha256": "f5b09c3524db6e66d4f269a40d6e400b4136782120c1e87f514b4c4abb891035"
         },
         {
           "file": "campaign-the-fortress-start.arena.png",
-          "sha256": "1059912cc310bc2d9a23f0ce13dc7324e656bebcbe4e094c3332729a44c27a4f"
+          "sha256": "0136c38737bda4e2d1cce8efb5139e98e56c81fef13203b07e6ecb57b4bbc4e9"
         }
       ],
       "expectedFiles": [
@@ -24396,11 +24396,11 @@
       "images": [
         {
           "file": "campaign-spiral-start.full.png",
-          "sha256": "d4c01b8b084a2e57a9b669705a2bba6da75f48d017fa34828ce201eca7538918"
+          "sha256": "60ab0bdbf6c44431c603aecc73ac46b528ff0380a46ee25f58ca5d17d01dc041"
         },
         {
           "file": "campaign-spiral-start.arena.png",
-          "sha256": "d5c9915d614b43570e821532048807f5942a6f05e503f2f33b7fe016aa62c64b"
+          "sha256": "619a3b58a10268955304fe31616de939194736f7c2e5bff9d778cfd83d0b85e3"
         }
       ],
       "expectedFiles": ["campaign-spiral-start.full.png", "campaign-spiral-start.arena.png"]
@@ -25402,11 +25402,11 @@
       "images": [
         {
           "file": "campaign-double-bunker-start.full.png",
-          "sha256": "f8653b7e08155747cf906d0c3b8cefe7aa171ff0503cc3566240e5e0cc4d8219"
+          "sha256": "02f5fd582f892c2122978a8a183e6b7d8ba42c15019704e0ab19f90e872f0134"
         },
         {
           "file": "campaign-double-bunker-start.arena.png",
-          "sha256": "de8a2e5a52f4dcdee25a032405fd7c07c0f0828de8bcb0a0f45e159482f186a4"
+          "sha256": "7d061ceb93140fff8eea900c8d8bafca8045e366856c7f31fb50c236515865f3"
         }
       ],
       "expectedFiles": [
@@ -26415,11 +26415,11 @@
       "images": [
         {
           "file": "campaign-the-labyrinth-start.full.png",
-          "sha256": "d8b7638b70084ff1a834501518f8370dfb83cae6a683200269410dc920330f0d"
+          "sha256": "415993172d39288bbb3b2cb515f2602c3fcd66f4991281a6d2905a233edc3220"
         },
         {
           "file": "campaign-the-labyrinth-start.arena.png",
-          "sha256": "00760675c2443f2b8bb130f50dd6484297061abf9d923326854b369f67423361"
+          "sha256": "1e707eeb060ca2bbce52ffe033471df5297543329134bda7c9f2cdd20f4827c7"
         }
       ],
       "expectedFiles": [
@@ -27360,11 +27360,11 @@
       "images": [
         {
           "file": "campaign-the-gauntlet-start.full.png",
-          "sha256": "55dee455beaadf0af87291c1d3319c9331f8602a432bd8f50be2ee81b65c7970"
+          "sha256": "36f5e9917b66e3f012cb27ca379a9d56cfbf99cdb33468e45848a8f0d49d1205"
         },
         {
           "file": "campaign-the-gauntlet-start.arena.png",
-          "sha256": "474b38a5385b47c8ffb4300d0f962a87d2fd5eb688d9cc85dc5b5da8f5c4d1d5"
+          "sha256": "745499de7ad4d06d2b40fb76c6563ccb2b353803a168ba39f9dced17b76fed2f"
         }
       ],
       "expectedFiles": [
@@ -28309,11 +28309,11 @@
       "images": [
         {
           "file": "campaign-ring-of-fire-start.full.png",
-          "sha256": "0dcde947c04ed77718898270aed3edd7237d93c32a93631bd4690882c71136e4"
+          "sha256": "21c563f012cd0ff059623c432a4160c85d0d2c2cdb4f3f8cc328c86e4c344dcd"
         },
         {
           "file": "campaign-ring-of-fire-start.arena.png",
-          "sha256": "2e0c40469cd31485100c87a4c16d3d9ca4139fbc1a2b196614645f42fe289615"
+          "sha256": "1bf7b0fc3561d82bbd32571da18f2b6e8c2c081b83e1b0e099e16a3b3cc58def"
         }
       ],
       "expectedFiles": [
@@ -30642,11 +30642,11 @@
       "images": [
         {
           "file": "campaign-confetti-cannons-start.full.png",
-          "sha256": "4faa889aa1908a8bea404ff54a9509be3aeec27a16fcea94c455bf9053eef5b0"
+          "sha256": "af2721b8371783250fdaa259b3a1f2958c46c9dacaef13ad9165e8dd8b5bf387"
         },
         {
           "file": "campaign-confetti-cannons-start.arena.png",
-          "sha256": "14faa3e33abf12685ae926e7891f7674ac73dd5ba777fb2cd3f0966b6c3b4da7"
+          "sha256": "687b6686afc0d9a3909de47176e280fb6dbf07a15bc56b448d259987c2813f4e"
         }
       ],
       "expectedFiles": [
@@ -36131,15 +36131,15 @@
       "images": [
         {
           "file": "combat-feedback.full.png",
-          "sha256": "60b74f6f96778fb1f18d57c2551a665ce652ff4cc745f397ee912827d0689797"
+          "sha256": "7339598cec02d0100ccbd2e9000637e0026508e3732a6c3200a376d1ce407468"
         },
         {
           "file": "combat-feedback.arena.png",
-          "sha256": "d9c5c84560f1420ad042989cbd8fda04e16184e622637d887ce2e899d6fb6330"
+          "sha256": "8c60fc5a2cf1035d8b4553c8d89878349fb4ca4bac62a9d0c67664ccdd0f5531"
         },
         {
           "file": "combat-feedback.detail.png",
-          "sha256": "9e7aa840c312fc378d551ee8a998b378221a8d6d4b95dfcb4a3d152a7adc3900"
+          "sha256": "5db9fc75d3f208490663c5f2d88157ee0147dad2a23f3aebfded55c446bc80ce"
         }
       ],
       "expectedFiles": [
@@ -37379,15 +37379,15 @@
       "images": [
         {
           "file": "tank-kill.full.png",
-          "sha256": "d059a69d35c1eca8b4564e9b05515f9e72fd02bdb2aec299c798436dbc05dcd0"
+          "sha256": "5cdea90b28eec6a87b9f6a0fc8dc7ed02fe26d15d67f462fd4b67c243444745f"
         },
         {
           "file": "tank-kill.arena.png",
-          "sha256": "b7962e49101a6bc6ef296e06ca026cb8e8468d095aa5b855eeeba26df0e272ca"
+          "sha256": "dda35d684137a70506e3ced89a811caa7aa39ecab6c313a0ec393acb074977e3"
         },
         {
           "file": "tank-kill.detail.png",
-          "sha256": "240b9cecfd8ad00d1bb4d36d63510c3b3c016ea4f2d6cb0875f0538682de8c5f"
+          "sha256": "c94867e7bbe58532a021b2ec9a4730045d08830d798fbbb2c8832602111d78f9"
         }
       ],
       "expectedFiles": ["tank-kill.full.png", "tank-kill.arena.png", "tank-kill.detail.png"]
@@ -37999,15 +37999,15 @@
       "images": [
         {
           "file": "mine-blast.full.png",
-          "sha256": "c40804d3054d43a1c76f569cf33bfdc7373f635cc52340f0def787e7ecdacf0a"
+          "sha256": "14d27eb98e561b0e55d2aaeaef2c85a9434645bfa3a7831b894b47251a380cd8"
         },
         {
           "file": "mine-blast.arena.png",
-          "sha256": "420c82a1909c8c2a20b15c0752e223b9b22c65f15e87bf6f7eca54c2f78c5c23"
+          "sha256": "bc4b24ba41f192b55a946553c7dcb1c015b38f8c6c74591b499200078a32e7a1"
         },
         {
           "file": "mine-blast.detail.png",
-          "sha256": "731766622b9744d8b65a1923023a625974cf3d0c5a904e1a45a98833b48d4400"
+          "sha256": "a79e7f99c7b3c0df7b6fc10dcf7045246d705ed69f98f00a9819775e3561e9e0"
         }
       ],
       "expectedFiles": ["mine-blast.full.png", "mine-blast.arena.png", "mine-blast.detail.png"]
@@ -39209,15 +39209,15 @@
       "images": [
         {
           "file": "enemy-kinds.full.png",
-          "sha256": "77e55a0a7c39ece005a6bd00908e7c1cf477dcc3d04828c6d22cdd8eebf07ab7"
+          "sha256": "5a8a8b390e6c325b0ef73914f6f5c2391198bc6cc7716d7c97339f81c0a386b1"
         },
         {
           "file": "enemy-kinds.arena.png",
-          "sha256": "7693d77fe4104778270dbea50c42c7697df69f1c10d17b7aa70b59ebf348bb18"
+          "sha256": "39157d466fda4b2824e840654602cbd2100b84f5c10c218899b9e0d6a5cc88e1"
         },
         {
           "file": "enemy-kinds.detail.png",
-          "sha256": "b923664fb4602c5ed5e7f3b72895403be569c63992e7f7a59d90fa72af017d40"
+          "sha256": "3f48b0d45b6453cfee342a092f4faabe5eca46b4f49dc3ac521c5f8f37774a53"
         }
       ],
       "expectedFiles": ["enemy-kinds.full.png", "enemy-kinds.arena.png", "enemy-kinds.detail.png"]
@@ -41141,15 +41141,15 @@
       "images": [
         {
           "file": "lobber-pom.full.png",
-          "sha256": "7c78b1be151537286219c37ce4b7587347658e5a4c48af82a2f2f8e0a99584ab"
+          "sha256": "ca0911b85206ea0f9b680f2d87567beae9ec37c66e66010dc1e8563d43dadd73"
         },
         {
           "file": "lobber-pom.arena.png",
-          "sha256": "c4a4897008a217f02a499a0ac34033988e402fe4fdb9f25960dfd21f415cb3c2"
+          "sha256": "ce582c2b8cad2b4cda8bf723573ea28596727df6543f46a6573b2ebfb01b8577"
         },
         {
           "file": "lobber-pom.detail.png",
-          "sha256": "fe3f7505ae654a941616f4998f8a5b50d0707cbd99081fef2769f2c937337211"
+          "sha256": "d9b57aa7bba2a64b8dd7d0d4366e4142336e401522761be3f487b8b1c87f2567"
         }
       ],
       "expectedFiles": ["lobber-pom.full.png", "lobber-pom.arena.png", "lobber-pom.detail.png"]
@@ -41702,15 +41702,15 @@
       "images": [
         {
           "file": "mortar-charge-preview.full.png",
-          "sha256": "36acdcb84ed1430cdd49d6117786c64cbc38fa7ba41e5615fc0d102e8be02046"
+          "sha256": "dfe3b2cf0266ac988d9b45198505469ffc842c3b636a82c1080e5281e536df67"
         },
         {
           "file": "mortar-charge-preview.arena.png",
-          "sha256": "5d2859db26deecc1d00c037643ef8ba5aa910241e79ed292bcf770b45305e75f"
+          "sha256": "448ff3e87317df14499793b4941bd81657a3fa7fbee7f65afff856923887d156"
         },
         {
           "file": "mortar-charge-preview.detail.png",
-          "sha256": "d0b26b6de0735efaa64ef3e4bf91ded9a37115262ff22a3035ac3457c247bf92"
+          "sha256": "b52f5117169f98e4499134bb01f36622813532836e01c4d4109dfbb653eb53b5"
         }
       ],
       "expectedFiles": [
@@ -42267,11 +42267,11 @@
       "images": [
         {
           "file": "mortar-charge-p2-preview.full.png",
-          "sha256": "38c25ee7800c55e305cecd28094dc01d204e632d16ad93144f79769ccc8a21fb"
+          "sha256": "c76fca2a07845deb0c9e9a9a4a6d7b2a1ee864e54867a37fd05f44195a73d189"
         },
         {
           "file": "mortar-charge-p2-preview.arena.png",
-          "sha256": "011cd30a89cbf27ceb9e22073283d0da9b82bd4693f54e69418b388fb85b3aec"
+          "sha256": "0926fc0b51b8c7da59142697112d1979ad30eaa5e1ef8a2ad10ec30f1a73c46c"
         },
         {
           "file": "mortar-charge-p2-preview.detail.png",
@@ -42842,15 +42842,15 @@
       "images": [
         {
           "file": "mortar-range-clamped.full.png",
-          "sha256": "2e150ca23f92097454ce23faab18554080b6bcb9fe36ebdd432b5639b9113725"
+          "sha256": "e13d5aa0d9f791cf000e4b7e51d9ee10749fd18205f838daefe8067556aa4640"
         },
         {
           "file": "mortar-range-clamped.arena.png",
-          "sha256": "98fe3233b9ab1cba6cba95fa382563454851de95e8e6ffea0c825a86cec6ebc9"
+          "sha256": "58fa649c2d05ca4366b8b9db1580cf3b45a94d31dc59e6991cf05c40e5f89c67"
         },
         {
           "file": "mortar-range-clamped.detail.png",
-          "sha256": "78a1606063eaf704739bcafe177e10a08770788730fa39c80a4eefb9f3bcf803"
+          "sha256": "14c235f927c0f601d376fa25aaba395f11cb63814573ece8ca68a4337a729617"
         }
       ],
       "expectedFiles": [
@@ -43419,15 +43419,15 @@
       "images": [
         {
           "file": "mortar-arc-in-flight.full.png",
-          "sha256": "ffb3ef2ff5822dc994f09763f451fbc8e859fd234d0fc9a6330670182dede948"
+          "sha256": "b67a7a63742d10035758c3270f7613822a41c095c7071ecc6726fbb745c854f9"
         },
         {
           "file": "mortar-arc-in-flight.arena.png",
-          "sha256": "26271fee4ff0498ea375953044803bd66e9761102c229349ba5897870d1bbd54"
+          "sha256": "e9cca473dd0de748a150f224401a00b4718ebf66a9c4b4f5229b78833b0b8011"
         },
         {
           "file": "mortar-arc-in-flight.detail.png",
-          "sha256": "5b20e8656231bb46bcb2613107d08747cd261fe386caf50924a2b2ab90c7e8fb"
+          "sha256": "d8f13809809466e268267391c5212a1eaf416bf5fd63420b15dfce3cc01d8811"
         }
       ],
       "expectedFiles": [
@@ -45708,15 +45708,15 @@
       "images": [
         {
           "file": "shell-head-on-before.full.png",
-          "sha256": "0a42408f285183f8f80fd262008025e1ad2255a01a61dd55991165b7c17ec091"
+          "sha256": "3026f6f010c3be00efe31fd263f7329980d15ff4ccfe371e15bcc715a035f116"
         },
         {
           "file": "shell-head-on-before.arena.png",
-          "sha256": "9ed9b74ad9e281100ac2c21a12629302ce27c4e17bc8e3c07c4f4ca22748cb6c"
+          "sha256": "323421e1dadc363604dd6929be9f5e902b94611f8c8aaf858781e0afaa23cd7b"
         },
         {
           "file": "shell-head-on-before.detail.png",
-          "sha256": "aeb21202f72190694f687c097d2a883f40d7e8c09a617f7f88f783416bb8a6fc"
+          "sha256": "da6d87ac8bb5c4b0f9593e550ef887f0096a674de764ae331d5f922bf6a160ad"
         }
       ],
       "expectedFiles": [
@@ -49434,11 +49434,11 @@
       "images": [
         {
           "file": "touch-landscape-mortar.full.png",
-          "sha256": "5afc7f35c887ac74c00abfdd06b269b4ffc8b59e62a6a22cb7667e8741c1d057"
+          "sha256": "92138daa13dba6cc333dd327176a5a640cb54f9e886d1d0ac1c8b187f40ead43"
         },
         {
           "file": "touch-landscape-mortar.arena.png",
-          "sha256": "6eb0a5af9ba80ec11fc40bf11d6a782f4717cdad6150d370b6568541994427a4"
+          "sha256": "d6afeaee0e213a5adb68434680cc86d13ed53da6f8220590e6e9594aa4637cbb"
         }
       ],
       "expectedFiles": ["touch-landscape-mortar.full.png", "touch-landscape-mortar.arena.png"]

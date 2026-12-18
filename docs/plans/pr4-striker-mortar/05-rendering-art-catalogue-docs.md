@@ -25,11 +25,12 @@ Read-only visualizations from world state:
 ### Assets
 
 - Owner supplied `tank-mortar.svg` (P1 blue) and a 64×64 artillery shell, kept unedited.
-  Registered as `tank-mortar-p1`, `tank-mortar-p2` (documented recolor) and one shell
-  silhouette with palette-only P1/P2/enemy variants. Player arcs, Lobber poms, mines
-  and markers use that one silhouette; `shell-mortar.svg` stays source art with no
-  runtime id. No gameplay geometry changes and no new procedural fallback for these
-  paths; pre-existing fallbacks elsewhere were left alone.
+  Registered as `tank-mortar-p1`, `tank-mortar-p2` (documented recolor). Direct
+  Striker shells keep the straight bullet silhouette (`shell-player/p2/enemy`) with
+  owner/enemy accent colors; Mortar arcs and Lobber poms use the mortar-round
+  silhouette (`shell-mortar-p1/p2` for player arcs, `pom` for enemy lob) with
+  owner/enemy accent colors. No gameplay geometry changes and no new procedural
+  fallback for these paths; pre-existing fallbacks elsewhere were left alone.
 - Register in `src/render/asset-manifest.ts`, preload in `src/main.ts`, update
   `svg-loader.test.ts`, `renderer.test.ts` and the real-glob `svg-loader.spec.ts`.
 
@@ -76,7 +77,7 @@ Read-only visualizations from world state:
 
 - [x] Mine/mortar visual states rendered (read-only from state)
 - [x] Floor aim preview reuses incoming `pom-marker` + P1/P2 color overlay; in-flight bomb shadow/zoom from 04b state (no new rules)
-- [x] Mortar SVGs + manifest/preload/svg-loader tests; no procedural fallback added for these paths (pre-existing fallbacks left alone)
+- [x] Mortar SVGs + manifest/preload/svg-loader tests; direct shells kept as bullet silhouette, arcs/poms as mortar-round silhouette (owner/enemy accent colors). No procedural fallback added for these paths (pre-existing fallbacks left alone). Claws are a separate `clamps` SVG layer drawn only while locked/charging (`e9e3a30`).
 - [x] Catalogue scenes added/updated; slice 04 registry names reconciled (development evidence, not approved baselines)
 - [x] Docs/ADR/README/AGENTS updates (durable only): ADR 0007, architecture, verification, README, progress, AGENTS
 - [x] `maps:check`, `test:coverage`, `test:e2e`, `test:visual`, `test:release`, `build:single/context` recorded in `docs/progress.md`

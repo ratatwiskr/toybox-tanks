@@ -88,13 +88,15 @@ work listed below as its own coherent slice.
 
 ## Checklist
 
-- [ ] Loadout state + `?tanks=` parsing + all `createWorld` call sites wired
-- [ ] `discardGestures` called on pause/clear/focus-loss/hidden-tab paths
-- [ ] Touch mine visibility + hold-fire forced for Mortar + aria/labels
-- [ ] HUD model + layout (STR/MTR, pips, mine pips, cooldown meter)
-- [ ] Tanks screen + menu entries/focus/escape (no Pause entry)
-- [ ] Bridge snapshot/options/scenarios updated
-- [ ] Tests updated; `npm run verify:fast` recorded
+- [x] Loadout state + `?tanks=` parsing + all `createWorld` call sites wired
+- [x] `discardGestures` called on pause/clear/focus-loss/hidden-tab paths
+- [x] Touch mine visibility + hold-fire forced for Mortar + aria/labels
+- [x] HUD model + layout (STR/MTR, pips, mine pips, cooldown meter)
+- [x] Tanks screen + menu entries/focus/escape (no Pause entry)
+- [x] Bridge snapshot/options/scenarios updated
+- [x] Tests updated; `npm run verify:fast` recorded
+
+Evidence (implemented in PR4 UI commits; final green recorded on branch): `npm run verify:fast` exit 0 at `378057d` and again at `e9e3a30` after the follow-up shell/clamp fix (`.tmp/verify-fast-shell-clamps2.log`, 56 files / 511 tests). Full `CI=1 npm run verify` exit 0 at `378057d` (see `docs/progress.md`).
 
 ## Done when
 

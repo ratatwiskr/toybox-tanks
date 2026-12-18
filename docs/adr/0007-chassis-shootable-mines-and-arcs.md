@@ -24,8 +24,10 @@ charge, post-launch ground lock and gesture discard are sim-owned per-tank state
 - The incoming-shot `pom-marker` is reused for the pre-launch preview with a P1
   blue / P2 orange ring and crosshair; Lobber markers stay red. The bomb sprite
   keeps a ground shadow and lift/zoom cue, and a cooldown ring shows the lock.
-  Projectile, marker and vehicle variants differ only by color; no new silhouettes
-  or audio were added for PR 4.
+  Direct tank shells keep the bullet silhouette; Mortar arcs and Lobber poms use
+  the mortar-round silhouette. Owner/enemy identity is carried by accent color;
+  vehicle variants also differ by color. Stabilizer claws are a separate SVG
+  layer shown only while locked/charging. No new audio was added for PR 4.
 
 These adopt the owner's 2026-12-16/17 playtest decisions. They supersede the slice
 03 tap-direct-shell decision and the initial D2/D3/D6/D8/D11 defaults in
