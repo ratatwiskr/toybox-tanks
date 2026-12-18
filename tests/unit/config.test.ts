@@ -35,4 +35,11 @@ describe('gameplay configuration', () => {
     expect(CONFIG.maxProjectileContacts).toBe(4);
     expect(CONFIG.separationEpsilon).toBe(0.025);
   });
+
+  it('exposes the shared revive tuning constants', () => {
+    expect(CONFIG.reviveHold).toBe(1.5);
+    expect(CONFIG.reviveRange).toBe(36);
+    expect(CONFIG.reviveProtection).toBe(0.5);
+    expect(CONFIG.reviveChargesPerRoom).toBe(1);
+  });
 });

@@ -54,6 +54,11 @@ at lint time with restricted globals, restricted imports, and restricted propert
   `error` for invalid startup maps. `stepWorld` only advances while `playing`.
 - Outcomes commit once. A same-tick defeat takes precedence over victory, and committing
   an outcome clears combat shells.
+- Co-op revive is explicit sim state (`World.reviveUsed`, `Tank.reviveProgress`) with no
+  command-field or adapter changes. After player movement and before enemy/projectile
+  advancement, the sim accumulates a proximity hold, restores a dead tank at its wreck pose
+  once per room, and applies a short `invuln` damage gate. Wrecks stay visible, non-solid,
+  and non-targetable; leaving range pauses progress, and a fresh world clears all of it.
 - Repeated command sequences from an identical world must produce equivalent state.
 
 ## Modules
@@ -73,7 +78,7 @@ at lint time with restricted globals, restricted imports, and restricted propert
 | `src/sim/enemies.ts`               | Per-kind enemy brains: sentry, roamer, bruiser, lobber, and prankster.                                   |
 | `src/sim/poms.ts`                  | Lobber pom and player Mortar arc flight, landing, blast, and cork damage.                                |
 | `src/sim/feedback.ts`              | Bounded event log plus spark/poof, shell-cancel, and layered explosion effects.                          |
-| `src/sim/world.ts`                 | Entity creation, room loading, outcome commits, fixed-step orchestration.                                |
+| `src/sim/world.ts`                 | Entity creation, room loading, shared-revive hold/completion, outcome commits, fixed-step orchestration. |
 | `src/render/renderer.ts`           | DPR-aware Canvas rendering, aim/first-bounce guide, effects; read-only canvas surface.                   |
 | `src/input/keyboard.ts`            | Key sets, held-key state, focus/overlay guards, command sampling.                                        |
 | `src/input/gamepad.ts`             | Pad assignment, deadzones, stick/keyboard precedence, fire, Start, menu navigation.                      |
@@ -81,7 +86,7 @@ at lint time with restricted globals, restricted imports, and restricted propert
 | `src/input/mobile.ts`              | Compact touch layout, secondary button, fullscreen, orientation gating, and touch hold-fire options.     |
 | `src/presentation/level-select.ts` | Pure level-select row and preview markup, and blueprint-preview SVG generation.                          |
 | `src/presentation/level-list.ts`   | Pure window math for the fixed-height, no-scroll room list.                                              |
-| `src/presentation/hud-model.ts`    | Pure HUD state for chassis-specific shell/mine/cooldown readouts.                                        |
+| `src/presentation/hud-model.ts`    | Pure HUD state for chassis-specific shell/mine/cooldown and dead/revive readouts.                        |
 | `src/presentation/tanks-select.ts` | Pure Tanks-screen markup and chassis selection.                                                          |
 | `src/test-bridge.ts`               | Test-build-only scenarios, bounded manual ticks, copied snapshots, events, rendering.                    |
 | `src/main.ts`                      | Menus, overlays, HUD, pause/retry, RAF loop, fixed-step accumulator, input composition.                  |

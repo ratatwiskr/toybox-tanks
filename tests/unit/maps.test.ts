@@ -320,6 +320,23 @@ describe('campaign maps', () => {
     expect(enemyCounts(roomNamed('Prank Alley').grid)).toEqual({ solo: 3, coop: 4 });
   });
 
+  it('appends the shared-revive teaching room after the existing campaign', () => {
+    expect(MAPS.at(-2)?.name).toBe('Prank Alley');
+    const room = MAPS.at(-1);
+    if (room === undefined) throw new Error('Missing final map');
+    expect(room.name).toBe('Second Chance');
+
+    const counts = enemyCounts(room.grid);
+    expect(counts.coop).toBe(counts.solo + 1);
+    expect(room.expectedEnemies).toBe(counts.coop);
+
+    const checked = validateMap(room);
+    expect(checked.ok, checked.errors.join('; ')).toBe(true);
+    expect(checked.initiallyReachable).toBe(true);
+    expect(checked.rows[9]).toContain('1');
+    expect(checked.rows[9]).toContain('2');
+  });
+
   it('validates every authored interior', () => {
     for (const map of MAPS) {
       const checked = validateMap(map);

@@ -96,9 +96,10 @@ assert its runtime absence in addition to the source/bundle check.
 The bridge API is typed in `src/test-bridge.ts`:
 
 - `loadScenario(name, options?)` loads a validated `menu`, `level-select`, `coop`, `solo`,
-  `room`, `active-shot`, `disabled-player`, `paused`, `cleared`, `defeat`, `completed`, or
-  `error` fixture. `level-select` asks the host to open the level-select overlay for the
-  requested mode.
+  `room`, `active-shot`, `disabled-player`, `revive-progress`, `revive-protected`, `paused`,
+  `cleared`, `defeat`, `completed`, `error`, `tanks`, `mine-chain`, or `mortar-charge`
+  fixture. `level-select` asks the host to open the level-select overlay for the requested
+  mode.
 - `advanceTicks(count, { commands?, sampleInput? })` steps bounded ticks synchronously.
   `commands` and `sampleInput` are mutually exclusive; `sampleInput` reads the real
   keyboard/gamepad adapters once per tick.

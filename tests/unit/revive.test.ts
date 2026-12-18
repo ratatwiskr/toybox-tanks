@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { CONFIG } from '../../src/config';
 import { damage } from '../../src/sim/combat';
 import type { Command } from '../../src/sim/types';
-import { createEmptyWorld, createTank, stepWorld } from '../../src/sim/world';
+import { createEmptyWorld, createTank, createWorld, stepWorld } from '../../src/sim/world';
 
 const STAY: Command = { x: 0, y: 0, turn: 0, fire: false };
 
@@ -165,14 +165,22 @@ describe('shared revive (PR 5)', () => {
   });
 
   it('room clear with one dead restores both on next room load', () => {
-    const world = setupCoop().world;
-    const enemy = world.enemies[0];
-    if (!enemy) throw new Error('missing enemy');
-    enemy.alive = false;
+    const room = 0;
+    const world = createWorld(room, 'coop');
+    for (const enemy of world.enemies) enemy.alive = false;
+    const disabled = world.players[1];
+    if (disabled === undefined) throw new Error('missing co-op partner');
+    disabled.alive = false;
+    disabled.hp = 0;
+
     stepWorld(world, CONFIG.fixedStep, [STAY, STAY]);
     expect(world.state).toBe('cleared');
-    // next room is a fresh world
-    const next = createEmptyWorld('coop'); // sanity: fresh helper resets
+    expect(world.players.some((player) => player.alive)).toBe(true);
+
+    const next = createWorld(room + 1, 'coop');
     expect(next.reviveUsed).toBe(false);
+    expect(next.players).toHaveLength(2);
+    expect(next.players.every((player) => player.alive && player.hp === player.maxHp)).toBe(true);
+    expect(next.players.every((player) => player.reviveProgress === 0)).toBe(true);
   });
 });
