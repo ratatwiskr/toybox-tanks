@@ -1,5 +1,7 @@
+import { CONFIG } from '../config';
 import { CHASSIS, MORTAR_WEAPON, STRIKER, type ChassisId } from '../sim/chassis';
-import type { Tank } from '../sim/types';
+import type { Tank, World } from '../sim/types';
+import { reviveCandidate } from '../sim/world';
 
 export interface ShellHud {
   readonly ready: number;
@@ -18,6 +20,12 @@ export interface HudStatus {
   readonly shells: ShellHud | null;
   readonly minePips: readonly boolean[]; // true = available
   readonly cooldown: CooldownHud | null;
+}
+
+export interface DisabledHudStatus {
+  readonly label: string;
+  readonly hint: string;
+  readonly progress: number | null; // 0..1 while revive is available
 }
 
 const CHASSIS_SHORT: Record<ChassisId, string> = {
@@ -68,6 +76,25 @@ function directionLabel(angle: number): string {
   const arrows = ['→', '↘', '↓', '↙', '←', '↖', '↑', '↗'];
   const arrow = arrows[Math.round(normalized / 45) % 8] ?? '→';
   return `${arrow} · ${String(Math.round(normalized) % 360)}°`;
+}
+
+export function hudDisabledStatus(player: Tank, world: World): DisabledHudStatus {
+  const candidate = reviveCandidate(world);
+  if (candidate !== null && candidate.dead.id === player.id) {
+    const progress = clamp01(player.reviveProgress / CONFIG.reviveHold);
+    return {
+      label: 'OUT · REVIVE',
+      hint: `${String(Math.round(progress * 100))}% revived · stay close`,
+      progress,
+    };
+  }
+  return {
+    label: 'OUT',
+    hint: world.reviveUsed
+      ? 'Revive spent · repairs on room completion'
+      : 'Repairs on room completion',
+    progress: null,
+  };
 }
 
 export function hudAimText(player: Tank): string {

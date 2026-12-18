@@ -149,6 +149,28 @@ export function captureScenes(): CaptureScene[] {
       viewport,
     },
     {
+      id: 'ui-revive-progress',
+      purpose: 'Co-op HUD and wreck ring while a partner is halfway through a revive.',
+      scenario: 'revive-progress',
+      options: {},
+      viewport,
+    },
+    {
+      id: 'ui-revive-protected',
+      purpose: 'Revived HUD state with protection ring and the shared charge spent.',
+      scenario: 'revive-protected',
+      options: {},
+      viewport,
+    },
+    {
+      id: 'ui-hud-revive-844x390',
+      purpose: 'Half-filled revive ring and HUD readout at compact landscape size.',
+      scenario: 'revive-progress',
+      options: {},
+      viewport: { width: 844, height: 390 },
+      views: ['full', 'arena'],
+    },
+    {
       id: 'ui-cleared-swap',
       purpose: 'Room-clear state with mixed chassis so the next-room swap readout is visible.',
       scenario: 'cleared',

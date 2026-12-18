@@ -6,6 +6,7 @@ import { MORTAR_WEAPON } from '../sim/chassis';
 import { ENEMY_REGISTRY, enemyEntryForKind } from '../sim/enemy-registry';
 import { KINDS, MINE, type EnemyKindSpec } from '../sim/kinds';
 import type { Cork, Effect, EffectType, Faction, Shell, Tank, Wall, World } from '../sim/types';
+import { reviveCandidate } from '../sim/world';
 import { ASSET_MANIFEST } from './asset-manifest';
 import { computeCanvasSize } from './canvas-size';
 
@@ -628,6 +629,28 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
     ctx.fillText(isPlayer ? tank.id.toUpperCase() : enemyLabel(tank.kind), 0, -23);
   };
 
+  const drawReviveRing = (tank: Tank, world: World): void => {
+    const candidate = reviveCandidate(world);
+    if (candidate === null || candidate.dead.id !== tank.id) return;
+
+    const color = ownerColor(candidate.alive.faction, candidate.alive.id);
+    const progress = Math.max(0, Math.min(1, tank.reviveProgress / CONFIG.reviveHold));
+    ctx.save();
+    ctx.strokeStyle = `${color}44`;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(0, 0, 26, 0, Math.PI * 2);
+    ctx.stroke();
+    if (progress > 0) {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.arc(0, 0, 26, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * progress);
+      ctx.stroke();
+    }
+    ctx.restore();
+  };
+
   const drawTank = (tank: Tank, world: World): void => {
     if (!tank.alive && tank.faction === 'enemy') {
       return;
@@ -673,6 +696,7 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
       ctx.font = 'bold 9px system-ui';
       ctx.textAlign = 'center';
       ctx.fillText(`${tank.id.toUpperCase()} OUT`, 0, 29);
+      drawReviveRing(tank, world);
       ctx.restore();
       return;
     }

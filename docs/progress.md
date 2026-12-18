@@ -18,15 +18,15 @@ PR #92 (PR 4: Striker & Mortar) is merged to `main`; its evidence moved to
 [`docs/history/issue-83-pr4-2026-12.md`](history/issue-83-pr4-2026-12.md).
 The PR 5 plan is in `docs/plans/pr5-shared-revive/` and was committed as `973cf0d` (`Refs #83`).
 
-Slice 01 (sim revive rules) is implemented in the working tree: revive constants/state, post-move
-hold progress, one shared charge per co-op room, revive-only protection via `tank.invuln`,
-sim event, and damage protection. No PR/branch push or GitHub write has been made.
+Slices 01–02 are implemented in the working tree: revive constants/state, post-move hold progress,
+one shared charge per co-op room, revive-only protection via `tank.invuln`, damage protection,
+wreck progress ring, revive HUD text, and test-bridge/visual scenes. No PR/branch push or GitHub
+write has been made.
 
 ## Next action
 
-Commit slice 01, then implement slice 02 (renderer/HUD/test bridge) and slice 03 (new room,
-catalogue, ADR/docs) from `docs/plans/pr5-shared-revive/`. Confirm the locked decisions in
-`COMMON.md` if the owner changes them before further implementation.
+Implement slice 03 (new room, catalogue, ADR/docs) from `docs/plans/pr5-shared-revive/`.
+Confirm the locked decisions in `COMMON.md` if the owner changes them before further implementation.
 
 ## Open items
 
@@ -41,9 +41,10 @@ catalogue, ADR/docs) from `docs/plans/pr5-shared-revive/`. Confirm the locked de
 
 Latest local evidence (Node `24.22.2` / npm `11.19.1`, Volta):
 
-- Working tree on `feature/83-pr5-shared-revive` after `973cf0d` plus slice 01 changes:
-  `npm run verify:fast` — exit 0 (57 files / 520 tests). Focused
-  `npx vitest run tests/unit/revive.test.ts` — exit 0 (8 tests).
+- Working tree on `feature/83-pr5-shared-revive` after slice 02: `npm run verify:fast` — exit 0
+  (57 files / 523 tests). Focused `npx vitest run tests/unit/renderer.test.ts
+tests/unit/hud-model.test.ts tests/unit/test-bridge.test.ts tests/unit/visual-scenes.test.ts`
+  — exit 0 (86 tests).
 - PR 4 merged-SHA evidence is archived in `docs/history/issue-83-pr4-2026-12.md`.
 
 ## Environment

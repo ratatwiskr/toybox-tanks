@@ -31,6 +31,8 @@ export type ScenarioName =
   | 'room'
   | 'active-shot'
   | 'disabled-player'
+  | 'revive-progress'
+  | 'revive-protected'
   | 'paused'
   | 'cleared'
   | 'defeat'
@@ -72,6 +74,7 @@ export interface TankSnapshot {
   readonly fireHeld: number | null;
   readonly targetId: string | null;
   readonly track: number;
+  readonly reviveProgress: number;
 }
 
 export interface ShellSnapshot {
@@ -141,6 +144,7 @@ export interface TestSnapshot {
   readonly poms: readonly PomSnapshot[];
   readonly effects: readonly EffectSnapshot[];
   readonly events: readonly string[];
+  readonly reviveUsed: boolean;
 }
 
 export interface TestBridgeHost {
@@ -199,6 +203,7 @@ function snapshotTank(tank: Tank): TankSnapshot {
     fireHeld: tank.fireHeld,
     targetId: tank.targetId,
     track: tank.track,
+    reviveProgress: tank.reviveProgress,
   };
 }
 
@@ -278,6 +283,7 @@ export function snapshotWorld(world: World): TestSnapshot {
     poms: world.poms.map(snapshotPom),
     effects: world.effects.map(snapshotEffect),
     events: [...world.events],
+    reviveUsed: world.reviveUsed,
   };
 }
 
@@ -348,6 +354,29 @@ function scenarioWorld(name: ScenarioName, options: ScenarioOptions): World {
         player.alive = false;
         player.hp = 0;
       }
+      return world;
+    }
+    case 'revive-progress': {
+      const world = createWorld(resolveRoom(options), 'coop', loadout);
+      const [alive, dead] = world.players;
+      if (alive === undefined || dead === undefined) {
+        throw new Error('Revive scenario players missing');
+      }
+      dead.alive = false;
+      dead.hp = 0;
+      dead.reviveProgress = CONFIG.reviveHold / 2;
+      alive.x = dead.x + CONFIG.reviveRange / 2;
+      alive.y = dead.y;
+      return world;
+    }
+    case 'revive-protected': {
+      const world = createWorld(resolveRoom(options), 'coop', loadout);
+      const player = world.players[1];
+      if (player === undefined) {
+        throw new Error('Revive protection scenario player missing');
+      }
+      player.invuln = CONFIG.reviveProtection;
+      world.reviveUsed = true;
       return world;
     }
     case 'paused': {

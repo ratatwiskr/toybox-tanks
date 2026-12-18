@@ -105,6 +105,8 @@ interface RecordedArc {
   readonly x: number;
   readonly y: number;
   readonly radius: number;
+  readonly start: number;
+  readonly end: number;
   readonly style: string;
   readonly fillStyle: string;
   readonly lineWidth: number;
@@ -157,11 +159,13 @@ class RecordingContext extends StubContext {
     this.fillRects.push({ x, y, width, height, style: this.fillStyle });
   }
 
-  override arc(x: number, y: number, radius: number, _start: number, _end: number): void {
+  override arc(x: number, y: number, radius: number, start: number, end: number): void {
     this.arcs.push({
       x,
       y,
       radius,
+      start,
+      end,
       style: typeof this.strokeStyle === 'string' ? this.strokeStyle : '',
       fillStyle: typeof this.fillStyle === 'string' ? this.fillStyle : '',
       lineWidth: this.lineWidth,
@@ -759,6 +763,29 @@ describe('tank body and turret rendering', () => {
 
     expect(fillOf(context, WRECK, '#9a8e79').rotation).toBeCloseTo(Math.PI + Math.PI / 2, 9);
     expect(textOf(context, 'P1 OUT').rotation).toBe(0);
+  });
+
+  it('draws a partial revive ring on a co-op wreck and none after the charge is spent', () => {
+    const world = createWorld(0, 'coop');
+    const p1 = world.players[0];
+    const p2 = world.players[1];
+    if (p1 === undefined || p2 === undefined) throw new Error('Players missing');
+    p2.alive = false;
+    p2.hp = 0;
+    p2.reviveProgress = CONFIG.reviveHold / 2;
+    p1.x = p2.x + 10;
+    p1.y = p2.y;
+
+    const active = renderRecorded(world);
+    const ring = active.arcs.find((arc) => arc.style === '#378ebb' && arc.radius === 26);
+    expect(ring?.start).toBeCloseTo(-Math.PI / 2, 8);
+    expect(ring?.end).toBeCloseTo(Math.PI / 2, 8);
+
+    world.reviveUsed = true;
+    p2.reviveProgress = 0;
+    const spent = renderRecorded(world);
+    expect(spent.arcs.some((arc) => arc.style === '#378ebb' && arc.radius === 26)).toBe(false);
+    expect(textOf(spent, 'P2 OUT').rotation).toBe(0);
   });
 
   it('does not change the body heading or the world when rendering repeatedly', () => {

@@ -218,6 +218,24 @@ export function canTriggerSharedRetry(world: Pick<World, 'state'>): boolean {
   return world.state === 'playing' || world.state === 'defeat' || world.state === 'cleared';
 }
 
+export function reviveCandidate(
+  world: World,
+): { readonly dead: Tank; readonly alive: Tank } | null {
+  if (
+    world.mode !== 'coop' ||
+    world.state !== 'playing' ||
+    world.reviveUsed ||
+    world.players.length !== 2
+  ) {
+    return null;
+  }
+  const [a, b] = world.players;
+  if (a === undefined || b === undefined) return null;
+  if (!a.alive && b.alive) return { dead: a, alive: b };
+  if (!b.alive && a.alive) return { dead: b, alive: a };
+  return null;
+}
+
 export function discardGestures(world: World): void {
   for (const player of world.players) {
     player.fireHeld = null;
@@ -253,25 +271,12 @@ function completeRevive(world: World, dead: Tank, events?: SimulationEvent[]): v
 }
 
 function updateRevive(world: World, dt: number, events?: SimulationEvent[]): void {
-  if (world.mode !== 'coop' || world.state !== 'playing') {
+  const candidate = reviveCandidate(world);
+  if (candidate === null) {
     resetReviveProgress(world);
     return;
   }
-  if (world.reviveUsed || world.players.length !== 2) {
-    resetReviveProgress(world);
-    return;
-  }
-  const [a, b] = world.players;
-  if (!a || !b) {
-    resetReviveProgress(world);
-    return;
-  }
-  const dead = !a.alive && b.alive ? a : !b.alive && a.alive ? b : null;
-  const alive = dead === a ? b : dead === b ? a : null;
-  if (!dead || !alive) {
-    resetReviveProgress(world);
-    return;
-  }
+  const { dead, alive } = candidate;
   const dist = Math.hypot(alive.x - dead.x, alive.y - dead.y);
   if (dist <= CONFIG.reviveRange) {
     dead.reviveProgress = Math.min(CONFIG.reviveHold, dead.reviveProgress + dt);

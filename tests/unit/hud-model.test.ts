@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { CONFIG } from '../../src/config';
-import { formatHudStatus, hudAimText } from '../../src/presentation/hud-model';
-import { createTank } from '../../src/sim/world';
+import { formatHudStatus, hudAimText, hudDisabledStatus } from '../../src/presentation/hud-model';
+import { createEmptyWorld, createTank } from '../../src/sim/world';
 
 describe('hud model', () => {
   it('formats Striker status with shells and mine pips', () => {
@@ -54,7 +54,38 @@ describe('hud model', () => {
     const player = createTank('p1', 'player', 100, 100, null, 'striker');
     player.alive = false;
     player.hp = 0;
+    const world = createEmptyWorld('solo');
+    world.players = [player];
     expect(hudAimText(player)).toBe('Repairs on room completion');
+    expect(hudDisabledStatus(player, world)).toEqual({
+      label: 'OUT',
+      hint: 'Repairs on room completion',
+      progress: null,
+    });
+  });
+
+  it('shows co-op revive availability and progress from world state', () => {
+    const world = createEmptyWorld('coop');
+    const p1 = createTank('p1', 'player', 100, 100);
+    const p2 = createTank('p2', 'player', 120, 100);
+    p2.alive = false;
+    p2.hp = 0;
+    p2.reviveProgress = CONFIG.reviveHold / 2;
+    world.players = [p1, p2];
+
+    expect(hudDisabledStatus(p2, world)).toEqual({
+      label: 'OUT · REVIVE',
+      hint: '50% revived · stay close',
+      progress: 0.5,
+    });
+
+    world.reviveUsed = true;
+    p2.reviveProgress = 0;
+    expect(hudDisabledStatus(p2, world)).toEqual({
+      label: 'OUT',
+      hint: 'Revive spent · repairs on room completion',
+      progress: null,
+    });
   });
 
   it('uses magazine size from config fallback (Striker capacity 2)', () => {

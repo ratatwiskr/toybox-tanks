@@ -16,7 +16,7 @@ import {
   type MenuScreen,
 } from './presentation/level-select';
 import { tanksLabel, tanksSelectMarkup } from './presentation/tanks-select';
-import { formatHudStatus, hudAimText } from './presentation/hud-model';
+import { formatHudStatus, hudAimText, hudDisabledStatus } from './presentation/hud-model';
 import { listWindow } from './presentation/level-list';
 import { AssetLoadError } from './render/assets';
 import { FLOOR_WOOD_WARM } from './render/floor-data';
@@ -215,7 +215,7 @@ function ensurePips(container: HTMLElement, count: number, cls: string): void {
   }
 }
 
-function renderHudStatus(index: number, player: Tank | undefined): void {
+function renderHudStatus(index: number, player: Tank | undefined, world: World): void {
   const statusEl = statusElements[index];
   const chassisEl = chassisElements[index];
   const pips = pipElements[index];
@@ -236,12 +236,13 @@ function renderHudStatus(index: number, player: Tank | undefined): void {
   }
 
   if (!player.alive) {
+    const disabled = hudDisabledStatus(player, world);
     setText(chassisEl, formatHudStatus(player).chassisLabel);
-    setText(statusEl, 'DISABLED');
+    setText(statusEl, disabled.label);
     pips.hidden = true;
     minePips.hidden = true;
     cooldown.hidden = true;
-    setAttr(pill, 'data-aim', hudAimText(player));
+    setAttr(pill, 'data-aim', disabled.hint);
     return;
   }
 
@@ -475,7 +476,9 @@ function overlayContent(state: GameState): OverlayContent {
       const nextMap = MAPS[world.room + 1];
       return {
         head: '<h1 id="dialogTitle">Room cleared!</h1><div id="dialogText" class="sign"></div>',
-        text: `${world.mode === 'solo' ? 'Your tank is repaired.' : 'Both tanks are repaired.'} Next up: ${nextMap?.name ?? 'the next room'}`,
+        text: `${
+          world.mode === 'solo' ? 'Your tank is ready.' : 'Both tanks are ready.'
+        } Next up: ${nextMap?.name ?? 'the next room'}`,
         actions:
           button('Next room', 'next', true) +
           button('Replay', 'retry') +
@@ -1257,7 +1260,7 @@ function updateHUD(): void {
 
     if (player === undefined) {
       if (!pill.hidden) pill.hidden = true;
-      renderHudStatus(index, undefined);
+      renderHudStatus(index, undefined, world);
       continue;
     }
     if (pill.hidden) pill.hidden = false;
@@ -1273,7 +1276,7 @@ function updateHUD(): void {
           : `${keyboardHint} + Pad ${String(pad.index + 1)}`;
     setAttr(pill, 'data-device', deviceText);
     setAttr(pill, 'title', pad?.id ?? 'Keyboard');
-    renderHudStatus(index, player);
+    renderHudStatus(index, player, world);
   }
 
   if (debugEnabled) {

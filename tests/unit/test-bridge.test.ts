@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { CONFIG } from '../../src/config';
 import { MAPS } from '../../src/sim/maps';
 import { createTestBridge } from '../../src/test-bridge';
 import type { TestBridgeHost } from '../../src/test-bridge';
@@ -179,6 +180,21 @@ describe('test bridge', () => {
     const disabled = bridge.loadScenario('disabled-player');
     expect(disabled.players[1]?.alive).toBe(false);
     expect(disabled.players[1]?.hp).toBe(0);
+  });
+
+  it('builds revive progress and protection scenes from stable state', () => {
+    const state = harness();
+    const bridge = createTestBridge(state.host);
+
+    const progress = bridge.loadScenario('revive-progress');
+    expect(progress.reviveUsed).toBe(false);
+    expect(progress.players[1]?.alive).toBe(false);
+    expect(progress.players[1]?.reviveProgress).toBeCloseTo(CONFIG.reviveHold / 2, 8);
+
+    const protectedScene = bridge.loadScenario('revive-protected');
+    expect(protectedScene.reviveUsed).toBe(true);
+    expect(protectedScene.players[1]?.alive).toBe(true);
+    expect(protectedScene.players[1]?.invuln).toBeCloseTo(CONFIG.reviveProtection, 8);
   });
 
   it('builds outcome and error scenarios through the real evaluator', () => {

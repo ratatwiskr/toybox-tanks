@@ -48,6 +48,14 @@ export const VISUAL_SCENES = [
       'Lethal tank explosion with a nearby shell and disabled partner to check combat readability.',
   },
   {
+    id: 'revive-progress',
+    purpose: 'Half-filled co-op revive ring around a wreck with its living partner nearby.',
+  },
+  {
+    id: 'revive-protected',
+    purpose: 'Revived player with the short protection ring and spent revive charge.',
+  },
+  {
     id: 'mine-blast',
     purpose:
       'Mine detonation explosion over its scorch with a nearby shell and disabled tank readable.',
@@ -261,6 +269,27 @@ export function createVisualWorld(name: VisualSceneId): World {
       ];
       world.effects = stagedExplosion(470, 300);
       world.decals = [{ x: 470, y: 300, type: 'scorch', angle: 0.4, scale: 1.35 }];
+      break;
+    }
+    case 'revive-progress': {
+      const [alive, dead] = world.players;
+      if (alive === undefined || dead === undefined) {
+        throw new Error('Revive fixture players missing');
+      }
+      dead.alive = false;
+      dead.hp = 0;
+      dead.reviveProgress = CONFIG.reviveHold / 2;
+      alive.x = dead.x + CONFIG.reviveRange / 2;
+      alive.y = dead.y;
+      break;
+    }
+    case 'revive-protected': {
+      const revived = world.players[1];
+      if (revived === undefined) {
+        throw new Error('Revive protection fixture player missing');
+      }
+      revived.invuln = CONFIG.reviveProtection;
+      world.reviveUsed = true;
       break;
     }
     case 'mine-blast': {
