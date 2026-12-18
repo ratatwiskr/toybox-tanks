@@ -151,7 +151,7 @@ describe('simulation', () => {
     expect(player.ammo).toBe(CONFIG.magazineSize);
   });
 
-  it('applies damage and death with no post-hit invulnerability', () => {
+  it('applies damage and death without granting post-hit invulnerability', () => {
     const world = createWorld(0, 'coop');
     const player = world.players[0];
     if (player === undefined) {
@@ -161,6 +161,7 @@ describe('simulation', () => {
     expect(damage(world, player)).toBe(true);
     expect(player.hp).toBe(0);
     expect(player.alive).toBe(false);
+    expect(player.invuln).toBe(0);
   });
 
   it('lets player shells damage the partner in the line of fire', () => {

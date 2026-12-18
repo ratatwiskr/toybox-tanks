@@ -27,6 +27,10 @@ export const CONFIG = {
   stickDeadzone: 0.22,
   maxProjectileContacts: 4,
   separationEpsilon: 0.025,
+  reviveHold: 1.5,
+  reviveRange: 36,
+  reviveProtection: 0.5,
+  reviveChargesPerRoom: 1,
 } as const;
 
 export type GameConfig = typeof CONFIG;

@@ -42,10 +42,11 @@ export function blastCanHurt(
   return tank.alive && (cfg.friendlyFire || tank.faction !== sourceFaction);
 }
 
-// PR 3: every tank has 1 HP, so one qualifying contact disables it. There is no
-// post-hit invulnerability, non-lethal damage branch or multi-hit state.
+// PR 3 default: one qualifying hit disables a tank. PR 5 adds revive-only
+// protection: only an active revive `invuln` timer blocks damage. Normal hits
+// never grant invuln.
 export function damage(world: World, tank: Tank, events?: SimulationEvent[]): boolean {
-  if (!tank.alive) {
+  if (!tank.alive || tank.invuln > 0) {
     return false;
   }
 

@@ -336,6 +336,7 @@ function snapshot(world: World): World {
     shots: world.shots,
     bounces: world.bounces,
     rngState: world.rngState,
+    reviveUsed: world.reviveUsed,
   };
 }
 

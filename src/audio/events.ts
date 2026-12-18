@@ -33,6 +33,7 @@ export function soundForEvent(event: SimulationEvent): SoundId | null {
           : 'enemyHit';
     case 'mine':
     case 'arc':
+    case 'revive':
       return null;
     case 'outcome':
       return event.state === 'completed'

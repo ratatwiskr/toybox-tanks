@@ -14,6 +14,7 @@ export type SimulationEvent =
       readonly faction: Faction;
     }
   | { readonly type: 'arc'; readonly action: 'launched' | 'landed'; readonly faction: Faction }
+  | { readonly type: 'revive'; readonly id: string }
   | { readonly type: 'outcome'; readonly state: 'cleared' | 'defeat' | 'completed' };
 
 export type Mode = 'coop' | 'solo';
@@ -116,6 +117,7 @@ export interface Tank {
   firePrev: boolean;
   targetId: string | null;
   track: number;
+  reviveProgress: number;
   ai: EnemyAi;
 }
 
@@ -219,4 +221,5 @@ export interface World {
   shots: number;
   bounces: number;
   rngState: number;
+  reviveUsed: boolean;
 }

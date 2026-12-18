@@ -79,6 +79,7 @@ export function createTank(
     firePrev: true,
     targetId: null,
     track: 0,
+    reviveProgress: 0,
     ai: {
       mode: 'patrol',
       path: [],
@@ -115,6 +116,7 @@ export function createEmptyWorld(mode: Mode): World {
     shots: 0,
     bounces: 0,
     rngState: 1234,
+    reviveUsed: false,
   };
 }
 
@@ -223,6 +225,63 @@ export function discardGestures(world: World): void {
   }
 }
 
+function resetReviveProgress(world: World): void {
+  for (const player of world.players) {
+    player.reviveProgress = 0;
+  }
+}
+
+function completeRevive(world: World, dead: Tank, events?: SimulationEvent[]): void {
+  dead.alive = true;
+  dead.hp = dead.maxHp;
+  dead.vx = 0;
+  dead.vy = 0;
+  dead.charge = 0;
+  dead.groundLock = 0;
+  dead.cooldown = 0;
+  dead.ammo = CHASSIS[dead.chassis ?? STRIKER.id].magazineSize;
+  dead.ammoRecharge = 0;
+  dead.fireHeld = null;
+  dead.firePrev = true;
+  dead.altPrev = false;
+  dead.hurt = 0;
+  dead.invuln = CONFIG.reviveProtection;
+  world.reviveUsed = true;
+  resetReviveProgress(world);
+  record(world, `Revived · ${dead.id}`);
+  events?.push({ type: 'revive', id: dead.id });
+}
+
+function updateRevive(world: World, dt: number, events?: SimulationEvent[]): void {
+  if (world.mode !== 'coop' || world.state !== 'playing') {
+    resetReviveProgress(world);
+    return;
+  }
+  if (world.reviveUsed || world.players.length !== 2) {
+    resetReviveProgress(world);
+    return;
+  }
+  const [a, b] = world.players;
+  if (!a || !b) {
+    resetReviveProgress(world);
+    return;
+  }
+  const dead = !a.alive && b.alive ? a : !b.alive && a.alive ? b : null;
+  const alive = dead === a ? b : dead === b ? a : null;
+  if (!dead || !alive) {
+    resetReviveProgress(world);
+    return;
+  }
+  const dist = Math.hypot(alive.x - dead.x, alive.y - dead.y);
+  if (dist <= CONFIG.reviveRange) {
+    dead.reviveProgress = Math.min(CONFIG.reviveHold, dead.reviveProgress + dt);
+    if (dead.reviveProgress >= CONFIG.reviveHold) {
+      completeRevive(world, dead, events);
+    }
+  }
+  // leaving range pauses progress (no reset)
+}
+
 function updateMortarGesture(
   world: World,
   player: Tank,
@@ -272,6 +331,7 @@ function commitOutcome(
   world.shells.length = 0;
   world.mines.length = 0;
   world.poms.length = 0;
+  resetReviveProgress(world);
   for (const enemy of world.enemies) {
     enemy.charge = 0;
   }
@@ -406,6 +466,8 @@ export function stepWorld(
       player.fireHeld = null;
     }
   });
+
+  updateRevive(world, dt, events);
 
   for (const enemy of world.enemies) {
     updateEnemy(world, enemy, dt, events);

@@ -41,3 +41,4 @@ then move its detailed evidence here when the work merges or is superseded.
 | [merged-baselines-and-mobile-2026-11.md](merged-baselines-and-mobile-2026-11.md) | Map borders (PR #14), cork and Cork Keep (PR #19, not #15), mobile/tablet input (PR #17).             |
 | [issue-58-art-svgs-2026-11.md](issue-58-art-svgs-2026-11.md)                     | Issue #58 A1–A3: SVG manifest/loader, wall/cork art (PR #64), tank art (PR #65).                      |
 | [issue-58-a4-svg-effects-2026-12.md](issue-58-a4-svg-effects-2026-12.md)         | Issue #58 A4: shell/mine/pom/effect SVGs, validator hardening (PR #66).                               |
+| [issue-83-pr4-2026-12.md](issue-83-pr4-2026-12.md)                               | Issue #83 PR 4: Striker/Mortar chassis, shootable mines, Mortar arcs (PR #92).                        |
