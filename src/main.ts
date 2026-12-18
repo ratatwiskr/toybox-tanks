@@ -1565,6 +1565,8 @@ async function preloadSvgArtwork(): Promise<void> {
     'shell-player',
     'shell-enemy',
     'shell-p2',
+    'shell-mortar-p1',
+    'shell-mortar-p2',
     'fx-spark',
     'fx-poof',
     'fx-explosion',
@@ -1601,7 +1603,12 @@ async function preloadSvgArtwork(): Promise<void> {
   for (const id of tankIds) {
     const layers = svgAssets.get(id);
     if (layers !== null && isSplitSvgLayers(layers) && layers.turret !== null) {
-      tankImages[id] = { hull: layers.hull, turret: layers.turret, key: layers.key };
+      tankImages[id] = {
+        hull: layers.hull,
+        turret: layers.turret,
+        key: layers.key,
+        clamps: layers.clamps,
+      };
     }
   }
   renderer.setTankImages(tankImages);

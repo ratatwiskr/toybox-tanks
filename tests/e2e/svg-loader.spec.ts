@@ -15,7 +15,12 @@ const TANK_WITHOUT_OPTIONAL_LAYERS =
   '</svg>';
 
 interface SvgLoaderModule {
-  splitTank(source: string): { hull: string; turret: string | null; key: string | null };
+  splitTank(source: string): {
+    hull: string;
+    turret: string | null;
+    key: string | null;
+    clamps: string | null;
+  };
   isSplitSvgLayers(layers: unknown): boolean;
   svgAssets: {
     prepare(id: string): Promise<unknown>;
@@ -25,7 +30,7 @@ interface SvgLoaderModule {
 async function splitInBrowser(
   page: Page,
   source: string,
-): Promise<{ hull: string; turret: string | null; key: string | null }> {
+): Promise<{ hull: string; turret: string | null; key: string | null; clamps: string | null }> {
   return page.evaluate(async (svg) => {
     const moduleUrl = '/src/render/svg-loader.ts';
     const loader = (await import(/* @vite-ignore */ moduleUrl)) as SvgLoaderModule;
@@ -62,6 +67,7 @@ test.describe('svg loader DOM path', () => {
     expect(layers.hull).toContain('id="hull"');
     expect(layers.turret).toBeNull();
     expect(layers.key).toBeNull();
+    expect(layers.clamps).toBeNull();
   });
 
   test('loads the checked-in wall SVG through the real raw glob', async ({ page }) => {

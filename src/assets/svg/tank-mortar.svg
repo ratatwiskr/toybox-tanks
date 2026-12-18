@@ -5,20 +5,6 @@
 
     
     
-    <g stroke="#182226" stroke-width="3.5" stroke-linejoin="round">
-      
-      <path d="M36 30 L16 14 L24 8 L44 26 Z" fill="#475569" />
-      <path d="M16 14 L10 10 L14 6 L22 10 Z" fill="#fbbf24" />
-      
-      <path d="M36 98 L16 114 L24 120 L44 102 Z" fill="#475569" />
-      <path d="M16 114 L10 118 L14 122 L22 118 Z" fill="#fbbf24" />
-      
-      <path d="M88 30 L108 14 L100 8 L80 26 Z" fill="#475569" />
-      <path d="M108 14 L114 10 L110 6 L102 10 Z" fill="#fbbf24" />
-      
-      <path d="M88 98 L108 114 L100 120 L80 102 Z" fill="#475569" />
-      <path d="M108 114 L114 118 L110 122 L102 118 Z" fill="#fbbf24" />
-    </g>
 
     
     <rect x="24" y="18" width="76" height="18" rx="6" fill="#324146" stroke="#182226" stroke-width="4" />
@@ -40,6 +26,23 @@
     
     <circle cx="88" cy="40" r="2.8" fill="#184760" />
     <circle cx="88" cy="88" r="2.8" fill="#184760" />
+  </g>
+
+  <g id="clamps">
+    <g stroke="#182226" stroke-width="3.5" stroke-linejoin="round">
+      
+      <path d="M36 30 L16 14 L24 8 L44 26 Z" fill="#475569" />
+      <path d="M16 14 L10 10 L14 6 L22 10 Z" fill="#fbbf24" />
+      
+      <path d="M36 98 L16 114 L24 120 L44 102 Z" fill="#475569" />
+      <path d="M16 114 L10 118 L14 122 L22 118 Z" fill="#fbbf24" />
+      
+      <path d="M88 30 L108 14 L100 8 L80 26 Z" fill="#475569" />
+      <path d="M108 14 L114 10 L110 6 L102 10 Z" fill="#fbbf24" />
+      
+      <path d="M88 98 L108 114 L100 120 L80 102 Z" fill="#475569" />
+      <path d="M108 114 L114 118 L110 122 L102 118 Z" fill="#fbbf24" />
+    </g>
   </g>
 
   <g id="windup-key">

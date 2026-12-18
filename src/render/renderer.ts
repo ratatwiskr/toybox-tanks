@@ -69,6 +69,7 @@ export type TankLayers = {
   readonly hull: CanvasImageSource;
   readonly turret: CanvasImageSource | null;
   readonly key: CanvasImageSource | null;
+  readonly clamps?: CanvasImageSource | null;
 };
 
 export type TankImages = Partial<Record<TankArtId, TankLayers>>;
@@ -82,6 +83,8 @@ export type SpriteArtId =
   | 'shell-player'
   | 'shell-p2'
   | 'shell-enemy'
+  | 'shell-mortar-p1'
+  | 'shell-mortar-p2'
   | 'fx-spark'
   | 'fx-poof'
   | 'fx-explosion'
@@ -550,6 +553,7 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
     hull: CanvasImageSource,
     turret: CanvasImageSource,
     key: CanvasImageSource | null,
+    clamps: CanvasImageSource | null,
     headingAngle: number,
     dark: string,
     light: string,
@@ -566,6 +570,14 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
     ctx.save();
     ctx.rotate(headingAngle);
     ctx.drawImage(hull, -half, -half, size, size);
+    if (clamps !== null) {
+      const locked = isPlayer
+        ? tank.groundLock > 0 || tank.fireHeld !== null
+        : tank.groundLock > 0 || tank.charge > 0;
+      if (locked) {
+        ctx.drawImage(clamps, -half, -half, size, size);
+      }
+    }
     if (key !== null) {
       ctx.save();
       const winding = isPlayer
@@ -700,7 +712,18 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
     const artId = tankArtId(tank);
     const layers = artId === null ? undefined : tankImages[artId];
     if (layers !== undefined && layers.turret !== null) {
-      drawSvgTank(tank, world, layers.hull, layers.turret, layers.key, heading, dark, light, spec);
+      drawSvgTank(
+        tank,
+        world,
+        layers.hull,
+        layers.turret,
+        layers.key,
+        layers.clamps ?? null,
+        heading,
+        dark,
+        light,
+        spec,
+      );
       ctx.restore();
       return;
     }
@@ -1031,7 +1054,7 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
       const lift = Math.sin(progress * Math.PI) * 18;
       const zoom = 1 + (pom.life > 0 ? Math.min(pom.flight / pom.life, 1) : 1) * 0.14;
       const artId: SpriteArtId =
-        pom.faction === 'enemy' ? 'pom' : pom.ownerId === 'p2' ? 'shell-p2' : 'shell-player';
+        pom.kind === 'arc' ? (pom.ownerId === 'p2' ? 'shell-mortar-p2' : 'shell-mortar-p1') : 'pom';
       const image = spriteImages[artId];
 
       ctx.save();

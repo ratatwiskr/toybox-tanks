@@ -37,6 +37,8 @@ describe('svg loader', () => {
         'tank-mortar-p1',
         'tank-mortar-p2',
         'shell-p2',
+        'shell-mortar-p1',
+        'shell-mortar-p2',
         'wall',
         'cork-3',
         'cork-2',
@@ -112,9 +114,12 @@ describe('svg loader', () => {
     expect(p2).toContain('#7d4616');
     expect(p2).not.toContain('#378ebb');
     expect(p2).not.toContain('#184760');
+    for (const svg of [p1, p2]) {
+      expect(svg).toContain('id="clamps"');
+    }
   });
 
-  it('keeps the projectile family as one silhouette with palette-only differences', () => {
+  it('keeps direct tank shells as the bullet silhouette and mortar rounds/poms as the lob silhouette', () => {
     const read = (file: string): string =>
       readFileSync(fileURLToPath(new URL(`../../src/assets/svg/${file}`, import.meta.url)), 'utf8');
     const paletteFree = (svg: string): string =>
@@ -122,15 +127,25 @@ describe('svg loader', () => {
         .replace(/#[0-9a-fA-F]{3,8}\b/g, '#COLOR')
         .replace(/\s+/g, ' ')
         .trim();
-    const shells = ['shell-player.svg', 'shell-p2.svg', 'shell-enemy.svg', 'pom.svg'].map(read);
+    const bullets = ['shell-player.svg', 'shell-p2.svg', 'shell-enemy.svg'].map(read);
+    const rounds = ['shell-mortar.svg', 'shell-mortar-p2.svg', 'pom.svg'].map(read);
 
-    for (const svg of shells) {
+    // Bullet shells share the straight-flying silhouette but carry owner/enemy accent colors.
+    for (const svg of bullets) {
+      expect(validateSvg(svg)).toEqual([]);
+    }
+    expect(paletteFree(read('shell-player.svg'))).not.toBe(paletteFree(read('shell-enemy.svg')));
+    for (const svg of rounds) {
       expect(validateSvg(svg)).toEqual([]);
       expect(paletteFree(svg)).toBe(paletteFree(read('shell-mortar.svg')));
     }
-    expect(read('shell-player.svg')).toContain('#378ebb');
-    expect(read('shell-p2.svg')).toContain('#ed9c40');
-    expect(read('shell-enemy.svg')).toContain('#b86280');
+    expect(paletteFree(read('shell-player.svg'))).not.toBe(paletteFree(read('shell-mortar.svg')));
+    expect(read('shell-player.svg')).toContain('#fff5b1');
+    expect(read('shell-p2.svg')).toContain('#ffd89c');
+    expect(read('shell-enemy.svg')).toContain('#f589ac');
+    expect(read('shell-mortar.svg')).toContain('#378ebb');
+    expect(read('shell-mortar-p2.svg')).toContain('#ed9c40');
+    expect(read('pom.svg')).toContain('#b86280');
   });
 
   it('keeps the Lobber tank in the Mortar silhouette with enemy colors', () => {
@@ -147,6 +162,7 @@ describe('svg loader', () => {
     expect(paletteFree(lobber)).toBe(paletteFree(read('tank-mortar.svg')));
     expect(lobber).toContain('#b86280');
     expect(lobber).toContain('#78384e');
+    expect(lobber).toContain('id="clamps"');
   });
 
   it('uses a neutral landing marker so the renderer can color it by owner', () => {
@@ -170,6 +186,8 @@ describe('svg loader', () => {
       'shell-player': '0 0 64 64',
       'shell-enemy': '0 0 64 64',
       'shell-p2': '0 0 64 64',
+      'shell-mortar': '0 0 64 64',
+      'shell-mortar-p2': '0 0 64 64',
       'fx-spark': '0 0 160 160',
       'fx-poof': '0 0 160 160',
       'fx-explosion': '0 0 160 160',

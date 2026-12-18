@@ -100,6 +100,18 @@ export const ASSET_MANIFEST = {
     kind: 'sprite',
     sizeTiles: 0.4,
   },
+  'shell-mortar-p1': {
+    id: 'shell-mortar-p1',
+    file: 'shell-mortar.svg',
+    kind: 'sprite',
+    sizeTiles: 0.4,
+  },
+  'shell-mortar-p2': {
+    id: 'shell-mortar-p2',
+    file: 'shell-mortar-p2.svg',
+    kind: 'sprite',
+    sizeTiles: 0.4,
+  },
   'fx-spark': { id: 'fx-spark', file: 'fx-spark.svg', kind: 'fx', sizeTiles: 1.2 },
   'fx-poof': { id: 'fx-poof', file: 'fx-poof.svg', kind: 'fx', sizeTiles: 1.2 },
   'fx-explosion': { id: 'fx-explosion', file: 'fx-explosion.svg', kind: 'fx', sizeTiles: 2 },

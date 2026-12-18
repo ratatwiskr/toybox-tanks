@@ -1022,7 +1022,7 @@ describe('sprite and effect art rendering', () => {
     );
   });
 
-  it('uses the shared shell art by owner color for arcs and lobbed poms', () => {
+  it('uses mortar-round art for arcs and lobbed poms, distinct from direct tank shells', () => {
     const world = createWorld(0, 'coop');
     world.players = [];
     world.enemies = [];
@@ -1077,8 +1077,8 @@ describe('sprite and effect art rendering', () => {
       },
     ];
     const images = {
-      'shell-player': {} as unknown as CanvasImageSource,
-      'shell-p2': {} as unknown as CanvasImageSource,
+      'shell-mortar-p1': {} as unknown as CanvasImageSource,
+      'shell-mortar-p2': {} as unknown as CanvasImageSource,
       pom: {} as unknown as CanvasImageSource,
     };
     const canvas = new RecordingCanvas();
@@ -1089,15 +1089,19 @@ describe('sprite and effect art rendering', () => {
     renderer.render(world);
 
     expect(snapshot(world)).toEqual(before);
-    const half = (id: 'shell-player' | 'shell-p2' | 'pom'): number =>
+    const half = (id: 'shell-mortar-p1' | 'shell-mortar-p2' | 'pom'): number =>
       (ASSET_MANIFEST[id].sizeTiles * CONFIG.tile) / 2;
     expect(canvas.recording.drawImageWorldPositions).toEqual([
       {
-        image: images['shell-player'],
-        x: 350 - half('shell-player'),
-        y: 200 - half('shell-player'),
+        image: images['shell-mortar-p1'],
+        x: 350 - half('shell-mortar-p1'),
+        y: 200 - half('shell-mortar-p1'),
       },
-      { image: images['shell-p2'], x: 400 - half('shell-p2'), y: 200 - half('shell-p2') },
+      {
+        image: images['shell-mortar-p2'],
+        x: 400 - half('shell-mortar-p2'),
+        y: 200 - half('shell-mortar-p2'),
+      },
       { image: images.pom, x: 550 - half('pom'), y: 200 - half('pom') },
     ]);
   });
@@ -1667,7 +1671,7 @@ describe('mortar and lobbed-shot visual cues', () => {
     const renderer = createRenderer(canvas);
     const before = snapshot(world);
 
-    renderer.setSpriteImages({ 'shell-player': shell });
+    renderer.setSpriteImages({ 'shell-mortar-p1': shell });
     renderer.render(world);
 
     expect(snapshot(world)).toEqual(before);
