@@ -230,9 +230,10 @@ branch name, a handoff title, or this file.
 - When a Playwright webServer port/process is stuck, identify the specific PID
   and stop only that process; do not use broad `pkill -9` patterns that can
   terminate the session or unrelated processes.
-- Do not auto-stage unrelated changes, commit, push, rewrite history, alter
-  remotes, rebase, retarget, merge, deploy, or change branch protection without
-  explicit authorization. Check actual branch state before repository actions.
+- Auto-stage only changes related to the active work. Commit coherent slices/quicksaves
+  locally as described above. Do not push, rewrite history, alter remotes, rebase,
+  retarget, merge, deploy, or change branch protection. Check actual branch state
+  before repository actions.
 - Final reports and PR descriptions distinguish changes, deliberate behavior changes,
   checks actually run, artifacts, pending work, and limitations. List commands run,
   results, and anything not verified in the PR description.
