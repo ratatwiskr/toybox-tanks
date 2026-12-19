@@ -380,7 +380,15 @@ for (const touch of [true, false]) {
       });
       window.addEventListener('test-pad-neutral', () => {
         first.axes[2] = 0;
+        first.axes[3] = 0;
         second.axes[2] = 0;
+        second.axes[3] = 0;
+      });
+      window.addEventListener('test-pad-aim-down', () => {
+        first.axes[2] = 0;
+        first.axes[3] = 1;
+        second.axes[2] = 0;
+        second.axes[3] = 1;
       });
       window.addEventListener('test-pad-disconnect', () => {
         first.connected = false;
@@ -422,12 +430,14 @@ for (const touch of [true, false]) {
     if (!firstBefore || !secondBefore || !firstAfter || !secondAfter) {
       throw new Error('Co-op players missing');
     }
+    // Absolute aim snaps to the stick direction in one step: pad 1 points
+    // right (0 rad) and pad 2 points left (PI rad) after test-pad-aim.
     if (touch) {
       expect(firstAfter.angle).toBeCloseTo(firstBefore.angle, 8);
-      expect(secondAfter.angle).toBeGreaterThan(secondBefore.angle);
+      expect(secondAfter.angle).toBeCloseTo(0, 8);
     } else {
-      expect(firstAfter.angle).toBeGreaterThan(firstBefore.angle);
-      expect(secondAfter.angle).toBeLessThan(secondBefore.angle);
+      expect(firstAfter.angle).toBeCloseTo(0, 8);
+      expect(secondAfter.angle).toBeCloseTo(Math.PI, 8);
     }
     await page.evaluate(() => window.dispatchEvent(new Event('test-pad-disconnect')));
     await expect(page.locator('#dialogTitle')).toContainText('Pause');
@@ -443,9 +453,11 @@ for (const touch of [true, false]) {
     expect(gated.players[1]?.angle).toBeCloseTo(secondAfter.angle, 8);
     await page.evaluate(() => window.dispatchEvent(new Event('test-pad-neutral')));
     await ticks(page);
-    await page.evaluate(() => window.dispatchEvent(new Event('test-pad-aim')));
+    // Aim down after re-arming so the snap is observable: the gated player
+    // already points at the original aim direction.
+    await page.evaluate(() => window.dispatchEvent(new Event('test-pad-aim-down')));
     const rearmed = await ticks(page, 2);
-    expect(rearmed.players[1]?.angle).not.toBe(gated.players[1]?.angle);
+    expect(rearmed.players[1]?.angle).toBeCloseTo(Math.PI / 2, 8);
     await page.evaluate(() => window.dispatchEvent(new Event('test-pad-start-down')));
     await expect(page.locator('#overlay')).toBeVisible();
     await frames(page);

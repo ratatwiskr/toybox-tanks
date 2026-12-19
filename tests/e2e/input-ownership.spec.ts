@@ -47,7 +47,7 @@ async function touchSession(page: Page): Promise<CDPSession> {
   return session;
 }
 
-async function holdBoth(page: Page, session: CDPSession) {
+async function holdBoth(page: Page, session: CDPSession, aimDx = 15, aimDy = 0) {
   const left = { ...(await centre(page, '#driveZone')), id: 1 };
   const right = { ...(await centre(page, '#aimZone')), id: 2 };
   await session.send('Input.dispatchTouchEvent', {
@@ -55,10 +55,11 @@ async function holdBoth(page: Page, session: CDPSession) {
     touchPoints: [left, right],
   });
   // 15px is past the drag threshold but below the 0.35 radius auto-fire
-  // threshold, so this remains a movement/aim-only gesture.
+  // threshold, so this remains a movement/aim-only gesture. Callers can point
+  // the aim stick elsewhere to observe an instantaneous absolute-aim snap.
   const moved = [
     { ...left, x: left.x + 15 },
-    { ...right, x: right.x + 15 },
+    { ...right, x: right.x + aimDx, y: right.y + aimDy },
   ];
   await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: moved });
   return moved;
@@ -268,14 +269,16 @@ for (const interruption of ['pause', 'restart', 'cancel']) {
       await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     }
     expect((await sample(page)).shots).toBe(cleared.shots);
-    await holdBoth(page, session);
+    // Aim down on the fresh gesture. Absolute aim snaps in one step, so
+    // re-aiming in the stale direction would produce no observable change.
+    await holdBoth(page, session, 0, 15);
     const fresh = await sample(page, 2);
     const player = stale.players[0];
     if (player === undefined) {
       throw new Error('Solo player missing');
     }
     expect(fresh.players[0]?.x).toBeGreaterThan(player.x);
-    expect(fresh.players[0]?.angle).toBeGreaterThan(player.angle);
+    expect(fresh.players[0]?.angle).toBeCloseTo(Math.PI / 2, 3);
     expect(fresh.shots).toBe(cleared.shots);
     await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     await tapAim(page, session);
