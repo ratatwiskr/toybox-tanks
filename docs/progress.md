@@ -27,12 +27,17 @@ Issue #94 (instant turret aiming) is implemented on local branch
   mortar test made passive-enemy-safe after instant aim (`tests/unit/mortar.test.ts`), and
   PR4 Striker replay fixture refreshed for the intentional aim-timing change
   (`tests/fixtures/pr4-striker-replay.json`).
+- CI e2e failures were test assumptions about gradual turn-in, not a production bug: the four
+  assertions now check the snapped absolute angle. `tests/e2e/input-ownership.spec.ts` aims the
+  fresh gesture down so the instantaneous snap is observable; `tests/e2e/mobile.spec.ts` checks
+  the pad-1 (0 rad) / pad-2 (PI rad) snap targets and uses a new `test-pad-aim-down` synthetic
+  event to observe re-arming after the gamepad neutral gate.
 
 ## Next action
 
-Commit the #94 slice on `feature/94-instant-turret-aiming` (or hand off) and run full
-`npm run verify` / browser checks as needed for PR evidence. Ask owner to apply any
-GitHub PR text from a git-ignored draft.
+The #94 slice is committed locally on `feature/94-instant-turret-aiming`. Owner can push and
+apply the git-ignored PR draft, then run `npm run verify` / browser matrix as needed for PR
+evidence.
 
 ## Open items
 
@@ -47,6 +52,7 @@ Local evidence (Node `24.22.2` / npm `11.19.1`, Volta, 2026-12-19):
 
 - `npm run verify:fast` — exit 0 (format/lint/typecheck/unit). Unit: 57 files / 530 tests passed.
 - Targeted during iteration: `npx vitest run tests/unit/world.test.ts tests/unit/touch.test.ts tests/unit/enemies.test.ts` — exit 0 (62 tests), then 65 after added enemy cases; `tests/unit/mortar.test.ts` and `tests/unit/pr4-striker-replay.test.ts` rerun after fixture/test adjustment — exit 0.
+- `PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/ms-playwright" npx playwright test --project=chromium --workers=1` — exit 0, 147 passed (5.1m), including the four previously failing specs. The five affected specs were reproduced alone first (all passed after the test fixes).
 
 ## Environment
 
