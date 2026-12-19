@@ -8,13 +8,17 @@ import {
   rmSync,
   writeFileSync,
 } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { afterEach, expect, test } from 'vitest';
 
 import { FullscreenUnsupportedError } from '../visual/catalogue-fullscreen';
-import { replaceDevelopmentBaseline, validateDevelopmentBaseline } from '../visual/development-cli';
+import {
+  playwrightBrowserCache,
+  replaceDevelopmentBaseline,
+  validateDevelopmentBaseline,
+} from '../visual/development-cli';
 
 const temporary: string[] = [];
 afterEach(() => {
@@ -99,6 +103,19 @@ test('baseline validation is read-only', () => {
   const before = readFileSync(join(staging, 'manifest.json'));
   validateDevelopmentBaseline(staging);
   expect(readFileSync(join(staging, 'manifest.json'))).toEqual(before);
+});
+
+test('visual workflow keeps the configured browser cache', () => {
+  expect(
+    playwrightBrowserCache({
+      TOYBOX_BROWSER_CACHE: '/cache/toybox',
+      PLAYWRIGHT_BROWSERS_PATH: '/cache/launcher',
+    }),
+  ).toBe('/cache/toybox');
+  expect(playwrightBrowserCache({ PLAYWRIGHT_BROWSERS_PATH: '/cache/launcher' })).toBe(
+    '/cache/launcher',
+  );
+  expect(playwrightBrowserCache({})).toBe(join(homedir(), '.cache/toybox-tanks-playwright'));
 });
 
 test('fullscreen denial is an explicit unsupported-environment error', () => {

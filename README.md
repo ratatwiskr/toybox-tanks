@@ -93,10 +93,11 @@ its no-install rule. Do not reinstall packages or browsers as a routine fix.
 - `npm run verify`: full sequential verification including release checks.
 - `npm run test:browsers`: hosted Chromium, Firefox, and WebKit release smoke.
 
-Run browser suites sequentially. In the documented local environment, prefix
-Playwright commands with `PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/ms-playwright"`.
-Do not modify the launcher. CI is authoritative; hooks are convenience feedback.
-See `docs/verification.md` for exact procedures.
+Run browser suites sequentially. The sandbox launchers set
+`PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/toybox-tanks-playwright"` (read-only by
+default; install browsers outside the sandbox). Commands run outside a launcher
+should use that same path. Do not modify the launchers. CI is authoritative;
+hooks are convenience feedback. See `docs/verification.md` for exact procedures.
 
 ## Maps and configuration
 

@@ -205,20 +205,23 @@ branch name, a handoff title, or this file.
 - Node `24.22.2`, npm `11.19.1`, pinned via Volta; one npm lockfile.
 - Do not run `npm install`, `npm ci`, package updates, browser downloads, or OS
   installs without separate authorization. Dependencies/browsers are owner-installed.
-- The local launcher sets a non-existent browser path. Do not edit it. The
-  three visual workflow commands handle the installed browser cache. For other
-  raw Playwright commands (`npx playwright ...`, direct `playwright test`,
-  Playwright runs from a temp worktree, or when an npm browser script does not
-  pick up the cache), prefix with
-  `PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/ms-playwright"`.
+- The sandbox launchers (`_start_opencode_with_nono.sh`,
+  `_start_freebuff_with_nono.sh`) set `PLAYWRIGHT_BROWSERS_PATH` to
+  `$HOME/.cache/toybox-tanks-playwright` and mount it read-only unless
+  `PLAYWRIGHT_ACCESS=write`; do not edit the launchers. Install browsers outside
+  the sandbox. Raw Playwright commands run through a launcher inherit that path;
+  for commands run outside a launcher (or from a temp worktree), set
+  `PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/toybox-tanks-playwright"`. The three
+  visual workflow commands use `TOYBOX_BROWSER_CACHE`, then
+  `PLAYWRIGHT_BROWSERS_PATH`, then `$HOME/.cache/toybox-tanks-playwright`.
 - Local Firefox may fail before launch with
   `Sandbox: CanCreateUserNamespace() unshare(CLONE_NEWPID): EPERM` and
   `Could not find profile folder.` Report the blocker; do not weaken the sandbox.
 - Keep browser/server work bounded and on loopback. Respect sandbox restrictions;
   investigate a denied operation narrowly rather than seeking broad access.
-- Write scratch scripts under `$HOME/.cache/opencode/tmp/opencode` (or the
-  session-approved opencode tmp dir) or `.tmp/` (git-ignored), not `/tmp`
-  (may be denied under nono); clean them up.
+- Write scratch scripts under `.tmp/` (git-ignored) or `$TMPDIR` (the launcher's
+  per-session temp directory), not directly in `/tmp` or `$HOME/.cache` (both are
+  restricted under nono); clean them up.
 - Prefer working in the main repo on one branch; do not create worktrees/extra
   branches unless the user asks for parallel branches. If a temp worktree is
   unavoidable, run commands from it only after confirming tool resolution

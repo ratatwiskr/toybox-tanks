@@ -12,10 +12,13 @@ hash-selection/promotion workflow in this branch's task and evidence notes.
 | `npm run test:visual:compare`     | Capture current actuals and compare against the checkpoint; fail on differences, missing images, coverage changes or capture errors |
 | `npm run test:visual:report`      | Serve the most recent comparison report on an automatically selected loopback port                                                  |
 
-No environment-variable snippets, hand-written hashes, scene lists, manual
-cleanup, snapshot-update flags or remembered ports are needed. All currently
-registered scenes use the shared registry and production renderer. The capture
-command prints a clickable file URL for the saved image gallery.
+No hand-written hashes, scene lists, manual cleanup, snapshot-update flags or
+remembered ports are needed. The three commands use `TOYBOX_BROWSER_CACHE` when
+set, then `PLAYWRIGHT_BROWSERS_PATH`, then
+`$HOME/.cache/toybox-tanks-playwright`. Inside a sandbox launcher they inherit
+its browser cache. All currently registered scenes use the shared registry and
+production renderer. The capture command prints a clickable file URL for the
+saved image gallery.
 
 ## First capture
 
@@ -98,8 +101,10 @@ The existing test:visual remains a compatibility alias for test:visual:candidate
 the older candidate-only suite used by verify, not reference diffing. Existing
 verify/verify:fast/test:browsers semantics, dependencies, lockfile and CI gates
 are unchanged. Installed Node 24 runs the small typed CLI directly. The wrapper
-handles the owner's installed Chromium cache and strict, temporary dev-server
-ports without reusing an arbitrary existing server. No installations occur.
+uses `TOYBOX_BROWSER_CACHE`, then `PLAYWRIGHT_BROWSERS_PATH`, then
+`$HOME/.cache/toybox-tanks-playwright` for Chromium, and strict, temporary
+dev-server ports without reusing an arbitrary existing server. No installations
+occur.
 
 The workflow was exercised locally on 2026-11-12: the checkpoint was recaptured,
 the full comparison passed, and formatting, lint, typecheck, unit, coverage,

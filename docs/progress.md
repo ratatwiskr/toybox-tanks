@@ -56,7 +56,9 @@ Local evidence (Node `24.22.2` / npm `11.19.1`, Volta, 2026-12-19):
 
 ## Environment
 
-Node `24.22.2`, npm `11.19.1` (Volta). Raw Playwright commands need
-`PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/ms-playwright"`; the three visual workflow
-commands handle this internally. See `docs/verification.md` and `AGENTS.md` for the
-durable procedure and guardrails.
+Node `24.22.2`, npm `11.19.1` (Volta). The sandbox launchers set
+`PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/toybox-tanks-playwright"`; commands run
+through a launcher inherit it, and raw commands run outside use the same path.
+The three visual workflow commands honor `TOYBOX_BROWSER_CACHE`, then
+`PLAYWRIGHT_BROWSERS_PATH`, then `$HOME/.cache/toybox-tanks-playwright`. See
+`docs/verification.md` and `AGENTS.md` for the durable procedure and guardrails.

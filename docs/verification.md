@@ -114,11 +114,21 @@ bridge keep ordinary RAF simulation, which the real-time smoke suite exercises.
 
 ## Browser suites
 
-All local Playwright commands need the browser path override on this machine:
+The sandbox launchers set
+`PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/toybox-tanks-playwright"` and mount it
+read-only unless `PLAYWRIGHT_ACCESS=write`; commands run through a launcher
+inherit that path. For raw Playwright commands or commands run outside a
+launcher, use the same path:
 
 ```sh
-PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/ms-playwright" npm run test:e2e
+PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/toybox-tanks-playwright" npm run test:e2e
 ```
+
+Install browsers outside the sandbox with the repository's pinned Playwright
+version; matching browser revisions are required. The three visual workflow
+commands use `TOYBOX_BROWSER_CACHE` when set, otherwise
+`PLAYWRIGHT_BROWSERS_PATH`, otherwise `$HOME/.cache/toybox-tanks-playwright`;
+inside the sandbox launchers they inherit that same dedicated cache.
 
 - `test:e2e` — Chromium against the test-mode Vite dev server. Covers page load, canvas
   paint, keyboard-started co-op through the level-select overlay, launching a non-default

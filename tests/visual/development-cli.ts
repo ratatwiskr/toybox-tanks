@@ -205,13 +205,20 @@ function freePort(): Promise<number> {
   });
 }
 
+export function playwrightBrowserCache(env: NodeJS.ProcessEnv = process.env): string {
+  return (
+    env.TOYBOX_BROWSER_CACHE ??
+    env.PLAYWRIGHT_BROWSERS_PATH ??
+    join(homedir(), '.cache/toybox-tanks-playwright')
+  );
+}
+
 function playwright(args: readonly string[], port?: number): Promise<number> {
   if (!existsSync(cli))
     throw new Error('Installed Playwright missing; no installation was attempted');
   const env: NodeJS.ProcessEnv = {
     ...process.env,
-    PLAYWRIGHT_BROWSERS_PATH:
-      process.env.TOYBOX_BROWSER_CACHE ?? join(homedir(), '.cache/ms-playwright'),
+    PLAYWRIGHT_BROWSERS_PATH: playwrightBrowserCache(),
     PLAYWRIGHT_HTML_OPEN: 'never',
   };
   if (port !== undefined) {
