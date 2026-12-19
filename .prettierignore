@@ -6,6 +6,7 @@ playwright-report/
 test-results/
 .vite/
 .tmp/
+.nono-profiles/
 reference/
 Perplexity-assets-*/
 package-lock.json
