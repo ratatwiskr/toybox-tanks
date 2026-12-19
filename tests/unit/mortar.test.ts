@@ -152,6 +152,7 @@ describe('mortar sim (PR4 slice 04b)', () => {
     const player = createTank('p1', 'player', 100, 100, null, 'mortar');
     player.angle = 0;
     const enemy = createTank('e1', 'enemy', 170, 100, 'sentry');
+    enemy.cooldown = 999; // keep sentry passive; this test asserts arc blast behavior
     world.players = [player];
     world.enemies = [enemy];
     world.mines.push({

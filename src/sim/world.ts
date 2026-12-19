@@ -16,7 +16,7 @@ import {
   shoot,
   updateMines,
 } from './combat';
-import { turnToward, updateEnemy } from './enemies';
+import { updateEnemy } from './enemies';
 import { record } from './feedback';
 import { ENEMY_REGISTRY, isCoopOnlySymbol } from './enemy-registry';
 import { KINDS } from './kinds';
@@ -447,7 +447,7 @@ export function stepWorld(
       player.fireHeld = null;
       if (command.fire) player.firePrev = true;
     } else if (command.aim !== undefined) {
-      player.angle = turnToward(player.angle, command.aim, CONFIG.turretRotationSpeed * dt);
+      player.angle = command.aim;
     } else {
       player.angle += command.turn * CONFIG.turretRotationSpeed * dt;
     }

@@ -91,10 +91,25 @@ describe('simulation', () => {
     const turned = player.angle;
     stepWorld(world, CONFIG.fixedStep, [{ x: 0, y: 0, turn: 0, fire: false }]);
     expect(player.angle).toBeCloseTo(turned, 10);
+  });
 
-    stepWorld(world, CONFIG.fixedStep, [{ x: 0, y: 0, turn: 0, fire: false, aim: 0 }]);
+  it('snaps absolute aim commands instantly and keeps keyboard turn rate-limited', () => {
+    const world = createWorld(0, 'coop');
+    const player = world.players[0];
+    if (player === undefined) {
+      throw new Error('Player missing');
+    }
+
+    const turned = player.angle;
+    stepWorld(world, CONFIG.fixedStep, [{ x: 0, y: 0, turn: 1, fire: false }]);
     expect(player.angle).toBeCloseTo(turned + CONFIG.turretRotationSpeed * CONFIG.fixedStep, 10);
-    expect(player.angle).toBeLessThan(0);
+
+    stepWorld(world, CONFIG.fixedStep, [{ x: 0, y: 0, turn: 0, fire: false, aim: Math.PI }]);
+    expect(player.angle).toBe(Math.PI);
+
+    // Release keeps the last actual angle.
+    stepWorld(world, CONFIG.fixedStep, [{ x: 0, y: 0, turn: 0, fire: false }]);
+    expect(player.angle).toBe(Math.PI);
   });
 
   it('blocks tanks at walls', () => {

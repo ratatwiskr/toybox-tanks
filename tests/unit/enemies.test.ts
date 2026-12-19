@@ -76,18 +76,19 @@ describe('sentry behaviour', () => {
     expect(world.shells).toHaveLength(0);
   });
 
-  it('cancels a telegraph if the barrel is no longer aligned', () => {
+  it('snaps a stale angle onto a newly acquired target and starts a fresh telegraph', () => {
     const world = createEmptyWorld('coop');
     const enemy = createTank('s0', 'enemy', 80, 100);
     enemy.angle = Math.PI / 2;
-    enemy.charge = 0.4;
+    enemy.charge = 0.4; // stale charge from a previous target
     world.enemies = [enemy];
     world.players = [createTank('p1', 'player', 200, 100)];
 
     updateEnemy(world, enemy, 0.1);
 
-    expect(enemy.charge).toBe(0);
-    expect(world.shells).toHaveLength(0);
+    expect(enemy.angle).toBeCloseTo(0, 8);
+    expect(enemy.charge).toBeCloseTo(0.1, 8); // reset on target acquisition, then charged this tick
+    expect(world.shots).toBe(0);
   });
 
   it('targets the nearest visible player and resets on a target switch', () => {
@@ -106,18 +107,25 @@ describe('sentry behaviour', () => {
     updateEnemy(world, enemy, 0.1);
 
     expect(enemy.targetId).toBe('p2');
-    expect(enemy.charge).toBe(0);
+    expect(enemy.charge).toBe(0.1); // new target snapped and telegraph started fresh
+    expect(enemy.angle).toBeCloseTo(0, 8);
   });
 
-  it('applies the configured turn rate while acquiring a target', () => {
+  it('snaps instantly to a visible target but still waits for the telegraph', () => {
     const world = createEmptyWorld('coop');
     const enemy = createTank('s0', 'enemy', 80, 100);
     world.enemies = [enemy];
     world.players = [createTank('p1', 'player', 200, 100)];
 
     updateEnemy(world, enemy, 0.1);
+    expect(enemy.angle).toBeCloseTo(0, 8);
+    expect(enemy.charge).toBeCloseTo(0.1, 8);
+    expect(world.shots).toBe(0);
 
-    expect(enemy.angle).toBeCloseTo(-Math.PI / 2 + CONFIG.enemyTurnSpeed * 0.1, 8);
+    stepEnemy(world, enemy, CONFIG.enemyTelegraph - 0.12);
+    expect(world.shots).toBe(0);
+    stepEnemy(world, enemy, 0.03);
+    expect(world.shots).toBe(1);
   });
 
   it('does nothing for a disabled sentry', () => {
@@ -177,6 +185,32 @@ describe('roamer behaviour', () => {
     }
     expect(enemy.ai.mode).toBe('patrol');
     expect(enemy.ai.path.length > 0 || enemy.ai.wait >= 0).toBe(true);
+  });
+
+  it('snaps aim instantly while moving and still waits for telegraph', () => {
+    const world = createEmptyWorld('coop');
+    world.walls = [
+      { x: 0, y: 0, w: 960, h: 40 },
+      { x: 0, y: 500, w: 960, h: 40 },
+      { x: 0, y: 0, w: 40, h: 540 },
+      { x: 920, y: 0, w: 40, h: 540 },
+    ];
+    const enemy = createTank('r0', 'enemy', 200, 260, 'roamer');
+    const player = createTank('p1', 'player', 420, 260);
+    world.enemies = [enemy];
+    world.players = [player];
+    enemy.angle = Math.PI / 2;
+    enemy.ai.path = [{ x: 240, y: 260 }];
+
+    updateEnemy(world, enemy, 0.1);
+
+    expect(enemy.angle).toBeCloseTo(0, 8);
+    expect(enemy.charge).toBeCloseTo(0.1, 8);
+    expect(world.shots).toBe(0);
+    stepEnemy(world, enemy, KINDS.roamer.tele - 0.12);
+    expect(world.shots).toBe(0);
+    stepEnemy(world, enemy, 0.03);
+    expect(world.shots).toBe(1);
   });
 });
 
@@ -281,6 +315,47 @@ describe('bruiser behaviour', () => {
     expect(cooldownAfterShot).toBeGreaterThan(1.2);
     expect(cooldownAfterShot).toBeLessThan(1.8);
   });
+
+  it('snaps direct aim instantly and still waits for the direct telegraph', () => {
+    const world = createEmptyWorld('coop');
+    // No walls => no bank solution; direct LOS is clear.
+    const enemy = createTank('b0', 'enemy', 200, 250, 'bruiser');
+    const player = createTank('p1', 'player', 700, 250);
+    enemy.angle = Math.PI / 2;
+    enemy.cooldown = 0;
+    world.enemies = [enemy];
+    world.players = [player];
+
+    updateEnemy(world, enemy, 0.1);
+
+    expect(enemy.ai.plan).toBeNull();
+    const aim = Math.atan2(player.y - enemy.y, player.x - enemy.x);
+    expect(enemy.angle).toBeCloseTo(aim, 8);
+    expect(enemy.charge).toBeCloseTo(0.1, 8);
+    expect(world.shots).toBe(0);
+
+    stepEnemy(world, enemy, KINDS.bruiser.tele - 0.12);
+    expect(world.shots).toBe(0);
+    stepEnemy(world, enemy, 0.03);
+    expect(world.shots).toBe(1);
+  });
+
+  it('snaps to a bank solution immediately and waits for the bank telegraph', () => {
+    const { world, enemy } = bankArena();
+    enemy.cooldown = 0;
+    enemy.angle = Math.PI / 2;
+
+    updateEnemy(world, enemy, 1 / 60);
+
+    expect(enemy.ai.plan).not.toBeNull();
+    expect(enemy.angle).toBeCloseTo(enemy.ai.plan?.solution.angle ?? NaN, 8);
+    expect(world.shots).toBe(0);
+
+    stepEnemy(world, enemy, KINDS.bruiser.teleBank - 0.02);
+    expect(world.shots).toBe(0);
+    stepEnemy(world, enemy, 0.03);
+    expect(world.shots).toBe(1);
+  });
 });
 
 describe('lobber behaviour', () => {
@@ -320,6 +395,26 @@ describe('lobber behaviour', () => {
     expect(Math.hypot(player.x - enemy.x, player.y - enemy.y)).toBeLessThan(KINDS.lobber.minRange);
     expect(world.poms).toHaveLength(0);
     expect(enemy.charge).toBe(0);
+  });
+
+  it('snaps aim instantly and still waits for telegraph before lobbing', () => {
+    const world = createEmptyWorld('solo');
+    const enemy = createTank('l0', 'enemy', 100, 260, 'lobber');
+    enemy.cooldown = 0;
+    enemy.angle = Math.PI / 2;
+    const player = createTank('p1', 'player', 500, 260);
+    world.enemies = [enemy];
+    world.players = [player];
+
+    updateEnemy(world, enemy, 0.1);
+    expect(enemy.angle).toBeCloseTo(0, 8);
+    expect(enemy.charge).toBeCloseTo(0.1, 8);
+    expect(world.poms).toHaveLength(0);
+
+    stepEnemy(world, enemy, KINDS.lobber.tele - 0.12);
+    expect(world.poms).toHaveLength(0);
+    stepEnemy(world, enemy, 0.03);
+    expect(world.poms).toHaveLength(1);
   });
 
   it.each(['solo', 'coop'] as const)('sets the %s cooldown after lobbing', (mode) => {

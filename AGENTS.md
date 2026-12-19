@@ -24,8 +24,9 @@ branch name, a handoff title, or this file.
   evidence except for roadmap #49 work, which uses PR descriptions instead.
 - One slice per PR when an issue lists slices, in the listed order; otherwise one
   issue per PR. Use the smallest diff that satisfies the active slice.
-- Use git for work-in-progress checkpoints: commit coherent slices/quicksaves as you
-  go (not only the final state) so work can be analyzed, undone, or reset. Use
+- Use git for work-in-progress checkpoints: commit coherent slices/quicksaves locally as you
+  go, at least once after each turn (and several times during a turn when appropriate),
+  not only the final state, so work can be analyzed, undone, or reset. Use
   `Refs #<issue>` for tracker work (never `Fixes`/`Closes` unless explicitly asked).
 - Preserve current behavior unless the active slice explicitly changes it; approved
   roadmap decisions do not apply early to unrelated work. Update affected rules and
