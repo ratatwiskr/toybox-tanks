@@ -35,6 +35,7 @@ export default defineConfig(
       'test-results/',
       '.vite/',
       '.tmp/',
+      '.nono-profiles/',
       'prototypes/',
       'reference/',
       'Perplexity-assets-*/',
