@@ -10,7 +10,7 @@ The testing site shows the last selected branch deployment, not necessarily the
 latest commit. Its `playtest-source.json` records the deployed source revision.
 
 - Free movement, independently aimed turrets, and one-bounce shells.
-- Nineteen rooms on a difficulty curve, from First Bounce to Prank Alley.
+- Twenty rooms on a difficulty curve, from First Bounce to Second Chance.
 - A tactile corkboard level select: after choosing solo or co-op, pick any room
   blueprint and roll out.
 - Destructible three-hit cork in later rooms; permanent wooden walls retain
