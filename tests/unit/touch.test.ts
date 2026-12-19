@@ -255,13 +255,11 @@ describe('experimental solo touch gesture adapter', () => {
     if (player === undefined) {
       throw new Error('Solo player missing');
     }
-    const startAngle = player.angle;
     adapter.begin('aim', 1, 0, 0, 200, 0);
     adapter.move(1, 50, 0);
     stepWorld(world, CONFIG.fixedStep, [adapter.readCommand(neutral())]);
     const actualAngle = player.angle;
-    expect(actualAngle).toBeCloseTo(startAngle + CONFIG.turretRotationSpeed * CONFIG.fixedStep, 10);
-    expect(actualAngle).toBeLessThan(0);
+    expect(actualAngle).toBeCloseTo(0, 10); // absolute touch aim snaps instantly
     expect(world.shots).toBe(0);
     adapter.end(1, 50, 0, 100);
     stepWorld(world, CONFIG.fixedStep, [adapter.readCommand(neutral())]);

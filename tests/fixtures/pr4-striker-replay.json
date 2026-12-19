@@ -2,43 +2,43 @@
   "room0": {
     "room": 0,
     "mode": "coop",
-    "state": "cleared",
-    "time": 0.933333,
-    "nextShell": 4,
+    "state": "defeat",
+    "time": 5.591667,
+    "nextShell": 11,
     "nextMine": 0,
-    "shots": 4,
-    "bounces": 1,
+    "shots": 11,
+    "bounces": 8,
     "rngState": -1263670106,
     "players": [
       {
         "id": "p1",
-        "x": 239.9923,
-        "y": 475,
-        "angle": -2.031593,
-        "hp": 1,
-        "alive": true,
+        "x": 189.5007,
+        "y": 351.2563,
+        "angle": -2.724778,
+        "hp": 0,
+        "alive": false,
         "ammo": 0,
-        "ammoRecharge": 0.925,
-        "cooldown": 0.041667,
+        "ammoRecharge": 0.083333,
+        "cooldown": 0.316667,
         "mineCooldown": 0,
         "vx": 88.3883,
-        "vy": 0,
-        "track": 11.2
+        "vy": 88.3883,
+        "track": 67.1
       },
       {
         "id": "p2",
-        "x": 874.3946,
-        "y": 376.2304,
-        "angle": -0.331593,
-        "hp": 1,
-        "alive": true,
+        "x": 875.8677,
+        "y": 370.5906,
+        "angle": -0.271593,
+        "hp": 0,
+        "alive": false,
         "ammo": 0,
-        "ammoRecharge": 0.925,
-        "cooldown": 0.041667,
+        "ammoRecharge": 0.975,
+        "cooldown": 0,
         "mineCooldown": 0,
-        "vx": 88.3883,
-        "vy": -88.3883,
-        "track": 11.2
+        "vx": 0,
+        "vy": -125,
+        "track": 11.8
       }
     ],
     "enemies": [
@@ -47,10 +47,10 @@
         "kind": "sentry",
         "x": 180,
         "y": 150,
-        "angle": 1.388259,
-        "hp": 0,
-        "alive": false,
-        "cooldown": 0.266667,
+        "angle": 1.523624,
+        "hp": 1,
+        "alive": true,
+        "cooldown": 2.008333,
         "charge": 0,
         "groundLock": 0,
         "targetId": "p1"
@@ -60,54 +60,54 @@
         "kind": "sentry",
         "x": 780,
         "y": 150,
-        "angle": 1.175509,
-        "hp": 0,
-        "alive": false,
-        "cooldown": 0.646667,
+        "angle": 1.160826,
+        "hp": 1,
+        "alive": true,
+        "cooldown": 0,
         "charge": 0,
         "groundLock": 0,
-        "targetId": "p2"
+        "targetId": null
       }
     ],
     "shells": [],
     "mines": [],
     "poms": [],
     "corks": [],
-    "effectsCount": 9,
+    "effectsCount": 6,
     "decalsCount": 0,
     "eventsTail": [
-      "0.93  Hit · s1 · HP 0",
-      "0.93  Disabled · s0",
-      "0.93  Hit · s0 · HP 0",
-      "0.83  Bounce · p2",
-      "0.00  Room loaded: First Bounce"
+      "5.59  Hit · p1 · HP 0",
+      "5.42  Bounce · p1",
+      "4.45  Bounce · p1",
+      "4.17  Bounce · p1",
+      "3.21  Bounce · s0"
     ]
   },
   "room4": {
     "room": 4,
     "mode": "coop",
     "state": "defeat",
-    "time": 14.55,
-    "nextShell": 25,
+    "time": 1.25,
+    "nextShell": 5,
     "nextMine": 0,
-    "shots": 25,
-    "bounces": 17,
+    "shots": 5,
+    "bounces": 2,
     "rngState": 1135790184,
     "players": [
       {
         "id": "p1",
-        "x": 335.5912,
-        "y": 332.7625,
-        "angle": 12.239895,
+        "x": 271.0596,
+        "y": 475,
+        "angle": -1.567,
         "hp": 0,
         "alive": false,
         "ammo": 0,
-        "ammoRecharge": 0.241667,
-        "cooldown": 0.3,
+        "ammoRecharge": 0.141667,
+        "cooldown": 0.341667,
         "mineCooldown": 0,
-        "vx": -88.3883,
-        "vy": -88.3883,
-        "track": 165.6
+        "vx": 125,
+        "vy": 0,
+        "track": 15
       },
       {
         "id": "p2",
@@ -129,22 +129,9 @@
       {
         "id": "r0",
         "kind": "roamer",
-        "x": 226.1333,
+        "x": 177.4,
         "y": 110,
-        "angle": 1.146405,
-        "hp": 1,
-        "alive": true,
-        "cooldown": 1.875,
-        "charge": 0,
-        "groundLock": 0,
-        "targetId": "p1"
-      },
-      {
-        "id": "s1",
-        "kind": "sentry",
-        "x": 820,
-        "y": 110,
-        "angle": 2.780367,
+        "angle": 0,
         "hp": 1,
         "alive": true,
         "cooldown": 0,
@@ -153,14 +140,27 @@
         "targetId": null
       },
       {
+        "id": "s1",
+        "kind": "sentry",
+        "x": 820,
+        "y": 110,
+        "angle": 1.387033,
+        "hp": 1,
+        "alive": true,
+        "cooldown": 0.33,
+        "charge": 0,
+        "groundLock": 0,
+        "targetId": null
+      },
+      {
         "id": "b2",
         "kind": "bruiser",
         "x": 420,
-        "y": 275.6333,
-        "angle": 2.340771,
+        "y": 270,
+        "angle": 1.570796,
         "hp": 1,
         "alive": true,
-        "cooldown": 0.278333,
+        "cooldown": 1.51,
         "charge": 0,
         "groundLock": 0,
         "targetId": "p1"
@@ -173,7 +173,7 @@
         "angle": 1.307822,
         "hp": 1,
         "alive": true,
-        "cooldown": 0,
+        "cooldown": 1.09,
         "charge": 0,
         "groundLock": 0,
         "targetId": null
@@ -181,77 +181,56 @@
       {
         "id": "r4",
         "kind": "roamer",
-        "x": 693.7627,
-        "y": 430,
-        "angle": 3.426037,
-        "hp": 1,
-        "alive": true,
-        "cooldown": 2.158333,
+        "x": 819.2477,
+        "y": 315.5053,
+        "angle": 1.135423,
+        "hp": 0,
+        "alive": false,
+        "cooldown": 1.47,
         "charge": 0,
         "groundLock": 0,
-        "targetId": "p1"
+        "targetId": "p2"
       }
     ],
     "shells": [],
     "mines": [],
     "poms": [],
-    "corks": [
-      {
-        "id": "c9,6",
-        "hitsRemaining": 2,
-        "destroyed": false
-      },
-      {
-        "id": "c9,7",
-        "hitsRemaining": 0,
-        "destroyed": true
-      },
-      {
-        "id": "c10,7",
-        "hitsRemaining": 0,
-        "destroyed": true
-      },
-      {
-        "id": "c11,7",
-        "hitsRemaining": 2,
-        "destroyed": false
-      }
-    ],
-    "effectsCount": 6,
-    "decalsCount": 2,
+    "corks": [],
+    "effectsCount": 8,
+    "decalsCount": 0,
     "eventsTail": [
-      "14.55  Hit · p1 · HP 0",
-      "14.14  Bounce · b2",
-      "14.14  Bounce · r4",
-      "13.64  Bounce · r0",
-      "11.25  Bounce · p1"
+      "1.25  Hit · p1 · HP 0",
+      "0.98  Disabled · p2",
+      "0.98  Hit · p2 · HP 0",
+      "0.83  Bounce · p2",
+      "0.52  Disabled · r4"
     ]
   },
   "room8": {
     "room": 8,
     "mode": "coop",
     "state": "defeat",
-    "time": 18.233333,
-    "nextShell": 22,
+    "time": 1.25,
+    "nextShell": 5,
     "nextMine": 0,
-    "shots": 22,
-    "bounces": 12,
+    "shots": 5,
+    "bounces": 2,
     "rngState": 1767625858,
     "players": [
       {
         "id": "p1",
-        "x": 461.5248,
-        "y": 430.1133,
-        "angle": 18.728407,
+        "x": 271.0596,
+        "y": 475,
+        "angle": -1.567,
         "hp": 0,
         "alive": false,
         "ammo": 0,
-        "ammoRecharge": 0.625,
-        "cooldown": 0.008333,
+        "ammoRecharge": 0.141667,
+        "cooldown": 0.341667,
         "mineCooldown": 0,
-        "vx": 0,
-        "vy": 125,
-        "track": 206.9
+        "vx": 125,
+        "vy": 0,
+        "track": 15
       },
       {
         "id": "p2",
@@ -286,12 +265,12 @@
       {
         "id": "r1",
         "kind": "roamer",
-        "x": 218.169,
-        "y": 150,
-        "angle": 3.141593,
+        "x": 347.6,
+        "y": 70,
+        "angle": 0,
         "hp": 1,
         "alive": true,
-        "cooldown": 0,
+        "cooldown": 0.33,
         "charge": 0,
         "groundLock": 0,
         "targetId": null
@@ -299,28 +278,28 @@
       {
         "id": "l2",
         "kind": "lobber",
-        "x": 707.0333,
+        "x": 660,
         "y": 70,
-        "angle": 8.761083,
+        "angle": 1.219224,
         "hp": 1,
         "alive": true,
-        "cooldown": 1.79,
+        "cooldown": 2.01,
         "charge": 0,
-        "groundLock": 0.15,
-        "targetId": "p1"
+        "groundLock": 0,
+        "targetId": null
       },
       {
         "id": "r3",
         "kind": "roamer",
-        "x": 694.2143,
-        "y": 430,
-        "angle": 2.941267,
+        "x": 884.6,
+        "y": 70,
+        "angle": 0,
         "hp": 1,
         "alive": true,
-        "cooldown": 1.341667,
+        "cooldown": 1.09,
         "charge": 0,
         "groundLock": 0,
-        "targetId": "p1"
+        "targetId": null
       }
     ],
     "shells": [],
@@ -328,91 +307,46 @@
     "poms": [],
     "corks": [
       {
-        "id": "c2,5",
-        "hitsRemaining": 1,
-        "destroyed": false
-      },
-      {
-        "id": "c3,5",
-        "hitsRemaining": 0,
-        "destroyed": true
-      },
-      {
-        "id": "c4,5",
-        "hitsRemaining": 0,
-        "destroyed": true
-      },
-      {
-        "id": "c5,5",
-        "hitsRemaining": 0,
-        "destroyed": true
-      },
-      {
-        "id": "c6,5",
-        "hitsRemaining": 1,
-        "destroyed": false
-      },
-      {
-        "id": "c9,5",
-        "hitsRemaining": 2,
-        "destroyed": false
-      },
-      {
-        "id": "c10,5",
-        "hitsRemaining": 1,
-        "destroyed": false
-      },
-      {
-        "id": "c12,5",
-        "hitsRemaining": 1,
-        "destroyed": false
-      },
-      {
-        "id": "c16,5",
-        "hitsRemaining": 2,
-        "destroyed": false
-      },
-      {
-        "id": "c19,5",
+        "id": "c20,5",
         "hitsRemaining": 2,
         "destroyed": false
       }
     ],
     "effectsCount": 8,
-    "decalsCount": 7,
+    "decalsCount": 0,
     "eventsTail": [
-      "18.23  Hit · p1 · HP 0",
-      "15.64  Bounce · p1",
-      "14.52  Bounce · r3",
-      "10.99  Bounce · p1",
-      "10.04  Bounce · p1"
+      "1.25  Hit · p1 · HP 0",
+      "0.98  Disabled · p2",
+      "0.98  Hit · p2 · HP 0",
+      "0.83  Bounce · p2",
+      "0.44  Bounce · p1"
     ]
   },
   "room18": {
     "room": 18,
     "mode": "coop",
     "state": "defeat",
-    "time": 4.708333,
-    "nextShell": 9,
-    "nextMine": 6,
-    "shots": 9,
-    "bounces": 6,
+    "time": 2.808333,
+    "nextShell": 7,
+    "nextMine": 3,
+    "shots": 7,
+    "bounces": 4,
     "rngState": 1767625868,
     "players": [
       {
         "id": "p1",
-        "x": 223.978,
-        "y": 253.182,
-        "angle": 1.997372,
+        "x": 387.7606,
+        "y": 364.5489,
+        "angle": 0.310148,
         "hp": 0,
         "alive": false,
         "ammo": 0,
-        "ammoRecharge": 0.3,
-        "cooldown": 0.275,
+        "ammoRecharge": 0.6,
+        "cooldown": 0.016667,
         "mineCooldown": 0,
-        "vx": -88.3883,
-        "vy": 88.3883,
-        "track": 56.5
+        "vx": 0,
+        "vy": -125,
+        "track": 33.7
       },
       {
         "id": "p2",
@@ -434,9 +368,9 @@
       {
         "id": "m0",
         "kind": "prankster",
-        "x": 346.1958,
-        "y": 189.4133,
-        "angle": 0.017355,
+        "x": 260.93,
+        "y": 110,
+        "angle": 0,
         "hp": 1,
         "alive": true,
         "cooldown": 0,
@@ -447,9 +381,9 @@
       {
         "id": "m1",
         "kind": "prankster",
-        "x": 703.7488,
-        "y": 189.1941,
-        "angle": 3.123173,
+        "x": 745.7166,
+        "y": 110.9565,
+        "angle": 1.71618,
         "hp": 1,
         "alive": true,
         "cooldown": 0,
@@ -462,26 +396,26 @@
         "kind": "roamer",
         "x": 493.7667,
         "y": 350,
-        "angle": 3.387614,
+        "angle": -2.874155,
         "hp": 1,
         "alive": true,
-        "cooldown": 0.875,
+        "cooldown": 1.85,
         "charge": 0,
         "groundLock": 0,
-        "targetId": null
+        "targetId": "p1"
       },
       {
         "id": "m3",
         "kind": "prankster",
-        "x": 703.4802,
-        "y": 455.158,
-        "angle": -1.708257,
+        "x": 684.6533,
+        "y": 470,
+        "angle": 0,
         "hp": 1,
         "alive": true,
         "cooldown": 0,
         "charge": 0,
         "groundLock": 0,
-        "targetId": null
+        "targetId": "p1"
       }
     ],
     "shells": [],
@@ -490,18 +424,18 @@
     "corks": [
       {
         "id": "c4,5",
-        "hitsRemaining": 1,
+        "hitsRemaining": 2,
         "destroyed": false
       }
     ],
-    "effectsCount": 5,
+    "effectsCount": 4,
     "decalsCount": 0,
     "eventsTail": [
-      "4.71  Hit · p1 · HP 0",
-      "4.17  Bounce · p1",
-      "3.67  Bounce · p1",
-      "1.54  Bounce · p1",
-      "1.42  Bounce · p1"
+      "2.81  Hit · p1 · HP 0",
+      "1.37  Bounce · p1",
+      "1.30  Shells collided",
+      "0.98  Disabled · p2",
+      "0.98  Hit · p2 · HP 0"
     ]
   }
 }

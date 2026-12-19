@@ -75,7 +75,7 @@ function updateSentry(world: World, enemy: Tank, dt: number, events?: Simulation
   }
 
   const aim = Math.atan2(target.y - enemy.y, target.x - enemy.x);
-  enemy.angle = turnToward(enemy.angle, aim, CONFIG.enemyTurnSpeed * dt);
+  enemy.angle = aim;
 
   if (enemy.cooldown <= 0 && Math.abs(angleDelta(enemy.angle, aim)) < 0.09) {
     enemy.charge += dt;
@@ -114,13 +114,13 @@ function updateRoamer(world: World, enemy: Tank, dt: number, events?: Simulation
     const tx = target.x + target.vx * lead;
     const ty = target.y + target.vy * lead;
     const aim = Math.atan2(ty - enemy.y, tx - enemy.x);
-    enemy.angle = turnToward(enemy.angle, aim, spec.turn * dt);
     const to = cellOf(target.x, target.y);
     enemy.ai.path = pathTo(world, cellOf(enemy.x, enemy.y), to);
     if (enemy.ai.path.length <= 1) {
       enemy.ai.path = [];
     }
     followPath(world, enemy, enemy.ai.path, spec.speed, dt);
+    enemy.angle = aim;
     if (
       enemy.cooldown <= 0 &&
       Math.abs(angleDelta(enemy.angle, aim)) < 0.12 &&
@@ -199,7 +199,7 @@ function updateBruiser(world: World, enemy: Tank, dt: number, events?: Simulatio
 
     // if currently telegraphing a bank plan, continue it
     if (enemy.ai.plan !== null) {
-      enemy.angle = turnToward(enemy.angle, enemy.ai.plan.solution.angle, spec.turn * dt);
+      enemy.angle = enemy.ai.plan.solution.angle;
       enemy.ai.plan = { ...enemy.ai.plan, time: enemy.ai.plan.time - dt };
       if (enemy.ai.plan.time <= 0 && enemy.cooldown <= 0) {
         enemy.angle = enemy.ai.plan.solution.angle;
@@ -222,7 +222,7 @@ function updateBruiser(world: World, enemy: Tank, dt: number, events?: Simulatio
       if (bank !== null) {
         enemy.ai.plan = { solution: bank, time: spec.teleBank };
         enemy.charge = 0;
-        enemy.angle = turnToward(enemy.angle, bank.angle, spec.turn * dt);
+        enemy.angle = bank.angle;
         return;
       }
     }
@@ -232,7 +232,7 @@ function updateBruiser(world: World, enemy: Tank, dt: number, events?: Simulatio
     if (visible[0] !== undefined) {
       const directTarget = visible[0];
       const aim = Math.atan2(directTarget.y - enemy.y, directTarget.x - enemy.x);
-      enemy.angle = turnToward(enemy.angle, aim, spec.turn * dt);
+      enemy.angle = aim;
       if (enemy.cooldown <= 0 && Math.abs(angleDelta(enemy.angle, aim)) < 0.12) {
         enemy.charge += dt;
         if (enemy.charge >= spec.tele) {
@@ -312,7 +312,7 @@ function updateLobber(world: World, enemy: Tank, dt: number): void {
 
   const distance = Math.hypot(target.x - enemy.x, target.y - enemy.y);
   const aim = Math.atan2(target.y - enemy.y, target.x - enemy.x);
-  enemy.angle = turnToward(enemy.angle, aim, spec.turn * dt);
+  enemy.angle = aim;
   enemy.targetId = target.id;
   enemy.ai.last = { x: target.x, y: target.y };
 
@@ -334,6 +334,7 @@ function updateLobber(world: World, enemy: Tank, dt: number): void {
     if (enemy.ai.path.length > 0) {
       followPath(world, enemy, enemy.ai.path, spec.speed * 1.6, dt);
     }
+    enemy.angle = aim;
     return;
   }
 
