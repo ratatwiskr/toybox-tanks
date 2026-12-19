@@ -9,6 +9,7 @@ set -euo pipefail
 #   - $AGENT_CACHE            rw   (dedicated cache for agent + npm; NOT ~/.cache)
 #   - $PLAYWRIGHT_BROWSERS_PATH    ro by default (install browsers outside the sandbox)
 #   - $VOLTA_HOME             ro
+#   Self-test: ./this-script --probe   (runs read-only checks instead of the agent)
 # The profile (opencode-local) is STANDALONE: do not switch it back to extend
 # nolabs-ai/opencode (that pack overrides TMPDIR and grants ~/.claude, ~/.codex, ~/.npm rw).
 #
@@ -18,6 +19,17 @@ set -euo pipefail
 
 REPO_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 cd "$REPO_DIR"
+
+# Refuse to sandbox $HOME, / or any ancestor of $HOME. nono (0.84.0) aborts on
+# Linux when an allowed parent overlaps its credential deny rules (~/.ssh, ~/.aws, ...),
+# so a launcher that lives in or is started from $HOME can never work, and a broad
+# grant would defeat the point anyway.
+HOME_PHYS="$(cd -- "$HOME" && pwd -P)"
+if [[ "$REPO_DIR" == "/" || "$REPO_DIR" == "$HOME_PHYS" || "$HOME_PHYS" == "$REPO_DIR"/* ]]; then
+    printf 'Refusing to share %s: it is $HOME or one of its parents.\nPut this launcher in the project repo root.\n' \
+        "$REPO_DIR" >&2
+    exit 1
+fi
 
 # PATH first, so Volta-managed tools are found by the check below.
 export VOLTA_HOME="${VOLTA_HOME:-"$HOME/.volta"}"
@@ -120,6 +132,27 @@ export BUN_TMPDIR="$SESSION_TMP"
 printf 'Repository: %s\nProfile: %s\nTemporary directory: %s\nAgent cache: %s\n' \
     "$REPO_DIR" "$PROFILE" "$SESSION_TMP" "$AGENT_CACHE"
 
+# --probe: run an isolation self-test inside the same sandbox instead of the agent.
+if [[ "${1:-}" == "--probe" ]]; then
+    shift
+    read -r -d '' PROBE_SCRIPT <<'PROBE' || true
+echo "--- ls ~/.cache            (expect: denied)";  ls ~/.cache 2>&1 | head -3
+echo "--- ls /tmp                (expect: denied)";  ls /tmp 2>&1 | head -3
+echo "--- write /tmp             (shared tmp; denied is better)"
+if ( : > /tmp/.nono-probe ) 2>/dev/null; then echo "WRITABLE (remove /tmp/.nono-probe afterwards)"; else echo "denied"; fi
+echo "--- ls ~/.claude ~/.codex ~/.npm  (expect: denied)"; ls ~/.claude ~/.codex ~/.npm 2>&1 | head -3
+echo "--- TMPDIR=$TMPDIR"
+echo "--- XDG_CACHE_HOME=$XDG_CACHE_HOME"
+echo "--- agent cache writable?";  if touch "$XDG_CACHE_HOME/.probe" 2>/dev/null; then echo ok; else echo FAILED; fi
+echo "--- playwright dir readable?"; ls "$PLAYWRIGHT_BROWSERS_PATH" 2>&1 | head -3
+echo "--- repo writable?";          if touch .probe-write 2>/dev/null; then rm -f .probe-write; echo ok; else echo FAILED; fi
+echo "--- env variable NAMES passed in:"; env | cut -d= -f1 | sort | tr '\n' ' '; echo
+PROBE
+    AGENT_CMD=(sh -c "$PROBE_SCRIPT")
+else
+    AGENT_CMD=(opencode --standalone "$@")
+fi
+
 # Do not use exec: the launcher must remain alive to perform cleanup.
 nono run \
     --profile "$PROFILE" \
@@ -128,4 +161,4 @@ nono run \
     "$PLAYWRIGHT_FLAG" "$PLAYWRIGHT_BROWSERS_PATH" \
     --allow "$AGENT_CACHE" \
     --allow "$SESSION_TMP" \
-    -- opencode --standalone "$@"
+    -- "${AGENT_CMD[@]}"
