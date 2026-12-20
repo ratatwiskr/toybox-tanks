@@ -27,7 +27,9 @@ Slices 01–02 (sim rules, chassis selection, bridge snapshots/scenarios).
    - Deflection feedback reuses the existing `ricochet` effect at the contact
      point with outward normal angle; no new effect art, confetti or audio asset
      is required. Keep the existing `bounces > 0` ring on deflected shells so
-     players can see that the round has spent its bounce. Renderer remains
+     players can see that the round has spent its bounce. Fresh Bulwark shells
+     start at `bounces === 0` and never get the wall-bounce ring; a Bulwark shell
+     shows the ring only after a bumper deflects it once. Renderer remains
      read-only and state-derived.
 
 2. **Visual scenes and catalogue**
@@ -54,11 +56,11 @@ Slices 01–02 (sim rules, chassis selection, bridge snapshots/scenarios).
 3. **Docs**
    - `docs/adr/0009-bulwark-bumper.md`: record the settled rules (hull facing,
      90° arc, direct-only qualification, any-party ownership including own
-     shells, ordinary shots, no mines, no speed reduction, reflection path,
-     bounce budget, cooldown, friendly fire, simultaneous ordering, revive/
-     reset interactions, no room rebalance). State scope/limits and
-     consequences; link to issue #83 and plan folder instead of duplicating
-     rationale.
+     shells, Bulwark shells with zero wall bounces, no mines, no speed
+     reduction, reflection path, bounce budget/field split, cooldown, friendly
+     fire, simultaneous ordering, revive/reset interactions, no room rebalance).
+     State scope/limits and consequences; link to issue #83 and plan folder
+     instead of duplicating rationale.
    - `docs/architecture.md`: update the sim contract and module table where
      Bulwark/bumper behavior and state are described (keep concise).
    - `docs/verification.md`: update the bridge scenario list and visual scene

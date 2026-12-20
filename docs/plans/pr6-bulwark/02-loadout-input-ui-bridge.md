@@ -27,8 +27,9 @@ Slice 01 (Bulwark chassis/bumper sim exists and tests are green).
 2. **Tanks screen**
    - Add a Bulwark card in `src/presentation/tanks-select.ts` with clear copy
      that teaches hull facing and the tradeoff (for example: "Drive to face
-     shots. Front bumper deflects one shell, then recharges. No mines.") and a
-     shield/bumper silhouette consistent with existing simple SVG cards.
+     shots. Front bumper deflects one shell, then recharges. Your shots do not
+     bounce. No mines.") and a shield/bumper silhouette consistent with existing
+     simple SVG cards.
    - Update `chassisName`, labels/chips (`Tanks: Striker · Bulwark`), and solo
      label behavior. Duplicate/mixed selections must render selected states.
    - Update `src/styles.css` tank-card grid so three cards fit on desktop and
@@ -44,7 +45,8 @@ Slice 01 (Bulwark chassis/bumper sim exists and tests are green).
      hidden, and existing `mobile.setPlayerChassis`/`syncAltMode`/hold-fire sync
      handle Bulwark correctly. Mortar keeps its hidden button/forced hold mode;
      Striker keeps its mine button. Bulwark fire is press-to-shoot like Striker;
-     its shells are ordinary direct rounds with no special deflection property.
+     its shells are direct rounds that do not bounce off walls, with no special
+     deflecting weapon and no wall bounce.
    - No new `Command` fields or input adapter state. Clear/pause/focus-loss paths
      stay unchanged; verify `discardGestures` and input reset tests still pass.
 

@@ -2,9 +2,10 @@
 
 Goal: land issue #83 PR 6 as small reviewable slices. A third chassis, Bulwark,
 adds a readable 90° hull-front bumper that deflects one direct shell from any
-party, then shows a 3.5 s cooldown. Bulwark has no mines, fires ordinary shells,
-and keeps 100 px/s speed. It must fit the one-hit co-op ruleset without changing
-the `Command` shape, the default loadout, or the existing rooms.
+party, then shows a 3.5 s cooldown. Bulwark has no mines, fires shells that do
+not bounce off walls, and keeps 100 px/s speed. It must fit the one-hit co-op
+ruleset without changing the `Command` shape, the default loadout, or the
+existing rooms.
 
 Tracker: https://github.com/ratatwiskr/toybox-tanks/issues/83 (`Refs #83`, never
 `Fixes`/`Closes`).
@@ -21,8 +22,9 @@ Base at plan time: `main` @ `46cb60a` (includes merged PR 5 / #93 at `23c57a7`,
 
 Do not start from memory. Confirm base SHA and working tree before coding.
 Owner decisions are settled at the top of `COMMON.md` (hull facing, no mines,
-direct shells only, any party including own shells, no speed reduction). Resolve
-the remaining recommended defaults there before slice 01. `docs/progress.md` may
+direct shells only, any party including own shells, no speed reduction,
+Bulwark-fired shells have no wall bounce). Resolve the remaining recommended
+defaults there before slice 01. `docs/progress.md` may
 be stale relative to `main`; refresh it only with actual current-state evidence
 in the relevant slice.
 
@@ -42,11 +44,12 @@ a later slice's scope forward except the refactors named in that slice.
 - Bulwark works for P1, P2, solo, mixed and duplicate pairs. Free chassis swap
   between rooms still works; default loadout remains Striker/Striker.
 - Issue #83 PR 6 rules are defined by tests and ADR 0009: 100 px/s (not slowed),
-  Striker magazine/gap/recharge, no mines, ordinary shells, passive 90°
-  hull-facing bumper, one deflection from any party then 3.5 s cooldown.
-- Facing reference, deflection path, bounce budget, ownership, simultaneous
-  contacts, revive interaction and reset behavior are settled before coding and
-  covered by tests.
+  Striker magazine/gap/recharge, no mines, Bulwark-fired shells with zero wall
+  bounces, passive 90° hull-facing bumper, one deflection from any party then
+  3.5 s cooldown.
+- Facing reference, deflection path, bounce budget/zero-bounce shell split,
+  ownership, simultaneous contacts, revive interaction and reset behavior are
+  settled before coding and covered by tests.
 - Only direct shells qualify (from any party, including own after grace);
   Mortar arcs, Lobber poms, mines and blasts bypass the bumper. The `Command`
   shape is unchanged. No room is rebalanced, added, removed or reordered.
