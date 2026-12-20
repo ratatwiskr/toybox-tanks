@@ -97,9 +97,9 @@ The bridge API is typed in `src/test-bridge.ts`:
 
 - `loadScenario(name, options?)` loads a validated `menu`, `level-select`, `coop`, `solo`,
   `room`, `active-shot`, `disabled-player`, `revive-progress`, `revive-protected`, `paused`,
-  `cleared`, `defeat`, `completed`, `error`, `tanks`, `mine-chain`, or `mortar-charge`
-  fixture. `level-select` asks the host to open the level-select overlay for the requested
-  mode.
+  `cleared`, `defeat`, `completed`, `error`, `tanks`, `mine-chain`, `mortar-charge`,
+  `bulwark-deflect`, or `bulwark-cooldown` fixture. `level-select` asks the host to open
+  the level-select overlay for the requested mode.
 - `advanceTicks(count, { commands?, sampleInput? })` steps bounded ticks synchronously.
   `commands` and `sampleInput` are mutually exclusive; `sampleInput` reads the real
   keyboard/gamepad adapters once per tick.
@@ -145,7 +145,9 @@ inside the sandbox launchers they inherit that same dedicated cache.
   gameplay, and level select. It does **not** compare against committed snapshots and does
   **not** claim aesthetic approval. `test:visual:compare` is the separate opt-in development
   comparison against `docs/visual-catalogue/current/`, which includes a `ui-level-select`
-  full-frame scene; it is not part of `verify`.
+  full-frame scene plus Bulwark scenes (`bulwark-ready`, `bulwark-deflect`,
+  `bulwark-cooldown`, `ui-hud-bulwark`, `touch-landscape-bulwark`); it is not part of
+  `verify`.
 - `test:release` — rebuilds both releases, serves `dist/` through Vite preview, and opens
   `dist-single/index.html` through `file://` in Chromium. Each artifact runs a normal smoke
   test plus a `?test=1` check proving `window.__TOYBOX_TEST__` is absent. The hosted build
@@ -210,6 +212,19 @@ checks remain **NOT RUN** by agents and need the owner on real hardware:
 
 Synthetic gamepads and scripted touch do not substitute for these. Record results
 against the actual build SHA; do not mark them pass from automated runs.
+
+## PR 6 manual and hardware checks (not run locally)
+
+The Bulwark automation covers simulation rules, input routing, layout, and
+screenshots only. These checks remain **NOT RUN** until the owner playtests:
+
+- two physical gamepads and phone touch feel for hull-facing shield control;
+- shared-keyboard rollover and real Safari/iOS behavior;
+- live overlap legibility of the bumper arc, revives, Mortar rings, and shells;
+- deflection/cooldown cadence feel and whether the 3.5 s cooldown or 90° arc
+  needs tuning.
+
+Do not mark these pass from automated runs.
 
 ## CI
 

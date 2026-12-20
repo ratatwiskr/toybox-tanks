@@ -9,7 +9,8 @@ https://ratatwiskr.github.io/toybox-tanks-playtest/
 The testing site shows the last selected branch deployment, not necessarily the
 latest commit. Its `playtest-source.json` records the deployed source revision.
 
-- Free movement, independently aimed turrets, and one-bounce shells.
+- Free movement, independently aimed turrets, and one-bounce shells (Bulwark-fired
+  shells do not bounce).
 - Twenty rooms on a difficulty curve, from First Bounce to Second Chance.
 - A tactile corkboard level select: after choosing solo or co-op, pick any room
   blueprint and roll out.
@@ -18,14 +19,20 @@ latest commit. Its `playtest-source.json` records the deployed source revision.
 - Sentries, chasing roamers, bank-shot bruisers, lobbing poms, and mine-laying
   pranksters.
 - Keyboard controls, optional two-gamepad input, and a Tanks screen to choose
-  Striker or Mortar per player (default Striker/Striker; solo uses P1). The
-  `?tanks=striker,mortar` boot parameter can preselect a loadout.
+  Striker, Mortar, or Bulwark per player (default Striker/Striker; solo uses P1).
+  The `?tanks=striker,bulwark` boot parameter can preselect a loadout.
 - Striker: `G` (P1) / `/` (P2), pad X, or the touch button above the aim pad lays
   a mine; press again to detonate it. One mine is active at a time.
 - Mortar: hold fire to charge and extend range, then release to lob; a short tap
   lobs at minimum range. It cannot aim or fire while moving and is locked to the
   ground for 1.25 s after each shot. It has no mine, so the touch mine button and
   HUD mine pips are hidden.
+- Bulwark: drive to aim the passive 90° front bumper, which deflects one direct
+  shell from any party, then recharges for 3.5 s. It keeps the same speed and
+  2-shell magazine as Striker, has no mines (no `G`/`/` mine; touch mine button
+  and HUD mine pips hidden), and its own shells never bounce off walls. Arcs,
+  poms, mines, and blasts bypass the bumper. It uses ordinary press-to-fire and
+  keeps the optional touch hold-fire setting.
 - Static hosted and self-contained single-HTML releases.
 
 ## Status and scope
@@ -58,7 +65,7 @@ https://github.com/ratatwiskr/toybox-tanks-playtest.
   retain heading without firing; a short tap fires once in the current direction.
   The separate round button above the right pad lays a mine, then detonates it on
   the next press. With Mortar, holding fire charges range for a lob and that mine
-  button is hidden.
+  button is hidden. Bulwark also hides that button and uses press-to-fire.
 - Mixed co-op: enable Touch P1; the first assigned gamepad controls P2.
 - Two-controller co-op: disable Touch P1; the gamepads use the ordinary P1/P2 slots.
 - Gamepads: left stick moves, right stick aims, A/right trigger fires, Start pauses.

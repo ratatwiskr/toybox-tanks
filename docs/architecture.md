@@ -32,11 +32,16 @@ at lint time with restricted globals, restricted imports, and restricted propert
 - Input is explicit: each player receives a `Command` describing movement, turret turn,
   aim, fire, and secondary-weapon intent. The input adapter owns key state; the simulation
   owns results. Player chassis come from `src/sim/chassis.ts`; tap/hold charge, post-launch
-  ground lock and gesture discard are per-tank sim state, not command fields.
+  ground lock, gesture discard, hull heading (`Tank.hullAngle`), and Bulwark bumper cooldown
+  are per-tank sim state, not command fields.
 - Collision is swept and earliest-hit: shells travel their full distance per step, bounce
   once off a wall and consume the remaining distance, and are removed on a second contact,
   an ambiguous corner, or leaving the arena. Fresh shots sweep 23 px out of the muzzle so
-  they never appear beyond a nearby wall. Mines, Lobber poms and player Mortar arcs share
+  they never appear beyond a nearby wall. Direct shells carry a wall-bounce budget: ordinary
+  shells bounce once, Bulwark-fired shells never bounce. An alive Bulwark's passive 90°
+  hull-front bumper can deflect one direct shell from any eligible party after owner grace,
+  preserving ownership and spending the shell's bounce, then cools down for 3.5 s; arcs, poms,
+  mines, and blasts bypass it. Mines, Lobber poms and player Mortar arcs share
   one `explodeBlast` path with a pre-blast terrain/line-of-sight snapshot; `arcLandingPoint`
   is the single pure landing calculation used by both launch and preview. Rendering only
   reads these results.
@@ -44,8 +49,8 @@ at lint time with restricted globals, restricted imports, and restricted propert
   roamers chase within vision, bruisers search one-bounce bank paths, lobbers arc poms to
   predicted landing points, and pranksters flee and lay mines. All use bounded turning,
   telegraphs, and no ambient decisions.
-- Feedback is state: spark/poof, shell-cancel, and layered explosion effects age inside
-  `stepWorld`, and the event log keeps the seven most recent entries. Rendering reads
+- Feedback is state: spark/poof, shell-cancel, ricochet, and layered explosion effects age
+  inside `stepWorld`, and the event log keeps the seven most recent entries. Rendering reads
   them; simulation owns them.
 - Randomness comes only from the world's seeded numeric `rngState`, advanced by
   `nextRandom(world)` and reset with the world. No `Math.random`, clock, or injected
@@ -63,33 +68,34 @@ at lint time with restricted globals, restricted imports, and restricted propert
 
 ## Modules
 
-| Module                             | Responsibility                                                                                           |
-| ---------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `src/config.ts`                    | Logical arena size, fixed step, movement, combat, and timing defaults.                                   |
-| `src/sim/chassis.ts`               | Player chassis tuning: Striker/Mortar stats, mine constants, and ground-lock timing.                     |
-| `src/sim/types.ts`                 | Shared plain-data types for factions, commands, tanks, shells, mines, poms, world.                       |
-| `src/sim/maps.ts`                  | Authored map grids, validation, spawn and enemy-kind placement rules.                                    |
-| `src/sim/rng.ts`                   | Deterministic mulberry32 world RNG advanced in place.                                                    |
-| `src/sim/kinds.ts`                 | Declarative enemy-kind tuning and mine constants.                                                        |
-| `src/sim/nav.ts`                   | Structural tile-center pathing, patrols, and flee paths.                                                 |
-| `src/sim/ballistics.ts`            | Bruiser bank solutions plus pure Mortar arc range and landing-point helpers.                             |
-| `src/sim/collision.ts`             | Ray/AABB and ray/circle tests, earliest wall, reflection, tank movement, line of sight.                  |
-| `src/sim/combat.ts`                | Firing, muzzle sweep, shared blast/damage, shells, mines, bounded advancement.                           |
-| `src/sim/enemies.ts`               | Per-kind enemy brains: sentry, roamer, bruiser, lobber, and prankster.                                   |
-| `src/sim/poms.ts`                  | Lobber pom and player Mortar arc flight, landing, blast, and cork damage.                                |
-| `src/sim/feedback.ts`              | Bounded event log plus spark/poof, shell-cancel, and layered explosion effects.                          |
-| `src/sim/world.ts`                 | Entity creation, room loading, shared-revive hold/completion, outcome commits, fixed-step orchestration. |
-| `src/render/renderer.ts`           | DPR-aware Canvas rendering, aim/first-bounce guide, effects; read-only canvas surface.                   |
-| `src/input/keyboard.ts`            | Key sets, held-key state, focus/overlay guards, command sampling.                                        |
-| `src/input/gamepad.ts`             | Pad assignment, deadzones, stick/keyboard precedence, fire, Start, menu navigation.                      |
-| `src/input/touch.ts`               | Touch move/aim gestures, tap-to-fire, configurable hold-fire, and edge-triggered secondary-button state. |
-| `src/input/mobile.ts`              | Compact touch layout, secondary button, fullscreen, orientation gating, and touch hold-fire options.     |
-| `src/presentation/level-select.ts` | Pure level-select row and preview markup, and blueprint-preview SVG generation.                          |
-| `src/presentation/level-list.ts`   | Pure window math for the fixed-height, no-scroll room list.                                              |
-| `src/presentation/hud-model.ts`    | Pure HUD state for chassis-specific shell/mine/cooldown and dead/revive readouts.                        |
-| `src/presentation/tanks-select.ts` | Pure Tanks-screen markup and chassis selection.                                                          |
-| `src/test-bridge.ts`               | Test-build-only scenarios, bounded manual ticks, copied snapshots, events, rendering.                    |
-| `src/main.ts`                      | Menus, overlays, HUD, pause/retry, RAF loop, fixed-step accumulator, input composition.                  |
+| Module                             | Responsibility                                                                                              |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `src/config.ts`                    | Logical arena size, fixed step, movement, combat, and timing defaults.                                      |
+| `src/sim/chassis.ts`               | Player chassis tuning: Striker/Mortar/Bulwark stats, mine constants, bumper tuning, and ground-lock timing. |
+| `src/sim/bulwark.ts`               | Hull-heading updates, front-arc bumper qualification, readiness, and reflection normal.                     |
+| `src/sim/types.ts`                 | Shared plain-data types for factions, commands, tanks, shells, mines, poms, world.                          |
+| `src/sim/maps.ts`                  | Authored map grids, validation, spawn and enemy-kind placement rules.                                       |
+| `src/sim/rng.ts`                   | Deterministic mulberry32 world RNG advanced in place.                                                       |
+| `src/sim/kinds.ts`                 | Declarative enemy-kind tuning and mine constants.                                                           |
+| `src/sim/nav.ts`                   | Structural tile-center pathing, patrols, and flee paths.                                                    |
+| `src/sim/ballistics.ts`            | Bruiser bank solutions plus pure Mortar arc range and landing-point helpers.                                |
+| `src/sim/collision.ts`             | Ray/AABB and ray/circle tests, earliest wall, reflection, tank movement, line of sight.                     |
+| `src/sim/combat.ts`                | Firing, muzzle sweep, shared blast/damage, shells, mines, bounded advancement.                              |
+| `src/sim/enemies.ts`               | Per-kind enemy brains: sentry, roamer, bruiser, lobber, and prankster.                                      |
+| `src/sim/poms.ts`                  | Lobber pom and player Mortar arc flight, landing, blast, and cork damage.                                   |
+| `src/sim/feedback.ts`              | Bounded event log plus spark/poof, shell-cancel, and layered explosion effects.                             |
+| `src/sim/world.ts`                 | Entity creation, room loading, shared-revive hold/completion, outcome commits, fixed-step orchestration.    |
+| `src/render/renderer.ts`           | DPR-aware Canvas rendering, aim/first-bounce guide, effects; read-only canvas surface.                      |
+| `src/input/keyboard.ts`            | Key sets, held-key state, focus/overlay guards, command sampling.                                           |
+| `src/input/gamepad.ts`             | Pad assignment, deadzones, stick/keyboard precedence, fire, Start, menu navigation.                         |
+| `src/input/touch.ts`               | Touch move/aim gestures, tap-to-fire, configurable hold-fire, and edge-triggered secondary-button state.    |
+| `src/input/mobile.ts`              | Compact touch layout, secondary button, fullscreen, orientation gating, and touch hold-fire options.        |
+| `src/presentation/level-select.ts` | Pure level-select row and preview markup, and blueprint-preview SVG generation.                             |
+| `src/presentation/level-list.ts`   | Pure window math for the fixed-height, no-scroll room list.                                                 |
+| `src/presentation/hud-model.ts`    | Pure HUD state for chassis-specific shell/mine/cooldown and dead/revive readouts.                           |
+| `src/presentation/tanks-select.ts` | Pure Tanks-screen markup and chassis selection.                                                             |
+| `src/test-bridge.ts`               | Test-build-only scenarios, bounded manual ticks, copied snapshots, events, rendering.                       |
+| `src/main.ts`                      | Menus, overlays, HUD, pause/retry, RAF loop, fixed-step accumulator, input composition.                     |
 
 ## Guardrails
 
