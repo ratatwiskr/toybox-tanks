@@ -6,9 +6,10 @@ rule settlements for issue #83 PR 6.
 ## Goal
 
 Add Bulwark, a ~100 px/s chassis with the same initial magazine/gap/recharge as
-Striker and a passive ~90° front bumper. The bumper deflects one qualifying direct
-round, then shows a ~3.5 s cooldown. It should anchor a lane or cover a revive
-without adding a new button or command field.
+Striker and a passive 90° hull-front bumper. The bumper deflects one qualifying
+direct shell from any party, then shows a 3.5 s cooldown. It should anchor a lane
+or cover a revive without adding a new button or command field. Bulwark has no
+mines and does not fire special deflecting shots.
 
 ## Locked constraints
 
@@ -31,32 +32,53 @@ without adding a new button or command field.
   full checks per `docs/verification.md` before handoff.
 - `Refs #83` only. No GitHub writes; put drafts under `.tmp/github/`.
 
-## Owner confirmations before slice 01
+## Owner decisions and open confirmations
 
-The issue says to settle these before coding. The defaults below are the plan's
-recommendation; if the owner chooses differently, update this file and the
-affected slice before coding.
+Settled by the owner (2026-12-20):
 
-1. **Facing reference:** use the tank's sim aim angle (`Tank.angle`) as the
-   bumper's front direction. The hull's presentation heading (`body-heading.ts`
-   WeakMap) is not sim state today. If the owner wants hull facing instead, the
-   first step becomes promoting body heading into sim state and updating
-   `body-heading` tests before bumper work starts.
-2. **Mines on Bulwark:** no mines (`mineStock: 0`, `alt` disabled, touch Mine
-   button and HUD mine pips hidden). The issue grants Striker's magazine/gap/
-   recharge, not Striker's mine. If the owner wants mines, reuse Striker's mine
-   rules and keep the `alt` path for Bulwark.
-3. **Ownership:** any direct shell eligible to hit that Bulwark under the
-   existing `canHit` rules is deflected — enemy, teammate, and the Bulwark's own
-   shell after owner grace. Shell ownership/faction stays with the original
-   shooter. If the owner wants enemy-only deflection, add that filter.
-4. **Bounce budget:** deflection uses the shell's single wall-class bounce
-   budget. Only `shell.bounces === 0` rounds are deflectable; deflection sets
-   `shell.bounces = 1`. A shell that already bounced (wall or prior deflection)
-   is not deflected and resolves as a normal lethal tank hit on the Bulwark.
+- **Facing reference:** hull orientation, not turret aim. The bumper follows the
+  direction the tank last drove, not `Tank.angle`. This requires promoting the
+  player hull heading from presentation state (`body-heading.ts` WeakMap) into
+  sim state before the bumper work.
+- **Mines:** no mines (`mineStock: 0`, `alt` ignored, touch Mine button and HUD
+  mine pips hidden). Bulwark trades Striker's mines for the bumper.
+- **Incoming rounds:** direct shells only. Mortar arcs, Lobber poms, mines and
+  all blasts bypass the bumper. The current player Mortar is lob-only, so no
+  player Mortar round qualifies as a direct shell today.
+- **Parties:** any party, including own shells after owner grace and teammate
+  shells, because friendly fire is on. Keep the existing `canHit` eligibility
+  rules; do not add an enemy-only or teammate-only filter.
+- **Speed:** keep `~100 px/s`; do not slow Bulwark to balance the bumper.
+- **Offense:** Bulwark fires ordinary direct shells like Striker. It does not
+  fire special deflecting shells; only the passive bumper changes a shell's
+  direction. (See open question 1 for the exact reading of "not fire deflecting
+  shots itself".)
+
+Recommended defaults still to confirm before slice 01:
+
+1. **"Not fire deflecting shots itself":** confirm this means (a) Bulwark's own
+   shots are normal rounds with no special deflection property, (b) a deflected
+   shell keeps the original shooter as its owner and never becomes a Bulwark
+   shot, and (c) a shell can be deflected at most once because deflection uses
+   its bounce budget. If it means something else, say exactly which case.
+2. **Bounce budget:** deflection consumes the shell's single wall-class bounce.
+   Only `shell.bounces === 0` rounds deflect; deflection sets
+   `shell.bounces = 1`. A wall-bounced or already-deflected shell resolves as a
+   normal lethal tank hit on the Bulwark and does not start cooldown. A deflected
+   shell's next wall contact removes it. This is the main counterplay: bank
+   shots beat the shield, and deflected shots cannot bank again.
+3. **Hull turning rule:** hull heading follows actual movement with the same
+   small threshold the body art uses today. It stays on the last heading when
+   standing still, paused, or fully blocked by a wall. Initial heading is up
+   (`-π/2`). Confirm that a blocked move should not turn the shield; changing
+   that would also change when the hull sprite turns.
+4. **Cooldown and arc tuning:** start with the issue numbers, 90° total arc and
+   3.5 s cooldown, and test them. If Bulwark still feels too strong, tune
+   cooldown first (3.5 → 4.0 s), then arc width (90° → 70°). Never lower speed.
+   Only a successful deflection starts the cooldown.
 5. **Revive reset:** completing a revive clears `bumperCooldown` to 0, like
-   other cooldowns reset by `completeRevive`. Protection still blocks damage but
-   does not disable the bumper.
+   other timers reset by `completeRevive`. Revive protection still blocks damage
+   but does not disable a ready bumper.
 6. **Art:** preserve a distinct procedural Bulwark fallback and Canvas-drawn
    bumper overlay. Add `tank-bulwark` SVGs only if the owner provides/approves
    them; do not add manifest entries without files.
@@ -67,16 +89,17 @@ affected slice before coding.
 
 Add `'bulwark'` to `ChassisId` and `CHASSIS` in `src/sim/chassis.ts`.
 
-| Stat              | Value                                                |
-| ----------------- | ---------------------------------------------------- |
-| speed             | 100 px/s                                             |
-| shellSpeed        | `CONFIG.shellSpeed` (260)                            |
-| firingCooldown    | `CONFIG.firingCooldown` (0.35 s)                     |
-| magazineSize      | `CONFIG.magazineSize` (2)                            |
-| shellRechargeTime | `CONFIG.shellRechargeTime` (1.1 s)                   |
-| mineStock         | 0 (default recommendation; see owner confirmation 2) |
-| bumper arc        | ~90° total (±45° / ±π/4 around facing)               |
-| bumper cooldown   | 3.5 s started by a successful deflection             |
+| Stat              | Value                                         |
+| ----------------- | --------------------------------------------- |
+| speed             | 100 px/s (do not reduce for balance)          |
+| shellSpeed        | `CONFIG.shellSpeed` (260)                     |
+| firingCooldown    | `CONFIG.firingCooldown` (0.35 s)              |
+| magazineSize      | `CONFIG.magazineSize` (2)                     |
+| shellRechargeTime | `CONFIG.shellRechargeTime` (1.1 s)            |
+| mineStock         | 0 (settled; no mines, `alt` ignored)          |
+| hull facing       | actual movement direction; starts up (`-π/2`) |
+| bumper arc        | 90° total (±45° / ±π/4 around hull heading)   |
+| bumper cooldown   | 3.5 s started by a successful deflection      |
 
 Keep tuning in `src/sim/chassis.ts` (single explicit table), not scattered
 literals. `DEFAULT_LOADOUT` remains `['striker', 'striker']`. `parseLoadout`
@@ -84,10 +107,24 @@ accepts Bulwark in either slot; solo uses P1.
 
 ### D2 — Facing and front arc
 
-- Facing direction is `Tank.angle` (turret aim). The bumper arc is the sector
-  between `angle - π/4` and `angle + π/4`, inclusive.
+- Facing direction is the player's hull heading, stored in sim state. Add
+  `Tank.hullAngle` (or promote the existing player heading) initialized to
+  `-Math.PI / 2`. `Tank.angle` remains the independent turret aim and never
+  drives the bumper.
+- Update hull heading inside `stepWorld` from the actual displacement after
+  movement, using the same threshold as `bodyHeading` today
+  (`MIN_BODY_TURN_DISTANCE`). Update it before firing and shell advance in the
+  same fixed step, so a movement command can turn the shield before incoming
+  shells resolve that step. Keep the last heading when stationary, paused, fully
+  blocked, or disabled. Preserve a fresh initial heading on new worlds/retry.
+- `bodyHeading`/renderer must read this sim state for players so the drawn hull
+  and bumper always agree with collision. Keep enemy hull presentation as it is
+  today. Remove the duplicate presentation WeakMap or make it a thin read-only
+  adapter; do not keep two sources of truth.
+- The bumper arc is the sector between `hullAngle - π/4` and
+  `hullAngle + π/4`, inclusive.
 - Qualification uses the shell entry point on the tank circle:
-  `atan2(hitY - tank.y, hitX - tank.x)` relative to `tank.angle`, normalized to
+  `atan2(hitY - tank.y, hitX - tank.x)` relative to `hullAngle`, normalized to
   `[-π, π]`. Within ±π/4 is a bumper hit; outside is a side/rear tank hit.
 - Angle wrapping across ±π must work. Use the same tank circle radius as
   `rayCircle` (`tank.r + CONFIG.shellRadius`); do not add a separate collider or
@@ -95,16 +132,19 @@ accepts Bulwark in either slot; solo uses P1.
 - Only alive Bulwark players have an active bumper. Enemies never have a
   Bulwark chassis. Dead wrecks keep existing non-solid/non-targetable behavior
   and cannot deflect.
-- Draw the shield overlay centered on `Tank.angle`, not on the hull sprite
-  heading, so the visible arc always matches the sim.
+- Draw the shield overlay centered on `hullAngle`, not on `Tank.angle`, so the
+  visible arc always matches the sim and the hull art. The turret aim guide and
+  the bumper must read as separate UI elements.
 
 ### D3 — Qualifying shots and immunity
 
-- The bumper handles direct shells only: current `Shell` entities from player
-  Striker shells and enemy sentry/roamer/bruiser shells.
+- The bumper handles direct shells only: current `Shell` entities from any
+  party — player Striker/Bulwark shells and enemy sentry/roamer/bruiser shells
+  — subject to `canHit` below.
 - Mortar arcs (`pom.kind === 'arc'`), Lobber poms (`pom.kind === 'pom'`), mines
-  and all blast damage bypass the bumper. A Mortar arc landing in front of or on
-  a Bulwark still uses the normal blast rules.
+  and all blast damage bypass the bumper. The current player Mortar is lob-only,
+  so it produces no direct shell; its arcs still use the normal blast rules when
+  they land in front of or on a Bulwark.
 - Eligibility uses the existing `canHit(shell, tank, CONFIG)` rules: a dead
   tank cannot be hit or deflect; an own shell before `ownerGrace` is inert and
   passes through as today; after grace it is eligible to hit and deflect.
@@ -123,10 +163,11 @@ On a qualifying contact (ready bumper, front arc, `shell.bounces === 0`,
 
 1. Compute the contact point `(hitX, hitY)` on the tank circle at the earliest
    tank-contact fraction.
-2. Use the bumper normal `(cos(tank.angle), sin(tank.angle))` — a flat front
-   plate, not a radial normal from the contact point.
+2. Use the bumper normal `(cos(tank.hullAngle), sin(tank.hullAngle))` — a flat
+   front plate, not a radial normal from the contact point.
 3. Reflect velocity with the existing `reflect(vx, vy, nx, ny)`. Preserve shell
-   speed, `id`, `owner`, `faction`, and `age`.
+   speed, `id`, `owner`, `faction`, and `age`. The shell stays owned by its
+   original shooter; the Bulwark never becomes its owner.
 4. Place the shell at the contact point plus `CONFIG.separationEpsilon` along
    the bumper normal so it does not immediately re-hit the same tank.
 5. Set `shell.bounces += 1` and `tank.bumperCooldown = BULWARK.bumperCooldown`.
@@ -142,7 +183,7 @@ Do not create a new shell entity. Do not increment `world.bounces` for a bumper
 deflection; keep that counter for permanent-wall bounces, and use `shell.bounces`
 for the per-shell bounce budget.
 
-### D5 — Bounce budget
+### D5 — Bounce budget (recommended; confirm)
 
 - A shell has one wall-class bounce budget. Deflection consumes it:
   `shell.bounces` goes from 0 to 1.
@@ -176,8 +217,10 @@ for the per-shell bounce budget.
   shell can kill enemies/players per normal friendly-fire rules; a deflected
   teammate shell can hurt teammates/enemies; an own shell after grace can be
   deflected and later hit its owner per `canHit` age rules.
-- The deflecting tank is recorded only in the `bumper` event/log, not by
-  rewriting shell ownership.
+- Bulwark fires ordinary shells with no special deflection property. Deflection
+  never creates a new shell, changes owner/faction, or turns the round into a
+  "Bulwark shot". The deflecting tank is recorded only in the `bumper` event/log,
+  not by rewriting shell ownership.
 - A protected revived Bulwark (`invuln > 0`) still has a working bumper if
   ready; deflection and cooldown happen normally. If the bumper is on cooldown,
   the shell resolves against the tank and damage is blocked by protection as
@@ -233,9 +276,10 @@ for the per-shell bounce budget.
 ### D10 — Rendering and art
 
 - Draw a clear 90° bumper arc/plate around alive Bulwarks, centered on
-  `Tank.angle`, using the P1/P2 owner color. Show ready versus cooldown clearly
-  (for example a bright ready arc and a dim/empty arc plus progress ring while
-  cooling down). No bumper on dead wrecks.
+  `hullAngle`, using the P1/P2 owner color. Draw it on the hull front and keep
+  it visually distinct from the dashed turret aim guide. Show ready versus
+  cooldown clearly (for example a bright ready arc and a dim/empty arc plus
+  progress ring while cooling down). No bumper on dead wrecks.
 - Use the existing `ricochet` effect/audio-cue path for deflection feedback;
   reuse an existing sound mapping rather than adding an audio asset. No new
   effects or confetti.
@@ -248,8 +292,9 @@ for the per-shell bounce budget.
 
 ### D11 — Test bridge, events and docs
 
-- Add `bumperCooldown` to copied tank snapshots and `{ type: 'bumper', id }` to
-  `SimulationEvent`; update every exhaustive switch (currently
+- Add `bumperCooldown` and `hullAngle` to copied tank snapshots and
+  `{ type: 'bumper', id }` to `SimulationEvent`; update every exhaustive switch
+  (currently
   `src/audio/events.ts` and any new ones) and audio event tests.
 - Add deterministic bridge/visual scenarios such as `bulwark-deflect` and
   `bulwark-cooldown` with stable, copied snapshots. Keep the bridge test-build
@@ -291,6 +336,7 @@ export const BULWARK_BUMPER = {
 // src/sim/types.ts
 // Tank:
 bumperCooldown: number; // 0 = ready; seconds remaining otherwise
+hullAngle: number; // player hull facing; starts -PI/2
 // SimulationEvent union:
 | { readonly type: 'bumper'; readonly id: string }
 ```
@@ -302,9 +348,11 @@ bridge fixtures.
 
 ## Edge cases to test
 
-- Facing: dead-center hit deflects; +45° and -45° boundary hits deflect
-  deterministically; just outside ±45° and rear/side hits kill normally; angle
-  wraps across ±π.
+- Facing: hull heading comes from actual movement, starts up, stays when
+  stationary/paused/blocked/disabled, and is independent of turret aim; turret
+  rotation never turns the bumper. Dead-center hit deflects; +45° and -45°
+  boundary hits deflect deterministically; just outside ±45° and rear/side hits
+  kill normally; angle wraps across ±π.
 - Deflection math: head-on reverses; oblique reflects across the facing normal;
   speed preserved; id/owner/faction/age preserved; `shell.bounces` 0→1;
   `world.bounces` unchanged; separation prevents immediate re-contact; remaining
@@ -342,25 +390,26 @@ bridge fixtures.
 
 ## Hazard map
 
-| Hazard                                          | Where                                                                                                                                                        | Plan                                                                                                     |
-| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- |
-| Two-chassis hardcodes                           | `chassis.ts`, `main.ts` (`colOf`, click allowlist), `test-bridge.ts resolveLoadout`, `mobile.ts`, `tanks-select.ts`, `hud-model.ts`, `renderer.ts tankArtId` | Update every one; use `isChassisId` and a shared column/order source; slice 02.                          |
-| Hull heading is presentation-only               | `presentation/body-heading.ts` WeakMap; `Tank.heading` unused for players                                                                                    | Bumper faces `Tank.angle`; do not read renderer state in sim. If owner wants hull facing, promote first. |
-| Earliest-contact priority and bounds            | `combat.ts advanceShell`                                                                                                                                     | Add bumper branch inside existing tank contact; preserve terrain/mine/tie priority and contact cap.      |
-| Shell-shell resolution runs once before advance | `combat.ts resolveShellCollisions` / `world.ts`                                                                                                              | Keep ordering; document/test that newly deflected shells cancel from the next step.                      |
-| Shell bounce budget                             | `combat.ts shellWallContact`, `Shell.bounces`                                                                                                                | Only `bounces === 0` deflects; deflection sets `bounces = 1`; do not reuse `world.bounces`.              |
-| Firing cooldown vs bumper cooldown              | `Tank.cooldown` vs new `Tank.bumperCooldown`                                                                                                                 | Separate fields; add shared timer decrement; clear in `completeRevive`; initialize/reset everywhere.     |
-| Exhaustive sim event switches                   | `audio/events.ts` (+ any new switch)                                                                                                                         | Add `bumper` event; update audio mapping/tests; reuse existing bounce sound or explicit null.            |
-| `alt` gate only excludes Mortar                 | `world.ts` (`chassis.id !== 'mortar'`), `mobile.ts`, `hud-model.ts`                                                                                          | Gate mines/alt by Striker/mineStock policy; hide touch button and pips for Bulwark; preserve Mortar.     |
-| Three-card layout / keyboard navigation         | `tanks-select.ts`, `styles.css`, `main.ts` (`colOf`, max column)                                                                                             | Three cards, 3-column grid, dynamic col mapping, e2e/layout checks.                                      |
-| Asset manifest/preload requires files           | `render/asset-manifest.ts`, `main.ts preloadSvgArtwork`, loader tests                                                                                        | Keep procedural fallback; add SVGs only with actual files and matching manifest/preload updates.         |
-| Golden replay fixture                           | `tests/fixtures/pr4-striker-replay.json`, `tests/unit/pr4-striker-replay.test.ts`                                                                            | Default loadout unchanged; do not alter replay snapshot; confirm fixture still matches after slice 01.   |
-| Stale "Striker or Mortar" copy and scene IDs    | `README.md`, `tanks-select.ts`, `docs/verification.md`, visual catalogue                                                                                     | Update in slices 02/03; compare catalogue before replacing; record scenes as dev evidence, not approval. |
+| Hazard                                          | Where                                                                                                                                                        | Plan                                                                                                                                                                                                            |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Two-chassis hardcodes                           | `chassis.ts`, `main.ts` (`colOf`, click allowlist), `test-bridge.ts resolveLoadout`, `mobile.ts`, `tanks-select.ts`, `hud-model.ts`, `renderer.ts tankArtId` | Update every one; use `isChassisId` and a shared column/order source; slice 02.                                                                                                                                 |
+| Hull heading is presentation-only               | `presentation/body-heading.ts` WeakMap; `Tank.heading` unused for players                                                                                    | Owner settled hull facing. Promote player hull heading into sim (`hullAngle`), update from actual movement in `stepWorld`, read it in `bodyHeading`/renderer; keep enemy hull presentation unchanged. Slice 01. |
+| Earliest-contact priority and bounds            | `combat.ts advanceShell`                                                                                                                                     | Add bumper branch inside existing tank contact; preserve terrain/mine/tie priority and contact cap.                                                                                                             |
+| Shell-shell resolution runs once before advance | `combat.ts resolveShellCollisions` / `world.ts`                                                                                                              | Keep ordering; document/test that newly deflected shells cancel from the next step.                                                                                                                             |
+| Shell bounce budget                             | `combat.ts shellWallContact`, `Shell.bounces`                                                                                                                | Only `bounces === 0` deflects; deflection sets `bounces = 1`; do not reuse `world.bounces`.                                                                                                                     |
+| Firing cooldown vs bumper cooldown              | `Tank.cooldown` vs new `Tank.bumperCooldown`                                                                                                                 | Separate fields; add shared timer decrement; clear in `completeRevive`; initialize/reset everywhere.                                                                                                            |
+| Exhaustive sim event switches                   | `audio/events.ts` (+ any new switch)                                                                                                                         | Add `bumper` event; update audio mapping/tests; reuse existing bounce sound or explicit null.                                                                                                                   |
+| `alt` gate only excludes Mortar                 | `world.ts` (`chassis.id !== 'mortar'`), `mobile.ts`, `hud-model.ts`                                                                                          | Gate mines/alt by Striker/mineStock policy; hide touch button and pips for Bulwark; preserve Mortar.                                                                                                            |
+| Three-card layout / keyboard navigation         | `tanks-select.ts`, `styles.css`, `main.ts` (`colOf`, max column)                                                                                             | Three cards, 3-column grid, dynamic col mapping, e2e/layout checks.                                                                                                                                             |
+| Asset manifest/preload requires files           | `render/asset-manifest.ts`, `main.ts preloadSvgArtwork`, loader tests                                                                                        | Keep procedural fallback; add SVGs only with actual files and matching manifest/preload updates.                                                                                                                |
+| Golden replay fixture                           | `tests/fixtures/pr4-striker-replay.json`, `tests/unit/pr4-striker-replay.test.ts`                                                                            | Default loadout unchanged; do not alter replay snapshot; confirm fixture still matches after slice 01.                                                                                                          |
+| Stale "Striker or Mortar" copy and scene IDs    | `README.md`, `tanks-select.ts`, `docs/verification.md`, visual catalogue                                                                                     | Update in slices 02/03; compare catalogue before replacing; record scenes as dev evidence, not approval.                                                                                                        |
 
 ## Files likely touched
 
 Sim: `src/sim/chassis.ts`, `src/sim/types.ts`, `src/sim/combat.ts`, `src/sim/world.ts`,
-optional `src/sim/bulwark.ts`, `src/audio/events.ts`.
+optional `src/sim/bulwark.ts`, `src/audio/events.ts`, `src/presentation/body-heading.ts`
+(promoted to read sim state).
 App/input/UI: `src/presentation/tanks-select.ts`, `src/presentation/hud-model.ts`,
 `src/main.ts`, `src/input/mobile.ts`, `src/styles.css` (and `index.html` only if
 needed).
@@ -369,6 +418,7 @@ Render/bridge/catalogue: `src/render/renderer.ts`, `src/render/asset-manifest.ts
 `tests/visual/catalogue-support.ts`, optional `tests/visual/catalogue-mobile.ts`.
 Tests: `tests/unit/chassis.test.ts`, `tests/unit/loadout.test.ts`,
 `tests/unit/combat.test.ts` or new `tests/unit/bulwark.test.ts`,
+`tests/unit/body-heading.test.ts`, `tests/unit/body-heading-wiring.test.ts`,
 `tests/unit/world.test.ts`, `tests/unit/revive.test.ts`, `tests/unit/hud-model.test.ts`,
 `tests/unit/tanks-select.test.ts`, `tests/unit/test-bridge.test.ts`,
 `tests/unit/visual-scenes.test.ts`, `tests/unit/audio-events.test.ts`,

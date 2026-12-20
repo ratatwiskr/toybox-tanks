@@ -21,12 +21,13 @@ Slice 01 (Bulwark chassis/bumper sim exists and tests are green).
      shared order rather than scattered magic numbers.
    - `src/test-bridge.ts`: replace the hardcoded striker/mortar `resolveLoadout`
      conversion with `isChassisId`; keep string `?chassis` parsing consistent.
-   - Keep `tanks` scenario default stable (`['striker', 'mortar']`) unless tests
+     Keep `tanks` scenario default stable (`['striker', 'mortar']`) unless tests
      need explicit Bulwark options; do not break existing bridge assertions.
 
 2. **Tanks screen**
    - Add a Bulwark card in `src/presentation/tanks-select.ts` with clear copy
-     (for example: "Front bumper deflects one direct shot. Covers lanes.") and a
+     that teaches hull facing and the tradeoff (for example: "Drive to face
+     shots. Front bumper deflects one shell, then recharges. No mines.") and a
      shield/bumper silhouette consistent with existing simple SVG cards.
    - Update `chassisName`, labels/chips (`Tanks: Striker · Bulwark`), and solo
      label behavior. Duplicate/mixed selections must render selected states.
@@ -39,18 +40,20 @@ Slice 01 (Bulwark chassis/bumper sim exists and tests are green).
    - Bulwark fire is press-to-shoot like Striker (keyboard/gamepad/touch), with
      the user's normal touch hold-fire option; it must not force Mortar's
      hold-fire gesture.
-   - With the default no-mine Bulwark, `alt` is ignored, the touch Mine button is
+   - With the no-mine Bulwark, `alt` is ignored, the touch Mine button is
      hidden, and existing `mobile.setPlayerChassis`/`syncAltMode`/hold-fire sync
      handle Bulwark correctly. Mortar keeps its hidden button/forced hold mode;
-     Striker keeps its mine button.
+     Striker keeps its mine button. Bulwark fire is press-to-shoot like Striker;
+     its shells are ordinary direct rounds with no special deflection property.
    - No new `Command` fields or input adapter state. Clear/pause/focus-loss paths
      stay unchanged; verify `discardGestures` and input reset tests still pass.
 
 4. **HUD**
    - Extend `src/presentation/hud-model.ts`: add a Bulwark branch with the
-     2-shell magazine (same semantics as Striker), hidden/empty mine pips for
-     the no-mine default, and bumper ready/cooldown status (`bumper` field or
-     equivalent) derived from `Tank.bumperCooldown`.
+     2-shell magazine (same semantics as Striker), hidden/empty mine pips, and
+     bumper ready/cooldown status (`bumper` field or equivalent) derived from
+     `Tank.bumperCooldown`. Show that the bumper follows the hull, not the
+     turret (for example "shield ready" or "shield 2.1s").
    - Add a `CHASSIS_SHORT` label for Bulwark and extend `hudAimText` with bumper
      status (`bumper ready` or remaining seconds) while keeping Striker/Mortar
      output unchanged.
@@ -58,13 +61,14 @@ Slice 01 (Bulwark chassis/bumper sim exists and tests are green).
      no layout rewrite. Keep dead/revive HUD behavior truthful.
 
 5. **Test bridge and snapshots**
-   - Add `bumperCooldown` to `TankSnapshot`/`snapshotTank` in
+   - Add `bumperCooldown` and `hullAngle` to `TankSnapshot`/`snapshotTank` in
      `src/test-bridge.ts`.
    - Add deterministic scenarios (names final in implementation, suggested
      `bulwark-deflect` and `bulwark-cooldown`) using the real sim/chassis state
      and copied snapshots:
-     - `bulwark-deflect`: Bulwark facing an incoming direct shell so the shield
-       arc/deflection feedback is visible and state shows cooldown/bounce;
+     - `bulwark-deflect`: Bulwark with hull facing an incoming direct shell so
+       the shield arc/deflection feedback is visible and state shows
+       cooldown/bounce;
      - `bulwark-cooldown`: Bulwark mid-cooldown so the inactive/dim arc and
        timer ring can be reviewed;
      - optionally a side/back-hit or mixed-loadout fixture only if it covers a

@@ -11,8 +11,10 @@ Slices 01–02 (sim rules, chassis selection, bridge snapshots/scenarios).
 ## Work
 
 1. **Renderer (`src/render/renderer.ts`)**
-   - Draw a readable bumper arc/plate around alive Bulwarks aligned with
-     `Tank.angle`: 90° total span, P1/P2 owner color, clear ready state.
+   - Draw a readable bumper arc/plate around alive Bulwarks aligned with the
+     hull heading (`hullAngle`): 90° total span, P1/P2 owner color, clear ready
+     state. Draw it on the hull front and keep it distinct from the dashed
+     turret aim guide so players see that the turret does not aim the shield.
      Draw a distinct cooldown state (dim/empty arc plus progress ring/arc using
      `bumperCooldown / BULWARK_BUMPER.cooldown`), and show nothing on dead
      wrecks. Keep it readable alongside the existing invuln/revive/Mortar
@@ -24,7 +26,9 @@ Slices 01–02 (sim rules, chassis selection, bridge snapshots/scenarios).
      confirmation 6 in `COMMON.md`). Do not register asset IDs without files.
    - Deflection feedback reuses the existing `ricochet` effect at the contact
      point with outward normal angle; no new effect art, confetti or audio asset
-     is required. Renderer remains read-only and state-derived.
+     is required. Keep the existing `bounces > 0` ring on deflected shells so
+     players can see that the round has spent its bounce. Renderer remains
+     read-only and state-derived.
 
 2. **Visual scenes and catalogue**
    - Add deterministic visual scenes (register in `src/visual-scenes.ts` and
@@ -48,9 +52,10 @@ Slices 01–02 (sim rules, chassis selection, bridge snapshots/scenarios).
      Development catalogue updates are evidence, not approved baselines.
 
 3. **Docs**
-   - `docs/adr/0009-bulwark-bumper.md`: record the settled rules (facing
-     reference, ~90° arc, direct-only qualification, reflection path, bounce
-     budget, cooldown, ownership/friendly fire, simultaneous ordering, revive/
+   - `docs/adr/0009-bulwark-bumper.md`: record the settled rules (hull facing,
+     90° arc, direct-only qualification, any-party ownership including own
+     shells, ordinary shots, no mines, no speed reduction, reflection path,
+     bounce budget, cooldown, friendly fire, simultaneous ordering, revive/
      reset interactions, no room rebalance). State scope/limits and
      consequences; link to issue #83 and plan folder instead of duplicating
      rationale.
@@ -83,9 +88,10 @@ Slices 01–02 (sim rules, chassis selection, bridge snapshots/scenarios).
 - `npm run test:visual:compare` before any catalogue replacement; record scene
   IDs, commands, exits, artifacts and that this is development evidence, not
   aesthetic approval.
-- Record **NOT RUN** items: two physical pads, phone touch feel, shared-keyboard
-  rollover, real Safari/iOS, live cue overlap legibility, and manual playtest
-  feel of the deflection/cooldown cadence.
+  - Record **NOT RUN** items: two physical pads, phone touch feel, shared-keyboard
+    rollover, real Safari/iOS, live cue overlap legibility, and manual playtest
+    feel of the deflection/cooldown cadence and hull-facing shield control,
+    including whether 3.5 s cooldown and 90° arc need tuning.
 
 ## Done when
 
