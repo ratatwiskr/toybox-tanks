@@ -31,6 +31,8 @@ export function soundForEvent(event: SimulationEvent): SoundId | null {
         : event.destroyed
           ? 'enemyDestroyed'
           : 'enemyHit';
+    case 'bumper':
+      return 'bounce';
     case 'mine':
     case 'arc':
     case 'revive':

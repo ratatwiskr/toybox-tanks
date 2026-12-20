@@ -6,7 +6,19 @@ import type { Shell } from '../../src/sim/types';
 import { createEmptyWorld, createTank, stepWorld } from '../../src/sim/world';
 
 function shell(id: number, x: number, y: number, vx: number, vy: number): Shell {
-  return { id, owner: 'p1', faction: 'player', x, y, vx, vy, bounces: 0, age: 0, dead: false };
+  return {
+    id,
+    owner: 'p1',
+    faction: 'player',
+    x,
+    y,
+    vx,
+    vy,
+    bounces: 0,
+    maxBounces: 1,
+    age: 0,
+    dead: false,
+  };
 }
 
 describe('projectile timing regressions', () => {

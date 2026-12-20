@@ -7,6 +7,7 @@ import {
   type ChassisId,
   type PlayerLoadout,
 } from './chassis';
+import { INITIAL_HULL_ANGLE, updateHullHeading } from './bulwark';
 import { moveTank } from './collision';
 import {
   advanceShell,
@@ -60,10 +61,12 @@ export function createTank(
     r: spec?.r ?? CONFIG.tankRadius,
     angle: -Math.PI / 2,
     heading: -Math.PI / 2,
+    hullAngle: INITIAL_HULL_ANGLE,
     hp,
     alive: true,
     invuln: 0,
     cooldown: 0,
+    bumperCooldown: 0,
     ammo: playerSpec?.magazineSize ?? CONFIG.magazineSize,
     ammoRecharge: 0,
     charge: 0,
@@ -257,6 +260,7 @@ function completeRevive(world: World, dead: Tank, events?: SimulationEvent[]): v
   dead.charge = 0;
   dead.groundLock = 0;
   dead.cooldown = 0;
+  dead.bumperCooldown = 0;
   dead.ammo = CHASSIS[dead.chassis ?? STRIKER.id].magazineSize;
   dead.ammoRecharge = 0;
   dead.fireHeld = null;
@@ -376,6 +380,7 @@ export function stepWorld(
 
   for (const tank of [...world.players, ...world.enemies]) {
     tank.cooldown = Math.max(0, tank.cooldown - dt);
+    tank.bumperCooldown = Math.max(0, tank.bumperCooldown - dt);
     tank.invuln = Math.max(0, tank.invuln - dt);
     tank.groundLock = Math.max(0, tank.groundLock - dt);
     if (tank.groundLock < 1e-8) {
@@ -436,6 +441,7 @@ export function stepWorld(
     const px = player.x;
     const py = player.y;
     moveTank(world, player, mx * chassis.speed * dt, my * chassis.speed * dt);
+    updateHullHeading(player, player.x - px, player.y - py);
     player.vx = (player.x - px) / Math.max(dt, 1e-6);
     player.vy = (player.y - py) / Math.max(dt, 1e-6);
     player.track += Math.hypot(mx, my) * dt * 12;
@@ -453,7 +459,7 @@ export function stepWorld(
     }
 
     const alt = command.alt === true;
-    if (alt && !player.altPrev && chassis.id !== 'mortar') {
+    if (alt && !player.altPrev && chassis.id !== 'mortar' && chassis.mineStock > 0) {
       altWeapon(world, player, events);
     }
     player.altPrev = alt;

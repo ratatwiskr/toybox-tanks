@@ -15,18 +15,20 @@ describe('tanks select markup', () => {
     expect(html).toContain('data-player="0"');
     expect(html).toContain('data-player="1"');
     expect(html).toContain('role="radiogroup"');
-    expect(html.match(/role="radio"/g)?.length).toBe(4);
+    expect(html.match(/role="radio"/g)?.length).toBe(6);
     expect(card(html, 0, 'striker')).toContain('aria-checked="true"');
     expect(card(html, 0, 'mortar')).toContain('aria-checked="false"');
+    expect(card(html, 0, 'bulwark')).toContain('aria-checked="false"');
     expect(card(html, 1, 'mortar')).toContain('aria-checked="true"');
     expect(card(html, 1, 'striker')).toContain('aria-checked="false"');
+    expect(card(html, 1, 'bulwark')).toContain('aria-checked="false"');
   });
 
   it('hides P2 row in solo', () => {
     const html = tanksSelectMarkup({ mode: 'solo', loadout: ['mortar', 'striker'] });
     expect(html).toContain('data-player="0"');
     expect(html).not.toContain('data-player="1"');
-    expect(html.match(/role="radio"/g)?.length).toBe(2);
+    expect(html.match(/role="radio"/g)?.length).toBe(3);
   });
 
   it('allows duplicate chassis labels', () => {
@@ -39,6 +41,7 @@ describe('tanks select markup', () => {
     const html = tanksSelectMarkup({ mode: 'coop', loadout: ['striker', 'striker'] });
     expect(html).toContain('Fast direct fire');
     expect(html).toContain('Lobs over walls');
+    expect(html).toContain('Hull-facing front bumper deflects one shell');
     expect(html).toContain('data-action="tanks-done"');
   });
 
@@ -46,5 +49,7 @@ describe('tanks select markup', () => {
     expect(tanksLabel(['striker', 'mortar'], 'coop')).toBe('Tanks: Striker · Mortar');
     expect(tanksLabel(['striker', 'mortar'], 'solo')).toBe('Tank: Striker');
     expect(tanksLabel(['mortar', 'mortar'], 'coop')).toBe('Tanks: Mortar · Mortar');
+    expect(tanksLabel(['bulwark', 'striker'], 'coop')).toBe('Tanks: Bulwark · Striker');
+    expect(tanksLabel(['bulwark', 'bulwark'], 'solo')).toBe('Tank: Bulwark');
   });
 });

@@ -1,5 +1,5 @@
 import { CONFIG } from './config';
-import { MORTAR_WEAPON } from './sim/chassis';
+import { BULWARK_BUMPER, MORTAR_WEAPON } from './sim/chassis';
 import { KINDS, MINE } from './sim/kinds';
 import type { Cork, Effect, World } from './sim/types';
 import { createTank, createWorld } from './sim/world';
@@ -100,6 +100,18 @@ export const VISUAL_SCENES = [
     id: 'mortar-arc-in-flight',
     purpose: 'A player Mortar arc with ground shadow, lift zoom, and its pulsing landing marker.',
   },
+  {
+    id: 'bulwark-ready',
+    purpose: 'P1/P2 Bulwark shield arcs on hull facing, distinct from the dashed turret guide.',
+  },
+  {
+    id: 'bulwark-deflect',
+    purpose: 'A deflected shell with the spent-bounce ring, contact ricochet, and cooling bumper.',
+  },
+  {
+    id: 'bulwark-cooldown',
+    purpose: 'An inactive dim bumper arc with its recharge progress ring.',
+  },
   ...MOTION_SCENES,
 ] as const;
 
@@ -196,6 +208,7 @@ export function createVisualWorld(name: VisualSceneId): World {
           vx: 330,
           vy: 0,
           bounces: 0,
+          maxBounces: 1,
           age: 0.3,
           dead: false,
         },
@@ -208,6 +221,7 @@ export function createVisualWorld(name: VisualSceneId): World {
           vx: 0,
           vy: -330,
           bounces: 1,
+          maxBounces: 1,
           age: 0.5,
           dead: false,
         },
@@ -220,6 +234,7 @@ export function createVisualWorld(name: VisualSceneId): World {
           vx: -200,
           vy: 0,
           bounces: 0,
+          maxBounces: 1,
           age: 0.8,
           dead: false,
         },
@@ -263,6 +278,7 @@ export function createVisualWorld(name: VisualSceneId): World {
           vx: 330,
           vy: 0,
           bounces: 1,
+          maxBounces: 1,
           age: 0.4,
           dead: false,
         },
@@ -323,6 +339,7 @@ export function createVisualWorld(name: VisualSceneId): World {
           vx: 330,
           vy: 0,
           bounces: 1,
+          maxBounces: 1,
           age: 0.4,
           dead: false,
         },
@@ -510,6 +527,55 @@ export function createVisualWorld(name: VisualSceneId): World {
           dead: false,
         },
       ];
+      break;
+    }
+    case 'bulwark-ready': {
+      const p1 = createTank('p1', 'player', 300, 270, null, 'bulwark');
+      p1.hullAngle = 0;
+      p1.angle = -Math.PI / 2;
+      const p2 = createTank('p2', 'player', 680, 300, null, 'bulwark');
+      p2.hullAngle = Math.PI;
+      p2.angle = 0;
+      world.players = [p1, p2];
+      world.enemies = [];
+      break;
+    }
+    case 'bulwark-deflect': {
+      const p1 = createTank('p1', 'player', 300, 270, null, 'bulwark');
+      p1.hullAngle = 0;
+      p1.angle = 0;
+      p1.bumperCooldown = BULWARK_BUMPER.cooldown - 0.4;
+      world.players = [p1, createTank('p2', 'player', 760, 450, null, 'striker')];
+      world.enemies = [];
+      world.nextShell = 1;
+      world.shots = 1;
+      world.shells = [
+        {
+          id: 1,
+          owner: 's0',
+          faction: 'enemy',
+          x: 350,
+          y: 270,
+          vx: CONFIG.shellSpeed,
+          vy: 0,
+          bounces: 1,
+          maxBounces: 1,
+          age: 0.3,
+          dead: false,
+        },
+      ];
+      world.effects = [
+        { x: 318, y: 270, type: 'ricochet', age: 0.05, life: 0.22, seed: 1.5, angle: 0 },
+      ];
+      break;
+    }
+    case 'bulwark-cooldown': {
+      const p1 = createTank('p1', 'player', 300, 270, null, 'bulwark');
+      p1.hullAngle = 0;
+      p1.angle = 0;
+      p1.bumperCooldown = BULWARK_BUMPER.cooldown / 2;
+      world.players = [p1, createTank('p2', 'player', 760, 450, null, 'striker')];
+      world.enemies = [];
       break;
     }
     case 'lobber-pom':

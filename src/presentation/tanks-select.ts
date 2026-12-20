@@ -1,4 +1,4 @@
-import type { ChassisId, PlayerLoadout } from '../sim/chassis';
+import { CHASSIS_ORDER, type ChassisId, type PlayerLoadout } from '../sim/chassis';
 import type { Mode } from '../sim/types';
 
 export interface TanksSelectOptions {
@@ -12,10 +12,17 @@ interface ChassisCard {
   readonly description: string;
 }
 
-const CARDS: readonly ChassisCard[] = [
-  { id: 'striker', label: 'Striker', description: 'Fast direct fire. Lays mines.' },
-  { id: 'mortar', label: 'Mortar', description: 'Lobs over walls. Tap or hold to fire.' },
-];
+const CARD_INFO: Record<ChassisId, Omit<ChassisCard, 'id'>> = {
+  striker: { label: 'Striker', description: 'Fast direct fire. Lays mines.' },
+  mortar: { label: 'Mortar', description: 'Lobs over walls. Tap or hold to fire.' },
+  bulwark: {
+    label: 'Bulwark',
+    description:
+      'Hull-facing front bumper deflects one shell, then recharges. No mines. Shots do not bounce.',
+  },
+};
+
+const CARDS: readonly ChassisCard[] = CHASSIS_ORDER.map((id) => ({ id, ...CARD_INFO[id] }));
 
 function escapeHtml(value: string): string {
   return value
@@ -26,7 +33,7 @@ function escapeHtml(value: string): string {
 }
 
 function chassisName(id: ChassisId): string {
-  return id === 'mortar' ? 'Mortar' : 'Striker';
+  return CARD_INFO[id].label;
 }
 
 function silhouette(id: ChassisId, color: string): string {
@@ -35,7 +42,11 @@ function silhouette(id: ChassisId, color: string): string {
     id === 'mortar'
       ? `<rect x="17" y="5" width="6" height="10" rx="1.5" fill="${color}" stroke="#1f2937" stroke-width="1"/>`
       : `<rect x="18" y="2" width="4" height="13" rx="1" fill="${color}" stroke="#1f2937" stroke-width="1"/>`;
-  return `<svg class="tank-card__icon" viewBox="0 0 40 32" width="40" height="32" aria-hidden="true" focusable="false"><rect x="6" y="12" width="28" height="14" rx="5" fill="${color}" stroke="#1f2937" stroke-width="1.2"/><circle cx="20" cy="17" r="6" fill="${color}" stroke="#1f2937" stroke-width="1.2"/>${barrel}</svg>`;
+  const shield =
+    id === 'bulwark'
+      ? `<rect x="4" y="8" width="32" height="6" rx="3" fill="${color}" stroke="#1f2937" stroke-width="1.2"/>`
+      : '';
+  return `<svg class="tank-card__icon" viewBox="0 0 40 32" width="40" height="32" aria-hidden="true" focusable="false"><rect x="6" y="12" width="28" height="14" rx="5" fill="${color}" stroke="#1f2937" stroke-width="1.2"/><circle cx="20" cy="17" r="6" fill="${color}" stroke="#1f2937" stroke-width="1.2"/>${barrel}${shield}</svg>`;
 }
 
 function cardMarkup(player: number, selected: ChassisId, card: ChassisCard, color: string): string {

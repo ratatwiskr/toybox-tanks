@@ -112,6 +112,8 @@ describe('shared revive (PR 5)', () => {
     p2.charge = 1;
     p2.groundLock = 0.4;
     p2.cooldown = 0.2;
+    p2.bumperCooldown = 2.5;
+    p2.hullAngle = 0.75;
     p2.ammo = 0;
     p2.ammoRecharge = 0.8;
     p2.mineCooldown = 0.7;
@@ -133,6 +135,8 @@ describe('shared revive (PR 5)', () => {
     expect(p2.charge).toBe(0);
     expect(p2.groundLock).toBe(0);
     expect(p2.cooldown).toBe(0);
+    expect(p2.bumperCooldown).toBe(0);
+    expect(p2.hullAngle).toBe(0.75);
     expect(p2.ammo).toBe(CONFIG.magazineSize);
     expect(p2.ammoRecharge).toBe(0);
     expect(p2.mines).toBe(1);

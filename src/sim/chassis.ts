@@ -1,7 +1,9 @@
 import { CONFIG } from '../config';
 import { GROUND_LOCK_TIME, MINE } from './kinds';
 
-export type ChassisId = 'striker' | 'mortar';
+export type ChassisId = 'striker' | 'mortar' | 'bulwark';
+
+export const CHASSIS_ORDER: readonly ChassisId[] = ['striker', 'mortar', 'bulwark'];
 
 export interface ChassisSpec {
   readonly id: ChassisId;
@@ -12,6 +14,7 @@ export interface ChassisSpec {
   readonly shellRechargeTime: number;
   readonly mineStock: number;
   readonly mineLayCooldown: number;
+  readonly wallBounces: 0 | 1;
 }
 
 export const STRIKER: ChassisSpec = {
@@ -23,6 +26,7 @@ export const STRIKER: ChassisSpec = {
   shellRechargeTime: CONFIG.shellRechargeTime,
   mineStock: 2,
   mineLayCooldown: 0.5,
+  wallBounces: 1,
 };
 
 export const MORTAR: ChassisSpec = {
@@ -34,7 +38,26 @@ export const MORTAR: ChassisSpec = {
   shellRechargeTime: 1.0,
   mineStock: 2,
   mineLayCooldown: 0.5,
+  wallBounces: 1,
 };
+
+export const BULWARK: ChassisSpec = {
+  id: 'bulwark',
+  speed: 100,
+  shellSpeed: CONFIG.shellSpeed,
+  firingCooldown: CONFIG.firingCooldown,
+  magazineSize: CONFIG.magazineSize,
+  shellRechargeTime: CONFIG.shellRechargeTime,
+  mineStock: 0,
+  mineLayCooldown: 0.5,
+  wallBounces: 0,
+};
+
+// Front bumper: total arc around the hull heading and recharge after one deflection.
+export const BULWARK_BUMPER = {
+  arc: Math.PI / 2,
+  cooldown: 3.5,
+} as const;
 
 export const MORTAR_WEAPON = {
   tapMax: 0.25,
@@ -53,6 +76,7 @@ export const MORTAR_WEAPON = {
 export const CHASSIS: Record<ChassisId, ChassisSpec> = {
   striker: STRIKER,
   mortar: MORTAR,
+  bulwark: BULWARK,
 };
 
 export type PlayerLoadout = readonly [ChassisId, ChassisId];
@@ -60,7 +84,7 @@ export type PlayerLoadout = readonly [ChassisId, ChassisId];
 export const DEFAULT_LOADOUT: PlayerLoadout = ['striker', 'striker'];
 
 export function isChassisId(value: string): value is ChassisId {
-  return value === 'striker' || value === 'mortar';
+  return CHASSIS_ORDER.some((id) => id === value);
 }
 
 export function parseLoadout(raw: string | null | undefined): PlayerLoadout {

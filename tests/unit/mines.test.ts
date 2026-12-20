@@ -75,6 +75,7 @@ describe('PR4 mine rework', () => {
       vx: 200,
       vy: 0,
       bounces: 0,
+      maxBounces: 1,
       age: 1,
       dead: false,
     });
@@ -112,6 +113,7 @@ describe('mine timing and rules (D4-D7)', () => {
       vx: 200,
       vy: 0,
       bounces: 0,
+      maxBounces: 1,
       age: 1,
       dead: false,
     });
@@ -262,6 +264,7 @@ describe('mine timing and rules (D4-D7)', () => {
       vx: 200,
       vy: 0,
       bounces: 0,
+      maxBounces: 1,
       age: 1,
       dead: false,
     });

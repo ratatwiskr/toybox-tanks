@@ -15,6 +15,7 @@ describe('hud model', () => {
       shells: { ready: 1, capacity: 2, recharge: 0.5 },
       minePips: [true, false],
       cooldown: null,
+      bumper: null,
     });
   });
 
@@ -26,6 +27,7 @@ describe('hud model', () => {
       shells: null,
       minePips: [],
       cooldown: { ready: false, ratio: 0.5, seconds: 0.9 },
+      bumper: null,
     });
   });
 
@@ -33,6 +35,20 @@ describe('hud model', () => {
     const player = createTank('p1', 'player', 100, 100, null, 'mortar');
     player.cooldown = 0;
     expect(formatHudStatus(player).cooldown).toEqual({ ready: true, ratio: 1, seconds: 0 });
+  });
+
+  it('formats Bulwark as Striker shells with no mines and a bumper meter', () => {
+    const player = createTank('p1', 'player', 100, 100, null, 'bulwark');
+    expect(formatHudStatus(player)).toEqual({
+      chassisLabel: 'BLW',
+      shells: { ready: 2, capacity: 2, recharge: 0 },
+      minePips: [],
+      cooldown: null,
+      bumper: { ready: true, ratio: 1, seconds: 0 },
+    });
+
+    player.bumperCooldown = 1.75;
+    expect(formatHudStatus(player).bumper).toEqual({ ready: false, ratio: 0.5, seconds: 1.75 });
   });
 
   it('builds aim tooltips for Striker and Mortar', () => {
@@ -48,6 +64,13 @@ describe('hud model', () => {
     expect(hudAimText(mortar)).toBe('Turret → · 0° · lob ready');
     mortar.cooldown = 0.9;
     expect(hudAimText(mortar)).toBe('Turret → · 0° · lob 0.9s');
+
+    const bulwark = createTank('p1', 'player', 100, 100, null, 'bulwark');
+    bulwark.angle = 0;
+    bulwark.ammo = 2;
+    expect(hudAimText(bulwark)).toBe('Turret → · 0° · shells 2/2 · bumper ready');
+    bulwark.bumperCooldown = 1.25;
+    expect(hudAimText(bulwark)).toBe('Turret → · 0° · shells 2/2 · bumper 1.3s');
   });
 
   it('returns repair text for dead players', () => {

@@ -138,6 +138,16 @@ describe('body heading', () => {
     expect(bodyHeading(tank)).toBe(0);
   });
 
+  it('stores hull heading in sim state so hull art and bumper collision agree', () => {
+    const world = openWorld();
+    const tank = player(world, 0);
+
+    step(world, { x: 0, y: 1, turn: 0, fire: false }, IDLE);
+
+    expect(tank.hullAngle).toBeCloseTo(Math.PI / 2, 9);
+    expect(bodyHeading(tank)).toBe(tank.hullAngle);
+  });
+
   it('keeps independent headings for both players', () => {
     const world = openWorld();
 

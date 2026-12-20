@@ -14,6 +14,7 @@ export type SimulationEvent =
       readonly faction: Faction;
     }
   | { readonly type: 'arc'; readonly action: 'launched' | 'landed'; readonly faction: Faction }
+  | { readonly type: 'bumper'; readonly id: string }
   | { readonly type: 'revive'; readonly id: string }
   | { readonly type: 'outcome'; readonly state: 'cleared' | 'defeat' | 'completed' };
 
@@ -98,10 +99,12 @@ export interface Tank {
   r: number;
   angle: number;
   heading: number;
+  hullAngle: number;
   hp: number;
   alive: boolean;
   invuln: number;
   cooldown: number;
+  bumperCooldown: number;
   ammo: number;
   ammoRecharge: number;
   charge: number;
@@ -130,6 +133,7 @@ export interface Shell {
   vx: number;
   vy: number;
   bounces: number;
+  maxBounces: number;
   age: number;
   dead: boolean;
 }

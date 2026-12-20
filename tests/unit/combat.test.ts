@@ -23,6 +23,7 @@ function makeShell(x = 60, y = 100, vx = 100, vy = 0, faction: Shell['faction'] 
     vx,
     vy,
     bounces: 0,
+    maxBounces: 1,
     age: 0,
     dead: false,
   };

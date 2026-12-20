@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { soundForEvent } from '../../src/audio/events';
 import { CONFIG } from '../../src/config';
 import { advanceShell, damage, shoot } from '../../src/sim/combat';
 import { MAPS } from '../../src/sim/maps';
@@ -15,6 +16,7 @@ function shell(): Shell {
     vx: 100,
     vy: 0,
     bounces: 0,
+    maxBounces: 1,
     age: 0,
     dead: false,
   };
@@ -89,6 +91,10 @@ describe('authoritative simulation audio events', () => {
     expect(second).not.toBe(first);
     world.state = 'paused';
     expect(stepWorld(world, CONFIG.fixedStep)).toEqual([]);
+  });
+
+  it('maps a bumper deflection onto the existing bounce sound', () => {
+    expect(soundForEvent({ type: 'bumper', id: 'p1' })).toBe('bounce');
   });
 
   it('commits defeat once when the last player and enemy die together', () => {

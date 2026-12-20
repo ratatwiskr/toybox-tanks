@@ -208,11 +208,20 @@ test('Tanks screen supports keyboard selection and Escape', async ({ page }) => 
   const p1Mortar = page.locator(
     '[data-action="tank-pick"][data-player="0"][data-chassis="mortar"]',
   );
+  const p1Bulwark = page.locator(
+    '[data-action="tank-pick"][data-player="0"][data-chassis="bulwark"]',
+  );
   const p2Mortar = page.locator(
     '[data-action="tank-pick"][data-player="1"][data-chassis="mortar"]',
   );
   await expect(p1Striker).toBeFocused();
   await page.keyboard.press('ArrowRight');
+  await expect(p1Mortar).toHaveAttribute('aria-checked', 'true');
+  await expect(p1Mortar).toBeFocused();
+  await page.keyboard.press('ArrowRight');
+  await expect(p1Bulwark).toHaveAttribute('aria-checked', 'true');
+  await expect(p1Bulwark).toBeFocused();
+  await page.keyboard.press('ArrowLeft');
   await expect(p1Mortar).toHaveAttribute('aria-checked', 'true');
   await expect(p1Mortar).toBeFocused();
   await page.keyboard.press('ArrowDown');

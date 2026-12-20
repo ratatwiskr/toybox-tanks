@@ -29,7 +29,13 @@ import {
 } from './render/renderer';
 import { isSplitSvgLayers, preloadSvgAssets, svgAssets } from './render/svg-loader';
 import { enemyCounts, MAPS, validateCampaign } from './sim/maps';
-import { parseLoadout, type ChassisId, type PlayerLoadout } from './sim/chassis';
+import {
+  CHASSIS_ORDER,
+  isChassisId,
+  parseLoadout,
+  type ChassisId,
+  type PlayerLoadout,
+} from './sim/chassis';
 import type { Command, GameState, Mode, Tank, World } from './sim/types';
 import { canTriggerSharedRetry, createEmptyWorld, createWorld, discardGestures } from './sim/world';
 import { installTestBridge } from './test-bridge';
@@ -277,10 +283,11 @@ function renderHudStatus(index: number, player: Tank | undefined, world: World):
     minePips.hidden = true;
   }
 
-  if (status.cooldown) {
+  const meter = status.cooldown ?? status.bumper;
+  if (meter) {
     cooldown.hidden = false;
-    cooldown.classList.toggle('ready', status.cooldown.ready);
-    cooldownFill.style.width = `${String(status.cooldown.ratio * 100)}%`;
+    cooldown.classList.toggle('ready', meter.ready);
+    cooldownFill.style.width = `${String(meter.ratio * 100)}%`;
   } else {
     cooldown.hidden = true;
   }
@@ -1017,7 +1024,11 @@ function tanksMove(direction: MenuDirection): void {
   };
   const colOf = (el: HTMLButtonElement): number => {
     if (el.dataset.action === 'tanks-done') return 0;
-    return el.dataset.chassis === 'mortar' ? 1 : 0;
+    const chassis = el.dataset.chassis;
+    if (chassis !== undefined && isChassisId(chassis)) {
+      return Math.max(0, CHASSIS_ORDER.indexOf(chassis));
+    }
+    return 0;
   };
   const cur = current >= 0 ? items[current] : items[0];
   if (cur === undefined) return;
@@ -1030,7 +1041,7 @@ function tanksMove(direction: MenuDirection): void {
   if (direction === 'up') targetRow = rows[Math.max(0, rowIndex - 1)] ?? row;
   else if (direction === 'down') targetRow = rows[Math.min(rows.length - 1, rowIndex + 1)] ?? row;
   else if (direction === 'left') targetCol = Math.max(0, col - 1);
-  else targetCol = Math.min(1, col + 1);
+  else targetCol = Math.min(CHASSIS_ORDER.length - 1, col + 1);
   const target =
     items.find((el) => rowOf(el) === targetRow && colOf(el) === targetCol) ??
     items.find((el) => rowOf(el) === targetRow) ??
@@ -1191,7 +1202,7 @@ function act(action: string, actionButton?: HTMLButtonElement): void {
   } else if (action === 'tank-pick') {
     const player = Number(actionButton?.dataset.player);
     const chassis = actionButton?.dataset.chassis;
-    if ((player === 0 || player === 1) && (chassis === 'striker' || chassis === 'mortar')) {
+    if ((player === 0 || player === 1) && chassis !== undefined && isChassisId(chassis)) {
       pickTank(player, chassis);
       // pickTank re-renders the dialog; the clicked node is detached. Focus the
       // new card so keyboard/pad Left/Right can keep walking the row.

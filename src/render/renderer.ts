@@ -2,7 +2,7 @@ import { CONFIG } from '../config';
 import { bodyHeading } from '../presentation/body-heading';
 import { arcLandingPoint } from '../sim/ballistics';
 import { firstTerrain, isSolidCork, reflect } from '../sim/collision';
-import { MORTAR_WEAPON } from '../sim/chassis';
+import { BULWARK_BUMPER, MORTAR_WEAPON } from '../sim/chassis';
 import { ENEMY_REGISTRY, enemyEntryForKind } from '../sim/enemy-registry';
 import { KINDS, MINE, type EnemyKindSpec } from '../sim/kinds';
 import type { Cork, Effect, EffectType, Faction, Shell, Tank, Wall, World } from '../sim/types';
@@ -141,6 +141,10 @@ function tankArtId(tank: Tank): TankArtId | null {
     const blue = tank.id === 'p1';
     if (tank.chassis === 'mortar') {
       return blue ? 'tank-mortar-p1' : 'tank-mortar-p2';
+    }
+    // Bulwark uses a distinct procedural fallback until approved split SVGs exist.
+    if (tank.chassis === 'bulwark') {
+      return null;
     }
     return blue ? 'tank-p1' : 'tank-p2';
   }
@@ -651,6 +655,40 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
     ctx.restore();
   };
 
+  const drawBumper = (tank: Tank): void => {
+    const color = ownerColor(tank.faction, tank.id);
+    const { arc, cooldown } = BULWARK_BUMPER;
+    const start = tank.hullAngle - arc / 2;
+    const end = tank.hullAngle + arc / 2;
+    const remaining = Math.max(0, tank.bumperCooldown);
+    ctx.save();
+    if (remaining <= 1e-8) {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(0, 0, 23, start, end);
+      ctx.stroke();
+      ctx.strokeStyle = `${color}55`;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, 19, start, end);
+      ctx.stroke();
+    } else {
+      const progress = 1 - Math.max(0, Math.min(1, remaining / cooldown));
+      ctx.strokeStyle = `${color}44`;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(0, 0, 23, start, end);
+      ctx.stroke();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(0, 0, 23, start, start + arc * progress);
+      ctx.stroke();
+    }
+    ctx.restore();
+  };
+
   const drawTank = (tank: Tank, world: World): void => {
     if (!tank.alive && tank.faction === 'enemy') {
       return;
@@ -733,6 +771,10 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
       ctx.restore();
     }
 
+    if (tank.faction === 'player' && tank.chassis === 'bulwark') {
+      drawBumper(tank);
+    }
+
     const artId = tankArtId(tank);
     const layers = artId === null ? undefined : tankImages[artId];
     if (layers !== undefined && layers.turret !== null) {
@@ -775,7 +817,10 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
       ctx.stroke();
     }
 
-    if (isPlayer) {
+    if (isPlayer && tank.chassis === 'bulwark') {
+      rounded(-14, -15, 28, 30, 7, main, dark);
+      rounded(-11, -17, 22, 5, 2, light, dark);
+    } else if (isPlayer) {
       rounded(-12, -14, 24, 28, 6, main, dark);
     } else if (tank.kind === 'roamer') {
       rounded(-13, -13, 26, 26, 7, main, dark);

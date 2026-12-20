@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { CONFIG } from '../../src/config';
-import { MORTAR_WEAPON } from '../../src/sim/chassis';
+import { BULWARK_BUMPER, MORTAR_WEAPON } from '../../src/sim/chassis';
 import { firstTerrain, reflect } from '../../src/sim/collision';
 import { MAPS } from '../../src/sim/maps';
 import { createWorld } from '../../src/sim/world';
@@ -200,6 +200,24 @@ describe('curated visual fixtures', () => {
     ]);
     expect(flight.poms[0]?.flight).toBeGreaterThan(0);
     expect(flight.poms[0]?.flight).toBeLessThan(MORTAR_WEAPON.flight);
+  });
+
+  it('stages Bulwark ready, deflect and cooldown fixtures', () => {
+    const ready = createVisualWorld('bulwark-ready');
+    expect(ready.players.map((player) => player.chassis)).toEqual(['bulwark', 'bulwark']);
+    expect(ready.players[0]?.hullAngle).toBe(0);
+    expect(ready.players[0]?.angle).toBeCloseTo(-Math.PI / 2, 9);
+    expect(ready.players[1]?.hullAngle).toBeCloseTo(Math.PI, 9);
+
+    const deflect = createVisualWorld('bulwark-deflect');
+    expect(deflect.players[0]?.chassis).toBe('bulwark');
+    expect(deflect.shells[0]).toMatchObject({ bounces: 1, maxBounces: 1 });
+    expect(deflect.effects.some((effect) => effect.type === 'ricochet')).toBe(true);
+    expect(deflect.players[0]?.bumperCooldown).toBeGreaterThan(0);
+
+    const cooldown = createVisualWorld('bulwark-cooldown');
+    expect(cooldown.players[0]?.chassis).toBe('bulwark');
+    expect(cooldown.players[0]?.bumperCooldown).toBeCloseTo(BULWARK_BUMPER.cooldown / 2, 9);
   });
 
   it('shows a real lobber pom in flight with its landing point', () => {

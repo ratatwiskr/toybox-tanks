@@ -467,6 +467,7 @@ describe('renderer contract', () => {
       vx: 100,
       vy: 0,
       bounces: 1,
+      maxBounces: 1,
       age: 0,
       dead: false,
     });
@@ -788,6 +789,100 @@ describe('tank body and turret rendering', () => {
     expect(textOf(spent, 'P2 OUT').rotation).toBe(0);
   });
 
+  it('draws a ready Bulwark bumper arc on hull facing, not turret aim', () => {
+    const world = createWorld(0, 'solo');
+    const tank = createTank('p1', 'player', 300, 300, null, 'bulwark');
+    tank.hullAngle = 0;
+    tank.angle = Math.PI;
+    world.players = [tank];
+    world.enemies = [];
+
+    const context = renderRecorded(world);
+    const arc = context.arcs.find((entry) => entry.style === P1_BLUE && entry.radius === 23);
+    expect(arc?.start).toBeCloseTo(-Math.PI / 4, 9);
+    expect(arc?.end).toBeCloseTo(Math.PI / 4, 9);
+    expect(arc?.lineWidth).toBe(4);
+    expect(
+      context.arcs.some((entry) => entry.style === `${P1_BLUE}55` && entry.radius === 19),
+    ).toBe(true);
+  });
+
+  it('draws a dim Bulwark bumper arc with recharge progress while cooling down', () => {
+    const world = createWorld(0, 'coop');
+    const tank = createTank('p2', 'player', 300, 300, null, 'bulwark');
+    tank.hullAngle = 0;
+    tank.bumperCooldown = 1.75;
+    world.players = [tank];
+    world.enemies = [];
+
+    const context = renderRecorded(world);
+    expect(context.arcs.some((entry) => entry.style === '#ed9c4044' && entry.radius === 23)).toBe(
+      true,
+    );
+    const progress = context.arcs.find((entry) => entry.style === '#ed9c40' && entry.radius === 23);
+    expect(progress?.start).toBeCloseTo(-Math.PI / 4, 9);
+    expect(progress?.end).toBeCloseTo(0, 9);
+  });
+
+  it('draws no Bulwark bumper on a disabled wreck', () => {
+    const world = createWorld(0, 'solo');
+    const tank = createTank('p1', 'player', 300, 300, null, 'bulwark');
+    tank.alive = false;
+    tank.hp = 0;
+    world.players = [tank];
+    world.enemies = [];
+
+    const context = renderRecorded(world);
+
+    expect(
+      context.arcs.some(
+        (entry) =>
+          entry.radius === 23 && (entry.style === P1_BLUE || entry.style === `${P1_BLUE}44`),
+      ),
+    ).toBe(false);
+  });
+
+  it('draws Bulwark with a distinct procedural hull instead of Striker SVG layers', () => {
+    const world = createWorld(0, 'solo');
+    const tank = createTank('p1', 'player', 300, 300, null, 'bulwark');
+    world.players = [tank];
+    world.enemies = [];
+    const layers = {
+      hull: {} as unknown as CanvasImageSource,
+      turret: {} as unknown as CanvasImageSource,
+      key: {} as unknown as CanvasImageSource,
+    };
+    const canvas = new RecordingCanvas();
+    const renderer = createRenderer(canvas);
+    renderer.setTankImages({ 'tank-p1': layers });
+
+    renderer.render(world);
+
+    expect(canvas.recording.drawImages).toEqual([]);
+    expect(
+      canvas.recording.fills.some(
+        (path) =>
+          path.style === P1_BLUE &&
+          path.rect !== null &&
+          path.rect.x === -14 &&
+          path.rect.y === -15 &&
+          path.rect.width === 28 &&
+          path.rect.height === 30,
+      ),
+    ).toBe(true);
+    expect(
+      canvas.recording.fills.some(
+        (path) =>
+          path.style === '#8bd5ec' &&
+          path.rect !== null &&
+          path.rect.x === -11 &&
+          path.rect.y === -17 &&
+          path.rect.width === 22 &&
+          path.rect.height === 5,
+      ),
+    ).toBe(true);
+  });
+
   it('does not change the body heading or the world when rendering repeatedly', () => {
     const world = createWorld(0, 'coop');
     const tank = firstPlayer(world);
@@ -991,6 +1086,7 @@ describe('sprite and effect art rendering', () => {
         vx: 330,
         vy: 0,
         bounces: 0,
+        maxBounces: 1,
         age: 0,
         dead: false,
       },
@@ -1003,6 +1099,7 @@ describe('sprite and effect art rendering', () => {
         vx: -200,
         vy: 0,
         bounces: 1,
+        maxBounces: 1,
         age: 0,
         dead: false,
       },
@@ -1148,6 +1245,7 @@ describe('sprite and effect art rendering', () => {
         vx: -200,
         vy: 0,
         bounces: 0,
+        maxBounces: 1,
         age: 0,
         dead: false,
       },

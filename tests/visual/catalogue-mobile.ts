@@ -22,7 +22,9 @@ export async function verifyMobileCapture(page: Page, scene: CaptureScene): Prom
   expect(initial.mode).toBe('solo');
   expect(initial.state).toBe('playing');
   expect(initial.ticks).toBe(0);
-  const hasMortar = initial.players.some((player) => player.chassis === 'mortar');
+  const hidesAlt = initial.players.some(
+    (player) => player.chassis === 'mortar' || player.chassis === 'bulwark',
+  );
 
   if (scene.mobile === 'portrait') {
     await page.setViewportSize(scene.viewport);
@@ -57,7 +59,7 @@ export async function verifyMobileCapture(page: Page, scene: CaptureScene): Prom
   await expect(page.locator('#aimZone')).toBeVisible();
   await expect(page.locator('#driveRest')).toBeVisible();
   await expect(page.locator('#aimRest')).toBeVisible();
-  if (hasMortar) {
+  if (hidesAlt) {
     await expect(page.locator('#altBtn')).toBeHidden();
   } else {
     await expect(page.locator('#altBtn')).toBeVisible();
@@ -83,7 +85,7 @@ export async function verifyMobileCapture(page: Page, scene: CaptureScene): Prom
   const aim = await box('#aimZone');
   const driveRest = await box('#driveRest');
   const aimRest = await box('#aimRest');
-  const alt = hasMortar ? null : await box('#altBtn');
+  const alt = hidesAlt ? null : await box('#altBtn');
   const layout = [app, arena, drive, aim, driveRest, aimRest, ...(alt === null ? [] : [alt])];
 
   expect(arena.width / arena.height).toBeCloseTo(16 / 9, 2);

@@ -526,6 +526,28 @@ test('Mortar touch fire lobs a pom on release, without a direct shell', async ({
   expect(errors).toEqual([]);
 });
 
+test('Bulwark hides the mine button and keeps the hold-fire setting', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.goto('/?tanks=bulwark,striker');
+  await page.getByRole('button', { name: 'Options', exact: true }).click();
+  await expect(page.locator('#holdFireToggle')).toBeEnabled();
+  await expect(page.getByText(/Hold to fire is forced for Mortar/)).toHaveCount(0);
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
+  await page.getByRole('button', { name: 'Solo', exact: true }).click();
+  await page.getByRole('button', { name: /Roll out!/ }).click();
+  await expect(page.locator('#driveZone')).toBeVisible();
+  await expect(page.locator('#altBtn')).toBeHidden();
+  const started = await ticks(page);
+  expect(started.players[0]?.chassis).toBe('bulwark');
+  expect(started.players[0]?.mines).toBe(0);
+  await expect(page.locator('#chassis1')).toHaveText('BLW');
+  await expect(page.locator('#pips1')).toBeVisible();
+  await expect(page.locator('#minePips1')).toBeHidden();
+  await expect(page.locator('#cooldown1')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
 test('Striker keeps the mine button and the hold-fire setting', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Options', exact: true }).click();

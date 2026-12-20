@@ -1,5 +1,5 @@
 import { CONFIG } from '../config';
-import { CHASSIS, MORTAR_WEAPON, STRIKER, type ChassisId } from '../sim/chassis';
+import { BULWARK_BUMPER, CHASSIS, MORTAR_WEAPON, STRIKER, type ChassisId } from '../sim/chassis';
 import type { Tank, World } from '../sim/types';
 import { reviveCandidate } from '../sim/world';
 
@@ -20,6 +20,7 @@ export interface HudStatus {
   readonly shells: ShellHud | null;
   readonly minePips: readonly boolean[]; // true = available
   readonly cooldown: CooldownHud | null;
+  readonly bumper: CooldownHud | null;
 }
 
 export interface DisabledHudStatus {
@@ -31,6 +32,7 @@ export interface DisabledHudStatus {
 const CHASSIS_SHORT: Record<ChassisId, string> = {
   striker: 'STR',
   mortar: 'MTR',
+  bulwark: 'BLW',
 };
 
 function clamp01(value: number): number {
@@ -52,6 +54,7 @@ export function formatHudStatus(player: Tank): HudStatus {
         ratio: clamp01(1 - remaining / total),
         seconds: remaining,
       },
+      bumper: null,
     };
   }
 
@@ -62,11 +65,20 @@ export function formatHudStatus(player: Tank): HudStatus {
       ? 0
       : clamp01(player.ammoRecharge / spec.shellRechargeTime);
   const minePips = Array.from({ length: spec.mineStock }, (_, index) => index < player.mines);
+  const bumperRemaining = Math.max(0, player.bumperCooldown);
   return {
     chassisLabel: CHASSIS_SHORT[chassis],
     shells: { ready, capacity, recharge },
     minePips,
     cooldown: null,
+    bumper:
+      chassis === 'bulwark'
+        ? {
+            ready: bumperRemaining <= 1e-8,
+            ratio: clamp01(1 - bumperRemaining / BULWARK_BUMPER.cooldown),
+            seconds: bumperRemaining,
+          }
+        : null,
   };
 }
 
@@ -106,6 +118,12 @@ export function hudAimText(player: Tank): string {
     return `${dir} · ${lob}`;
   }
   const shells = status.shells;
+  if (status.bumper !== null) {
+    const bumper = status.bumper.ready
+      ? 'bumper ready'
+      : `bumper ${status.bumper.seconds.toFixed(1)}s`;
+    return `${dir} · shells ${String(shells?.ready ?? 0)}/${String(shells?.capacity ?? 0)} · ${bumper}`;
+  }
   const mineCount = status.minePips.filter(Boolean).length;
   const mineTotal = status.minePips.length;
   return `${dir} · shells ${String(shells?.ready ?? 0)}/${String(shells?.capacity ?? 0)} · mines ${String(mineCount)}/${String(mineTotal)}`;

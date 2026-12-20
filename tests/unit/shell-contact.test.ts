@@ -4,7 +4,19 @@ import { firstShellContact } from '../../src/sim/shell-contact';
 import type { Shell } from '../../src/sim/types';
 
 function shell(id: number, x: number, y: number, vx = 0, vy = 0): Shell {
-  return { id, owner: 'p1', faction: 'player', x, y, vx, vy, bounces: 0, age: 0, dead: false };
+  return {
+    id,
+    owner: 'p1',
+    faction: 'player',
+    x,
+    y,
+    vx,
+    vy,
+    bounces: 0,
+    maxBounces: 1,
+    age: 0,
+    dead: false,
+  };
 }
 
 describe('first shell contact fraction', () => {

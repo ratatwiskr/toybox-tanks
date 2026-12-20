@@ -795,7 +795,7 @@ canvas {
   flex-direction: column;
   gap: 14px;
   align-items: center;
-  color: #fff8e9;
+  color: #3b2410;
 }
 .tanks-select__title {
   margin: 0;
@@ -811,7 +811,7 @@ canvas {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  width: min(92vw, 560px);
+  width: min(94vw, 660px);
 }
 .tank-pick-row {
   display: flex;
@@ -823,15 +823,17 @@ canvas {
   font-weight: 700;
 }
 .tank-pick-row__cards {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
   flex: 1;
+  min-width: 0;
 }
 .tank-card {
   display: flex;
   align-items: center;
   gap: 8px;
-  flex: 1;
+  min-width: 0;
   padding: 8px 10px;
   border-radius: 10px;
   border: 2px solid #bca784;
@@ -855,12 +857,63 @@ canvas {
   display: block;
   font-size: 0.78em;
   color: #5a5f5c;
+  overflow-wrap: anywhere;
 }
 .tank-card__icon {
   flex: 0 0 auto;
 }
 .tanks-select__actions {
   margin-top: 4px;
+}
+@media (max-height: 430px) {
+  .tanks-select {
+    gap: 6px;
+  }
+  .tanks-select__title {
+    font-size: clamp(18px, 5vh, 24px);
+  }
+  .tanks-select__note {
+    font-size: 0.78em;
+    line-height: 1.2;
+  }
+  .tanks-select__rows {
+    gap: 6px;
+  }
+  .tank-pick-row {
+    gap: 6px;
+  }
+  .tank-pick-row__label {
+    min-width: 54px;
+    font-size: 0.85em;
+  }
+  .tank-pick-row__cards {
+    gap: 4px;
+  }
+  .tank-card {
+    gap: 5px;
+    padding: 4px 6px;
+    border-radius: 8px;
+  }
+  .tank-card__icon {
+    width: 26px;
+    height: 21px;
+  }
+  .tank-card__name {
+    font-size: 0.9em;
+    line-height: 1.2;
+  }
+  .tank-card__desc {
+    font-size: 0.68em;
+    line-height: 1.2;
+  }
+  .tanks-select__actions {
+    margin-top: 0;
+  }
+  .tanks-select__actions .wood-btn {
+    min-height: 32px;
+    padding: 0.2em 1.4em;
+    font-size: 0.9em;
+  }
 }
 .level-select__tanks {
   margin-left: 8px;

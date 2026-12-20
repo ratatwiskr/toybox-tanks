@@ -1,6 +1,12 @@
 import { CONFIG } from './config';
 import { advanceWorld } from './presentation/body-heading';
-import { DEFAULT_LOADOUT, parseLoadout, type PlayerLoadout } from './sim/chassis';
+import {
+  BULWARK_BUMPER,
+  DEFAULT_LOADOUT,
+  isChassisId,
+  parseLoadout,
+  type PlayerLoadout,
+} from './sim/chassis';
 import { makeMine } from './sim/combat';
 import { MINE } from './sim/kinds';
 import { MAPS } from './sim/maps';
@@ -17,7 +23,7 @@ import type {
   Wall,
   World,
 } from './sim/types';
-import { createEmptyWorld, createWorld, evaluateOutcome } from './sim/world';
+import { createEmptyWorld, createTank, createWorld, evaluateOutcome } from './sim/world';
 import { createVisualWorld, type VisualSceneId } from './visual-scenes';
 
 // The typed automation surface exists only in the dedicated test build. It
@@ -40,7 +46,9 @@ export type ScenarioName =
   | 'error'
   | 'tanks'
   | 'mine-chain'
-  | 'mortar-charge';
+  | 'mortar-charge'
+  | 'bulwark-deflect'
+  | 'bulwark-cooldown';
 
 export interface ScenarioOptions {
   readonly room?: number;
@@ -63,10 +71,12 @@ export interface TankSnapshot {
   readonly spawnY: number;
   readonly r: number;
   readonly angle: number;
+  readonly hullAngle: number;
   readonly hp: number;
   readonly alive: boolean;
   readonly invuln: number;
   readonly cooldown: number;
+  readonly bumperCooldown: number;
   readonly ammo: number;
   readonly ammoRecharge: number;
   readonly charge: number;
@@ -86,6 +96,7 @@ export interface ShellSnapshot {
   readonly vx: number;
   readonly vy: number;
   readonly bounces: number;
+  readonly maxBounces: number;
   readonly dead: boolean;
 }
 
@@ -192,10 +203,12 @@ function snapshotTank(tank: Tank): TankSnapshot {
     spawnY: tank.spawnY,
     r: tank.r,
     angle: tank.angle,
+    hullAngle: tank.hullAngle,
     hp: tank.hp,
     alive: tank.alive,
     invuln: tank.invuln,
     cooldown: tank.cooldown,
+    bumperCooldown: tank.bumperCooldown,
     ammo: tank.ammo,
     ammoRecharge: tank.ammoRecharge,
     charge: tank.charge,
@@ -217,6 +230,7 @@ function snapshotShell(shell: Shell): ShellSnapshot {
     vx: shell.vx,
     vy: shell.vy,
     bounces: shell.bounces,
+    maxBounces: shell.maxBounces,
     dead: shell.dead,
   };
 }
@@ -306,8 +320,8 @@ function resolveMode(options: ScenarioOptions): Mode {
 function resolveLoadout(options: ScenarioOptions): PlayerLoadout {
   if (options.chassis === undefined) return DEFAULT_LOADOUT;
   if (typeof options.chassis === 'string') return parseLoadout(options.chassis);
-  const a = options.chassis[0] === 'mortar' ? 'mortar' : 'striker';
-  const b = options.chassis[1] === 'mortar' ? 'mortar' : 'striker';
+  const a = isChassisId(options.chassis[0]) ? options.chassis[0] : 'striker';
+  const b = isChassisId(options.chassis[1]) ? options.chassis[1] : 'striker';
   return [a, b];
 }
 
@@ -453,6 +467,49 @@ function scenarioWorld(name: ScenarioName, options: ScenarioOptions): World {
       for (let tick = 0; tick < 40; tick += 1) {
         advanceWorld(world, CONFIG.fixedStep, [fire, idle]);
       }
+      return world;
+    }
+    case 'bulwark-deflect': {
+      const world = createEmptyWorld('coop');
+      const bulwark = createTank('p1', 'player', 300, 270, null, 'bulwark');
+      bulwark.hullAngle = 0;
+      bulwark.angle = 0;
+      const partner = createTank('p2', 'player', 760, 450, null, 'striker');
+      const sentry = createTank('s0', 'enemy', 900, 60, 'sentry');
+      sentry.cooldown = 999;
+      world.players = [bulwark, partner];
+      world.enemies = [sentry];
+      world.nextShell = 1;
+      world.shots = 1;
+      world.shells.push({
+        id: 1,
+        owner: 's0',
+        faction: 'enemy',
+        x: 360,
+        y: 270,
+        vx: -CONFIG.shellSpeed,
+        vy: 0,
+        bounces: 0,
+        maxBounces: 1,
+        age: 1,
+        dead: false,
+      });
+      for (let tick = 0; tick < 20; tick += 1) {
+        advanceWorld(world, CONFIG.fixedStep, []);
+      }
+      return world;
+    }
+    case 'bulwark-cooldown': {
+      const world = createEmptyWorld('coop');
+      const bulwark = createTank('p1', 'player', 300, 270, null, 'bulwark');
+      bulwark.hullAngle = 0;
+      bulwark.angle = 0;
+      bulwark.bumperCooldown = BULWARK_BUMPER.cooldown / 2;
+      const partner = createTank('p2', 'player', 760, 450, null, 'striker');
+      const sentry = createTank('s0', 'enemy', 900, 60, 'sentry');
+      sentry.cooldown = 999;
+      world.players = [bulwark, partner];
+      world.enemies = [sentry];
       return world;
     }
   }

@@ -156,6 +156,34 @@ describe('test bridge', () => {
 
     const custom = bridge.loadScenario('coop', { chassis: 'mortar,striker' });
     expect(custom.players.map((player) => player.chassis)).toEqual(['mortar', 'striker']);
+
+    const bulwark = bridge.loadScenario('coop', { chassis: ['bulwark', 'bulwark'] });
+    expect(bulwark.players.map((player) => player.chassis)).toEqual(['bulwark', 'bulwark']);
+    expect(bulwark.players[0]?.hullAngle).toBeCloseTo(-Math.PI / 2, 9);
+    expect(bulwark.players[0]?.bumperCooldown).toBe(0);
+  });
+
+  it('builds deterministic Bulwark deflect and cooldown scenarios', () => {
+    const state = harness();
+    const bridge = createTestBridge(state.host);
+
+    const deflect = bridge.loadScenario('bulwark-deflect');
+    expect(deflect.players[0]?.chassis).toBe('bulwark');
+    expect(deflect.players[0]?.alive).toBe(true);
+    expect(deflect.players[0]?.hullAngle).toBe(0);
+    expect(deflect.players[0]?.bumperCooldown).toBeCloseTo(3.5, 6);
+    expect(deflect.shells).toHaveLength(1);
+    expect(deflect.shells[0]).toMatchObject({ owner: 's0', bounces: 1, maxBounces: 1 });
+    expect(deflect.shells[0]?.vx).toBeCloseTo(CONFIG.shellSpeed, 6);
+    expect(deflect.events.some((entry) => entry.includes('Bumper · p1'))).toBe(true);
+
+    const first = bridge.loadScenario('bulwark-deflect');
+    const second = bridge.loadScenario('bulwark-deflect');
+    expect(second).toEqual(first);
+
+    const cooldown = bridge.loadScenario('bulwark-cooldown');
+    expect(cooldown.players[0]?.chassis).toBe('bulwark');
+    expect(cooldown.players[0]?.bumperCooldown).toBeCloseTo(1.75, 9);
   });
 
   it('rejects invalid room options and advance counts', () => {

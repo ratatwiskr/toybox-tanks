@@ -1,6 +1,7 @@
 import { CONFIG } from '../config';
-import { CHASSIS, MORTAR_WEAPON, STRIKER } from './chassis';
+import { BULWARK_BUMPER, CHASSIS, MORTAR_WEAPON, STRIKER } from './chassis';
 import { arcLandingPoint } from './ballistics';
+import { bumperNormal, canDeflectShell } from './bulwark';
 import { canHit, firstTerrain, rayCircle, reflect } from './collision';
 import type { TerrainHit, WallHit } from './collision';
 import { addDecal, poof, record, spawnExplosion } from './feedback';
@@ -374,6 +375,8 @@ function fireDirectShell(
   events?: SimulationEvent[],
 ): void {
   world.nextShell += 1;
+  const maxBounces =
+    tank.faction === 'player' ? CHASSIS[tank.chassis ?? STRIKER.id].wallBounces : 1;
   const shell: Shell = {
     id: world.nextShell,
     owner: tank.id,
@@ -383,6 +386,7 @@ function fireDirectShell(
     vx: Math.cos(tank.angle) * shot.speed,
     vy: Math.sin(tank.angle) * shot.speed,
     bounces: 0,
+    maxBounces,
     age: 0,
     dead: false,
   };
@@ -530,7 +534,7 @@ export function shellWallContact(
   hit: WallHit,
   events?: SimulationEvent[],
 ): boolean {
-  if (hit.ambiguous || shell.bounces >= 1) {
+  if (hit.ambiguous || shell.bounces >= shell.maxBounces) {
     events?.push({ type: 'terrain', kind: 'wall' });
     shell.dead = true;
     poof(world, shell.x, shell.y, 'spark');
@@ -636,8 +640,25 @@ export function advanceShell(
     }
 
     if (hitTank !== null && (terrain === null || tankHitT < terrain.t - 1e-7)) {
-      shell.x += dx * tankHitT;
-      shell.y += dy * tankHitT;
+      const hitX = shell.x + dx * tankHitT;
+      const hitY = shell.y + dy * tankHitT;
+      if (canDeflectShell(shell, hitTank, hitX, hitY, friendlyFireRules)) {
+        const normal = bumperNormal(hitTank);
+        const velocity = reflect(shell.vx, shell.vy, normal.x, normal.y);
+        shell.vx = velocity.x;
+        shell.vy = velocity.y;
+        shell.bounces += 1;
+        hitTank.bumperCooldown = BULWARK_BUMPER.cooldown;
+        shell.x = hitX + normal.x * CONFIG.separationEpsilon;
+        shell.y = hitY + normal.y * CONFIG.separationEpsilon;
+        remaining *= 1 - tankHitT;
+        poof(world, hitX, hitY, 'ricochet', Math.atan2(normal.y, normal.x));
+        record(world, `Bumper · ${hitTank.id}`);
+        events?.push({ type: 'bumper', id: hitTank.id });
+        continue;
+      }
+      shell.x = hitX;
+      shell.y = hitY;
       damage(world, hitTank, events);
       shell.dead = true;
       break;
