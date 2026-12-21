@@ -311,7 +311,7 @@ export const MAPS: readonly MapData[] = [
   },
   {
     name: 'Corner Shark',
-    hint: 'The Bruiser banks shells around corners. Watch the red line, then move! 5 hits to kill.',
+    hint: 'The Bruiser banks shells around corners. Watch the red line, then move!',
     expectedEnemies: 3,
     grid: `......................
 ..........##..........

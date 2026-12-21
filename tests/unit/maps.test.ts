@@ -308,6 +308,12 @@ describe('campaign maps', () => {
     expect(names.size).toBe(MAPS.length);
   });
 
+  it('uses the one-hit Bruiser hint for Corner Shark', () => {
+    const hint = roomNamed('Corner Shark').hint;
+    expect(hint).toContain('Bruiser');
+    expect(hint).not.toContain('5 hits');
+  });
+
   it('derives solo and co-op enemy counts from symbol case', () => {
     const first = MAPS[0];
     if (first === undefined) {
