@@ -48,7 +48,7 @@ describe('tanks select markup', () => {
     expect(html).toContain(
       'Front bumper deflects one shell, then recharges. No mines. Shots do not bounce.',
     );
-    expect(html).toContain('1 wall bounce · 2 mines');
+    expect(html).toContain('1 wall bounce · 1 mine');
     expect(html).toContain('Lobs over walls · 2 mines');
     expect(html).toContain('No wall bounce · 0 mines · 3.5 s bumper');
     expect(html).toContain('tank-card__stats');

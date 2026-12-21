@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
+import { CONFIG } from '../../src/config';
+import { formatHudStatus } from '../../src/presentation/hud-model';
 import { altWeapon, boom, updateMines } from '../../src/sim/combat';
 import { createEmptyWorld, createTank, stepWorld } from '../../src/sim/world';
 import type { Mine, SimulationEvent } from '../../src/sim/types';
@@ -35,14 +37,20 @@ describe('PR4 mine rework', () => {
     expect(mine?.y).toBe(300);
   });
 
-  it('lays one active mine and remote-detonates it on next press (no stock limit)', () => {
+  it('tracks one active mine in stock and replenishes it after the cooldown', () => {
     const world = createEmptyWorld('coop');
     const player = createTank('p1', 'player', 400, 400);
     player.angle = 0;
     world.players = [player];
-    world.enemies = [createTank('s0', 'enemy', 800, 800, 'sentry')];
+    const enemy = createTank('s0', 'enemy', 800, 800, 'sentry');
+    enemy.cooldown = 999;
+    world.enemies = [enemy];
 
+    expect(player.mines).toBe(1);
+    expect(formatHudStatus(player).minePips).toEqual([true]);
     expect(altWeapon(world, player)).toBe(true); // lay
+    expect(player.mines).toBe(0);
+    expect(formatHudStatus(player).minePips).toEqual([false]);
     expect(world.mines).toHaveLength(1);
     const mine = world.mines[0];
     if (!mine) throw new Error('expected mine');
@@ -53,9 +61,15 @@ describe('PR4 mine rework', () => {
     player.y = 400;
     expect(altWeapon(world, player)).toBe(true); // remote detonate
     expect(mine.dead).toBe(true);
+    expect(player.mineCooldown).toBeGreaterThan(0);
+    expect(altWeapon(world, player)).toBe(false); // recharging
 
-    // can lay again (unlimited stock/uses)
-    player.mineCooldown = 0;
+    for (let tick = 0; tick < Math.ceil(1.2 / CONFIG.fixedStep) + 2; tick += 1) {
+      stepWorld(world, CONFIG.fixedStep, []);
+    }
+    expect(player.mineCooldown).toBe(0);
+    expect(player.mines).toBe(1);
+    expect(formatHudStatus(player).minePips).toEqual([true]);
     expect(altWeapon(world, player)).toBe(true);
     expect(world.mines.filter((m) => !m.dead)).toHaveLength(1);
   });

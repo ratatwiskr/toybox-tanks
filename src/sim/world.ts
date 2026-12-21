@@ -388,6 +388,11 @@ export function stepWorld(
     }
     if (tank.faction === 'player') {
       tank.mineCooldown = Math.max(0, tank.mineCooldown - dt);
+      const spec = CHASSIS[tank.chassis ?? STRIKER.id];
+      const hasLiveMine = world.mines.some((mine) => mine.ownerId === tank.id && !mine.dead);
+      if (tank.alive && tank.mineCooldown <= 1e-8 && !hasLiveMine && tank.mines < spec.mineStock) {
+        tank.mines = spec.mineStock;
+      }
     }
   }
 

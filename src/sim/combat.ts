@@ -309,11 +309,12 @@ export function altWeapon(world: World, player: Tank, events?: SimulationEvent[]
     return true;
   }
 
-  if (player.mineCooldown > 0) {
+  if (player.mineCooldown > 0 || player.mines < 1) {
     return false;
   }
 
   makeMine(world, player, player.x, player.y, { fuseLeft: MINE.fuse }, events);
+  player.mines = Math.max(0, player.mines - 1);
   return true;
 }
 

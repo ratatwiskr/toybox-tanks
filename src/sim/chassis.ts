@@ -24,7 +24,7 @@ export const STRIKER: ChassisSpec = {
   firingCooldown: CONFIG.firingCooldown,
   magazineSize: CONFIG.magazineSize,
   shellRechargeTime: CONFIG.shellRechargeTime,
-  mineStock: 2,
+  mineStock: 1,
   mineLayCooldown: 0.5,
   wallBounces: 1,
 };

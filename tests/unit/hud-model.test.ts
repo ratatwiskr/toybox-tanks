@@ -5,7 +5,7 @@ import { formatHudStatus, hudAimText, hudDisabledStatus } from '../../src/presen
 import { createEmptyWorld, createTank } from '../../src/sim/world';
 
 describe('hud model', () => {
-  it('formats Striker status with shells and mine pips', () => {
+  it('formats Striker status with shells and one accurate mine pip', () => {
     const player = createTank('p1', 'player', 100, 100, null, 'striker');
     player.ammo = 1;
     player.ammoRecharge = 0.55; // half of 1.1s
@@ -13,10 +13,13 @@ describe('hud model', () => {
     expect(formatHudStatus(player)).toEqual({
       chassisLabel: 'STR',
       shells: { ready: 1, capacity: 2, recharge: 0.5 },
-      minePips: [true, false],
+      minePips: [true],
       cooldown: null,
       bumper: null,
     });
+
+    player.mines = 0;
+    expect(formatHudStatus(player).minePips).toEqual([false]);
   });
 
   it('formats Mortar status as cooldown meter and no shells/mines', () => {
@@ -55,8 +58,8 @@ describe('hud model', () => {
     const striker = createTank('p1', 'player', 100, 100, null, 'striker');
     striker.angle = 0;
     striker.ammo = 2;
-    striker.mines = 2;
-    expect(hudAimText(striker)).toBe('Turret → · 0° · shells 2/2 · mines 2/2');
+    striker.mines = 1;
+    expect(hudAimText(striker)).toBe('Turret → · 0° · shells 2/2 · mines 1/1');
 
     const mortar = createTank('p1', 'player', 100, 100, null, 'mortar');
     mortar.angle = 0;

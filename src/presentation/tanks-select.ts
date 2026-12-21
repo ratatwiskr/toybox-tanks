@@ -20,21 +20,25 @@ interface ChassisCard {
   readonly stats: string;
 }
 
+function mineLabel(count: number): string {
+  return `${String(count)} ${count === 1 ? 'mine' : 'mines'}`;
+}
+
 const CARD_INFO: Record<ChassisId, Omit<ChassisCard, 'id'>> = {
   striker: {
     label: 'Striker',
     description: 'Fast direct fire. Lays mines.',
-    stats: `${String(CHASSIS.striker.wallBounces)} wall bounce · ${String(CHASSIS.striker.mineStock)} mines`,
+    stats: `${String(CHASSIS.striker.wallBounces)} wall bounce · ${mineLabel(CHASSIS.striker.mineStock)}`,
   },
   mortar: {
     label: 'Mortar',
     description: 'Lobs over walls. Tap or hold to fire.',
-    stats: `Lobs over walls · ${String(CHASSIS.mortar.mineStock)} mines`,
+    stats: `Lobs over walls · ${mineLabel(CHASSIS.mortar.mineStock)}`,
   },
   bulwark: {
     label: 'Bulwark',
     description: 'Front bumper deflects one shell, then recharges. No mines. Shots do not bounce.',
-    stats: `No wall bounce · ${String(CHASSIS.bulwark.mineStock)} mines · ${String(BULWARK_BUMPER.cooldown)} s bumper`,
+    stats: `No wall bounce · ${mineLabel(CHASSIS.bulwark.mineStock)} · ${String(BULWARK_BUMPER.cooldown)} s bumper`,
   },
 };
 

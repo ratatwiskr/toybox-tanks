@@ -43,7 +43,7 @@ describe('world creation', () => {
     const world = createWorld(0, 'coop');
 
     expect(world.players.map((player) => player.chassis)).toEqual(['striker', 'striker']);
-    expect(world.players.every((player) => player.mines === 2)).toBe(true);
+    expect(world.players.every((player) => player.mines === 1)).toBe(true);
     expect(world.players.every((player) => player.fireHeld === null)).toBe(true);
     expect(world.players.every((player) => player.firePrev)).toBe(true);
     expect(world.enemies.every((enemy) => enemy.chassis === null)).toBe(true);

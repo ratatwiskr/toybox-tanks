@@ -19,6 +19,7 @@ describe('chassis table', () => {
     expect(STRIKER.firingCooldown).toBe(CONFIG.firingCooldown);
     expect(STRIKER.magazineSize).toBe(CONFIG.magazineSize);
     expect(STRIKER.shellRechargeTime).toBe(CONFIG.shellRechargeTime);
+    expect(STRIKER.mineStock).toBe(1);
   });
 
   it('defaults both loadout slots to Striker', () => {
