@@ -10,7 +10,7 @@ const STAY: Command = { x: 0, y: 0, turn: 0, fire: false };
 function setupCoop() {
   const world = createEmptyWorld('coop');
   const p1 = createTank('p1', 'player', 100, 100, null, 'striker');
-  const p2 = createTank('p2', 'player', 120, 100, null, 'striker');
+  const p2 = createTank('p2', 'player', 130, 100, null, 'striker');
   const enemy = createTank('s0', 'enemy', 800, 800, 'sentry', null);
   enemy.cooldown = 999;
   p2.alive = false;
@@ -35,7 +35,7 @@ describe('shared revive (PR 5)', () => {
     expect(world.reviveUsed).toBe(true);
     expect(p2.reviveProgress).toBe(0);
     expect(p1.reviveProgress).toBe(0);
-    expect(p2.x).toBe(120);
+    expect(p2.x).toBe(130);
     expect(p2.y).toBe(100);
   });
 
@@ -52,7 +52,7 @@ describe('shared revive (PR 5)', () => {
     expect(p2.reviveProgress).toBeCloseTo(progress, 5);
     expect(p2.alive).toBe(false);
 
-    p1.x = 120;
+    p1.x = 130;
     for (let i = 0; i < Math.ceil((CONFIG.reviveHold - progress) / CONFIG.fixedStep) + 2; i += 1) {
       stepWorld(world, CONFIG.fixedStep, [STAY, STAY]);
     }
@@ -103,7 +103,7 @@ describe('shared revive (PR 5)', () => {
     const { world, p1, p2 } = setupCoop();
     p2.x = 333;
     p2.y = 222;
-    p1.x = 340;
+    p1.x = 363;
     p1.y = 222;
     p2.angle = 1.2;
     p2.heading = 0.5;

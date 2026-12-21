@@ -23,7 +23,6 @@ function allyAvoidance(
   dirX: number,
   dirY: number,
 ): { x: number; y: number } {
-  if (world.runKind !== 'horde') return { x: 0, y: 0 };
   let steerX = 0;
   let steerY = 0;
   for (const ally of world.enemies) {
@@ -46,7 +45,6 @@ function allyAvoidance(
 }
 
 function allyInShotLine(world: World, enemy: Tank, angle: number, maxDistance: number): boolean {
-  if (world.runKind !== 'horde') return false;
   const ux = Math.cos(angle);
   const uy = Math.sin(angle);
   for (const ally of world.enemies) {
@@ -67,9 +65,8 @@ function allyBlocksShot(world: World, enemy: Tank, target: Tank): boolean {
   return allyInShotLine(world, enemy, angle, distance);
 }
 
-// Horde sentries step off their spawn gate so allied waves can enter behind them.
+// Sentries step off their spawn gate so later allies can enter behind them.
 function clearGateEntry(world: World, enemy: Tank, dt: number): void {
-  if (world.runKind !== 'horde') return;
   for (const gate of world.gates) {
     const dist = Math.hypot(enemy.x - gate.entryX, enemy.y - gate.entryY);
     if (dist >= enemy.r + HORDE.entryClearance + 8) continue;

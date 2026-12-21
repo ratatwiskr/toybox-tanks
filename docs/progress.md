@@ -19,26 +19,30 @@ Branch `feature/add-horde-mode` (Refs #107) adds horde mode:
   menu/level-select/HUD/banner, audio cues, gate rendering, test-bridge horde
   scenarios, visual scene `horde-gates`, and unit coverage (commits `dcda6db`,
   `4492f9e`).
-- Current working-tree slice: horde vehicles are solid and push each other apart
-  with no collision damage (campaign keeps non-blocking tanks); spawn plans
-  round-robin across at least two active gates in short bursts; horde sentries
-  step clear of gate entries; moving enemies steer around allies; direct enemy
-  fire holds while an ally blocks the shot line. Horde map validation's
-  unreachable-spawn check is simplified, and `gateCountForMap` replaces duplicate
-  gate-count helpers in `main.ts` and `level-select.ts`. Durable rules updated in
-  `AGENTS.md` and `docs/architecture.md`.
+- Committed `3a4c171`: horde vehicles are solid and push each other apart with
+  no collision damage; spawn plans round-robin across at least two active gates
+  in short bursts; horde sentries step clear of gate entries; moving enemies
+  steer around allies; direct enemy fire holds while an ally blocks the shot
+  line. Horde map validation's unreachable-spawn check is simplified, and
+  `gateCountForMap` replaces duplicate gate-count helpers in `main.ts` and
+  `level-select.ts`.
+- Current working-tree slice: the same solid vehicle collision, ally steering,
+  and ally-blocked fire hold now apply in campaign too (no collision damage);
+  horde arena 4 `Bumper Yard` adds a rubber-bumper-heavy layout. Durable rules
+  updated in `AGENTS.md` and `docs/architecture.md`.
 
 ## Next action
 
-Owner: playtest horde traffic, spawn spread, gate clearing, and ally-blocked
-fire in a browser, then update the horde PR description/checks on GitHub.
+Owner: playtest vehicle blocking in campaign and horde, spawn spread, gate
+clearing, ally-blocked fire, and Bumper Yard in a browser, then update the horde
+PR description/checks on GitHub.
 
 ## Open items
 
 - Browser suites (`test:e2e`, `test:visual`, `test:release`, `test:browsers`) and
   full `npm run verify` were not run in this environment.
 - The visual catalogue (`docs/visual-catalogue/current/`) was not refreshed; the
-  horde gate and banner appearance still needs browser review.
+  horde gate, banner, and new Bumper Yard appearance still need browser review.
 - Visual/mechanic judgement of collision push feel and how quickly sentries
   clear gates needs playtesting; automated tests prove non-overlap and damage
   invariants only.
@@ -46,18 +50,22 @@ fire in a browser, then update the horde PR description/checks on GitHub.
 ## Verification
 
 Local evidence on 2026-12-21 (working tree on `feature/add-horde-mode`, parent
-`4492f9e`; Node `24.11.0` / npm `12.2.0`):
+`3a4c171`; Node `24.11.0` / npm `12.2.0`):
 
-- `npm run verify:fast` — exit 0 (format, lint, typecheck, 62 files / 648 tests).
-- `npm run test:coverage` — exit 0 (62 files / 648 tests; sim thresholds pass:
-  92.44% statements, 85.1% branches, 97.3% functions, 93.56% lines).
+- `npm run verify:fast` — exit 0 (format, lint, typecheck, 62 files / 651 tests,
+  including the unchanged `pr4-striker-replay.test.ts` golden fixture).
+- `npm run test:coverage` — exit 0 (62 files / 651 tests; sim thresholds pass:
+  93.3% statements, 85.79% branches, 97.3% functions, 94.45% lines).
 - `npm run maps:check` — exit 0 (`20 rooms checked: 0 invalid, 40 warnings.`;
-  `3 horde arenas checked: 0 invalid, 0 warnings.`).
-- Focused runs during implementation covered `tests/unit/horde.test.ts`,
-  `horde-maps.test.ts`, `collision.test.ts`, `test-bridge.test.ts`, and the
-  unchanged `pr4-striker-replay.test.ts` golden fixture.
+  `4 horde arenas checked: 0 invalid, 0 warnings.`).
+- Focused runs during implementation covered `tests/unit/collision.test.ts`,
+  `horde.test.ts`, `horde-maps.test.ts`, `cork-combat.test.ts`, `revive.test.ts`,
+  `test-bridge.test.ts`, `maps.test.ts`, `level-select.test.ts`, and
+  `pr4-striker-replay.test.ts`.
 - Not run: full `npm run verify`, Playwright e2e/release/visual, `test:browsers`,
   and hardware gamepad/device checks.
+- Previous slice evidence (commit `3a4c171`): `verify:fast` exit 0 (62 files /
+  648 tests), `test:coverage` exit 0, `maps:check` exit 0, `format:check` exit 0.
 
 ## Environment
 

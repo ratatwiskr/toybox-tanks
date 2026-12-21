@@ -362,8 +362,8 @@ describe('test bridge', () => {
     expect(defeat.players.every((player) => !player.alive)).toBe(true);
 
     expect(bridge.loadScenario('horde-fighting')).toEqual(fighting);
-    expect(() => bridge.loadScenario('horde', { room: 3 })).toThrow(
-      /Room must be an integer from 0 to 2/,
+    expect(() => bridge.loadScenario('horde', { room: 4 })).toThrow(
+      /Room must be an integer from 0 to 3/,
     );
   });
 

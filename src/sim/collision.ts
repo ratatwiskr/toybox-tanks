@@ -293,10 +293,9 @@ function separatePair(a: Tank, b: Tank): boolean {
   return true;
 }
 
-// Horde vehicles are solid: alive tanks cannot overlap and push each other apart
-// without collision damage. Campaign keeps the original non-blocking tanks.
+// Vehicles are solid in every mode: alive tanks cannot overlap and push each
+// other apart without collision damage.
 export function separateTanks(world: World): void {
-  if (world.runKind !== 'horde') return;
   const tanks = [...world.players, ...world.enemies].filter((tank) => tank.alive);
   if (tanks.length < 2) return;
   const obstacles = [...world.walls, ...world.bumpers, ...world.corks.filter(isSolidCork)];
@@ -318,14 +317,14 @@ export function separateTanks(world: World): void {
 }
 
 // Tanks use a circular collision shape; axis-separated movement slides along
-// walls. Small fixed-time substeps keep overlap correction stable.
+// walls, and alive tanks push each other apart without damage. Small fixed-time
+// substeps keep overlap correction stable.
 export function moveTank(world: World, tank: Tank, dx: number, dy: number): void {
   const pieces = Math.max(1, Math.ceil(Math.max(Math.abs(dx), Math.abs(dy)) / 5));
   const obstacles = [...world.walls, ...world.bumpers, ...world.corks.filter(isSolidCork)];
-  const solidTanks = world.runKind === 'horde';
-  const others = solidTanks
-    ? [...world.players, ...world.enemies].filter((other) => other.alive && other.id !== tank.id)
-    : [];
+  const others = [...world.players, ...world.enemies].filter(
+    (other) => other.alive && other.id !== tank.id,
+  );
 
   for (let piece = 0; piece < pieces; piece += 1) {
     for (const axis of ['x', 'y'] as const) {

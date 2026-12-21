@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { CONFIG } from '../../src/config';
 import { advanceShell } from '../../src/sim/combat';
-import { canHit, firstWall, moveTank, reflect } from '../../src/sim/collision';
+import { canHit, firstWall, moveTank, reflect, separateTanks } from '../../src/sim/collision';
 import type { Faction, Shell } from '../../src/sim/types';
 import { createEmptyWorld, createTank } from '../../src/sim/world';
 
@@ -91,10 +91,10 @@ describe('collision and reflection', () => {
     expect(firstWall(world, 80, 80, 100, 100)?.ambiguous).toBe(true);
   });
 
-  it('walls block tanks but campaign tanks never block tanks', () => {
+  it('walls block tanks and campaign tanks block each other without damage', () => {
     const world = createEmptyWorld('coop');
     const player = createTank('p1', 'player', 70, 100);
-    const ally = createTank('p2', 'player', 70, 100);
+    const ally = createTank('p2', 'player', 120, 100);
     world.players = [player, ally];
     world.walls = [{ x: 100, y: 0, w: 40, h: 200 }];
 
@@ -104,12 +104,34 @@ describe('collision and reflection', () => {
 
     world.walls = [];
     const freePlayer = createTank('p1', 'player', 70, 100);
-    const freeAlly = createTank('p2', 'player', 70, 100);
+    const freeAlly = createTank('p2', 'player', 120, 100);
     world.players = [freePlayer, freeAlly];
     moveTank(world, freePlayer, 80, 0);
 
-    expect(freePlayer.x).toBeCloseTo(150, 8);
-    expect(freeAlly.x).toBe(70);
+    expect(Math.hypot(freePlayer.x - freeAlly.x, freePlayer.y - freeAlly.y)).toBeGreaterThanOrEqual(
+      freePlayer.r + freeAlly.r - 1e-6,
+    );
+    expect(freePlayer.x).toBeLessThan(150);
+    expect(freeAlly.x).toBeGreaterThan(120);
+    expect(freePlayer.alive && freeAlly.alive).toBe(true);
+    expect(freePlayer.hp).toBe(freePlayer.maxHp);
+    expect(freeAlly.hp).toBe(freeAlly.maxHp);
+  });
+
+  it('pushes overlapping campaign tanks apart without damage', () => {
+    const world = createEmptyWorld('coop');
+    const a = createTank('e1', 'enemy', 400, 270, 'sentry');
+    const b = createTank('e2', 'enemy', 406, 270, 'sentry');
+    world.enemies = [a, b];
+
+    separateTanks(world);
+
+    expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThanOrEqual(a.r + b.r - 1e-6);
+    expect(a.x).toBeLessThan(400);
+    expect(b.x).toBeGreaterThan(406);
+    expect(a.alive && b.alive).toBe(true);
+    expect(a.hp).toBe(a.maxHp);
+    expect(b.hp).toBe(b.maxHp);
   });
 
   it('keeps a moving shell inside the logical arena bounds', () => {

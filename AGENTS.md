@@ -60,11 +60,11 @@ branch name, a handoff title, or this file.
   The logical arena is letterboxed; never reveal extra area on wide screens
   (dimensions in `src/config.ts`).
 - All shells and blasts can hurt every living tank, including the shooter after
-  the 0.15 s owner grace and allies of the same faction. Campaign has no
-  tank-tank blocking/pushing; horde vehicles are solid, push each other apart
-  without collision damage, clear gate entries and allied paths, and hold
-  direct enemy fire while an ally blocks the shot line. Any two shells that
-  touch mid-air are both removed, regardless of faction.
+  the 0.15 s owner grace and allies of the same faction. Living vehicles are
+  solid in every mode: they block each other and push apart without collision
+  damage. Sentries clear horde gate entries, moving enemies steer around allies,
+  and direct enemy fire waits while an ally blocks the shot line. Any two shells
+  that touch mid-air are both removed, regardless of faction.
 - Default ruleset is #83 PR 3 (ADR 0006): 1 HP for players and all enemy kinds,
   lethal teammate fire, 2-shell magazine (0.35 s gap, 1.1 s per-shell recharge),
   no post-hit invulnerability, no 4-active-shell cap, shared retry including one

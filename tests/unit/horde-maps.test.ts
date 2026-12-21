@@ -48,8 +48,8 @@ function fixture(overrides: Partial<HordeMapData>): HordeMapData {
 describe('horde maps', () => {
   it('validates every authored horde arena without enemy symbols', () => {
     const checks = validateHordes(HORDES);
-    expect(checks).toHaveLength(3);
-    expect(HORDES.length).toBeGreaterThanOrEqual(3);
+    expect(checks).toHaveLength(4);
+    expect(HORDES.length).toBeGreaterThanOrEqual(4);
     checks.forEach((check, index) => {
       expect(check.ok, check.errors.join('; ')).toBe(true);
       expect(check.rows).toHaveLength(MAP_INTERIOR_ROWS);
@@ -58,6 +58,17 @@ describe('horde maps', () => {
       expect(check.initiallyReachable).toBe(HORDES[index]?.name !== 'Cork Ring');
       expect(check.warnings).toEqual([]);
     });
+  });
+
+  it('includes a horde arena that makes heavy use of rubber bumpers', () => {
+    const arena = HORDES.find((candidate) => candidate.name === 'Bumper Yard');
+    expect(arena).toBeDefined();
+    if (arena === undefined) throw new Error('Missing Bumper Yard arena');
+    const bumpers = Array.from(arena.grid).filter((cell) => cell === 'O');
+    expect(bumpers.length).toBeGreaterThanOrEqual(20);
+    const checked = validateHordeMap(arena);
+    expect(checked.ok, checked.errors.join('; ')).toBe(true);
+    expect(checked.initiallyReachable).toBe(true);
   });
 
   it('accepts the clean fixture and exposes passable gate entry cells', () => {

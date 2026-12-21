@@ -227,7 +227,7 @@ describe('cork terrain', () => {
     firstCork(world).hitsRemaining = 1;
     const p1 = createTank('p1', 'player', 140, 160);
     p1.angle = -Math.PI / 2;
-    const p2 = createTank('p2', 'player', 115, 150);
+    const p2 = createTank('p2', 'player', 115, 140);
     world.players = [p1, p2];
     const enemy = createTank('s0', 'enemy', 160, 30);
     enemy.cooldown = 999;
@@ -239,7 +239,7 @@ describe('cork terrain', () => {
     ]);
 
     expect(firstCork(world).destroyed).toBe(true);
-    expect(p2.y).toBeLessThan(150);
+    expect(p2.y).toBeLessThan(140);
     expect(enemy.targetId).toBe('p2');
   });
 

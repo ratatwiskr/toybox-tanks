@@ -21,6 +21,7 @@ import {
 import { cellOf, passable } from '../../src/sim/nav';
 import type { Command, SimulationEvent, Tank, World } from '../../src/sim/types';
 import {
+  createEmptyWorld,
   createHordeWorld,
   createTank,
   discardGestures,
@@ -342,6 +343,30 @@ describe('horde spawn spread and vehicle collision', () => {
     const dist = Math.hypot(sentry.x - gate.entryX, sentry.y - gate.entryY);
     expect(dist).toBeGreaterThan(HORDE.entryClearance + sentry.r);
     expect(sentry.alive).toBe(true);
+  });
+
+  it('holds campaign enemy fire while an ally blocks the line to the player', () => {
+    const world = createEmptyWorld('coop');
+    const player = createTank('p1', 'player', 300, 270);
+    player.cooldown = 999;
+    const shooter = createTank('e1', 'enemy', 460, 270, 'sentry');
+    const ally = createTank('e2', 'enemy', 380, 270, 'sentry');
+    shooter.cooldown = 0;
+    ally.cooldown = 999;
+    world.players = [player];
+    world.enemies = [shooter, ally];
+
+    for (let tick = 0; tick < 120; tick += 1) {
+      stepWorld(world, CONFIG.fixedStep, stay(world));
+    }
+    expect(world.shots).toBe(0);
+    expect(ally.alive).toBe(true);
+
+    ally.y = 400;
+    for (let tick = 0; tick < 180 && world.shots === 0; tick += 1) {
+      stepWorld(world, CONFIG.fixedStep, stay(world));
+    }
+    expect(world.shots).toBeGreaterThan(0);
   });
 
   it('holds enemy fire while an ally blocks the line to the player', () => {
