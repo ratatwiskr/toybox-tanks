@@ -17,8 +17,8 @@ Issue #88 (UI/UX polish) is implemented locally on branch
 
 - Fullscreen no longer influences `compact()`: compact layout depends only on
   touch capability/toggle. Pause adds `Exit Fullscreen` while native fullscreen
-  or immersive fallback is active. Overlay text is uppercase in CSS while DOM
-  and accessibility labels stay readable.
+  or immersive fallback is active. All app UI text is uppercase in CSS while
+  DOM and accessibility labels stay readable.
 - Portrait is playable without a blocking gate. Touch controls stay full-app
   around the centered 16:9 stage; a dismissible `Best in landscape` pill replaces
   the rotate overlay. One layout model is kept: no separate portrait control
@@ -68,6 +68,8 @@ progress commit), 2026-12-21:
 - `npm run build:context` — exit 0. Focused release
   `tests/release/fullscreen-review-clip.spec.ts` via temporary local config —
   exit 1: 5 passed, 1 known review-toggle hit failure described above.
+- All app UI text uppercase follow-up: `npm run verify:fast` exit 0; Chromium
+  e2e for `menu-layout`, `hud-layout`, and `mobile-layout` exit 0, 91 passed.
 
 ## Environment
 

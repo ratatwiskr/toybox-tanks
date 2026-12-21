@@ -126,6 +126,19 @@ for (const viewport of touchViewports) {
   });
 }
 
+test('all app UI text is uppercase', async ({ page }) => {
+  await page.goto('/');
+  await page.waitForFunction(() => window.__TOYBOX_TEST__ !== undefined);
+  await expect(page.locator('#overlay')).toBeVisible();
+  const transforms = await page.evaluate(() =>
+    ['#app', '#hud', '#overlay', '#dialog', '#toast'].map(
+      (selector) =>
+        getComputedStyle(document.querySelector(selector) ?? document.body).textTransform,
+    ),
+  );
+  expect(transforms).toEqual(['uppercase', 'uppercase', 'uppercase', 'uppercase', 'uppercase']);
+});
+
 for (const viewport of [
   { width: 667, height: 375 },
   { width: 844, height: 390 },

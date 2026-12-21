@@ -74,6 +74,7 @@ button:focus-visible {
   inset: 0;
   display: grid;
   place-items: center;
+  text-transform: uppercase;
   padding: max(6px, env(safe-area-inset-top, 0px)) max(6px, env(safe-area-inset-right, 0px))
     max(6px, env(safe-area-inset-bottom, 0px)) max(6px, env(safe-area-inset-left, 0px));
   outline: none;
@@ -204,7 +205,6 @@ canvas {
   background: #322b224b;
   backdrop-filter: blur(3px);
   padding: max(8px, 1.5vh);
-  text-transform: uppercase;
 }
 .overlay[hidden] {
   display: none;
