@@ -47,8 +47,8 @@ export const MAP_INTERIOR_ROWS = CONFIG.rows - 2;
 
 // Authored grids contain only the interior. # = wood; C = three-hit cork;
 // . = floor; 1/2 = player spawns. Enemy symbols come from ENEMY_REGISTRY;
-// uppercase spawns in both modes, lowercase is co-op-only. The border is
-// automatic.
+// uppercase spawns in both modes, lowercase is co-op-only. Every enemy must
+// stay reachable without destroying cork. The border is automatic.
 function validSymbols(registry: EnemyRegistry): string {
   return `#C.12${allEnemySymbols(registry)}`;
 }
@@ -125,7 +125,7 @@ export const MAPS: readonly MapData[] = [
 ..R................S..
 ......................
 ...##..........##.....
-...##...CCC....##.....
+...##...C.C....##.....
 ........CBC...........
 ..S##...CCC....##..R..
 ...##..........##.....
@@ -204,7 +204,7 @@ export const MAPS: readonly MapData[] = [
     grid: `..S...R....R...L......
 ..CCCCCCCCCCCCCCCC....
 ..C..............C....
-..C..CCCCCCCCCC..C....
+..C..CCCC.CCCCC..C....
 .....#........#.......
 .....#...B.S..#.......
 .....#........#.......
@@ -220,7 +220,7 @@ export const MAPS: readonly MapData[] = [
     grid: `......................
 ..R...############....
 ......#..........#....
-..#...#...CCC....#...S
+..#...#...C.C....#...S
 ..#...#...CLC....#....
 ..#...#...CCC....#....
 ..#...#..........#....
@@ -234,7 +234,7 @@ export const MAPS: readonly MapData[] = [
     hint: 'The bunkers hold a lobber and a bruiser. Clear the roaming guards before committing to a breach.',
     expectedEnemies: 6,
     grid: `..R...S........R...S..
-..CCCCC........CCCCC..
+..CC.CC........CC.CC..
 ..C...C........C...C..
 ..C.L.C...##...C.B.C..
 ..CCCCC...##...CCCCC..
@@ -267,7 +267,7 @@ export const MAPS: readonly MapData[] = [
     expectedEnemies: 5,
     grid: `..R................B..
 ..#.....S.L.R......#..
-..#...CCCCCCCCC....#..
+..#...CCCCC.CCC....#..
 ..#...C.......C....#..
 ......C.......C.......
 ......C.......C.......
@@ -607,16 +607,18 @@ export function validateMap(
       errors.push('Player spawn 2 is not reachable from player spawn 1.');
     }
 
+    for (const enemy of enemies) {
+      if (!initial.has(`${String(enemy.x)},${String(enemy.y)}`)) {
+        errors.push(
+          `Enemy "${enemy.symbol}" at row ${String(enemy.y + 1)}, column ${String(enemy.x + 1)} is unreachable without destroying cork.`,
+        );
+      }
+    }
+
     if (!hasBlockingErrors(errors)) {
       const terrain = terrainFromRows(rows);
       for (const enemy of enemies) {
         const key = `${String(enemy.x)},${String(enemy.y)}`;
-        if (!initial.has(key)) {
-          warnings.push(
-            `Enemy "${enemy.symbol}" at row ${String(enemy.y + 1)}, column ${String(enemy.x + 1)} is sealed behind cork until it is destroyed.`,
-          );
-        }
-
         for (const spawn of ['1', '2'] as const) {
           const position = spawnPositions[spawn];
           if (position === undefined) {

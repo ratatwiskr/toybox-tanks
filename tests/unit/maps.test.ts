@@ -262,7 +262,7 @@ describe('map validation', () => {
     ).toBe(false);
   });
 
-  it('reports enemies sealed behind cork as warnings, not errors', () => {
+  it('rejects enemies sealed behind cork even when cork could be destroyed', () => {
     let grid = replaceCell(emptyFixtureGrid(), 5, 5, 'S');
     for (const [x, y] of [
       [4, 5],
@@ -275,10 +275,10 @@ describe('map validation', () => {
 
     const checked = validateMap({ grid });
 
-    expect(checked.ok, checked.errors.join('; ')).toBe(true);
+    expect(checked.ok).toBe(false);
     expect(checked.initiallyReachable).toBe(false);
-    expect(checked.warnings).toContain(
-      'Enemy "S" at row 6, column 6 is sealed behind cork until it is destroyed.',
+    expect(checked.errors).toContain(
+      'Enemy "S" at row 6, column 6 is unreachable without destroying cork.',
     );
   });
 });
@@ -349,6 +349,11 @@ describe('campaign maps', () => {
       expect(checked.ok, `${map.name}: ${checked.errors.join('; ')}`).toBe(true);
       expect(checked.rows).toHaveLength(MAP_INTERIOR_ROWS);
       expect(checked.rows.every((row) => row.length === MAP_INTERIOR_COLUMNS)).toBe(true);
+      expect(checked.initiallyReachable, map.name).toBe(true);
+      expect(
+        checked.errors.some((error) => error.includes('unreachable without destroying cork')),
+        map.name,
+      ).toBe(false);
     }
   });
 
@@ -381,14 +386,11 @@ describe('campaign maps', () => {
     ]);
   });
 
-  it('reports intended cork-sealed enemies as warnings on authored rooms', () => {
-    for (const name of ['Cork Keep', 'Spiral']) {
+  it('keeps every campaign enemy reachable with intact cork', () => {
+    for (const name of ['Cork Keep', 'Spiral', 'The Fortress', 'Double Bunker', 'The Gauntlet']) {
       const checked = validateMap(roomNamed(name));
       expect(checked.ok, `${name}: ${checked.errors.join('; ')}`).toBe(true);
-      expect(
-        checked.warnings.some((warning) => warning.includes('sealed behind cork')),
-        name,
-      ).toBe(true);
+      expect(checked.initiallyReachable, name).toBe(true);
     }
   });
 

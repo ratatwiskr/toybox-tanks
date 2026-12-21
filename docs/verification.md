@@ -73,11 +73,13 @@ simulation thresholds to include them.
 
 ## Map validation
 
-`npm run maps:check` loads `MAPS` through Vite SSR, runs the same `validateCampaign`
-validator used at boot, and prints each room's errors, warnings, and an ASCII authoring
-view. `x` marks cells unreachable after cork clearing; `!` marks enemies with spawn
-line-of-sight. The spawn buffer is three Chebyshev tiles. It exits `1` when any room has
-errors and does not import DOM or renderer code.
+`npm run maps:check` loads `MAPS` through Vite SSR, runs the same
+`validateCampaign` validator used at boot, and prints each room's errors,
+warnings, and an ASCII authoring view. `x` marks cells unreachable after cork
+clearing; `!` marks enemies with spawn line-of-sight. The spawn buffer is three
+Chebyshev tiles. An enemy unreachable with intact cork treated as solid is an
+error. It exits `1` when any room has errors and does not import DOM or renderer
+code.
 
 ## Test build and test bridge
 

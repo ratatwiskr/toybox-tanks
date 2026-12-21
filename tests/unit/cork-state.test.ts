@@ -49,7 +49,7 @@ function partitionGrid(material: 'C' | '#' | '.'): string {
       if (x === 20 && y === 1) {
         return '2';
       }
-      if (x === 20 && y === 9) {
+      if (x === 5 && y === 5) {
         return 'S';
       }
       return x === 10 ? material : '.';

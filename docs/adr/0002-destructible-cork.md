@@ -3,7 +3,8 @@
 Date: 2026-11-08
 Status: Accepted; the procedural-only presentation decision below was superseded
 for #58 A2 by ADR 0005, and the no-friendly-fire clause was superseded for #54.
-The remaining gameplay contract is in force.
+The remaining gameplay contract is in force. Issue #103 §4 adds a validation
+error when an enemy is unreachable while cork is treated as solid.
 
 ## Decision and scope
 
@@ -40,9 +41,11 @@ separate. This record does not automatically close any issue.
 ## Map validation and reset
 
 Keep fixed interior dimensions and existing symbol, spawn, enemy-count, and
-helpful error checks. Initial reachability treats intact cork as blocking and is
-informational: destruction may be required. Acceptance requires every non-wall
-interior tile to be reachable when cork is treated as cleared floor. This is
+helpful error checks. Initial reachability treats intact cork as blocking. Since
+issue #103 §4, an enemy unreachable with cork treated as solid is an error, so
+non-explosive loadouts never depend on cork destruction; campaign rooms keep a
+non-cork route to every enemy. Acceptance also requires every non-wall interior
+tile to be reachable when cork is treated as cleared floor. This is
 tile-topology validation, not proof of balance or tactical solvability.
 
 Cork belongs to explicit world state, separate from permanent walls, with stable
