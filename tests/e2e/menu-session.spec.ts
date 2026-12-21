@@ -146,9 +146,9 @@ test('browsing Tanks from the room picker changes the next loadout without touch
 
   await page.getByRole('button', { name: 'Choose room', exact: true }).click();
   await expect(
-    page.getByRole('button', { name: 'Tanks: Striker · Striker', exact: true }),
+    page.getByRole('button', { name: 'Loadout: Striker · Striker', exact: true }),
   ).toBeVisible();
-  await page.getByRole('button', { name: 'Tanks: Striker · Striker', exact: true }).click();
+  await page.getByRole('button', { name: 'Loadout: Striker · Striker', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Choose tanks', exact: true })).toBeVisible();
   expect(await snapshot(page)).toEqual(paused);
 
@@ -158,11 +158,11 @@ test('browsing Tanks from the room picker changes the next loadout without touch
   ).toHaveAttribute('aria-checked', 'true');
   await page.getByRole('button', { name: 'Done', exact: true }).click();
   await expect(
-    page.getByRole('button', { name: 'Tanks: Striker · Mortar', exact: true }),
+    page.getByRole('button', { name: 'Loadout: Striker · Mortar', exact: true }),
   ).toBeFocused();
   expect(await snapshot(page)).toEqual(paused);
 
-  await page.getByRole('button', { name: /Roll out!/ }).click();
+  await page.getByRole('button', { name: 'Restart with new tanks', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Restart room?', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Restart room', exact: true }).click();
   const launched = await snapshot(page);
@@ -200,7 +200,7 @@ test('Tanks screen supports keyboard selection and Escape', async ({ page }) => 
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/');
   await page.getByRole('button', { name: 'Co-op 2 players', exact: true }).click();
-  await page.getByRole('button', { name: 'Tanks: Striker · Striker', exact: true }).click();
+  await page.getByRole('button', { name: 'Loadout: Striker · Striker', exact: true }).click();
 
   const p1Striker = page.locator(
     '[data-action="tank-pick"][data-player="0"][data-chassis="striker"]',
@@ -228,8 +228,26 @@ test('Tanks screen supports keyboard selection and Escape', async ({ page }) => 
   await expect(p2Mortar).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(
-    page.getByRole('button', { name: 'Tanks: Mortar · Striker', exact: true }),
+    page.getByRole('button', { name: 'Loadout: Mortar · Striker', exact: true }),
   ).toBeFocused();
+});
+
+test('Tanks screen Restart with new tanks applies immediately mid-room', async ({ page }) => {
+  const paused = await openPausedActiveShot(page);
+
+  await page.getByRole('button', { name: 'Choose room', exact: true }).click();
+  await page.getByRole('button', { name: 'Loadout: Striker · Striker', exact: true }).click();
+  await page.locator('[data-action="tank-pick"][data-player="1"][data-chassis="mortar"]').click();
+  const restart = page.getByRole('button', { name: 'Restart with new tanks', exact: true });
+  await expect(restart).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Done', exact: true })).toBeVisible();
+  await restart.click();
+  await expect(page.locator('#overlay')).toBeHidden();
+  const restarted = await snapshot(page);
+  expect(restarted.state).toBe('playing');
+  expect(restarted.room).toBe(paused.room);
+  expect(restarted.ticks).toBe(0);
+  expect(restarted.players.map((player) => player.chassis)).toEqual(['striker', 'mortar']);
 });
 
 test('?tanks= selects the loadout for a fresh room', async ({ page }) => {
@@ -237,7 +255,7 @@ test('?tanks= selects the loadout for a fresh room', async ({ page }) => {
   await page.goto('/?tanks=mortar,striker');
   await page.getByRole('button', { name: 'Co-op 2 players', exact: true }).click();
   await expect(
-    page.getByRole('button', { name: 'Tanks: Mortar · Striker', exact: true }),
+    page.getByRole('button', { name: 'Loadout: Mortar · Striker', exact: true }),
   ).toBeVisible();
   await page.getByRole('button', { name: /Roll out!/ }).click();
   const started = await snapshot(page);

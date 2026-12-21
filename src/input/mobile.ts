@@ -81,6 +81,47 @@ export function gamepadSlot(index: number, mode: Mode, touchP1: boolean): number
   return mode === 'coop' && touchP1 ? (index === 0 ? null : index - 1) : index;
 }
 
+export function thumbTransform(dx: number, dy: number, radius: number): string {
+  const length = Math.hypot(dx, dy);
+  const scale = length > radius ? radius / length : 1;
+  return `translate(calc(-50% + ${String(dx * scale)}px), calc(-50% + ${String(dy * scale)}px))`;
+}
+
+export function touchHelperText(mode: Mode, touchEnabled: boolean): string {
+  if (mode !== 'coop') return '';
+  return touchEnabled ? 'P1: Touch · P2: Gamepad 1' : 'P1: Gamepad 1 · P2: Gamepad 2';
+}
+
+export interface HoldFireUiState {
+  readonly checked: boolean;
+  readonly toggleDisabled: boolean;
+  readonly distanceHidden: boolean;
+  readonly distanceDisabled: boolean;
+}
+
+export function holdFireUiState(playerChassis: ChassisId, enabled: boolean): HoldFireUiState {
+  const forced = playerChassis === 'mortar';
+  const active = forced || enabled;
+  return {
+    checked: active,
+    toggleDisabled: forced,
+    distanceHidden: !active || forced,
+    distanceDisabled: !active || forced,
+  };
+}
+
+export function portraitHintVisible(
+  isLandscape: boolean,
+  touchEnabled: boolean,
+  dismissed: boolean,
+): boolean {
+  return touchEnabled && !isLandscape && !dismissed;
+}
+
+export function compactLayout(touchCapable: boolean, touchEnabled: boolean): boolean {
+  return touchCapable || touchEnabled;
+}
+
 interface MobileHost {
   readonly app: HTMLElement;
   readonly stage: HTMLElement;
@@ -103,8 +144,8 @@ interface Surface {
 export interface MobileControls {
   readonly enabled: boolean;
   readonly compact: boolean;
-  readonly canPlay: boolean;
   readonly touchCapable: boolean;
+  readonly fullscreenActive: boolean;
   readonly touchInput: HTMLInputElement;
   readonly holdFireInput: HTMLInputElement;
   readonly holdFireDistanceRow: HTMLElement;
@@ -113,6 +154,7 @@ export interface MobileControls {
   activeStickCount(): number;
   clear(): void;
   setPlayerChassis(chassis: ChassisId): void;
+  toggleFullscreen(): Promise<void>;
   sync(mode: Mode, state: GameState): void;
   readCommand(fallback: Command): Command;
 }
@@ -144,6 +186,7 @@ export function createMobileControls(host: MobileHost): MobileControls {
   holdFireDistance.setAttribute('aria-label', 'Hold-fire distance');
   const holdFireDistanceRow = document.createElement('label');
   holdFireDistanceRow.className = 'option-row';
+  holdFireDistanceRow.id = 'holdFireDistanceRow';
   const holdFireDistanceLabel = document.createElement('span');
   holdFireDistanceLabel.textContent = 'Hold-fire distance';
   holdFireDistanceRow.append(holdFireDistanceLabel, holdFireDistance);
@@ -162,13 +205,23 @@ export function createMobileControls(host: MobileHost): MobileControls {
   const rotate = document.createElement('div');
   rotate.id = 'rotateHint';
   rotate.className = 'rotate-hint';
-  rotate.textContent = 'Rotate to landscape to play. Resume when you are ready.';
+  rotate.setAttribute('role', 'note');
+  const rotateText = document.createElement('span');
+  rotateText.textContent = 'Best in landscape';
+  const rotateDismiss = document.createElement('button');
+  rotateDismiss.type = 'button';
+  rotateDismiss.id = 'rotateDismiss';
+  rotateDismiss.className = 'rotate-hint__dismiss';
+  rotateDismiss.textContent = '×';
+  rotateDismiss.setAttribute('aria-label', 'Dismiss landscape hint');
+  rotate.append(rotateText, rotateDismiss);
   rotate.hidden = true;
   host.app.append(layer, rotate);
 
   let active = false;
   let fullscreenFailed = false;
   let immersive = false;
+  let hintDismissed = false;
   let playerChassis: ChassisId = 'striker';
   const surfaces: Surface[] = [];
   const altButton = document.createElement('button');
@@ -182,18 +235,24 @@ export function createMobileControls(host: MobileHost): MobileControls {
   retainBackgroundTouchFocus({
     app: host.app,
     stage: host.stage,
-    isActive: () => active && toggle.checked && canPlay(),
+    isActive: () => active && toggle.checked,
     focusGame: () => {
       host.focusGame();
     },
   });
 
+  rotateDismiss.addEventListener('click', () => {
+    host.focusGame();
+    hintDismissed = true;
+    rotate.hidden = true;
+  });
+
   function compact(): boolean {
-    return capable || toggle.checked || immersive || document.fullscreenElement === host.app;
+    return compactLayout(capable, toggle.checked);
   }
 
-  function canPlay(): boolean {
-    return !compact() || landscape.matches;
+  function fullscreenActive(): boolean {
+    return document.fullscreenElement === host.app || immersive;
   }
 
   function supportsElementFullscreen(): boolean {
@@ -207,13 +266,16 @@ export function createMobileControls(host: MobileHost): MobileControls {
   }
 
   function syncHoldFireVisuals(): void {
+    const ui = holdFireUiState(playerChassis, touchSettings.holdFire);
     host.app.style.setProperty('--hold-fire-start', String(touchSettings.holdFireStart));
     holdFireDistance.value = touchSettings.holdFireStart.toFixed(2);
-    holdFireDistanceRow.hidden = !touchSettings.holdFire;
-    holdFireDistance.disabled = !touchSettings.holdFire;
+    holdFireInput.checked = ui.checked;
+    holdFireInput.disabled = ui.toggleDisabled;
+    holdFireDistanceRow.hidden = ui.distanceHidden;
+    holdFireDistance.disabled = ui.distanceDisabled;
     for (const surface of surfaces) {
       if (surface.control === 'aim') {
-        surface.element.classList.toggle('hold-fire-off', !touchSettings.holdFire);
+        surface.element.classList.toggle('hold-fire-off', !ui.checked);
         surface.element.classList.toggle('firing', adapter.isHoldFiring());
       }
     }
@@ -238,9 +300,8 @@ export function createMobileControls(host: MobileHost): MobileControls {
     // Mortar uses hold as a fire gesture (charge), so force hold-fire on.
     // Releasing the aim stick below threshold emits fire=false, which the sim
     // interprets as a Mortar release (tap/lob by held duration) — intentional.
+    // The distance setting is irrelevant for Mortar, so its row is hidden.
     const forced = playerChassis === 'mortar';
-    holdFireInput.disabled = forced;
-    holdFireInput.checked = forced ? true : touchSettings.holdFire;
     holdFireInput.title = forced
       ? 'Hold to fire is required for Mortar (hold to charge, release to lob).'
       : 'Keep firing while the aim stick is held past the hold-fire distance.';
@@ -262,10 +323,9 @@ export function createMobileControls(host: MobileHost): MobileControls {
     const styles = getComputedStyle(host.app);
     const insetLeft = safeAreaInset(Number.parseFloat(styles.paddingLeft) || 0);
     const insetRight = safeAreaInset(Number.parseFloat(styles.paddingRight) || 0);
-    const gutter =
-      toggle.checked && canPlay()
-        ? computeTouchGutter(window.innerWidth, window.innerHeight, insetLeft, insetRight)
-        : 0;
+    const gutter = toggle.checked
+      ? computeTouchGutter(window.innerWidth, window.innerHeight, insetLeft, insetRight)
+      : 0;
     const value = `${String(gutter)}px`;
     if (host.app.style.getPropertyValue('--gut') !== value) {
       host.app.style.setProperty('--gut', value);
@@ -313,11 +373,11 @@ export function createMobileControls(host: MobileHost): MobileControls {
   }
 
   function showThumb(surface: Surface, event: PointerEvent): void {
-    const x = event.clientX - surface.cx;
-    const y = event.clientY - surface.cy;
-    const length = Math.hypot(x, y);
-    const scale = length > surface.radius ? surface.radius / length : 1;
-    surface.thumb.style.transform = `translate(calc(-50% + ${String(x * scale)}px), calc(-50% + ${String(y * scale)}px)`;
+    surface.thumb.style.transform = thumbTransform(
+      event.clientX - surface.cx,
+      event.clientY - surface.cy,
+      surface.radius,
+    );
   }
 
   function finish(surface: Surface, event: PointerEvent, cancelled: boolean): void {
@@ -373,7 +433,7 @@ export function createMobileControls(host: MobileHost): MobileControls {
     surfaces.push(surface);
 
     element.addEventListener('pointerdown', (event) => {
-      if (!active || !toggle.checked || !canPlay() || event.button !== 0) {
+      if (!active || !toggle.checked || event.button !== 0) {
         return;
       }
       const rect = element.getBoundingClientRect();
@@ -445,7 +505,7 @@ export function createMobileControls(host: MobileHost): MobileControls {
   syncHoldFireVisuals();
 
   altButton.addEventListener('pointerdown', (event) => {
-    if (!active || !toggle.checked || !canPlay() || event.button !== 0 || altPointer !== null) {
+    if (!active || !toggle.checked || event.button !== 0 || altPointer !== null) {
       return;
     }
     altPointer = event.pointerId;
@@ -574,11 +634,11 @@ export function createMobileControls(host: MobileHost): MobileControls {
     get compact() {
       return compact();
     },
-    get canPlay() {
-      return canPlay();
-    },
     get touchCapable() {
       return capable;
+    },
+    get fullscreenActive() {
+      return fullscreenActive();
     },
     get touchInput() {
       return toggle;
@@ -598,6 +658,7 @@ export function createMobileControls(host: MobileHost): MobileControls {
       syncHoldFireMode();
       syncAltMode();
     },
+    toggleFullscreen,
     get holdFireInput() {
       return holdFireInput;
     },
@@ -605,7 +666,7 @@ export function createMobileControls(host: MobileHost): MobileControls {
       return holdFireDistanceRow;
     },
     sync(mode, state) {
-      const nextActive = toggle.checked && state === 'playing' && canPlay();
+      const nextActive = toggle.checked && state === 'playing';
       if (active && !nextActive) {
         clear();
       }
@@ -618,14 +679,13 @@ export function createMobileControls(host: MobileHost): MobileControls {
       syncHoldFireMode();
       syncAltMode();
       updateTouchLayout();
-      rotate.hidden = canPlay();
+      rotate.hidden = !portraitHintVisible(landscape.matches, toggle.checked, hintDismissed);
       fullscreen.disabled = false;
-      fullscreen.textContent =
-        document.fullscreenElement === host.app || immersive
-          ? 'Exit fullscreen'
-          : fullscreenFailed
-            ? 'Fullscreen unavailable'
-            : 'Fullscreen';
+      fullscreen.textContent = fullscreenActive()
+        ? 'Exit Fullscreen'
+        : fullscreenFailed
+          ? 'Fullscreen unavailable'
+          : 'Fullscreen';
     },
     readCommand(fallback) {
       const command = active ? adapter.readCommand(fallback) : fallback;

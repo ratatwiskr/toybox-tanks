@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { listWindow } from '../../src/presentation/level-list';
+import {
+  listWindow,
+  stepRoomSelection,
+  wheelSelectionStep,
+} from '../../src/presentation/level-list';
 
 describe('listWindow', () => {
   it('starts at the top when the first room is selected', () => {
@@ -47,5 +51,34 @@ describe('listWindow', () => {
         }
       }
     }
+  });
+});
+
+describe('stepRoomSelection', () => {
+  it('moves one step at a time and clamps at both ends', () => {
+    expect(stepRoomSelection(0, 1, 19)).toBe(1);
+    expect(stepRoomSelection(5, -2, 19)).toBe(3);
+    expect(stepRoomSelection(5, 0, 19)).toBe(5);
+    expect(stepRoomSelection(0, -1, 19)).toBe(0);
+    expect(stepRoomSelection(18, 1, 19)).toBe(18);
+    expect(stepRoomSelection(5, -99, 19)).toBe(0);
+    expect(stepRoomSelection(5, 99, 19)).toBe(18);
+  });
+
+  it('handles empty, single-room, and non-finite inputs safely', () => {
+    expect(stepRoomSelection(0, 1, 0)).toBe(0);
+    expect(stepRoomSelection(0, -1, 1)).toBe(0);
+    expect(stepRoomSelection(Number.NaN, 1, 19)).toBe(1);
+    expect(stepRoomSelection(5, Number.NaN, 19)).toBe(5);
+    expect(stepRoomSelection(5.9, 1.9, 19)).toBe(6);
+  });
+});
+
+describe('wheelSelectionStep', () => {
+  it('turns wheel delta into a bounded single-room step', () => {
+    expect(wheelSelectionStep(120)).toBe(1);
+    expect(wheelSelectionStep(-120)).toBe(-1);
+    expect(wheelSelectionStep(0)).toBe(0);
+    expect(wheelSelectionStep(Number.NaN)).toBe(0);
   });
 });

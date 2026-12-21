@@ -259,8 +259,9 @@ export function captureScenes(): CaptureScene[] {
       views: ['full', 'arena'],
     },
     {
-      id: 'touch-portrait-paused',
-      purpose: 'Rotate a clock-controlled landscape game into portrait; actual orientation guard.',
+      id: 'touch-portrait-hint',
+      purpose:
+        'Portrait touch play stays unblocked with a dismissible Best in landscape hint and visible controls.',
       scenario: 'solo',
       options: {},
       viewport: { width: 390, height: 844 },

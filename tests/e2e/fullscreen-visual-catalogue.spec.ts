@@ -66,7 +66,7 @@ for (const scene of captureScenes().filter((entry) => entry.fullscreen === true)
         const element = document.activeElement;
         return element instanceof HTMLElement ? element.textContent.trim() : '';
       });
-      expect(focusedBefore).toBe('Exit fullscreen');
+      expect(focusedBefore).toBe('Exit Fullscreen');
       await page.keyboard.press('ArrowDown');
       const focusedAfter = await page.evaluate(() => {
         const element = document.activeElement;

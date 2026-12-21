@@ -5,7 +5,7 @@ import { captureScenes, imageKinds } from '../visual/catalogue-support';
 test('mobile capture metadata and meaningful views are shared with comparison', () => {
   const scenes = captureScenes();
   const landscape = scenes.find((scene) => scene.id === 'touch-landscape-gameplay');
-  const portrait = scenes.find((scene) => scene.id === 'touch-portrait-paused');
+  const portrait = scenes.find((scene) => scene.id === 'touch-portrait-hint');
   if (landscape === undefined || portrait === undefined) throw new Error('Mobile captures missing');
   expect(landscape.mobile).toBe('landscape');
   expect(landscape.viewport).toEqual({ width: 640, height: 300 });

@@ -74,8 +74,12 @@ export async function enterFullscreenCapture(page: Page, scene: CaptureScene): P
       'FULLSCREEN_UNSUPPORTED: browser denied the real Fullscreen button request; no windowed substitute captured.',
     );
   }
-  await expect(button).toHaveText('Exit fullscreen');
-  await expect(page.locator('#app')).toHaveClass(/compact/);
+  await expect(button).toHaveText('Exit Fullscreen');
+  if (scene.mobile !== undefined) {
+    await expect(page.locator('#app')).toHaveClass(/compact/);
+  } else {
+    await expect(page.locator('#app')).not.toHaveClass(/compact/);
+  }
   await ready(page);
   const viewport = await page.evaluate(() => ({
     width: window.innerWidth,
@@ -147,7 +151,7 @@ export async function enterFullscreenCapture(page: Page, scene: CaptureScene): P
 export async function exitFullscreenCapture(page: Page, scene: CaptureScene): Promise<void> {
   const before = await page.evaluate(() => window.__TOYBOX_TEST__?.snapshot());
   if (before === undefined) throw new Error('Fullscreen exit bridge missing');
-  await expect(page.locator('#fullscreenBtn')).toHaveText('Exit fullscreen');
+  await expect(page.locator('#fullscreenBtn')).toHaveText('Exit Fullscreen');
   await page.locator('#fullscreenBtn').click();
   await expect
     .poll(async () => page.evaluate(() => document.fullscreenElement === null))

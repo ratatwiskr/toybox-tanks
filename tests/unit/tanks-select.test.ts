@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { tanksSelectMarkup, tanksLabel } from '../../src/presentation/tanks-select';
+import {
+  tanksLabel,
+  tanksPrimaryAction,
+  tanksSelectMarkup,
+} from '../../src/presentation/tanks-select';
 
 function card(html: string, player: number, chassis: string): string {
   const re = new RegExp(`<button[^>]*data-player="${player}"[^>]*data-chassis="${chassis}"[^>]*>`);
@@ -37,21 +41,45 @@ describe('tanks select markup', () => {
     expect(card(html, 1, 'mortar')).toContain('aria-checked="true"');
   });
 
-  it('includes descriptions and Done action', () => {
+  it('includes descriptions, concise stats, and Done action', () => {
     const html = tanksSelectMarkup({ mode: 'coop', loadout: ['striker', 'striker'] });
     expect(html).toContain('Fast direct fire');
     expect(html).toContain('Lobs over walls');
     expect(html).toContain(
       'Front bumper deflects one shell, then recharges. No mines. Shots do not bounce.',
     );
-    expect(html).toContain('data-action="tanks-done"');
+    expect(html).toContain('1 wall bounce · 2 mines');
+    expect(html).toContain('Lobs over walls · 2 mines');
+    expect(html).toContain('No wall bounce · 0 mines · 3.5 s bumper');
+    expect(html).toContain('tank-card__stats');
+    expect(html).toContain('data-action="tanks-done">Done</button>');
   });
 
-  it('formats compact labels for toolbar/preview', () => {
-    expect(tanksLabel(['striker', 'mortar'], 'coop')).toBe('Tanks: Striker · Mortar');
-    expect(tanksLabel(['striker', 'mortar'], 'solo')).toBe('Tank: Striker');
-    expect(tanksLabel(['mortar', 'mortar'], 'coop')).toBe('Tanks: Mortar · Mortar');
-    expect(tanksLabel(['bulwark', 'striker'], 'coop')).toBe('Tanks: Bulwark · Striker');
-    expect(tanksLabel(['bulwark', 'bulwark'], 'solo')).toBe('Tank: Bulwark');
+  it('switches the primary action when the loadout changes mid-room', () => {
+    expect(tanksPrimaryAction(false)).toEqual({ action: 'tanks-done', label: 'Done' });
+    expect(tanksPrimaryAction(true)).toEqual({
+      action: 'tanks-restart',
+      label: 'Restart with new tanks',
+    });
+
+    const normal = tanksSelectMarkup({ mode: 'coop', loadout: ['striker', 'striker'] });
+    expect(normal).not.toContain('Restart with new tanks');
+    expect(normal).not.toContain('data-action="tanks-restart"');
+
+    const changed = tanksSelectMarkup({
+      mode: 'coop',
+      loadout: ['striker', 'mortar'],
+      midRoomChanged: true,
+    });
+    expect(changed).toContain('data-action="tanks-restart">Restart with new tanks</button>');
+    expect(changed).toContain('data-action="tanks-done">Done</button>');
+  });
+
+  it('formats loadout labels for toolbar/preview', () => {
+    expect(tanksLabel(['striker', 'mortar'], 'coop')).toBe('Loadout: Striker · Mortar');
+    expect(tanksLabel(['striker', 'mortar'], 'solo')).toBe('Loadout: Striker');
+    expect(tanksLabel(['mortar', 'mortar'], 'coop')).toBe('Loadout: Mortar · Mortar');
+    expect(tanksLabel(['bulwark', 'striker'], 'coop')).toBe('Loadout: Bulwark · Striker');
+    expect(tanksLabel(['bulwark', 'bulwark'], 'solo')).toBe('Loadout: Bulwark');
   });
 });

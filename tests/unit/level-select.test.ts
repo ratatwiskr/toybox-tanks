@@ -49,15 +49,22 @@ describe('level select markup', () => {
   });
 
   it('shows the loadout chip and preview line when supplied', () => {
-    const html = markup({ tanksLabel: 'Tanks: Striker · Mortar' });
+    const html = markup({ tanksLabel: 'Loadout: Striker · Mortar' });
     expect(html).toContain(
-      '<button type="button" class="wood-btn wood-btn-small level-select__tanks" data-action="tanks">Tanks: Striker · Mortar</button>',
+      '<button type="button" class="wood-btn wood-btn-small level-select__tanks" data-action="tanks">Loadout: Striker · Mortar <span class="level-select__tanks-caret" aria-hidden="true">▾</span></button>',
     );
-    expect(html).toContain('<small>Tanks: Striker · Mortar</small>');
+    expect(html).toContain('<small>Loadout: Striker · Mortar</small>');
 
     const without = markup();
     expect(without).not.toContain('data-action="tanks"');
-    expect(without).not.toContain('Tanks:');
+    expect(without).not.toContain('Loadout:');
+  });
+
+  it('uses the supplied launch label for paused loadout restarts', () => {
+    expect(markup()).toContain('Roll out! <span aria-hidden="true">▶</span>');
+    const restart = markup({ launchLabel: 'Restart with new tanks' });
+    expect(restart).toContain('Restart with new tanks <span aria-hidden="true">▶</span>');
+    expect(restart).not.toContain('Roll out!');
   });
 
   it('marks only the chosen row selected and clamps an out-of-range room', () => {

@@ -89,7 +89,7 @@ at lint time with restricted globals, restricted imports, and restricted propert
 | `src/input/keyboard.ts`            | Key sets, held-key state, focus/overlay guards, command sampling.                                           |
 | `src/input/gamepad.ts`             | Pad assignment, deadzones, stick/keyboard precedence, fire, Start, menu navigation.                         |
 | `src/input/touch.ts`               | Touch move/aim gestures, tap-to-fire, configurable hold-fire, and edge-triggered secondary-button state.    |
-| `src/input/mobile.ts`              | Compact touch layout, secondary button, fullscreen, orientation gating, and touch hold-fire options.        |
+| `src/input/mobile.ts`              | Compact touch layout, secondary button, fullscreen, dismissible portrait hint, and touch hold-fire options. |
 | `src/presentation/level-select.ts` | Pure level-select row and preview markup, and blueprint-preview SVG generation.                             |
 | `src/presentation/level-list.ts`   | Pure window math for the fixed-height, no-scroll room list.                                                 |
 | `src/presentation/hud-model.ts`    | Pure HUD state for chassis-specific shell/mine/cooldown and dead/revive readouts.                           |

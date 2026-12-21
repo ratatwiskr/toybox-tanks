@@ -312,7 +312,10 @@ test.describe('Toybox Tanks smoke', () => {
     await expect(page.locator('#levelCounter')).toContainText(`2 / ${String(MAPS.length)}`);
     await expect(page.locator('.lprev')).toContainText('Mission 02: The Courtyard');
 
-    await page.locator('#dialog').hover();
+    await page.locator('.lprev').hover();
+    await page.mouse.wheel(0, 120);
+    await expect(page.locator('.lrow--selected')).toHaveAttribute('data-room', '1');
+    await page.locator('#levelList').hover();
     await page.mouse.wheel(0, 120);
     await expect(page.locator('.lrow--selected')).toHaveAttribute('data-room', '2');
     await expect(page.locator('#levelCounter')).toContainText(`3 / ${String(MAPS.length)}`);

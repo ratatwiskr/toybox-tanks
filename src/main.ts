@@ -7,7 +7,7 @@ import { createSoundToggle, type AudioSettings } from './audio/sound-toggle';
 import { CONFIG } from './config';
 import { GamepadAdapter, type GamepadSource, type MenuDirection } from './input/gamepad';
 import { KeyboardAdapter } from './input/keyboard';
-import { createMobileControls, gamepadMode, gamepadSlot } from './input/mobile';
+import { createMobileControls, gamepadMode, gamepadSlot, touchHelperText } from './input/mobile';
 import { advanceWorld } from './presentation/body-heading';
 import {
   levelPreviewMarkup,
@@ -17,7 +17,7 @@ import {
 } from './presentation/level-select';
 import { tanksLabel, tanksSelectMarkup } from './presentation/tanks-select';
 import { formatHudStatus, hudAimText, hudDisabledStatus } from './presentation/hud-model';
-import { listWindow } from './presentation/level-list';
+import { listWindow, stepRoomSelection, wheelSelectionStep } from './presentation/level-list';
 import { AssetLoadError } from './render/assets';
 import { FLOOR_WOOD_WARM } from './render/floor-data';
 import { prepareFloorImage } from './render/floor';
@@ -392,6 +392,26 @@ function optionsContent(): OverlayContent {
   };
 }
 
+function loadoutChangedFromWorld(): boolean {
+  const first = world.players[0]?.chassis;
+  if (first !== undefined && loadout[0] !== first) return true;
+  const second = world.players[1]?.chassis;
+  return second !== undefined && loadout[1] !== second;
+}
+
+function launchLabelForSelection(): string {
+  const samePausedRoom =
+    world.state === 'paused' &&
+    selectedMode === world.mode &&
+    selectedRoom === world.room &&
+    loadoutChangedFromWorld();
+  return samePausedRoom ? 'Restart with new tanks' : 'Roll out!';
+}
+
+function midRoomLoadoutChanged(): boolean {
+  return world.state === 'paused' && loadoutChangedFromWorld();
+}
+
 function levelSelectContent(): OverlayContent {
   return {
     head: '',
@@ -403,6 +423,7 @@ function levelSelectContent(): OverlayContent {
       selectedRoom,
       checks: mapChecks,
       tanksLabel: tanksLabel(loadout, selectedMode),
+      launchLabel: launchLabelForSelection(),
     }),
   };
 }
@@ -412,7 +433,11 @@ function tanksContent(): OverlayContent {
     head: '',
     actions: '',
     className: 'tanks-select-screen',
-    body: tanksSelectMarkup({ mode: selectedMode, loadout }),
+    body: tanksSelectMarkup({
+      mode: selectedMode,
+      loadout,
+      midRoomChanged: midRoomLoadoutChanged(),
+    }),
   };
 }
 
@@ -469,6 +494,7 @@ function overlayContent(state: GameState): OverlayContent {
       };
     case 'paused':
       return {
+        className: 'pause-screen',
         head: '<h1 id="dialogTitle">Pause</h1><div id="dialogText" class="sign"></div>',
         text: pauseReason || 'No shells move while paused. Press R for a shared retry.',
         actions:
@@ -477,6 +503,7 @@ function overlayContent(state: GameState): OverlayContent {
           button('Choose room', 'levels') +
           button('Sound', 'sound') +
           button('Options', 'options') +
+          (mobile.fullscreenActive ? button('Exit Fullscreen', 'exit-fullscreen') : '') +
           button('Main menu', 'menu'),
       };
     case 'cleared': {
@@ -526,10 +553,6 @@ function overlayContent(state: GameState): OverlayContent {
 function setOverlay(): void {
   audio.setState(world.state);
   mobile.sync(world.mode, world.state);
-  if (world.state === 'playing' && !mobile.canPlay) {
-    pauseGame('Rotate to landscape, then resume.');
-    return;
-  }
   const overlayKey =
     menuScreen === 'confirm'
       ? `confirm:${confirmation?.kind ?? 'none'}`
@@ -541,7 +564,9 @@ function setOverlay(): void {
             ? 'options'
             : world.state === 'menu'
               ? `menu:${menuScreen}`
-              : world.state;
+              : world.state === 'paused'
+                ? `paused:${mobile.fullscreenActive ? 'fullscreen' : 'windowed'}`
+                : world.state;
   if (lastShownState === overlayKey) {
     return;
   }
@@ -620,6 +645,15 @@ function mountOptions(): void {
     label.textContent = 'Touch P1';
     row.append(label, mobile.touchInput);
     rows.append(row);
+
+    const helperText = touchHelperText(world.mode, mobile.enabled);
+    if (helperText !== '') {
+      const helper = document.createElement('p');
+      helper.className = 'option-note touch-helper';
+      helper.id = 'touchHelper';
+      helper.textContent = helperText;
+      rows.append(helper);
+    }
 
     const holdFireRow = document.createElement('label');
     holdFireRow.className = 'option-row';
@@ -745,7 +779,7 @@ function pauseGame(reason = ''): void {
 }
 
 function resumeGame(): void {
-  if (world.state === 'paused' && mobile.canPlay) {
+  if (world.state === 'paused') {
     menuScreen = 'modes';
     world.state = 'playing';
     pauseReason = '';
@@ -927,9 +961,10 @@ function updateLevelWindow(focusSelected = false): void {
   }
 
   const preview = document.getElementById('levelPreview');
+  const launchLabel = launchLabelForSelection();
   const previewKey = `${String(selectedRoom)}:${selectedMode}:${String(
     mapChecks[selectedRoom]?.ok === false,
-  )}`;
+  )}:${launchLabel}`;
   if (preview !== null && previewKey !== levelPreviewKey) {
     levelPreviewKey = previewKey;
     preview.innerHTML = levelPreviewMarkup({
@@ -937,6 +972,7 @@ function updateLevelWindow(focusSelected = false): void {
       mode: selectedMode,
       selectedRoom,
       checks: mapChecks,
+      launchLabel,
     });
   }
 
@@ -961,7 +997,10 @@ function stepLevelSelection(delta: number): void {
   if (menuScreen !== 'levels') {
     return;
   }
-  selectLevel(Math.min(Math.max(selectedRoom + delta, 0), MAPS.length - 1));
+  const next = stepRoomSelection(selectedRoom, delta, MAPS.length);
+  if (next !== selectedRoom) {
+    selectLevel(next);
+  }
 }
 
 function menuFocusables(): HTMLElement[] {
@@ -1199,6 +1238,10 @@ function act(action: string, actionButton?: HTMLButtonElement): void {
     openTanks(menuScreen === 'levels' ? 'levels' : 'modes');
   } else if (action === 'tanks-done') {
     closeTanks();
+  } else if (action === 'tanks-restart') {
+    restartRoom();
+  } else if (action === 'exit-fullscreen') {
+    void mobile.toggleFullscreen();
   } else if (action === 'tank-pick') {
     const player = Number(actionButton?.dataset.player);
     const chassis = actionButton?.dataset.chassis;
@@ -1449,18 +1492,19 @@ window.addEventListener('resize', handleResize);
 window.addEventListener(
   'wheel',
   (event) => {
-    if (menuScreen !== 'levels') {
-      return;
-    }
-    if (event.deltaY === 0 || event.ctrlKey) {
+    if (menuScreen !== 'levels' || event.ctrlKey) {
       return;
     }
     const target = event.target;
-    if (!(target instanceof Node) || !dialog.contains(target)) {
+    if (!(target instanceof Element) || target.closest('#levelList') === null) {
+      return;
+    }
+    const step = wheelSelectionStep(event.deltaY);
+    if (step === 0) {
       return;
     }
     event.preventDefault();
-    stepLevelSelection(event.deltaY > 0 ? 1 : -1);
+    stepLevelSelection(step);
   },
   { passive: false },
 );

@@ -133,14 +133,37 @@
 }
 .rotate-hint {
   position: fixed;
-  inset: 0;
+  left: 50%;
+  bottom: max(12px, env(safe-area-inset-bottom, 0px));
   z-index: 50;
-  display: grid;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100vw - 24px);
+  padding: 5px 6px 5px 14px;
+  border: 2px solid #9d713c;
+  border-radius: 999px;
+  background: #fff8e9f2;
+  color: #3b2410;
+  box-shadow: 0 4px 14px #362a2240;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.rotate-hint__dismiss {
+  display: inline-grid;
   place-items: center;
-  padding: 32px;
-  text-align: center;
-  font-size: 22px;
-  background: #fff8e9;
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 18px;
+  line-height: 1;
+  pointer-events: auto;
 }
 .app.compact {
   padding: max(4px, env(safe-area-inset-top, 0px)) max(6px, env(safe-area-inset-right, 0px))
@@ -178,8 +201,15 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
 }
+.compact .dialog.pause-screen .buttons {
+  width: min(92vw, 480px);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
 .compact .buttons .wood-btn {
   padding: 0.35em 0.6em;
+}
+.compact .buttons .wood-btn:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
 }
 .compact .dialog.options-screen .head,
 .compact .dialog.options-screen .options-panel,

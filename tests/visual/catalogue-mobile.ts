@@ -29,16 +29,16 @@ export async function verifyMobileCapture(page: Page, scene: CaptureScene): Prom
   if (scene.mobile === 'portrait') {
     await page.setViewportSize(scene.viewport);
     await expect(page.locator('#rotateHint')).toBeVisible();
-    await expect(page.locator('#rotateHint')).toContainText('Resume when you are ready');
-    await expect(page.locator('#dialogText')).toContainText('Rotate to landscape');
-    await expect(page.locator('#touchControls')).toBeHidden();
+    await expect(page.locator('#rotateHint')).toContainText('Best in landscape');
+    await expect(page.locator('#touchControls')).toBeVisible();
+    await expect(page.locator('#overlay')).toBeHidden();
     await expect
       .poll(async () => page.evaluate(() => window.__TOYBOX_TEST__?.snapshot().state))
-      .toBe('paused');
-    const paused = await page.evaluate(() => window.__TOYBOX_TEST__?.snapshot());
-    if (paused === undefined) throw new Error('Paused mobile bridge missing');
-    expect(paused.time).toBe(initial.time);
-    expect(paused.players).toEqual(initial.players);
+      .toBe('playing');
+    const playing = await page.evaluate(() => window.__TOYBOX_TEST__?.snapshot());
+    if (playing === undefined) throw new Error('Playing mobile bridge missing');
+    expect(playing.time).toBe(initial.time);
+    expect(playing.players).toEqual(initial.players);
     await page.evaluate(async () => {
       await new Promise<void>((resolve) => {
         requestAnimationFrame(() =>
@@ -51,7 +51,8 @@ export async function verifyMobileCapture(page: Page, scene: CaptureScene): Prom
     });
     return {
       mobile: scene.mobile,
-      orientationGuard: await page.locator('#rotateHint').boundingBox(),
+      landscapeHint: await page.locator('#rotateHint').boundingBox(),
+      arena: await page.locator('#game').boundingBox(),
     };
   }
 

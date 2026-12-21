@@ -31,6 +31,12 @@ TOYBOX_REVIEW_SCENES=touch-landscape-gameplay,touch-portrait-paused npm run visu
 npm run visual:report
 ```
 
+Update (#88, 2026-12-21): the portrait scene is now `touch-portrait-hint`
+(renamed from `touch-portrait-paused`). Portrait play is no longer blocked or
+paused; the scene captures the live playing state with the dismissible
+"Best in landscape" pill. Use the new scene id in the subset command:
+`TOYBOX_REVIEW_SCENES=touch-landscape-gameplay,touch-portrait-hint npm run visual:compare`.
+
 Run browser commands sequentially. `visual:capture` is an alias for the explicit
 `capture:visual:baseline` checkpoint replacement. Comparison reads the saved
 checkpoint and never updates it implicitly; a deliberate refresh requires a new

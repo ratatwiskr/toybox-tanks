@@ -1,23 +1,40 @@
-import { CHASSIS_ORDER, type ChassisId, type PlayerLoadout } from '../sim/chassis';
+import {
+  BULWARK_BUMPER,
+  CHASSIS,
+  CHASSIS_ORDER,
+  type ChassisId,
+  type PlayerLoadout,
+} from '../sim/chassis';
 import type { Mode } from '../sim/types';
 
 export interface TanksSelectOptions {
   readonly mode: Mode;
   readonly loadout: PlayerLoadout;
+  readonly midRoomChanged?: boolean;
 }
 
 interface ChassisCard {
   readonly id: ChassisId;
   readonly label: string;
   readonly description: string;
+  readonly stats: string;
 }
 
 const CARD_INFO: Record<ChassisId, Omit<ChassisCard, 'id'>> = {
-  striker: { label: 'Striker', description: 'Fast direct fire. Lays mines.' },
-  mortar: { label: 'Mortar', description: 'Lobs over walls. Tap or hold to fire.' },
+  striker: {
+    label: 'Striker',
+    description: 'Fast direct fire. Lays mines.',
+    stats: `${String(CHASSIS.striker.wallBounces)} wall bounce · ${String(CHASSIS.striker.mineStock)} mines`,
+  },
+  mortar: {
+    label: 'Mortar',
+    description: 'Lobs over walls. Tap or hold to fire.',
+    stats: `Lobs over walls · ${String(CHASSIS.mortar.mineStock)} mines`,
+  },
   bulwark: {
     label: 'Bulwark',
     description: 'Front bumper deflects one shell, then recharges. No mines. Shots do not bounce.',
+    stats: `No wall bounce · ${String(CHASSIS.bulwark.mineStock)} mines · ${String(BULWARK_BUMPER.cooldown)} s bumper`,
   },
 };
 
@@ -50,7 +67,7 @@ function silhouette(id: ChassisId, color: string): string {
 
 function cardMarkup(player: number, selected: ChassisId, card: ChassisCard, color: string): string {
   const checked = card.id === selected;
-  return `<button type="button" class="tank-card${checked ? ' tank-card--selected' : ''}" role="radio" aria-checked="${String(checked)}" data-action="tank-pick" data-player="${String(player)}" data-chassis="${card.id}">${silhouette(card.id, color)}<span class="tank-card__body"><b class="tank-card__name">${escapeHtml(card.label)}</b><small class="tank-card__desc">${escapeHtml(card.description)}</small></span></button>`;
+  return `<button type="button" class="tank-card${checked ? ' tank-card--selected' : ''}" role="radio" aria-checked="${String(checked)}" data-action="tank-pick" data-player="${String(player)}" data-chassis="${card.id}">${silhouette(card.id, color)}<span class="tank-card__body"><b class="tank-card__name">${escapeHtml(card.label)}</b><small class="tank-card__desc">${escapeHtml(card.description)}</small><small class="tank-card__stats">${escapeHtml(card.stats)}</small></span></button>`;
 }
 
 function rowMarkup(player: number, selected: ChassisId, label: string, color: string): string {
@@ -59,8 +76,17 @@ function rowMarkup(player: number, selected: ChassisId, label: string, color: st
 }
 
 export function tanksLabel(loadout: PlayerLoadout, mode: Mode): string {
-  if (mode === 'solo') return `Tank: ${chassisName(loadout[0])}`;
-  return `Tanks: ${chassisName(loadout[0])} · ${chassisName(loadout[1])}`;
+  if (mode === 'solo') return `Loadout: ${chassisName(loadout[0])}`;
+  return `Loadout: ${chassisName(loadout[0])} · ${chassisName(loadout[1])}`;
+}
+
+export function tanksPrimaryAction(midRoomChanged: boolean): {
+  readonly action: 'tanks-done' | 'tanks-restart';
+  readonly label: string;
+} {
+  return midRoomChanged
+    ? { action: 'tanks-restart', label: 'Restart with new tanks' }
+    : { action: 'tanks-done', label: 'Done' };
 }
 
 export function tanksSelectMarkup(options: TanksSelectOptions): string {
@@ -69,5 +95,10 @@ export function tanksSelectMarkup(options: TanksSelectOptions): string {
       ? rowMarkup(0, options.loadout[0], 'P1 tank', '#4a90d9')
       : rowMarkup(0, options.loadout[0], 'P1 tank', '#4a90d9') +
         rowMarkup(1, options.loadout[1], 'P2 tank', '#d97a4a');
-  return `<div class="tanks-select"><div class="tanks-select__head"><h2 id="dialogTitle" class="tanks-select__title">Choose tanks</h2><p class="tanks-select__note">Pick for the next room. Changes apply on restart or next launch.</p></div><div class="tanks-select__rows">${rows}</div><div class="tanks-select__actions"><button type="button" class="wood-btn wood-btn-green" data-action="tanks-done">Done</button></div></div>`;
+  const changed = options.midRoomChanged === true;
+  const primary = tanksPrimaryAction(changed);
+  const done = changed
+    ? '<button type="button" class="wood-btn" data-action="tanks-done">Done</button>'
+    : '';
+  return `<div class="tanks-select"><div class="tanks-select__head"><h2 id="dialogTitle" class="tanks-select__title">Choose tanks</h2><p class="tanks-select__note">Pick for the next room. Changes apply on restart or next launch.</p></div><div class="tanks-select__rows">${rows}</div><div class="tanks-select__actions"><button type="button" class="wood-btn wood-btn-green" data-action="${primary.action}">${escapeHtml(primary.label)}</button>${done}</div></div>`;
 }

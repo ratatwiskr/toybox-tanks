@@ -71,6 +71,13 @@ test('native Chromium touch drives and aims both floating zones, hold-fires, the
   });
   await expect(page.locator('#driveZone')).toHaveClass(/engaged/);
   await expect(page.locator('#aimZone')).toHaveClass(/engaged/);
+  const thumb = await page.locator('#driveZone .touch-thumb').evaluate((element) => ({
+    inline: (element as HTMLElement).style.transform,
+    computed: getComputedStyle(element).transform,
+  }));
+  expect(thumb.inline.endsWith('))')).toBe(true);
+  expect(thumb.computed).not.toBe('none');
+  expect(thumb.computed).not.toBe('matrix(1, 0, 0, 1, -22, -22)');
   const held = await ticks(page, 5);
   const initial = before.players[0];
   const moved = held.players[0];
@@ -207,21 +214,60 @@ test('secondary touch button lays a mine and detonates it on the next press', as
   expect(errors).toEqual([]);
 });
 
-test('portrait pauses and returning to landscape requires explicit resume', async ({ page }) => {
+test('portrait stays playable with a dismissible landscape hint', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
   await page.goto('/');
   await page.getByRole('button', { name: 'Solo', exact: true }).click();
   await page.getByRole('button', { name: /Roll out!/ }).click();
   await ticks(page);
   await page.setViewportSize({ width: 440, height: 900 });
-  await expect(page.locator('#rotateHint')).toBeVisible();
-  await expect(page.locator('#touchControls')).toBeHidden();
-  await expect(page.locator('#dialogTitle')).toContainText('Pause');
-  await page.setViewportSize({ width: 900, height: 440 });
-  await expect(page.locator('#rotateHint')).toBeHidden();
-  await expect(page.locator('#overlay')).toBeVisible();
-  await page.getByRole('button', { name: 'Resume', exact: true }).click();
+  const hint = page.locator('#rotateHint');
+  await expect(hint).toBeVisible();
+  await expect(hint).toContainText('Best in landscape');
   await expect(page.locator('#touchControls')).toBeVisible();
-  expect((await ticks(page)).state).toBe('playing');
+  await expect(page.locator('#overlay')).toBeHidden();
+  expect(await page.evaluate(() => window.__TOYBOX_TEST__?.snapshot().state)).toBe('playing');
+
+  const app = await page.locator('#app').boundingBox();
+  const arena = await page.locator('#game').boundingBox();
+  const hintBox = await hint.boundingBox();
+  const driveRest = await page.locator('#driveRest').boundingBox();
+  const aimRest = await page.locator('#aimRest').boundingBox();
+  const alt = await page.locator('#altBtn').boundingBox();
+  if (
+    app === null ||
+    arena === null ||
+    hintBox === null ||
+    driveRest === null ||
+    aimRest === null ||
+    alt === null
+  ) {
+    throw new Error('Missing portrait layout bounds');
+  }
+  expect(arena.width / arena.height).toBeCloseTo(16 / 9, 2);
+  expect(hintBox.y).toBeGreaterThanOrEqual(arena.y + arena.height);
+  for (const box of [driveRest, aimRest, alt]) {
+    expect(box.y).toBeGreaterThanOrEqual(arena.y + arena.height - 1);
+  }
+
+  const session = await page.context().newCDPSession(page);
+  await session.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 2 });
+  const point = { x: app.x + app.width * 0.25, y: arena.y + arena.height + 40, id: 1 };
+  await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] });
+  await expect(page.locator('#driveZone')).toHaveClass(/engaged/);
+  expect((await ticks(page, 3)).state).toBe('playing');
+  await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await session.detach();
+
+  await page.locator('#rotateDismiss').click();
+  await expect(hint).toBeHidden();
+  expect((await ticks(page, 1)).state).toBe('playing');
+  await page.setViewportSize({ width: 900, height: 440 });
+  await expect(hint).toBeHidden();
+  await page.setViewportSize({ width: 440, height: 900 });
+  await expect(hint).toBeHidden();
+  expect(errors).toEqual([]);
 });
 
 test('touching picker Back and Resume cannot fire the floating aim zone', async ({ page }) => {
@@ -328,13 +374,11 @@ test('blur, orientation and fullscreen changes clear held zones and the mine but
   await page.setViewportSize({ width: 390, height: 844 });
   await expectCleared();
   await expect(page.locator('#rotateHint')).toBeVisible();
-  await expect(layer).toBeHidden();
-  await expect(page.locator('#overlay')).toBeVisible();
+  await expect(layer).toBeVisible();
+  await expect(page.locator('#overlay')).toBeHidden();
   await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   await page.setViewportSize({ width: 900, height: 440 });
   await expect(page.locator('#rotateHint')).toBeHidden();
-  await page.getByRole('button', { name: 'Resume', exact: true }).click();
-  await expect(page.locator('#overlay')).toBeHidden();
 
   const fullscreenEnabled = await page.evaluate(() => document.fullscreenEnabled);
   test.skip(!fullscreenEnabled, 'Real Fullscreen API is unavailable in this browser environment.');
@@ -479,6 +523,8 @@ test('Mortar hides the mine button and forces hold-to-fire', async ({ page }) =>
   await page.getByRole('button', { name: 'Options', exact: true }).click();
   await expect(page.locator('#holdFireToggle')).toBeChecked();
   await expect(page.locator('#holdFireToggle')).toBeDisabled();
+  await expect(page.locator('#holdFireDistance')).toBeDisabled();
+  await expect(page.locator('#holdFireDistanceRow')).toBeHidden();
   await expect(page.getByText(/Hold to fire is forced for Mortar/)).toBeVisible();
   await page.getByRole('button', { name: 'Back', exact: true }).click();
   await page.getByRole('button', { name: 'Solo', exact: true }).click();
@@ -488,6 +534,51 @@ test('Mortar hides the mine button and forces hold-to-fire', async ({ page }) =>
   const started = await ticks(page);
   expect(started.players[0]?.chassis).toBe('mortar');
   expect(errors).toEqual([]);
+});
+
+test('co-op touch helper is inline and follows the touch toggle', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Options', exact: true }).click();
+  await expect(page.locator('#touchHelper')).toBeVisible();
+  await expect(page.locator('#touchHelper')).toContainText('P1: Touch · P2: Gamepad 1');
+  await page.locator('#touchToggle').uncheck();
+  await expect(page.locator('#touchHelper')).toContainText('P1: Gamepad 1 · P2: Gamepad 2');
+  await expect(page.locator('#touchToggle')).not.toBeChecked();
+
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
+  await page.getByRole('button', { name: 'Solo', exact: true }).click();
+  await page.getByRole('button', { name: /Roll out!/ }).click();
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Options', exact: true }).click();
+  await expect(page.locator('#touchHelper')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test('pause menu Exit Fullscreen exits real fullscreen', async ({ page }) => {
+  await page.goto('/');
+  const fullscreenEnabled = await page.evaluate(() => document.fullscreenEnabled);
+  test.skip(!fullscreenEnabled, 'Real Fullscreen API is unavailable in this browser environment.');
+  await page.getByRole('button', { name: 'Solo', exact: true }).click();
+  await page.getByRole('button', { name: /Roll out!/ }).click();
+  await expect(page.locator('#overlay')).toBeHidden();
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Options', exact: true }).click();
+  await page.locator('#fullscreenBtn').click();
+  await expect
+    .poll(async () => page.evaluate(() => document.fullscreenElement?.id ?? ''))
+    .toBe('app');
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Pause', exact: true })).toBeVisible();
+  const exit = page.getByRole('button', { name: 'Exit Fullscreen', exact: true });
+  await expect(exit).toBeVisible();
+  await exit.click();
+  await expect
+    .poll(async () => page.evaluate(() => document.fullscreenElement === null))
+    .toBe(true);
+  await expect(page.getByRole('button', { name: 'Exit Fullscreen', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Pause', exact: true })).toBeVisible();
 });
 
 test('Mortar touch fire lobs a pom on release, without a direct shell', async ({ page }) => {

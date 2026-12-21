@@ -204,6 +204,7 @@ canvas {
   background: #322b224b;
   backdrop-filter: blur(3px);
   padding: max(8px, 1.5vh);
+  text-transform: uppercase;
 }
 .overlay[hidden] {
   display: none;
@@ -321,6 +322,17 @@ canvas {
 .option-row > span {
   min-width: 0;
 }
+.option-row[hidden] {
+  display: none;
+}
+.option-note {
+  margin: 0;
+  padding: 0 0.4em;
+  color: #5a4a32;
+  font-size: calc(var(--fs-sign) * 0.82);
+  line-height: 1.25;
+  text-align: left;
+}
 .option-row input[type='range'] {
   width: min(30vw, 22vh);
 }
@@ -380,6 +392,25 @@ canvas {
   }
   .dialog:not(.levels):not(.level-select) .buttons {
     gap: max(8px, 1.2vh);
+  }
+}
+/* Short landscape pause with Exit Fullscreen adds a seventh button row. */
+@media (max-height: 430px) and (min-aspect-ratio: 3/2) {
+  .dialog.pause-screen {
+    padding: max(6px, 1vh) 14px;
+    gap: 3vw;
+  }
+  .dialog.pause-screen .head {
+    gap: max(4px, 1vh);
+  }
+  .dialog.pause-screen .sign {
+    padding: 0.25em 0.7em;
+  }
+  .dialog.pause-screen .buttons {
+    gap: 4px;
+  }
+  .dialog.pause-screen .buttons .wood-btn {
+    padding: 0.28em 0.8em;
   }
 }
 /* The shared-retry hint adds a pause-sign line; tighten tall portrait dialogs
@@ -859,10 +890,21 @@ canvas {
   color: #5a5f5c;
   overflow-wrap: anywhere;
 }
+.tank-card__stats {
+  display: block;
+  font-size: 0.72em;
+  font-weight: 700;
+  color: #3b5a3f;
+  overflow-wrap: anywhere;
+}
 .tank-card__icon {
   flex: 0 0 auto;
 }
 .tanks-select__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
   margin-top: 4px;
 }
 @media (max-height: 430px) {
@@ -906,7 +948,12 @@ canvas {
     font-size: 0.68em;
     line-height: 1.2;
   }
+  .tank-card__stats {
+    font-size: 0.62em;
+    line-height: 1.15;
+  }
   .tanks-select__actions {
+    gap: 4px;
     margin-top: 0;
   }
   .tanks-select__actions .wood-btn {

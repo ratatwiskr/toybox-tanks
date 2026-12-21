@@ -85,7 +85,7 @@ async function openOptionsFromPause(page: Page): Promise<void> {
 async function enterFullscreen(page: Page): Promise<void> {
   await page.locator('#fullscreenBtn').click();
   await expect.poll(async () => fsEl(page)).toBe('app');
-  await expect(page.locator('#app')).toHaveClass(/compact/);
+  await expect(page.locator('#app')).not.toHaveClass(/compact/);
 }
 
 async function exitFullscreen(page: Page): Promise<void> {

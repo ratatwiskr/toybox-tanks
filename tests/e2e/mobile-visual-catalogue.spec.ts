@@ -16,11 +16,11 @@ for (const scene of captureScenes().filter((entry) => entry.mobile !== undefined
     expect(views).toEqual(imageKinds(scene));
     expect(record.state?.mode).toBe('solo');
     expect(record.state?.ticks).toBe(0);
-    expect(record.state?.state).toBe(scene.mobile === 'portrait' ? 'paused' : 'playing');
+    expect(record.state?.state).toBe('playing');
   });
 }
 
-test('portrait stops stepping and landscape requires explicit Resume', async ({ page }) => {
+test('portrait stays playable and shows a dismissible landscape hint', async ({ page }) => {
   await page.setViewportSize({ width: 640, height: 300 });
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'maxTouchPoints', { value: 2, configurable: true });
@@ -36,20 +36,21 @@ test('portrait stops stepping and landscape requires explicit Resume', async ({ 
   await expect(page.locator('#driveZone')).toBeVisible();
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.locator('#rotateHint')).toBeVisible();
+  await expect(page.locator('#rotateHint')).toContainText('Best in landscape');
+  await expect(page.locator('#touchControls')).toBeVisible();
+  await expect(page.locator('#overlay')).toBeHidden();
   await expect
     .poll(async () => page.evaluate(() => window.__TOYBOX_TEST__?.snapshot().state))
-    .toBe('paused');
+    .toBe('playing');
   const before = await page.evaluate(() => window.__TOYBOX_TEST__?.snapshot());
-  if (before === undefined) throw new Error('Paused snapshot missing');
-  const after = await page.evaluate(() => window.__TOYBOX_TEST__?.advanceTicks(120));
-  expect(after).toEqual(before);
+  if (before === undefined) throw new Error('Playing snapshot missing');
+  const arena = await page.locator('#game').boundingBox();
+  if (arena === null) throw new Error('Portrait arena missing');
+  expect(arena.width / arena.height).toBeCloseTo(16 / 9, 2);
+  const after = await page.evaluate(() => window.__TOYBOX_TEST__?.advanceTicks(1));
+  expect(after?.state).toBe('playing');
+  expect(after?.time).toBeCloseTo(before.time + CONFIG.fixedStep, 10);
   await page.setViewportSize({ width: 640, height: 300 });
   await expect(page.locator('#rotateHint')).toBeHidden();
-  expect(await page.evaluate(() => window.__TOYBOX_TEST__?.snapshot().state)).toBe('paused');
-  await expect(page.locator('#touchControls')).toBeHidden();
-  await page.getByRole('button', { name: 'Resume', exact: true }).click();
-  await expect(page.locator('#driveZone')).toBeVisible();
-  const resumed = await page.evaluate(() => window.__TOYBOX_TEST__?.advanceTicks(1));
-  expect(resumed?.state).toBe('playing');
-  expect(resumed?.time).toBeCloseTo(before.time + CONFIG.fixedStep, 10);
+  await expect(page.locator('#touchControls')).toBeVisible();
 });

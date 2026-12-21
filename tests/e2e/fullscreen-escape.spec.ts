@@ -11,6 +11,7 @@ test('Escape toggles pause menu without leaving immersive fullscreen', async ({ 
   await page.getByRole('button', { name: 'Options', exact: true }).click();
   await page.locator('#fullscreenBtn').click();
   await expect(page.locator('#app')).toHaveClass(/immersive/);
+  await expect(page.locator('#app')).not.toHaveClass(/compact/);
 
   await page.getByRole('button', { name: 'Back', exact: true }).click();
   await page.getByRole('button', { name: 'Solo', exact: true }).click();

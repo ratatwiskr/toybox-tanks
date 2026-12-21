@@ -157,6 +157,49 @@ for (const viewport of viewports) {
   });
 }
 
+for (const viewport of [
+  { width: 390, height: 844 },
+  { width: 720, height: 1280 },
+]) {
+  test(`portrait stays playable with controls below the arena at ${String(viewport.width)}x${String(viewport.height)}`, async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'maxTouchPoints', { value: 2, configurable: true });
+    });
+    await page.setViewportSize(viewport);
+    await startSolo(page);
+    const hint = page.locator('#rotateHint');
+    await expect(hint).toBeVisible();
+    await expect(hint).toContainText('Best in landscape');
+    await expect(page.locator('#driveZone')).toBeVisible();
+    await expect(page.locator('#aimZone')).toBeVisible();
+    await expect(page.locator('#driveRest')).toBeVisible();
+    await expect(page.locator('#aimRest')).toBeVisible();
+    await expect(page.locator('#altBtn')).toBeVisible();
+
+    const layout = await readLayout(page);
+    expect(layout.arena.width / layout.arena.height).toBeCloseTo(16 / 9, 2);
+    for (const box of [layout.driveRest, layout.aimRest, layout.alt]) {
+      expect(box.y).toBeGreaterThanOrEqual(layout.arena.y + layout.arena.height - 1);
+    }
+    const hintBox = await hint.boundingBox();
+    if (hintBox === null) throw new Error('Portrait hint missing');
+    expect(hintBox.y).toBeGreaterThanOrEqual(layout.arena.y + layout.arena.height);
+    expect(hintBox.height).toBeLessThan(80);
+    expect(await page.evaluate(() => window.__TOYBOX_TEST__?.snapshot().state)).toBe('playing');
+    expect((await page.evaluate(() => window.__TOYBOX_TEST__?.advanceTicks(1)))?.state).toBe(
+      'playing',
+    );
+
+    await page.locator('#rotateDismiss').click();
+    await expect(hint).toBeHidden();
+    expect((await page.evaluate(() => window.__TOYBOX_TEST__?.advanceTicks(1)))?.state).toBe(
+      'playing',
+    );
+  });
+}
+
 test('HUD menu tap is not intercepted by the floating zones', async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'maxTouchPoints', { value: 2, configurable: true });
