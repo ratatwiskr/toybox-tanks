@@ -12,10 +12,9 @@ Live PR, CI and deployment state is authoritative on GitHub.
 
 ## Active work
 
-Issue #103 (Fixes and improvements) is implemented locally on branch
-`feature/103-polish-consistency` (code head `5c4b467`, based on `main` at
-`88b564e`). The remaining #103 slices are complete; PR creation/push and GitHub
-updates are pending because the sandbox has no GitHub write credentials.
+PR #106 is open for issue #103 (Fixes and improvements) on branch
+`feature/103-polish-consistency` (head `e3e37c5`, based on `main` at `88b564e`).
+All #103 slices are implemented locally.
 
 - §2B: Room 17 (Corner Shark) hint now matches the one-hit rules.
 - §2C: Striker uses `mineStock: 1`; laying a mine sets `player.mines` to 0 and
@@ -38,14 +37,18 @@ updates are pending because the sandbox has no GitHub write credentials.
 
 ## Next action
 
-Owner: push `feature/103-polish-consistency`, open the PR using
-`.tmp/github/pr-103.md`, and verify CI. Do not merge until the browser/visual
-checks and appearance review below are scheduled or waived.
+Owner: push `e3e37c5` and rerun the `verify` workflow on PR #106. CI run
+50810600290 failed in `verify` because `tests/e2e/smoke.spec.ts` still expected
+two Striker mine pips; `e3e37c5` fixes that and makes terrain loading share the
+validator helper. Browser/visual checks and appearance review below still need
+scheduling or an explicit waiver.
 
 ## Open items
 
-- Full `npm run verify` (coverage, e2e, visual, release), `test:browsers`,
-  full Chromium e2e, and `test:release` were not run for this branch.
+- Local Playwright Chromium runs fail in this sandbox with
+  `GPU process isn't usable. Goodbye.`; thus the updated smoke spec, full
+  `npm run verify`, `test:browsers`, and `test:release` were not run locally on
+  `e3e37c5`.
 - The visual catalogue (`docs/visual-catalogue/current/`) was not refreshed and
   visible changes (revive ring, aim-guide hide after three shots, bumper
   squash/flash, gamepad cancel feel) were not reviewed in a browser.
@@ -57,18 +60,19 @@ checks and appearance review below are scheduled or waived.
 
 ## Verification
 
-Local evidence on 2026-12-21 (working tree matching code head `5c4b467`; docs
-commit follows):
+Local evidence on 2026-12-21 (`e3e37c5`):
 
 - `npm run verify:fast` — exit 0 (format, lint, typecheck, unit: 60 files / 609
   tests).
 - `npm run maps:check` — exit 0 (`20 rooms checked: 0 invalid, 40 warnings.`).
-- `npm run build` — exit 0 (hosted, single-file, test, and context builds).
-- Focused unit runs during implementation covered map/cork/replay, mines,
-  revive renderer, mortar/gamepad/touch cancel, aim-guide budget, and rubber
-  bumper behavior.
-- Not run: `npm run verify`, coverage thresholds, Playwright e2e/release,
-  browser visual capture/compare, and hardware gamepad/device checks.
+- `npm run test:coverage` — exit 0 (60 files / 609 tests; simulation coverage
+  thresholds pass).
+- Earlier implementation evidence on `5c4b467`: `npm run build` exit 0 (hosted,
+  single-file, test, and context builds); focused unit runs covered
+  map/cork/replay, mines, revive renderer, mortar/gamepad/touch cancel,
+  aim-guide budget, and rubber bumper behavior.
+- Not run: `npm run verify`, Playwright e2e/release/visual, `test:browsers`,
+  and hardware gamepad/device checks.
 
 ## Environment
 
