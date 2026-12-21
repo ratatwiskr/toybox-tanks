@@ -86,6 +86,21 @@ test('fullscreen state alone does not apply compact menu styling', async ({ page
   const app = page.locator('#app');
   await expect(app).not.toHaveClass(/compact/);
   const titleBefore = await readDialogMetrics(page);
+  await page.evaluate(() => {
+    const bridge = window.__TOYBOX_TEST__;
+    if (bridge === undefined) throw new Error('Test bridge missing');
+    bridge.loadScenario('level-select');
+  });
+  await expect(page.locator('#dialog')).toHaveClass(/level-select/);
+  await ready(page);
+  const levelsBefore = await readDialogMetrics(page);
+  await page.evaluate(() => {
+    const bridge = window.__TOYBOX_TEST__;
+    if (bridge === undefined) throw new Error('Test bridge missing');
+    bridge.loadScenario('menu');
+  });
+  await expect(page.locator('#dialogTitle')).toContainText('TOYBOX');
+  await ready(page);
 
   await app.evaluate((element) => {
     Object.defineProperty(document, 'fullscreenElement', {
@@ -109,5 +124,7 @@ test('fullscreen state alone does not apply compact menu styling', async ({ page
   await ready(page);
   await expect(app).not.toHaveClass(/compact/);
   const levelsDuring = await readDialogMetrics(page);
-  expect(levelsDuring.font).toBeGreaterThan(15);
+  expect(levelsDuring.width).toBeGreaterThanOrEqual(levelsBefore.width);
+  expect(levelsDuring.height).toBeGreaterThanOrEqual(levelsBefore.height);
+  expect(levelsDuring.font).toBeGreaterThanOrEqual(levelsBefore.font);
 });

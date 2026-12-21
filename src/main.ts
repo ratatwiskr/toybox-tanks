@@ -399,17 +399,16 @@ function loadoutChangedFromWorld(): boolean {
   return second !== undefined && loadout[1] !== second;
 }
 
+function pausedSameRoom(): boolean {
+  return world.state === 'paused' && selectedMode === world.mode && selectedRoom === world.room;
+}
+
 function launchLabelForSelection(): string {
-  const samePausedRoom =
-    world.state === 'paused' &&
-    selectedMode === world.mode &&
-    selectedRoom === world.room &&
-    loadoutChangedFromWorld();
-  return samePausedRoom ? 'Restart with new tanks' : 'Roll out!';
+  return pausedSameRoom() && loadoutChangedFromWorld() ? 'Restart with new tanks' : 'Roll out!';
 }
 
 function midRoomLoadoutChanged(): boolean {
-  return world.state === 'paused' && loadoutChangedFromWorld();
+  return pausedSameRoom() && loadoutChangedFromWorld();
 }
 
 function levelSelectContent(): OverlayContent {
