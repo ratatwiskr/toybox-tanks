@@ -778,6 +778,11 @@ describe('tank body and turret rendering', () => {
     p1.y = p2.y;
 
     const active = renderRecorded(world);
+    const range = active.arcs.find(
+      (arc) => arc.style === '#378ebb33' && arc.radius === CONFIG.reviveRange,
+    );
+    expect(range?.start).toBe(0);
+    expect(range?.end).toBeCloseTo(Math.PI * 2, 8);
     const ring = active.arcs.find((arc) => arc.style === '#378ebb' && arc.radius === 26);
     expect(ring?.start).toBeCloseTo(-Math.PI / 2, 8);
     expect(ring?.end).toBeCloseTo(Math.PI / 2, 8);
@@ -785,6 +790,7 @@ describe('tank body and turret rendering', () => {
     world.reviveUsed = true;
     p2.reviveProgress = 0;
     const spent = renderRecorded(world);
+    expect(spent.arcs.some((arc) => arc.radius === CONFIG.reviveRange)).toBe(false);
     expect(spent.arcs.some((arc) => arc.style === '#378ebb' && arc.radius === 26)).toBe(false);
     expect(textOf(spent, 'P2 OUT').rotation).toBe(0);
   });

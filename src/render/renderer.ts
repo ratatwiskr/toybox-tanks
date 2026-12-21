@@ -642,6 +642,13 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
     const color = ownerColor(candidate.alive.faction, candidate.alive.id);
     const progress = Math.max(0, Math.min(1, tank.reviveProgress / CONFIG.reviveHold));
     ctx.save();
+    ctx.strokeStyle = `${color}33`;
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([4, 6]);
+    ctx.beginPath();
+    ctx.arc(0, 0, CONFIG.reviveRange, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
     ctx.strokeStyle = `${color}44`;
     ctx.lineWidth = 2;
     ctx.beginPath();
