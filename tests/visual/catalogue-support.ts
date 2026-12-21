@@ -4,7 +4,7 @@ import { lstat, mkdir, readFile, readdir, rename, unlink, writeFile } from 'node
 import { arch, platform, release } from 'node:os';
 import { join } from 'node:path';
 
-import { MAPS } from '../../src/sim/maps';
+import { HORDES, MAPS } from '../../src/sim/maps';
 import type { ScenarioName, ScenarioOptions, TestSnapshot } from '../../src/test-bridge';
 import { VISUAL_SCENES, type VisualSceneId } from '../../src/visual-scenes';
 
@@ -59,6 +59,51 @@ export function captureScenes(): CaptureScene[] {
       scenario: 'level-select',
       options: { mode: 'coop' },
       viewport,
+      views: ['full'],
+    },
+    {
+      id: 'ui-horde-level-select',
+      purpose: 'Horde arena picker with gate counts and endless-wave labels.',
+      scenario: 'level-select',
+      options: { mode: 'coop', runKind: 'horde' },
+      viewport,
+      views: ['full'],
+    },
+    {
+      id: 'ui-horde-gate-telegraph',
+      purpose: 'Horde gate telegraph: active gates glowing before the wave spawns.',
+      scenario: 'horde-gate-telegraph',
+      options: { room: 0, mode: 'coop' },
+      viewport,
+    },
+    {
+      id: 'ui-horde-fighting',
+      purpose: 'Horde wave in progress with live enemies, wave HUD, and banner hidden.',
+      scenario: 'horde-fighting',
+      options: { room: 0, mode: 'coop' },
+      viewport,
+      views: ['full', 'arena'],
+    },
+    {
+      id: 'ui-horde-revive',
+      purpose: 'Horde wave-clear intermission with a revived teammate and next-wave banner.',
+      scenario: 'horde-revive',
+      options: { room: 0, mode: 'coop' },
+      viewport,
+    },
+    {
+      id: 'ui-horde-defeat',
+      purpose: 'Horde defeat summary with session best and wave statistics.',
+      scenario: 'horde-defeat',
+      options: { room: 0, mode: 'coop' },
+      viewport,
+    },
+    {
+      id: 'ui-horde-hud-compact',
+      purpose: 'Compact landscape horde HUD banner and wave icons.',
+      scenario: 'horde-fighting',
+      options: { room: 0, mode: 'coop' },
+      viewport: { width: 844, height: 390 },
       views: ['full'],
     },
     {
@@ -202,6 +247,16 @@ export function captureScenes(): CaptureScene[] {
       fullscreen: true,
       views: ['full'],
     },
+    ...HORDES.map((arena, room) => ({
+      id: `horde-${arena.name
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '')}-start`,
+      purpose: `${arena.name}: horde arena initialization with gates and idle players.`,
+      scenario: 'horde' as const,
+      options: { room, mode: 'coop' as const },
+      viewport,
+    })),
     ...MAPS.map((map, room) => ({
       id: `campaign-${map.name
         .toLowerCase()

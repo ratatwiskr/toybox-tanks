@@ -27,6 +27,7 @@ interface Harness {
   cleared(): boolean;
   errors(): string;
   levelSelectMode(): string | null;
+  levelSelectRunKind(): string | null;
   optionsShown(): boolean;
   tanksShown(): boolean;
   setCommands(commands: readonly Command[]): void;
@@ -39,6 +40,7 @@ function harness(): Harness {
   let clearCalls = 0;
   let errorMessage = '';
   let levelSelectMode: string | null = null;
+  let levelSelectRunKind: string | null = null;
   let options = false;
   let tanks = false;
   let sampled: readonly Command[] = [neutral(), neutral()];
@@ -64,8 +66,9 @@ function harness(): Harness {
       world = createEmptyWorld('coop');
       world.state = 'error';
     },
-    showLevelSelect: (mode) => {
+    showLevelSelect: (mode, runKind) => {
       levelSelectMode = mode;
+      levelSelectRunKind = runKind ?? 'campaign';
     },
     showOptions: () => {
       options = true;
@@ -83,6 +86,7 @@ function harness(): Harness {
     cleared: () => clearCalls > 0,
     errors: () => errorMessage,
     levelSelectMode: () => levelSelectMode,
+    levelSelectRunKind: () => levelSelectRunKind,
     optionsShown: () => options,
     tanksShown: () => tanks,
     setCommands: (commands) => {
@@ -125,6 +129,12 @@ describe('test bridge', () => {
     const solo = bridge.loadScenario('level-select', { mode: 'solo' });
     expect(solo.players).toHaveLength(1);
     expect(state.levelSelectMode()).toBe('solo');
+    expect(state.levelSelectRunKind()).toBe('campaign');
+
+    const horde = bridge.loadScenario('level-select', { mode: 'coop', runKind: 'horde' });
+    expect(horde.runKind).toBe('campaign');
+    expect(state.levelSelectMode()).toBe('coop');
+    expect(state.levelSelectRunKind()).toBe('horde');
   });
 
   it('loads the options scenario and asks the host to show the options screen', () => {
@@ -308,6 +318,53 @@ describe('test bridge', () => {
     expect(after.mines[0]?.owner).toBe('p1');
     expect(after.nextMine).toBe(1);
     expect(after.poms).toEqual([]);
+  });
+
+  it('builds horde scenarios with gates, waves, wave revive, and defeat state', () => {
+    const state = harness();
+    const bridge = createTestBridge(state.host);
+
+    const base = bridge.loadScenario('horde');
+    expect(base.runKind).toBe('horde');
+    expect(base.gates).toHaveLength(4);
+    expect(base.horde?.phase).toBe('intermission');
+    expect(base.horde?.wave).toBe(1);
+    expect(base.enemies).toEqual([]);
+    expect(base.players).toHaveLength(2);
+
+    const solo = bridge.loadScenario('horde', { mode: 'solo', room: 1 });
+    expect(solo.players).toHaveLength(1);
+    expect(solo.room).toBe(1);
+    expect(solo.gates).toHaveLength(2);
+
+    const telegraph = bridge.loadScenario('horde-gate-telegraph', { room: 1 });
+    expect(telegraph.horde?.phase).toBe('gate-telegraph');
+    expect(telegraph.horde?.activeGates).toHaveLength(1);
+    expect(telegraph.horde?.queue.length).toBeGreaterThan(0);
+
+    const fighting = bridge.loadScenario('horde-fighting');
+    expect(fighting.state).toBe('playing');
+    expect(fighting.enemies.length).toBeGreaterThanOrEqual(2);
+    expect(fighting.players.every((player) => player.alive)).toBe(true);
+    expect(fighting.horde?.phase).not.toBe('intermission');
+
+    const revive = bridge.loadScenario('horde-revive');
+    expect(revive.state).toBe('playing');
+    expect(revive.horde?.phase).toBe('intermission');
+    expect(revive.horde?.wave).toBe(2);
+    expect(revive.horde?.stats.waveRevives).toBe(1);
+    expect(revive.players.every((player) => player.alive)).toBe(true);
+    expect(revive.players[1]?.invuln).toBeGreaterThan(0);
+
+    const defeat = bridge.loadScenario('horde-defeat');
+    expect(defeat.state).toBe('defeat');
+    expect(defeat.horde?.stats.wavesCleared).toBe(3);
+    expect(defeat.players.every((player) => !player.alive)).toBe(true);
+
+    expect(bridge.loadScenario('horde-fighting')).toEqual(fighting);
+    expect(() => bridge.loadScenario('horde', { room: 3 })).toThrow(
+      /Room must be an integer from 0 to 2/,
+    );
   });
 
   it('rejects mixed command and sampled-input modes', () => {

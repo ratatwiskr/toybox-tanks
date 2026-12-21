@@ -17,6 +17,7 @@ import {
 } from './presentation/level-select';
 import { tanksLabel, tanksSelectMarkup } from './presentation/tanks-select';
 import { formatHudStatus, hudAimText, hudDisabledStatus } from './presentation/hud-model';
+import { hordeHudModel, hordeSummary } from './presentation/horde-hud';
 import { listWindow, stepRoomSelection, wheelSelectionStep } from './presentation/level-list';
 import { AssetLoadError } from './render/assets';
 import { FLOOR_WOOD_WARM } from './render/floor-data';
@@ -28,7 +29,15 @@ import {
   type TankImages,
 } from './render/renderer';
 import { isSplitSvgLayers, preloadSvgAssets, svgAssets } from './render/svg-loader';
-import { enemyCounts, MAPS, validateCampaign } from './sim/maps';
+import {
+  enemyCounts,
+  HORDES,
+  MAPS,
+  validateCampaign,
+  validateHordes,
+  type MapData,
+  type MapValidation,
+} from './sim/maps';
 import {
   CHASSIS_ORDER,
   isChassisId,
@@ -36,13 +45,33 @@ import {
   type ChassisId,
   type PlayerLoadout,
 } from './sim/chassis';
-import type { Command, GameState, Mode, Tank, World } from './sim/types';
-import { canTriggerSharedRetry, createEmptyWorld, createWorld, discardGestures } from './sim/world';
+import type { Command, GameState, Mode, RunKind, Tank, World } from './sim/types';
+import {
+  canTriggerSharedRetry,
+  createEmptyWorld,
+  createWorld,
+  createWorldForRun,
+  discardGestures,
+} from './sim/world';
 import { installTestBridge } from './test-bridge';
 
 // Cheap, DOM-free boot check: every authored room is validated once so level
 // select can disable broken cards instead of failing only after selection.
 const mapChecks = validateCampaign(MAPS);
+const hordeChecks = validateHordes(HORDES);
+
+function mapsForKind(runKind: RunKind): readonly MapData[] {
+  return runKind === 'horde' ? HORDES : MAPS;
+}
+
+function checksForKind(runKind: RunKind): readonly MapValidation[] {
+  return runKind === 'horde' ? hordeChecks : mapChecks;
+}
+
+function hordeGateCount(map: MapData | undefined): number {
+  if (map === undefined || !('gates' in map)) return 0;
+  return Array.isArray(map.gates) ? map.gates.length : 0;
+}
 
 function requireElement(id: string): HTMLElement {
   const element = document.getElementById(id);
@@ -80,6 +109,12 @@ const pipElements = [requireElement('pips1'), requireElement('pips2')];
 const minePipElements = [requireElement('minePips1'), requireElement('minePips2')];
 const cooldownElements = [requireElement('cooldown1'), requireElement('cooldown2')];
 const cooldownFillElements = [requireElement('cooldownFill1'), requireElement('cooldownFill2')];
+const waveIcons = requireElement('waveIcons');
+const hordeBanner = requireElement('hordeBanner');
+const hordeBannerTitle = requireElement('hordeBannerTitle');
+const hordeBannerNote = requireElement('hordeBannerNote');
+const hordeBannerIcons = requireElement('hordeBannerIcons');
+const hordeProgressFill = requireElement('hordeProgressFill');
 
 const audio = createAudioSession(createBrowserPlayback());
 const settings: AudioSettings = { muted: false, music: 0.2, effects: 0.7 };
@@ -98,7 +133,9 @@ let debugEnabled = false;
 let manualClock = false;
 let menuScreen: MenuScreen = 'modes';
 let selectedMode: Mode = 'coop';
+let selectedRunKind: RunKind = 'campaign';
 let selectedRoom = 0;
+let hordeSessionBest = 0;
 let levelWindowRows = 1;
 let levelPreviewKey = '';
 let returnFocusAction: string | null = null;
@@ -106,7 +143,12 @@ let confirmationReturnScreen: 'levels' | 'modes' = 'modes';
 let confirmationFocusAction: string | null = null;
 let tanksReturnScreen: 'levels' | 'modes' = 'levels';
 type Confirmation =
-  | { readonly kind: 'launch'; readonly room: number; readonly mode: Mode }
+  | {
+      readonly kind: 'launch';
+      readonly room: number;
+      readonly mode: Mode;
+      readonly runKind: RunKind;
+    }
   | { readonly kind: 'menu' };
 let confirmation: Confirmation | null = null;
 
@@ -400,7 +442,18 @@ function loadoutChangedFromWorld(): boolean {
 }
 
 function pausedSameRoom(): boolean {
-  return world.state === 'paused' && selectedMode === world.mode && selectedRoom === world.room;
+  return (
+    world.state === 'paused' &&
+    selectedMode === world.mode &&
+    selectedRunKind === world.runKind &&
+    selectedRoom === world.room
+  );
+}
+
+function recordHordeRunEnd(): void {
+  if (world.runKind === 'horde' && world.horde !== null) {
+    hordeSessionBest = Math.max(hordeSessionBest, world.horde.stats.wavesReached);
+  }
 }
 
 function launchLabelForSelection(): string {
@@ -417,12 +470,13 @@ function levelSelectContent(): OverlayContent {
     actions: '',
     className: 'level-select',
     body: levelSelectMarkup({
-      maps: MAPS,
+      maps: mapsForKind(selectedRunKind),
       mode: selectedMode,
       selectedRoom,
-      checks: mapChecks,
+      checks: checksForKind(selectedRunKind),
       tanksLabel: tanksLabel(loadout, selectedMode),
       launchLabel: launchLabelForSelection(),
+      runKind: selectedRunKind,
     }),
   };
 }
@@ -452,16 +506,28 @@ function confirmationContent(): OverlayContent {
       actions: button('Cancel', 'confirm-cancel') + button('Main menu', 'confirm-accept'),
     };
   }
-  const sameRoom = pending.room === world.room && pending.mode === world.mode;
-  const mapName = MAPS[pending.room]?.name ?? `room ${String(pending.room + 1)}`;
+  const sameRoom =
+    pending.room === world.room && pending.mode === world.mode && pending.runKind === world.runKind;
+  const horde = pending.runKind === 'horde';
+  const mapName =
+    mapsForKind(pending.runKind)[pending.room]?.name ?? `room ${String(pending.room + 1)}`;
   return {
-    head: `<h1 id="dialogTitle">${sameRoom ? 'Restart room?' : 'Switch rooms?'}</h1><div id="dialogText" class="sign"></div>`,
+    head: `<h1 id="dialogTitle">${sameRoom ? (horde ? 'Restart run?' : 'Restart room?') : horde ? 'Switch arenas?' : 'Switch rooms?'}</h1><div id="dialogText" class="sign"></div>`,
     text: sameRoom
       ? `The paused match in ${mapName} will be lost.`
       : `The paused match will be lost. Start ${mapName}?`,
     actions:
       button('Cancel', 'confirm-cancel') +
-      button(sameRoom ? 'Restart room' : 'Switch room', 'confirm-accept'),
+      button(
+        sameRoom
+          ? horde
+            ? 'Restart run'
+            : 'Restart room'
+          : horde
+            ? 'Switch arena'
+            : 'Switch room',
+        'confirm-accept',
+      ),
   };
 }
 
@@ -487,6 +553,8 @@ function overlayContent(state: GameState): OverlayContent {
         actions:
           button('Solo', 'solo', true) +
           button('Co-op 2 players', 'coop', true) +
+          button('Horde Solo', 'horde-solo') +
+          button('Horde Co-op', 'horde-coop') +
           button('Options', 'options') +
           button('Sound', 'sound'),
         className: 'title-screen',
@@ -498,8 +566,8 @@ function overlayContent(state: GameState): OverlayContent {
         text: pauseReason || 'No shells move while paused. Press R for a shared retry.',
         actions:
           button('Resume', 'resume', true) +
-          button('Restart room', 'retry') +
-          button('Choose room', 'levels') +
+          button(world.runKind === 'horde' ? 'Restart run' : 'Restart room', 'retry') +
+          button(world.runKind === 'horde' ? 'Choose arena' : 'Choose room', 'levels') +
           button('Sound', 'sound') +
           button('Options', 'options') +
           (mobile.fullscreenActive ? button('Exit Fullscreen', 'exit-fullscreen') : '') +
@@ -520,6 +588,17 @@ function overlayContent(state: GameState): OverlayContent {
       };
     }
     case 'defeat':
+      if (world.runKind === 'horde' && world.horde !== null) {
+        return {
+          head: '<h1 id="dialogTitle">Horde run over</h1><div id="dialogText" class="sign"></div>',
+          text: hordeSummary(world.horde.stats, hordeSessionBest),
+          actions:
+            button('Retry (R)', 'retry', true) +
+            button('Tanks', 'tanks') +
+            button('Choose arena', 'levels') +
+            button('Menu', 'menu'),
+        };
+      }
       return {
         head: '<h1 id="dialogTitle">A tiny setback</h1><div id="dialogText" class="sign"></div>',
         text: 'One hit and the whole team resets. Press R or Retry.',
@@ -550,13 +629,16 @@ function overlayContent(state: GameState): OverlayContent {
 }
 
 function setOverlay(): void {
+  if (world.state === 'defeat') {
+    recordHordeRunEnd();
+  }
   audio.setState(world.state);
   mobile.sync(world.mode, world.state);
   const overlayKey =
     menuScreen === 'confirm'
       ? `confirm:${confirmation?.kind ?? 'none'}`
       : menuScreen === 'levels'
-        ? 'levels'
+        ? `levels:${selectedRunKind}`
         : menuScreen === 'tanks'
           ? `tanks:${selectedMode}:${loadout.join(',')}`
           : menuScreen === 'options'
@@ -602,6 +684,8 @@ function setOverlay(): void {
       if (world.state === 'error') {
         dialogText.style.whiteSpace = 'pre-wrap';
         dialogText.style.textAlign = 'left';
+      } else if (world.runKind === 'horde' && world.state === 'defeat') {
+        dialogText.style.whiteSpace = 'pre-line';
       }
     }
   }
@@ -697,13 +781,15 @@ function closeOptions(): void {
   updateHUD();
 }
 
-function loadRoom(index: number, mode: Mode = world.mode): void {
+function loadRoom(index: number, mode: Mode = world.mode, runKind: RunKind = world.runKind): void {
+  recordHordeRunEnd();
   audio.reset();
   selectedMode = mode;
+  selectedRunKind = runKind;
   selectedRoom = index;
   menuScreen = 'modes';
   try {
-    world = createWorld(index, mode, loadout);
+    world = createWorldForRun(runKind, index, mode, loadout);
     clearInputs();
     accumulator = 0;
     lastShownState = '';
@@ -713,6 +799,7 @@ function loadRoom(index: number, mode: Mode = world.mode): void {
   } catch (error) {
     pauseReason = error instanceof Error ? error.message : String(error);
     world = createEmptyWorld(world.mode);
+    selectedRunKind = 'campaign';
     world.state = 'error';
     lastShownState = '';
     setOverlay();
@@ -723,15 +810,17 @@ function loadRoom(index: number, mode: Mode = world.mode): void {
 
 function restartRoom(): void {
   if (__REVIEW_BUILD__) reviewPanel?.recordEvent('restart', `room=${String(world.room + 1)}`);
-  loadRoom(world.room, world.mode);
+  loadRoom(world.room, world.mode, world.runKind);
 }
 
 // The test bridge is the only caller that replaces a world wholesale. Keep the
 // same input/reset discipline as a normal room load.
 function replaceWorld(next: World): void {
+  recordHordeRunEnd();
   audio.reset();
   world = next;
   selectedMode = next.mode;
+  selectedRunKind = next.runKind;
   selectedRoom = next.room;
   // Bridge scenarios can request a chassis; keep menu previews and touch
   // affordances in sync with the world the bridge installed.
@@ -750,8 +839,10 @@ function replaceWorld(next: World): void {
 }
 
 function showError(message: string): void {
+  recordHordeRunEnd();
   audio.reset();
   pauseReason = message;
+  selectedRunKind = 'campaign';
   world = createEmptyWorld(world.mode);
   world.state = 'error';
   menuScreen = 'modes';
@@ -846,9 +937,11 @@ function handleEscape(): void {
 }
 
 function showMenu(): void {
+  recordHordeRunEnd();
   audio.reset();
   menuScreen = 'modes';
   selectedMode = 'coop';
+  selectedRunKind = 'campaign';
   selectedRoom = 0;
   try {
     world = createWorld(0, 'coop', loadout);
@@ -873,10 +966,17 @@ function toggleDebug(): void {
   updateHUD();
 }
 
-function openLevelSelect(mode: Mode): void {
+function openLevelSelect(mode: Mode, runKind: RunKind = 'campaign'): void {
+  const maps = mapsForKind(runKind);
   const current =
-    Number.isInteger(world.room) && world.room >= 0 && world.room < MAPS.length ? world.room : 0;
-  const room = validRoomOrFirst(mapChecks, current);
+    world.runKind === runKind &&
+    Number.isInteger(world.room) &&
+    world.room >= 0 &&
+    world.room < maps.length
+      ? world.room
+      : 0;
+  const room = validRoomOrFirst(checksForKind(runKind), current);
+  selectedRunKind = runKind;
   selectedMode = mode;
   selectedRoom = room;
   menuScreen = 'levels';
@@ -934,8 +1034,10 @@ function updateLevelWindow(focusSelected = false): void {
   const firstRow = rows[0];
   const rowHeight = firstRow?.getBoundingClientRect().height ?? 40;
   const gap = Number.parseFloat(getComputedStyle(list).rowGap) || 6;
+  const maps = mapsForKind(selectedRunKind);
+  const checks = checksForKind(selectedRunKind);
   const fit = Math.max(1, Math.floor((list.clientHeight + gap) / (rowHeight + gap)));
-  const visible = listWindow(selectedRoom, fit, MAPS.length);
+  const visible = listWindow(selectedRoom, fit, maps.length);
   levelWindowRows = visible.rows;
 
   for (const row of rows) {
@@ -948,7 +1050,7 @@ function updateLevelWindow(focusSelected = false): void {
 
   const counter = document.getElementById('levelCounter');
   if (counter !== null) {
-    counter.textContent = `${String(selectedRoom + 1)} / ${String(MAPS.length)}`;
+    counter.textContent = `${String(selectedRoom + 1)} / ${String(maps.length)}`;
   }
   const pageUp = dialog.querySelector<HTMLButtonElement>('[data-action="level-page-up"]');
   const pageDown = dialog.querySelector<HTMLButtonElement>('[data-action="level-page-down"]');
@@ -956,22 +1058,23 @@ function updateLevelWindow(focusSelected = false): void {
     pageUp.disabled = visible.start <= 0;
   }
   if (pageDown !== null) {
-    pageDown.disabled = visible.start + visible.rows >= MAPS.length;
+    pageDown.disabled = visible.start + visible.rows >= maps.length;
   }
 
   const preview = document.getElementById('levelPreview');
   const launchLabel = launchLabelForSelection();
-  const previewKey = `${String(selectedRoom)}:${selectedMode}:${String(
-    mapChecks[selectedRoom]?.ok === false,
+  const previewKey = `${selectedRunKind}:${String(selectedRoom)}:${selectedMode}:${String(
+    checks[selectedRoom]?.ok === false,
   )}:${launchLabel}`;
   if (preview !== null && previewKey !== levelPreviewKey) {
     levelPreviewKey = previewKey;
     preview.innerHTML = levelPreviewMarkup({
-      maps: MAPS,
+      maps,
       mode: selectedMode,
       selectedRoom,
-      checks: mapChecks,
+      checks,
       launchLabel,
+      runKind: selectedRunKind,
     });
   }
 
@@ -981,10 +1084,11 @@ function updateLevelWindow(focusSelected = false): void {
 }
 
 function selectLevel(index: number): void {
-  if (!Number.isInteger(index) || index < 0 || index >= MAPS.length) {
+  const maps = mapsForKind(selectedRunKind);
+  if (!Number.isInteger(index) || index < 0 || index >= maps.length) {
     return;
   }
-  if (mapChecks[index]?.ok === false) {
+  if (checksForKind(selectedRunKind)[index]?.ok === false) {
     return;
   }
   selectedRoom = index;
@@ -996,7 +1100,7 @@ function stepLevelSelection(delta: number): void {
   if (menuScreen !== 'levels') {
     return;
   }
-  const next = stepRoomSelection(selectedRoom, delta, MAPS.length);
+  const next = stepRoomSelection(selectedRoom, delta, mapsForKind(selectedRunKind).length);
   if (next !== selectedRoom) {
     selectLevel(next);
   }
@@ -1179,7 +1283,7 @@ function acceptConfirmation(): void {
     return;
   }
   if (pending.kind === 'launch') {
-    loadRoom(pending.room, pending.mode);
+    loadRoom(pending.room, pending.mode, pending.runKind);
     return;
   }
   showMenu();
@@ -1201,23 +1305,32 @@ function launchSelectedLevel(): void {
   if (menuScreen !== 'levels') {
     return;
   }
-  if (mapChecks[selectedRoom]?.ok === false) {
+  if (checksForKind(selectedRunKind)[selectedRoom]?.ok === false) {
     return;
   }
   if (world.state === 'paused') {
     requestConfirmation(
-      { kind: 'launch', room: selectedRoom, mode: selectedMode },
+      {
+        kind: 'launch',
+        room: selectedRoom,
+        mode: selectedMode,
+        runKind: selectedRunKind,
+      },
       'levels',
       'launch',
     );
     return;
   }
-  loadRoom(selectedRoom, selectedMode);
+  loadRoom(selectedRoom, selectedMode, selectedRunKind);
 }
 
 function act(action: string, actionButton?: HTMLButtonElement): void {
   if (action === 'coop' || action === 'solo') {
-    openLevelSelect(action);
+    openLevelSelect(action, 'campaign');
+  } else if (action === 'horde-solo') {
+    openLevelSelect('solo', 'horde');
+  } else if (action === 'horde-coop') {
+    openLevelSelect('coop', 'horde');
   } else if (action === 'level') {
     selectLevel(Number(actionButton?.dataset.room));
     dialog
@@ -1232,7 +1345,7 @@ function act(action: string, actionButton?: HTMLButtonElement): void {
   } else if (action === 'back-modes') {
     closeLevelSelect();
   } else if (action === 'levels') {
-    openLevelSelect(world.mode);
+    openLevelSelect(world.mode, world.runKind);
   } else if (action === 'tanks') {
     openTanks(menuScreen === 'levels' ? 'levels' : 'modes');
   } else if (action === 'tanks-done') {
@@ -1287,23 +1400,60 @@ function updateHUD(): void {
   const choosingLevel =
     menuScreen === 'levels' || (menuScreen === 'confirm' && confirmationReturnScreen === 'levels');
   const shownRoom = choosingLevel ? selectedRoom : world.room;
-  const map = MAPS[shownRoom];
-  setText(roomName, map?.name ?? 'Unknown room');
+  const shownRunKind = choosingLevel ? selectedRunKind : world.runKind;
+  const maps = mapsForKind(shownRunKind);
+  const map = maps[shownRoom];
+  const hordeHud = choosingLevel ? null : hordeHudModel(world);
+  setText(
+    roomName,
+    hordeHud !== null ? `Wave ${String(hordeHud.wave)}` : (map?.name ?? 'Unknown room'),
+  );
 
   const shownMode = choosingLevel ? selectedMode : world.mode;
   if (hud.dataset.mode !== shownMode) {
     hud.dataset.mode = shownMode;
   }
+  if (hud.dataset.runKind !== shownRunKind) {
+    hud.dataset.runKind = shownRunKind;
+  }
 
   if (choosingLevel) {
-    const counts = map === undefined ? { solo: 0, coop: 0 } : enemyCounts(map.grid);
-    const enemies = selectedMode === 'solo' ? counts.solo : counts.coop;
-    setText(roomInfo, `Stage ${String(shownRoom + 1)} / ${String(MAPS.length)}`);
-    setText(roomEnemies, `${String(enemies)} ${enemies === 1 ? 'enemy' : 'enemies'}`);
+    const gates = hordeGateCount(map);
+    if (shownRunKind === 'horde') {
+      setText(roomInfo, `Arena ${String(shownRoom + 1)} / ${String(maps.length)}`);
+      setText(roomEnemies, `${String(gates)} ${gates === 1 ? 'gate' : 'gates'} · endless waves`);
+    } else {
+      const counts = map === undefined ? { solo: 0, coop: 0 } : enemyCounts(map.grid);
+      const enemies = selectedMode === 'solo' ? counts.solo : counts.coop;
+      setText(roomInfo, `Stage ${String(shownRoom + 1)} / ${String(maps.length)}`);
+      setText(roomEnemies, `${String(enemies)} ${enemies === 1 ? 'enemy' : 'enemies'}`);
+    }
+    waveIcons.innerHTML = '';
+    hordeBanner.hidden = true;
+  } else if (hordeHud !== null) {
+    setText(roomInfo, map?.name ?? 'Horde arena');
+    setText(roomEnemies, hordeHud.countsText);
+    if (waveIcons.innerHTML !== hordeHud.icons) {
+      waveIcons.innerHTML = hordeHud.icons;
+    }
+    const banner = hordeHud.banner;
+    if (banner === null) {
+      hordeBanner.hidden = true;
+    } else {
+      hordeBanner.hidden = false;
+      setText(hordeBannerTitle, banner.title);
+      setText(hordeBannerNote, banner.note);
+      if (hordeBannerIcons.innerHTML !== banner.icons) {
+        hordeBannerIcons.innerHTML = banner.icons;
+      }
+      hordeProgressFill.style.width = `${String(Math.round(banner.progress * 100))}%`;
+    }
   } else {
     const remaining = world.enemies.filter((enemy) => enemy.alive).length;
     setText(roomInfo, `Room ${String(world.room + 1)} / ${String(MAPS.length)}`);
     setText(roomEnemies, `${String(remaining)} ${remaining === 1 ? 'enemy' : 'enemies'} left`);
+    waveIcons.innerHTML = '';
+    hordeBanner.hidden = true;
   }
 
   for (let index = 0; index < 2; index += 1) {
@@ -1617,6 +1767,7 @@ async function preloadSvgArtwork(): Promise<void> {
   ] as const;
   const spriteIds = [
     'prop-bumper',
+    'prop-horde-gate',
     'mine-armed',
     'tile-mine-armed',
     'mine-unarmed',
@@ -1712,8 +1863,8 @@ if (__TEST_BUILD__) {
     },
     clearInput: clearInputs,
     showError,
-    showLevelSelect: (mode) => {
-      openLevelSelect(mode);
+    showLevelSelect: (mode, runKind) => {
+      openLevelSelect(mode, runKind);
     },
     showOptions: () => {
       openOptions();

@@ -9,21 +9,30 @@ import {
 } from './sim/chassis';
 import { makeMine } from './sim/combat';
 import { MINE } from './sim/kinds';
-import { MAPS } from './sim/maps';
+import { HORDES, MAPS } from './sim/maps';
 import type {
   Command,
   Cork,
   Effect,
+  Gate,
+  HordeState,
   Mine,
   Mode,
   Pom,
+  RunKind,
   Shell,
   SimulationEvent,
   Tank,
   Wall,
   World,
 } from './sim/types';
-import { createEmptyWorld, createTank, createWorld, evaluateOutcome } from './sim/world';
+import {
+  createEmptyWorld,
+  createHordeWorld,
+  createTank,
+  createWorld,
+  evaluateOutcome,
+} from './sim/world';
 import { createVisualWorld, type VisualSceneId } from './visual-scenes';
 
 // The typed automation surface exists only in the dedicated test build. It
@@ -48,11 +57,17 @@ export type ScenarioName =
   | 'mine-chain'
   | 'mortar-charge'
   | 'bulwark-deflect'
-  | 'bulwark-cooldown';
+  | 'bulwark-cooldown'
+  | 'horde'
+  | 'horde-gate-telegraph'
+  | 'horde-fighting'
+  | 'horde-revive'
+  | 'horde-defeat';
 
 export interface ScenarioOptions {
   readonly room?: number;
   readonly mode?: Mode;
+  readonly runKind?: RunKind;
   readonly chassis?: PlayerLoadout | string;
 }
 
@@ -156,6 +171,9 @@ export interface TestSnapshot {
   readonly effects: readonly EffectSnapshot[];
   readonly events: readonly string[];
   readonly reviveUsed: boolean;
+  readonly runKind: RunKind;
+  readonly horde: HordeState | null;
+  readonly gates: readonly Gate[];
 }
 
 export interface TestBridgeHost {
@@ -168,7 +186,7 @@ export interface TestBridgeHost {
   render(): void;
   clearInput(): void;
   showError(message: string): void;
-  showLevelSelect?(mode: Mode): void;
+  showLevelSelect?(mode: Mode, runKind?: RunKind): void;
   showOptions?(): void;
   showTanks?(): void;
 }
@@ -298,13 +316,34 @@ export function snapshotWorld(world: World): TestSnapshot {
     effects: world.effects.map(snapshotEffect),
     events: [...world.events],
     reviveUsed: world.reviveUsed,
+    runKind: world.runKind,
+    horde:
+      world.horde === null
+        ? null
+        : {
+            ...world.horde,
+            activeGates: [...world.horde.activeGates],
+            queue: world.horde.queue.map((spawn) => ({ ...spawn })),
+            waveEnemyIds: [...world.horde.waveEnemyIds],
+            stats: { ...world.horde.stats },
+          },
+    gates: world.gates.map((gate) => ({ ...gate })),
   };
 }
 
-function resolveRoom(options: ScenarioOptions): number {
+function resolveRunKind(options: ScenarioOptions): RunKind {
+  const runKind: string = options.runKind ?? 'campaign';
+  if (runKind !== 'campaign' && runKind !== 'horde') {
+    throw new Error('runKind must be "campaign" or "horde".');
+  }
+  return runKind;
+}
+
+function resolveRoom(options: ScenarioOptions, runKind: RunKind = 'campaign'): number {
   const room = options.room ?? 0;
-  if (!Number.isInteger(room) || room < 0 || room >= MAPS.length) {
-    throw new Error(`Room must be an integer from 0 to ${String(MAPS.length - 1)}.`);
+  const limit = runKind === 'horde' ? HORDES.length : MAPS.length;
+  if (!Number.isInteger(room) || room < 0 || room >= limit) {
+    throw new Error(`Room must be an integer from 0 to ${String(limit - 1)}.`);
   }
   return room;
 }
@@ -500,6 +539,55 @@ function scenarioWorld(name: ScenarioName, options: ScenarioOptions): World {
       }
       return world;
     }
+    case 'horde':
+    case 'horde-gate-telegraph':
+    case 'horde-fighting':
+    case 'horde-revive':
+    case 'horde-defeat': {
+      const world = createHordeWorld(resolveRoom(options, 'horde'), resolveMode(options), loadout);
+      const horde = world.horde;
+      if (horde === null) {
+        throw new Error('Horde scenario missing horde state');
+      }
+      if (name === 'horde-gate-telegraph') {
+        for (let tick = 0; tick < 400 && horde.phase === 'intermission'; tick += 1) {
+          advanceWorld(world, CONFIG.fixedStep, []);
+        }
+      } else if (name === 'horde-fighting') {
+        for (let tick = 0; tick < 1200 && horde.alive < 2; tick += 1) {
+          advanceWorld(world, CONFIG.fixedStep, []);
+        }
+      } else if (name === 'horde-revive') {
+        const dead = world.players[1];
+        if (dead !== undefined) {
+          dead.alive = false;
+          dead.hp = 0;
+        }
+        horde.phase = 'fighting';
+        horde.queue = [];
+        horde.waveEnemyIds = [];
+        horde.stats.enemiesDestroyed = 3;
+        horde.stats.playerDowns = 1;
+        advanceWorld(world, CONFIG.fixedStep, []);
+      } else if (name === 'horde-defeat') {
+        horde.wave = 4;
+        horde.phase = 'fighting';
+        horde.queue = [];
+        horde.waveEnemyIds = [];
+        horde.stats.wavesReached = 4;
+        horde.stats.wavesCleared = 3;
+        horde.stats.enemiesDestroyed = 8;
+        horde.stats.playerDowns = 2;
+        horde.stats.waveRevives = 1;
+        horde.stats.time = 65.4;
+        for (const player of world.players) {
+          player.alive = false;
+          player.hp = 0;
+        }
+        evaluateOutcome(world);
+      }
+      return world;
+    }
     case 'bulwark-cooldown': {
       const world = createEmptyWorld('coop');
       const bulwark = createTank('p1', 'player', 300, 270, null, 'bulwark');
@@ -563,7 +651,7 @@ export function createTestBridge(host: TestBridgeHost): ToyboxTestBridge {
       const world = scenarioWorld(name, options);
       host.replaceWorld(world);
       if (name === 'level-select') {
-        host.showLevelSelect?.(resolveMode(options));
+        host.showLevelSelect?.(resolveMode(options), resolveRunKind(options));
       } else if (name === 'options') {
         host.showOptions?.();
       } else if (name === 'tanks') {

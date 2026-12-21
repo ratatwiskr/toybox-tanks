@@ -2,7 +2,7 @@ import { CONFIG } from './config';
 import { BULWARK_BUMPER, MORTAR_WEAPON } from './sim/chassis';
 import { KINDS, MINE } from './sim/kinds';
 import type { Cork, Effect, World } from './sim/types';
-import { createTank, createWorld } from './sim/world';
+import { createHordeWorld, createTank, createWorld } from './sim/world';
 import { createMotionWorld, isMotionScene, MOTION_SCENES } from './visual-motion-scenes';
 
 // Curated test-build fixtures, never campaign rooms or a second renderer.
@@ -112,6 +112,11 @@ export const VISUAL_SCENES = [
     id: 'bulwark-cooldown',
     purpose: 'An inactive dim bumper arc with its recharge progress ring.',
   },
+  {
+    id: 'horde-gates',
+    purpose:
+      'Horde arena gates, mixed wave defenders, floor cork, and a planted teammate for readability.',
+  },
   ...MOTION_SCENES,
 ] as const;
 
@@ -138,12 +143,69 @@ function stagedExplosion(x: number, y: number): Effect[] {
   ];
 }
 
+function createHordeGatesFixture(): World {
+  const world = createHordeWorld(0, 'coop');
+  const horde = world.horde;
+  if (horde === null) {
+    throw new Error('Horde visual fixture missing horde state');
+  }
+  horde.phase = 'fighting';
+  horde.wave = 5;
+  horde.activeGates = world.gates.map((gate) => gate.id);
+  world.enemies = [];
+  const kinds = ['roamer', 'sentry', 'bruiser', 'lobber', 'prankster'] as const;
+  const spots: readonly (readonly [number, number])[] = [
+    [340, 240],
+    [440, 300],
+    [540, 360],
+    [360, 380],
+    [480, 220],
+  ];
+  kinds.forEach((kind, index) => {
+    const id = `h${String(index)}`;
+    const spot = spots[index] ?? [400, 300];
+    const enemy = createTank(id, 'enemy', spot[0], spot[1], kind);
+    enemy.cooldown = 2 + index * 0.3;
+    enemy.phase = index;
+    world.enemies.push(enemy);
+    horde.waveEnemyIds.push(id);
+  });
+  horde.spawned = kinds.length;
+  horde.alive = world.enemies.length;
+  const firstGate = world.gates[0]?.id ?? 'north';
+  const secondGate = world.gates[1]?.id ?? 'south';
+  const thirdGate = world.gates[2]?.id ?? 'west';
+  horde.queue = [
+    { kind: 'roamer', gateId: firstGate, delay: 0.4 },
+    { kind: 'lobber', gateId: secondGate, delay: 0.8 },
+    { kind: 'prankster', gateId: thirdGate, delay: 1.1 },
+  ];
+  horde.stats = {
+    wavesReached: 5,
+    wavesCleared: 4,
+    enemiesDestroyed: 11,
+    playerDowns: 0,
+    waveRevives: 0,
+    time: 48.2,
+  };
+  const p1 = createTank('p1', 'player', 250, 420);
+  p1.angle = -Math.PI / 2;
+  const p2 = createTank('p2', 'player', 680, 420);
+  p2.angle = Math.PI;
+  world.players = [p1, p2];
+  world.events = ['Synthetic visual fixture: horde-gates'];
+  return world;
+}
+
 export function createVisualWorld(name: VisualSceneId): World {
   if (!VISUAL_SCENES.some((scene) => scene.id === name)) {
     throw new Error(`Unknown visual scene: ${name}`);
   }
   if (isMotionScene(name)) {
     return createMotionWorld(name);
+  }
+  if (name === 'horde-gates') {
+    return createHordeGatesFixture();
   }
 
   const world = createWorld(0, 'coop');

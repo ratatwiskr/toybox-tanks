@@ -152,6 +152,88 @@ button:focus-visible {
   opacity: 0.7;
   font-size: 0.75em;
 }
+.wave-icons {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+}
+.wave-icons:empty {
+  display: none;
+}
+.wave-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.18em;
+  padding: 0.08em 0.3em;
+  border-radius: 0.35em;
+  background: #fff8e91f;
+  color: #fef3c7;
+  font-size: 0.72em;
+  font-weight: 800;
+  line-height: 1.1;
+}
+.wave-icon i {
+  width: 0.62em;
+  height: 0.62em;
+  border-radius: 50%;
+  border: 1px solid #0006;
+}
+.horde-banner {
+  position: absolute;
+  left: 50%;
+  top: calc(50px + max(8px, 1.4cqh));
+  z-index: 7;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em 0.8em;
+  max-width: min(86%, 760px);
+  padding: 0.3em 0.9em;
+  color: #fef3c7;
+  background: #2b1a0bdd;
+  border: 2px solid #9d713c;
+  border-radius: 999px;
+  box-shadow: 0 3px 0 #573816;
+  font-size: max(10px, 2.4cqh);
+  font-weight: 800;
+  line-height: 1.15;
+  text-align: center;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+.horde-banner[hidden] {
+  display: none;
+}
+.horde-banner .wave-icon {
+  background: #fff8e926;
+}
+.horde-progress {
+  display: block;
+  flex: 1 1 100%;
+  height: 4px;
+  min-width: 80px;
+  border-radius: 999px;
+  background: #fff8e933;
+  overflow: hidden;
+}
+.horde-progress > i {
+  display: block;
+  height: 100%;
+  width: 0%;
+  background: #f59e0b;
+}
+@media (max-height: 430px) {
+  .horde-banner {
+    top: 42px;
+    gap: 0.2em 0.5em;
+    padding: 0.2em 0.6em;
+    font-size: 10px;
+  }
+  .horde-progress {
+    height: 3px;
+  }
+}
 .hud-actions {
   display: flex;
   align-items: flex-start;
@@ -283,6 +365,16 @@ canvas {
   gap: max(8px, 1.8vh);
   width: min(94vw, max(360px, 52vh));
   margin: 0;
+}
+.dialog.title-screen .buttons {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: max(6px, 1.2vh);
+}
+.dialog.title-screen .buttons .wood-btn {
+  min-width: 0;
+  padding-left: 0.4em;
+  padding-right: 0.4em;
 }
 .buttons .wood-btn {
   width: 100%;
