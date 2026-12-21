@@ -1564,6 +1564,8 @@ async function preloadSvgArtwork(): Promise<void> {
     'tank-p2',
     'tank-mortar-p1',
     'tank-mortar-p2',
+    'tank-bulwark-p1',
+    'tank-bulwark-p2',
     'tank-sentry',
     'tank-roamer',
     'tank-bruiser',

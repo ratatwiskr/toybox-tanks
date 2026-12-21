@@ -41,7 +41,9 @@ describe('tanks select markup', () => {
     const html = tanksSelectMarkup({ mode: 'coop', loadout: ['striker', 'striker'] });
     expect(html).toContain('Fast direct fire');
     expect(html).toContain('Lobs over walls');
-    expect(html).toContain('Hull-facing front bumper deflects one shell');
+    expect(html).toContain(
+      'Front bumper deflects one shell, then recharges. No mines. Shots do not bounce.',
+    );
     expect(html).toContain('data-action="tanks-done"');
   });
 

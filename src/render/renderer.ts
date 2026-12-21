@@ -2,7 +2,7 @@ import { CONFIG } from '../config';
 import { bodyHeading } from '../presentation/body-heading';
 import { arcLandingPoint } from '../sim/ballistics';
 import { firstTerrain, isSolidCork, reflect } from '../sim/collision';
-import { BULWARK_BUMPER, MORTAR_WEAPON } from '../sim/chassis';
+import { BULWARK_BUMPER, CHASSIS, MORTAR_WEAPON, STRIKER } from '../sim/chassis';
 import { ENEMY_REGISTRY, enemyEntryForKind } from '../sim/enemy-registry';
 import { KINDS, MINE, type EnemyKindSpec } from '../sim/kinds';
 import type { Cork, Effect, EffectType, Faction, Shell, Tank, Wall, World } from '../sim/types';
@@ -60,6 +60,8 @@ export type TankArtId =
   | 'tank-p2'
   | 'tank-mortar-p1'
   | 'tank-mortar-p2'
+  | 'tank-bulwark-p1'
+  | 'tank-bulwark-p2'
   | 'tank-sentry'
   | 'tank-roamer'
   | 'tank-bruiser'
@@ -142,9 +144,8 @@ function tankArtId(tank: Tank): TankArtId | null {
     if (tank.chassis === 'mortar') {
       return blue ? 'tank-mortar-p1' : 'tank-mortar-p2';
     }
-    // Bulwark uses a distinct procedural fallback until approved split SVGs exist.
     if (tank.chassis === 'bulwark') {
-      return null;
+      return blue ? 'tank-bulwark-p1' : 'tank-bulwark-p2';
     }
     return blue ? 'tank-p1' : 'tank-p2';
   }
@@ -521,6 +522,7 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
 
     const dx = Math.cos(player.angle);
     const dy = Math.sin(player.angle);
+    const spec = CHASSIS[player.chassis ?? STRIKER.id];
     const hit = firstTerrain(world, player.x, player.y, dx * 350, dy * 350);
     const length = hit === null ? 110 : 350 * hit.t;
 
@@ -532,7 +534,7 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
     ctx.lineTo(player.x + dx * length, player.y + dy * length);
     ctx.stroke();
 
-    if (hit !== null && hit.kind === 'wall' && !hit.ambiguous) {
+    if (hit !== null && hit.kind === 'wall' && !hit.ambiguous && spec.wallBounces > 0) {
       const reflected = reflect(dx, dy, hit.nx, hit.ny);
       const x = player.x + dx * length + hit.nx * 0.05;
       const y = player.y + dy * length + hit.ny * 0.05;

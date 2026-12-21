@@ -17,8 +17,7 @@ const CARD_INFO: Record<ChassisId, Omit<ChassisCard, 'id'>> = {
   mortar: { label: 'Mortar', description: 'Lobs over walls. Tap or hold to fire.' },
   bulwark: {
     label: 'Bulwark',
-    description:
-      'Hull-facing front bumper deflects one shell, then recharges. No mines. Shots do not bounce.',
+    description: 'Front bumper deflects one shell, then recharges. No mines. Shots do not bounce.',
   },
 };
 

@@ -51,9 +51,10 @@ firing gap, and 1.1 s per-shell recharge, but has no mines (`mineStock: 0`;
   and HUD mine pips and keeps the normal optional hold-fire setting. HUD reuses
   the existing cooldown meter and aim-tooltip copy for bumper ready/cooldown.
   The renderer draws a P1/P2 ready arc and dim cooldown/progress arc centered on
-  `hullAngle` (never `Tank.angle`), omits it on wrecks, and uses a distinct
-  procedural heavier hull with a front plate because no `tank-bulwark` SVG
-  assets are registered. Deflected shells keep the existing spent-bounce ring.
+  `hullAngle` (never `Tank.angle`), omits it on wrecks, and draws layered
+  `tank-bulwark-p1`/`tank-bulwark-p2` split SVGs with the wide front reflector
+  bumper, keeping the distinct procedural heavier hull as fallback when layers
+  are unavailable. Deflected shells keep the existing spent-bounce ring.
 
 ## Scope and limits
 

@@ -28,6 +28,18 @@ export const ASSET_MANIFEST = {
     kind: 'tank',
     sizeTiles: TANK_SIZE,
   },
+  'tank-bulwark-p1': {
+    id: 'tank-bulwark-p1',
+    file: 'tank-bulwark-p1.svg',
+    kind: 'tank',
+    sizeTiles: TANK_SIZE,
+  },
+  'tank-bulwark-p2': {
+    id: 'tank-bulwark-p2',
+    file: 'tank-bulwark-p2.svg',
+    kind: 'tank',
+    sizeTiles: TANK_SIZE,
+  },
   'tank-sentry': {
     id: 'tank-sentry',
     file: 'tank-sentry.svg',

@@ -789,6 +789,32 @@ describe('tank body and turret rendering', () => {
     expect(textOf(spent, 'P2 OUT').rotation).toBe(0);
   });
 
+  it('omits the wall-bounce aim preview for a zero-bounce Bulwark but keeps it for Striker', () => {
+    const renderAim = (chassis: 'striker' | 'bulwark'): RecordingContext => {
+      const world = createWorld(0, 'solo');
+      const tank = createTank('p1', 'player', 300, 300, null, chassis);
+      tank.angle = 0;
+      world.players = [tank];
+      world.enemies = [];
+      world.corks = [];
+      world.walls = [{ x: 400, y: 200, w: 40, h: 200 }];
+      return renderRecorded(world);
+    };
+
+    const aimLines = (context: RecordingContext): readonly RecordedPath[] =>
+      context.strokes.filter(
+        (stroke) => stroke.style === '#17688980' && stroke.points.length === 2,
+      );
+
+    const striker = renderAim('striker');
+    expect(aimLines(striker)).toHaveLength(2);
+    expect(striker.arcs.some((arc) => arc.radius === 3.5)).toBe(true);
+
+    const bulwark = renderAim('bulwark');
+    expect(aimLines(bulwark)).toHaveLength(1);
+    expect(bulwark.arcs.some((arc) => arc.radius === 3.5)).toBe(false);
+  });
+
   it('draws a ready Bulwark bumper arc on hull facing, not turret aim', () => {
     const world = createWorld(0, 'solo');
     const tank = createTank('p1', 'player', 300, 300, null, 'bulwark');
@@ -1025,6 +1051,34 @@ describe('SVG tank layer rendering', () => {
         layersList.some((layers) => layers.hull === draw.image),
       ),
     ).toHaveLength(7); /* 2 players + 5 enemies */
+  });
+
+  it('selects Bulwark art by player id while Strikers keep their player art', () => {
+    const world = createWorld(0, 'coop');
+    world.players = [
+      createTank('p1', 'player', 300, 300, null, 'bulwark'),
+      createTank('p2', 'player', 500, 300, null, 'striker'),
+    ];
+    const strikerP1 = layerSet();
+    const strikerP2 = layerSet();
+    const bulwarkP1 = layerSet();
+    const bulwarkP2 = layerSet();
+    const canvas = new RecordingCanvas();
+    const renderer = createRenderer(canvas);
+    renderer.setTankImages({
+      'tank-p1': strikerP1,
+      'tank-p2': strikerP2,
+      'tank-bulwark-p1': bulwarkP1,
+      'tank-bulwark-p2': bulwarkP2,
+    });
+
+    renderer.render(world);
+
+    const drawn = canvas.recording.drawImages.map((image) => image.image);
+    expect(drawn).toContain(bulwarkP1.hull);
+    expect(drawn).toContain(strikerP2.hull);
+    expect(drawn).not.toContain(strikerP1.hull);
+    expect(drawn).not.toContain(bulwarkP2.hull);
   });
 
   it('selects Mortar art by player id while Strikers keep their player art', () => {

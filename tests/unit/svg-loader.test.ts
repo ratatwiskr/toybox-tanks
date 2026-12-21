@@ -36,6 +36,8 @@ describe('svg loader', () => {
         'tank-p1',
         'tank-mortar-p1',
         'tank-mortar-p2',
+        'tank-bulwark-p1',
+        'tank-bulwark-p2',
         'shell-p2',
         'shell-mortar-p1',
         'shell-mortar-p2',
@@ -87,6 +89,8 @@ describe('svg loader', () => {
       ['tank-prankster', 'tank-prankster.svg'],
       ['tank-mortar-p1', 'tank-mortar.svg'],
       ['tank-mortar-p2', 'tank-mortar-p2.svg'],
+      ['tank-bulwark-p1', 'tank-bulwark-p1.svg'],
+      ['tank-bulwark-p2', 'tank-bulwark-p2.svg'],
     ] as const;
 
     for (const [id, file] of files) {
@@ -146,6 +150,27 @@ describe('svg loader', () => {
     expect(read('shell-mortar.svg')).toContain('#378ebb');
     expect(read('shell-mortar-p2.svg')).toContain('#ed9c40');
     expect(read('pom.svg')).toContain('#b86280');
+  });
+
+  it('keeps the two Bulwark tank variants in the P1 blue / P2 amber palettes', () => {
+    const read = (file: string): string =>
+      readFileSync(fileURLToPath(new URL(`../../src/assets/svg/${file}`, import.meta.url)), 'utf8');
+    const p1 = read('tank-bulwark-p1.svg');
+    const p2 = read('tank-bulwark-p2.svg');
+
+    expect(p1).toContain('#378ebb');
+    expect(p1).toContain('#184760');
+    expect(p2).toContain('#ed9c40');
+    expect(p2).toContain('#7d4616');
+    expect(p1).not.toContain('#ed9c40');
+    expect(p1).not.toContain('#7d4616');
+    expect(p2).not.toContain('#378ebb');
+    expect(p2).not.toContain('#184760');
+    for (const svg of [p1, p2]) {
+      expect(svg).toContain('id="hull"');
+      expect(svg).toContain('id="turret"');
+      expect(svg).toContain('id="windup-key"');
+    }
   });
 
   it('keeps the Lobber tank in the Mortar silhouette with enemy colors', () => {
