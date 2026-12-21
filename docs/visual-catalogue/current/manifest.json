@@ -5,9 +5,9 @@
   "complete": true,
   "runError": null,
   "source": {
-    "revision": "8738d635bae51fc87adefbec2c9da572652e56fb",
+    "revision": "fc7ea8565cb86b84ccd2764de57338bc78a86f55",
     "sourceStatus": "",
-    "sourceTreeSha256": "589d42215b289cd4d9467da231dc9a07133717e65002e7f762a55e8ad4f6cdce"
+    "sourceTreeSha256": "9e03dedc9cefe125f2dce3350bab85c3976cdeb0ce970000d0db88d80be7e1b3"
   },
   "environment": {
     "os": "linux",
@@ -21,7 +21,7 @@
     "reducedMotion": "reduce",
     "locale": "en-US",
     "timezoneId": "UTC",
-    "baseURL": "http://127.0.0.1:42009",
+    "baseURL": "http://127.0.0.1:39415",
     "headless": "true"
   },
   "comparisonsPerformed": false,
@@ -680,11 +680,11 @@
       "images": [
         {
           "file": "ui-menu.full.png",
-          "sha256": "1e887dae5242842d15ec8c0188c07c0bb50c686de6d229bb8f8c9bd79268c583"
+          "sha256": "2ac9e8175210b3cda75a647a44b6d5451c448cf0f345166233ab62f5c3a1b76a"
         },
         {
           "file": "ui-menu.arena.png",
-          "sha256": "0b1b3d8fd39e837023ea1cbc4a49b4b32cf023e39414fef700b0ec04e2235d96"
+          "sha256": "fc64b55ab688f9ce3f9583e5011de90160c09a0564dfe7bf6d713ec890fc73f2"
         }
       ],
       "expectedFiles": ["ui-menu.full.png", "ui-menu.arena.png"]
@@ -3354,11 +3354,11 @@
       "images": [
         {
           "file": "ui-paused.full.png",
-          "sha256": "6638f37b7302e29134b5f3855de3ffd3f5c3767c85d66894130dec191707e691"
+          "sha256": "5e57c7d08d8a962a1e391ad7180c781e7d1eef320655f6462b65d36f11aadfae"
         },
         {
           "file": "ui-paused.arena.png",
-          "sha256": "ae18b2a3ad4c603919e68ef446ba253d286451d78c11b330ad70988253dbabb9"
+          "sha256": "ea7b0e5d77fb143874aefabfe405ac904f947359953591ed99162b518faf28cc"
         }
       ],
       "expectedFiles": ["ui-paused.full.png", "ui-paused.arena.png"]
@@ -4017,11 +4017,11 @@
       "images": [
         {
           "file": "ui-cleared.full.png",
-          "sha256": "38518ac931b5b6eab5c5f23fa908d1ead54bb3fcc63a8d87a9dee3ce1fa5f896"
+          "sha256": "e8256a8fb0a0264dfe503c29067a9dda139097d3dfbcceb44e44b25a6494855e"
         },
         {
           "file": "ui-cleared.arena.png",
-          "sha256": "336be85fbece9ba58dad3b21d5adcea43bb10ab5cfa23439c76cb9fe2deb8308"
+          "sha256": "51815a7618c86ea04b97376fb13be8fd30d2f18802aa5f7c567ef41ff0963c2b"
         }
       ],
       "expectedFiles": ["ui-cleared.full.png", "ui-cleared.arena.png"]
@@ -4680,11 +4680,11 @@
       "images": [
         {
           "file": "ui-defeat.full.png",
-          "sha256": "98398aebd4291d0397b7bd28923447aa406630a6b2ade26870349364dda7360c"
+          "sha256": "86764aba2cb1027b3977a0c9a4adce1da8e93d53d4c4cce52a491320b850b632"
         },
         {
           "file": "ui-defeat.arena.png",
-          "sha256": "2d3f5a2bbd5dd4e187ce2961e7f0d1f2bded02843ffad6d20a4fff64e6d437d9"
+          "sha256": "b2cf7093c78b8dc4792d7e5e2ecd6b7f4831a14ce3faca255a70a5a160e69aa4"
         }
       ],
       "expectedFiles": ["ui-defeat.full.png", "ui-defeat.arena.png"]
@@ -5442,11 +5442,11 @@
       "images": [
         {
           "file": "ui-completed.full.png",
-          "sha256": "54aa16ca524373967356883c137a7fc939f2ccc1bb0f6914fd4e15670ff536fa"
+          "sha256": "b16cd2a6c9f42a3c0ccdee44ffde1f406c6a8a01a76b96f44a1294003db4be98"
         },
         {
           "file": "ui-completed.arena.png",
-          "sha256": "c11eabd84c50648af3ae6867f6975daad6b9bb220c23fbbdddd013b58036dd85"
+          "sha256": "615fa690491dfaa1fe8b04ad681a3793397b220087415bb6719523571a3ba457"
         }
       ],
       "expectedFiles": ["ui-completed.full.png", "ui-completed.arena.png"]
@@ -6108,7 +6108,7 @@
       "images": [
         {
           "file": "ui-level-select.full.png",
-          "sha256": "c9a2048efb592015af85b25b5a8f6a27660a4cad83ef36a41ab176a0b6eca6fb"
+          "sha256": "256cd33bd52bb4b3d7d138d72524316caa884d3085ca8c71c928d272e6459974"
         }
       ],
       "expectedFiles": ["ui-level-select.full.png"]
@@ -6771,7 +6771,7 @@
       "images": [
         {
           "file": "ui-level-select-tanks-chip.full.png",
-          "sha256": "9aca1db10e00a1236eac181ce33265520fc7defcca2ba8aeffb6a49508596d4c"
+          "sha256": "14dc370162826f1de20979c4c27bcbe45dd464e12fb41672963ab9675fd228c7"
         }
       ],
       "expectedFiles": ["ui-level-select-tanks-chip.full.png"]
@@ -7431,7 +7431,7 @@
       "images": [
         {
           "file": "ui-options.full.png",
-          "sha256": "b97852a3af0cd7dff9155070e2d09e5f09bdc7570c07f8d4fd78145519a3f596"
+          "sha256": "41192f2249262488fac23b2bcda5fa5eaa62d52e4c8910e3b293821f659ef62c"
         }
       ],
       "expectedFiles": ["ui-options.full.png"]
@@ -8093,7 +8093,7 @@
       "images": [
         {
           "file": "ui-tanks.full.png",
-          "sha256": "84f02471648f1116143c513ba41afe4325d4fc28e833f729cb2a9c1931b98d2b"
+          "sha256": "fdaa2f45e790d365f4761151c96042bc6350d51344bc772133e9f245361f38e4"
         }
       ],
       "expectedFiles": ["ui-tanks.full.png"]
@@ -8731,7 +8731,7 @@
       "images": [
         {
           "file": "ui-tanks-solo.full.png",
-          "sha256": "e53cb4c7abb5e52da732ca43c85cb16cf6830232b07a3bb29f4350822a385f2c"
+          "sha256": "5312112ba0b69e8fa4e7708abb4e2d836ecf8f84dc840e37dbae39198f76e86b"
         }
       ],
       "expectedFiles": ["ui-tanks-solo.full.png"]
@@ -16665,11 +16665,11 @@
       "images": [
         {
           "file": "ui-cleared-swap.full.png",
-          "sha256": "a94d6f2ccb6bfb25b23e5d9e54110b967cda9b4879a7dec3ebf4e565994dbcdd"
+          "sha256": "f458d89034d2b4e00a539fe6f04c750e540a640d06eb674516048dd2c9ede329"
         },
         {
           "file": "ui-cleared-swap.arena.png",
-          "sha256": "3a2701543cc10d3bb16a07b3bc52a6bd0a02aba3748a1c8ede51b73883feac82"
+          "sha256": "272bb329e62164bb89b85227b2c085393136e71baeb929c4e57ccab6e0eb1ac7"
         }
       ],
       "expectedFiles": ["ui-cleared-swap.full.png", "ui-cleared-swap.arena.png"]
@@ -17330,11 +17330,11 @@
       "images": [
         {
           "file": "ui-defeat-tanks.full.png",
-          "sha256": "202baf7c4acab18668abf14ba8be477f10c784fda01cb4403fc110f485d8e5ac"
+          "sha256": "678251c3cc8552ed4329ea0b987cfa850e905c26b311840b199557d955691571"
         },
         {
           "file": "ui-defeat-tanks.arena.png",
-          "sha256": "dae434f215345ce85b7b95024b8892bd8de7209bc5cd8a0b1c04e8469cc1f109"
+          "sha256": "87ec5834d8c8883e1abe745575420f24127e9ee1b0a8a51a3d1c62f83fe1f33d"
         }
       ],
       "expectedFiles": ["ui-defeat-tanks.full.png", "ui-defeat-tanks.arena.png"]
@@ -18017,7 +18017,7 @@
       "images": [
         {
           "file": "ui-fullscreen.full.png",
-          "sha256": "33d03cd2ef86584d02f53b04dbf85e539651e2bc5dce274032fb205beb1f7f4c"
+          "sha256": "43ebd86132c471b67aa68fd099b0d63f19ef56912b8d7234bd71245c9180a9df"
         }
       ],
       "expectedFiles": ["ui-fullscreen.full.png"]
@@ -57362,8 +57362,8 @@
     },
     {
       "scene": {
-        "id": "touch-portrait-paused",
-        "purpose": "Rotate a clock-controlled landscape game into portrait; actual orientation guard.",
+        "id": "touch-portrait-hint",
+        "purpose": "Portrait touch play stays unblocked with a dismissible Best in landscape hint and visible controls.",
         "scenario": "solo",
         "options": {},
         "viewport": {
@@ -57378,7 +57378,7 @@
       "state": {
         "room": 0,
         "mode": "solo",
-        "state": "paused",
+        "state": "playing",
         "time": 0,
         "ticks": 0,
         "nextShell": 0,
@@ -57980,29 +57980,35 @@
         },
         "mobileContext": {
           "mobile": "portrait",
-          "orientationGuard": {
-            "x": 0,
-            "y": 0,
-            "width": 390,
-            "height": 844
+          "landscapeHint": {
+            "x": 100.4921875,
+            "y": 790,
+            "width": 189.015625,
+            "height": 42
+          },
+          "arena": {
+            "x": 6,
+            "y": 315.6875,
+            "width": 378,
+            "height": 212.625
           }
         },
         "fullscreenContext": null,
         "deviceScaleFactor": 1,
         "maxTouchPoints": 2,
         "fonts": "loaded",
-        "focusedElement": "",
+        "focusedElement": "stage",
         "focusVisible": true,
         "documentHasFocus": true,
         "visible": "visible"
       },
       "images": [
         {
-          "file": "touch-portrait-paused.full.png",
-          "sha256": "3b9a118e7c34cc33afa0985aa18079bc8173c82cd4f6f3492f1e9b31755254fc"
+          "file": "touch-portrait-hint.full.png",
+          "sha256": "20e378173109586e9d67b5435801c551961ddaeb06208a2b87a8a288271532b5"
         }
       ],
-      "expectedFiles": ["touch-portrait-paused.full.png"]
+      "expectedFiles": ["touch-portrait-hint.full.png"]
     }
   ]
 }
