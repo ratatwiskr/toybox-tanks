@@ -18,6 +18,7 @@ function shell(owner: string, faction: 'player' | 'enemy', age: number = CONFIG.
     vy: 0,
     bounces: 0,
     maxBounces: 1,
+    bumperBounces: 0,
     age,
     dead: false,
   };

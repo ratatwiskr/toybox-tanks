@@ -25,15 +25,16 @@ at lint time with restricted globals, restricted imports, and restricted propert
 
 ## Simulation contract
 
-- State is plain data (`World`, `Tank`, `Shell`, `Wall`, `Mine`, `Pom`, `Effect`) with no
-  hidden engine objects.
+- State is plain data (`World`, `Tank`, `Shell`, `Wall`, `Bumper`, `Mine`, `Pom`, `Effect`)
+  with no hidden engine objects.
 - Time is explicit: `stepWorld(world, dt, commands)` advances the world by `dt` seconds.
   Simulation code must not read wall-clock time, schedule callbacks, or poll devices.
 - Input is explicit: each player receives a `Command` describing movement, turret turn,
-  aim, fire, and secondary-weapon intent. The input adapter owns key state; the simulation
-  owns results. Player chassis come from `src/sim/chassis.ts`; tap/hold charge, post-launch
-  ground lock, gesture discard, hull heading (`Tank.hullAngle`), and Bulwark bumper cooldown
-  are per-tank sim state, not command fields.
+  aim, fire, secondary-weapon, and optional charged-shot cancel intent. The input adapter
+  owns key state; the simulation owns results. Player chassis come from
+  `src/sim/chassis.ts`; tap/hold charge, post-launch ground lock, gesture discard, hull
+  heading (`Tank.hullAngle`), and Bulwark bumper cooldown are per-tank sim state, not
+  command fields.
 - Collision is swept and earliest-hit: shells travel their full distance per step, bounce
   once off a wall and consume the remaining distance, and are removed on a second contact,
   an ambiguous corner, or leaving the arena. Fresh shots sweep 23 px out of the muzzle so
@@ -41,10 +42,12 @@ at lint time with restricted globals, restricted imports, and restricted propert
   shells bounce once, Bulwark-fired shells never bounce. An alive Bulwark's passive 90°
   hull-front bumper can deflect one direct shell from any eligible party after owner grace,
   preserving ownership and spending the shell's bounce, then cools down for 3.5 s; arcs, poms,
-  mines, and blasts bypass it. Mines, Lobber poms and player Mortar arcs share
-  one `explodeBlast` path with a pre-blast terrain/line-of-sight snapshot; `arcLandingPoint`
-  is the single pure landing calculation used by both launch and preview. Rendering only
-  reads these results.
+  mines, and blasts bypass it. Rubber bumper props reflect shells at 100% without spending
+  the shell's wall bounce or the world bounce count; consecutive bumper hits reset on a wall
+  bounce and are capped to prevent loops, and bumpers are solid terrain for movement, line of
+  sight, and aim. Mines, Lobber poms and player Mortar arcs share one `explodeBlast` path
+  with a pre-blast terrain/line-of-sight snapshot; `arcLandingPoint` is the single pure
+  landing calculation used by both launch and preview. Rendering only reads these results.
 - Enemy kinds are deterministic: fixed sentries keep nearest-visible-player targeting,
   roamers chase within vision, bruisers search one-bounce bank paths, lobbers arc poms to
   predicted landing points, and pranksters flee and lay mines. All use bounded turning,
@@ -59,6 +62,10 @@ at lint time with restricted globals, restricted imports, and restricted propert
   `error` for invalid startup maps. `stepWorld` only advances while `playing`.
 - Outcomes commit once. A same-tick defeat takes precedence over victory, and committing
   an outcome clears combat shells.
+- Each player's dashed aim guide is limited to the first `AIM_LINE_SHOTS` fired shots per
+  room (`Tank.aimLineShots`); a new world or restart resets it, and Mortar charge previews
+  still draw. Striker and Mortar each have one usable mine slot (`player.mines` drops to 0
+  when laid and recharges after the active mine is gone).
 - Co-op revive is explicit sim state (`World.reviveUsed`, `Tank.reviveProgress`) with no
   command-field or adapter changes. After player movement and before enemy/projectile
   advancement, the sim accumulates a proximity hold, restores a dead tank at its wreck pose
@@ -74,7 +81,7 @@ at lint time with restricted globals, restricted imports, and restricted propert
 | `src/sim/chassis.ts`               | Player chassis tuning: Striker/Mortar/Bulwark stats, mine constants, bumper tuning, and ground-lock timing. |
 | `src/sim/bulwark.ts`               | Hull-heading updates, front-arc bumper qualification, readiness, and reflection normal.                     |
 | `src/sim/types.ts`                 | Shared plain-data types for factions, commands, tanks, shells, mines, poms, world.                          |
-| `src/sim/maps.ts`                  | Authored map grids, validation, spawn and enemy-kind placement rules.                                       |
+| `src/sim/maps.ts`                  | Authored map grids, validation, cork-solid enemy reachability, spawn and enemy-kind placement rules.        |
 | `src/sim/rng.ts`                   | Deterministic mulberry32 world RNG advanced in place.                                                       |
 | `src/sim/kinds.ts`                 | Declarative enemy-kind tuning and mine constants.                                                           |
 | `src/sim/nav.ts`                   | Structural tile-center pathing, patrols, and flee paths.                                                    |

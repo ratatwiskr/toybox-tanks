@@ -36,6 +36,7 @@ function projectile(id = 1, faction: Faction = 'player'): Shell {
     vy: 0,
     bounces: 0,
     maxBounces: 1,
+    bumperBounces: 0,
     age: 0,
     dead: false,
   };

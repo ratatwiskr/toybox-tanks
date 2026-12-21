@@ -16,6 +16,7 @@ function shell(id: number, x: number, y: number, vx: number, vy: number): Shell 
     vy,
     bounces: 0,
     maxBounces: 1,
+    bumperBounces: 0,
     age: 0,
     dead: false,
   };

@@ -264,6 +264,7 @@ describe('simulation', () => {
       vy: 0,
       bounces: 0,
       maxBounces: 1,
+      bumperBounces: 0,
       age: 0,
       dead: false,
     });
@@ -309,6 +310,7 @@ describe('simulation', () => {
       vy: 0,
       bounces: 0,
       maxBounces: 1,
+      bumperBounces: 0,
       age: 0,
       dead: false,
     });
@@ -372,6 +374,7 @@ describe('simulation reset invariants', () => {
       vy: 0,
       bounces: 0,
       maxBounces: 1,
+      bumperBounces: 0,
       age: 0,
       dead: false,
     });

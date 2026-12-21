@@ -21,6 +21,7 @@ function makeShell(overrides: Partial<Shell> = {}): Shell {
     vy: 0,
     bounces: 0,
     maxBounces: 1,
+    bumperBounces: 0,
     age: 1,
     dead: false,
     ...overrides,
