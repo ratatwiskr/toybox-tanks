@@ -163,6 +163,15 @@ describe('experimental solo touch gesture adapter', () => {
     expect(adapter.readCommand(neutral()).fire).toBe(false);
   });
 
+  it('preserves a generic cancel command from the fallback adapter', () => {
+    const adapter = new TouchAdapter();
+    adapter.begin('aim', 1, 0, 0, TOUCH_STICK_RADIUS, 0);
+    adapter.move(1, TOUCH_STICK_RADIUS, 0);
+    const command = adapter.readCommand({ ...neutral(), cancel: true });
+    expect(command.cancel).toBe(true);
+    expect(command.fire).toBe(true);
+  });
+
   it('keeps a secondary tap for the next tick and clears it once', () => {
     const adapter = new TouchAdapter();
     adapter.pressAlt();

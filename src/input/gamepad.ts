@@ -184,9 +184,21 @@ export class GamepadAdapter {
       pad.buttons[7]?.pressed === true ||
       (pad.buttons[7]?.value ?? 0) > 0.3;
     const alt = pad.buttons[2]?.pressed === true;
+    const cancel =
+      pad.buttons[1]?.pressed === true ||
+      pad.buttons[6]?.pressed === true ||
+      (pad.buttons[6]?.value ?? 0) > 0.3;
 
     if (this.neutral[index] !== false) {
-      if (left.x === 0 && left.y === 0 && right.x === 0 && right.y === 0 && !fire && !alt) {
+      if (
+        left.x === 0 &&
+        left.y === 0 &&
+        right.x === 0 &&
+        right.y === 0 &&
+        !fire &&
+        !alt &&
+        !cancel
+      ) {
         this.neutral[index] = false;
       }
       return keyboard;
@@ -198,6 +210,7 @@ export class GamepadAdapter {
     let aim = keyboard.aim;
     const mergedFire = keyboard.fire || fire;
     const mergedAlt = keyboard.alt === true || alt;
+    const mergedCancel = keyboard.cancel === true || cancel;
 
     if (x === 0 && y === 0) {
       x = left.x;
@@ -208,10 +221,10 @@ export class GamepadAdapter {
       aim = Math.atan2(right.y, right.x);
     }
 
-    if (aim === undefined) {
-      return { x, y, turn, fire: mergedFire, alt: mergedAlt };
-    }
-
-    return { x, y, turn, fire: mergedFire, aim, alt: mergedAlt };
+    const base =
+      aim === undefined
+        ? { x, y, turn, fire: mergedFire, alt: mergedAlt }
+        : { x, y, turn, fire: mergedFire, aim, alt: mergedAlt };
+    return mergedCancel ? { ...base, cancel: true } : base;
   }
 }

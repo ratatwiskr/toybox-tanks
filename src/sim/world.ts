@@ -295,10 +295,17 @@ function updateMortarGesture(
   world: World,
   player: Tank,
   fire: boolean,
+  cancel: boolean,
   dt: number,
   events?: SimulationEvent[],
 ): void {
   if (!player.alive) {
+    player.fireHeld = null;
+    player.firePrev = fire;
+    return;
+  }
+
+  if (cancel) {
     player.fireHeld = null;
     player.firePrev = fire;
     return;
@@ -472,7 +479,7 @@ export function stepWorld(
     // Weapon firing / gesture (PR4): Striker uses press-to-shoot; Mortar uses hold-to-lob release.
     if (chassis.id === 'mortar') {
       if (!drivingMortar) {
-        updateMortarGesture(world, player, command.fire, dt, events);
+        updateMortarGesture(world, player, command.fire, command.cancel === true, dt, events);
       }
     } else {
       if (command.fire) {

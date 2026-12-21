@@ -84,6 +84,7 @@ export interface Command {
   readonly fire: boolean;
   readonly aim?: number;
   readonly alt?: boolean;
+  readonly cancel?: boolean;
 }
 
 export interface Tank {

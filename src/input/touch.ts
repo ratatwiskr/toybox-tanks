@@ -229,7 +229,8 @@ export class TouchAdapter {
     }
 
     const command: Command = aim === undefined ? { x, y, turn, fire } : { x, y, turn, fire, aim };
-    return alt || fallback.alt !== undefined ? { ...command, alt } : command;
+    const withAlt: Command = alt || fallback.alt !== undefined ? { ...command, alt } : command;
+    return fallback.cancel === undefined ? withAlt : { ...withAlt, cancel: fallback.cancel };
   }
 
   private find(id: number): Gesture | null {

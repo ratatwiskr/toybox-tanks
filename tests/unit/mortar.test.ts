@@ -232,6 +232,39 @@ describe('mortar sim (PR4 slice 04b)', () => {
     expect(player.fireHeld).toBeNull();
   });
 
+  it('cancels a charged lob without firing and requires a fresh press', () => {
+    const { world, player } = mortarWorld();
+    stepWorld(world, DT, [command()]);
+    stepWorld(world, DT, [command({ fire: true })]);
+    for (let i = 0; i < 20; i += 1) {
+      stepWorld(world, DT, [command({ fire: true })]);
+    }
+    expect(player.fireHeld).not.toBeNull();
+
+    stepWorld(world, DT, [command({ fire: true, cancel: true })]);
+    expect(player.fireHeld).toBeNull();
+    expect(world.poms).toHaveLength(0);
+    expect(world.shells).toHaveLength(0);
+    expect(player.cooldown).toBe(0);
+    expect(player.groundLock).toBe(0);
+
+    stepWorld(world, DT, [command({ fire: true })]);
+    expect(player.fireHeld).toBeNull();
+    stepWorld(world, DT, [command()]);
+    stepWorld(world, DT, [command({ fire: true })]);
+    expect(player.fireHeld).not.toBeNull();
+  });
+
+  it('cancels on the same tick as fire release without launching', () => {
+    const { world, player } = mortarWorld();
+    stepWorld(world, DT, [command()]);
+    stepWorld(world, DT, [command({ fire: true })]);
+    stepWorld(world, DT, [command({ fire: false, cancel: true })]);
+    expect(player.fireHeld).toBeNull();
+    expect(world.poms).toHaveLength(0);
+    expect(world.shells).toHaveLength(0);
+  });
+
   it('damage discards a held mortar charge', () => {
     const { world, player } = mortarWorld();
     stepWorld(world, DT, [command()]);

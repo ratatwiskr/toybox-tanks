@@ -182,6 +182,34 @@ describe('gamepad adapter', () => {
     expect(adapter.readCommand(0, { ...neutral(), alt: true }).alt).toBe(true);
   });
 
+  it('maps B and LT to cancel while preserving alt', () => {
+    const adapter = new GamepadAdapter();
+    const pad = makePad();
+    poll(adapter, [pad]);
+    adapter.readCommand(0, neutral());
+
+    press(pad, 1, true);
+    expect(adapter.readCommand(0, neutral()).cancel).toBe(true);
+    press(pad, 1, false);
+    expect(adapter.readCommand(0, neutral()).cancel).toBeUndefined();
+
+    press(pad, 6, true);
+    expect(adapter.readCommand(0, neutral()).cancel).toBe(true);
+    press(pad, 6, false);
+
+    const trigger = pad.buttons[6];
+    expect(trigger).toBeDefined();
+    if (trigger === undefined) return;
+    trigger.value = 0.4;
+    expect(adapter.readCommand(0, neutral()).cancel).toBe(true);
+    trigger.value = 0;
+
+    press(pad, 2, true);
+    const alt = adapter.readCommand(0, neutral());
+    expect(alt.alt).toBe(true);
+    expect(alt.cancel).toBeUndefined();
+  });
+
   it('treats Start as an edge and ignores a held button', () => {
     const adapter = new GamepadAdapter();
     const pad = makePad();
