@@ -13,7 +13,7 @@ Live PR, CI and deployment state is authoritative on GitHub.
 ## Active work
 
 Issue #88 (UI/UX polish) is implemented on branch `feature/88-ui-ux-polish`
-(local head `373e80c`; open PR #105, remote head `334abc8` with green CI).
+(local code head `373e80c`; open PR #105, remote head `334abc8` with green CI).
 
 - Fullscreen no longer influences `compact()`: compact layout depends only on
   touch capability/toggle. Pause adds `Exit Fullscreen` while native fullscreen
