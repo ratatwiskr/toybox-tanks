@@ -345,6 +345,9 @@ export function launchArc(
     blast: MORTAR_WEAPON.blast,
     dead: false,
   });
+  if (tank.faction === 'player') {
+    tank.aimLineShots = Math.max(0, tank.aimLineShots - 1);
+  }
   tank.cooldown = MORTAR_WEAPON.lobCooldown;
   tank.groundLock = MORTAR_WEAPON.groundLock;
   // Keep the muzzle poof, but not the direct shell's 23px barrel sweep.
@@ -394,6 +397,9 @@ function fireDirectShell(
   world.shells.push(shell);
   if (shot.consumeAmmo) {
     tank.ammo = Math.max(0, tank.ammo - 1);
+  }
+  if (tank.faction === 'player') {
+    tank.aimLineShots = Math.max(0, tank.aimLineShots - 1);
   }
   tank.cooldown = shot.cooldown;
   world.shots += 1;

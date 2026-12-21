@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { CONFIG } from '../../src/config';
+import { AIM_LINE_SHOTS, CONFIG } from '../../src/config';
 
 describe('gameplay configuration', () => {
   it('preserves the logical arena and fixed-step defaults', () => {
@@ -34,6 +34,10 @@ describe('gameplay configuration', () => {
     expect(CONFIG.stickDeadzone).toBe(0.22);
     expect(CONFIG.maxProjectileContacts).toBe(4);
     expect(CONFIG.separationEpsilon).toBe(0.025);
+  });
+
+  it('exposes the per-room aim guide shot budget', () => {
+    expect(AIM_LINE_SHOTS).toBe(3);
   });
 
   it('exposes the shared revive tuning constants', () => {

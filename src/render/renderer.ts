@@ -519,6 +519,9 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
       drawArcPreview(world, player);
       return;
     }
+    if (player.aimLineShots <= 0) {
+      return;
+    }
 
     const dx = Math.cos(player.angle);
     const dy = Math.sin(player.angle);

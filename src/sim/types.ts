@@ -122,6 +122,7 @@ export interface Tank {
   targetId: string | null;
   track: number;
   reviveProgress: number;
+  aimLineShots: number;
   ai: EnemyAi;
 }
 

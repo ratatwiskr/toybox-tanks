@@ -1,4 +1,4 @@
-import { CONFIG } from '../config';
+import { AIM_LINE_SHOTS, CONFIG } from '../config';
 import {
   CHASSIS,
   DEFAULT_LOADOUT,
@@ -83,6 +83,7 @@ export function createTank(
     targetId: null,
     track: 0,
     reviveProgress: 0,
+    aimLineShots: AIM_LINE_SHOTS,
     ai: {
       mode: 'patrol',
       path: [],

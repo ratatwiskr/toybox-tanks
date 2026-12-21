@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { CONFIG } from '../../src/config';
-import { layMine } from '../../src/sim/combat';
+import { AIM_LINE_SHOTS, CONFIG } from '../../src/config';
+import { launchArc, layMine } from '../../src/sim/combat';
 import { MAPS } from '../../src/sim/maps';
 import {
   canTriggerSharedRetry,
@@ -144,6 +144,33 @@ describe('simulation', () => {
     expect(player.ammo).toBe(0);
     player.cooldown = 0;
     expect(shoot(world, player)).toBe(false); // empty magazine
+  });
+
+  it('spends one aim-guide shot per successful player shot and arc, then resets per room', () => {
+    const world = createWorld(0, 'solo');
+    const player = world.players[0];
+    if (player === undefined) {
+      throw new Error('Player missing');
+    }
+    expect(player.aimLineShots).toBe(AIM_LINE_SHOTS);
+    player.ammo = CONFIG.magazineSize;
+    player.cooldown = 0;
+    expect(shoot(world, player)).toBe(true);
+    expect(player.aimLineShots).toBe(AIM_LINE_SHOTS - 1);
+    expect(shoot(world, player)).toBe(false);
+    expect(player.aimLineShots).toBe(AIM_LINE_SHOTS - 1);
+    player.cooldown = 0;
+    expect(shoot(world, player)).toBe(true);
+    expect(player.aimLineShots).toBe(AIM_LINE_SHOTS - 2);
+
+    const mortarWorld = createEmptyWorld('solo');
+    const mortar = createTank('p1', 'player', 200, 200, null, 'mortar');
+    mortar.angle = 0;
+    mortarWorld.players = [mortar];
+    mortarWorld.enemies = [createTank('s0', 'enemy', 800, 800, 'sentry')];
+    expect(launchArc(mortarWorld, mortar, 0.2)).toBe(true);
+    expect(mortar.aimLineShots).toBe(AIM_LINE_SHOTS - 1);
+    expect(createWorld(0, 'solo').players[0]?.aimLineShots).toBe(AIM_LINE_SHOTS);
   });
 
   it('recharges magazine per shell over time', () => {

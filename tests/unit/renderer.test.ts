@@ -795,6 +795,29 @@ describe('tank body and turret rendering', () => {
     expect(textOf(spent, 'P2 OUT').rotation).toBe(0);
   });
 
+  it('hides the aim guide after the aim-line shot budget is spent', () => {
+    const renderAim = (shots: number): RecordingContext => {
+      const world = createWorld(0, 'solo');
+      const tank = createTank('p1', 'player', 300, 300, null, 'striker');
+      tank.angle = 0;
+      tank.aimLineShots = shots;
+      world.players = [tank];
+      world.enemies = [];
+      world.corks = [];
+      world.walls = [{ x: 400, y: 200, w: 40, h: 200 }];
+      return renderRecorded(world);
+    };
+    const aimLines = (context: RecordingContext): readonly RecordedPath[] =>
+      context.strokes.filter(
+        (stroke) => stroke.style === '#17688980' && stroke.points.length === 2,
+      );
+
+    expect(aimLines(renderAim(1))).toHaveLength(2);
+    const spent = renderAim(0);
+    expect(aimLines(spent)).toHaveLength(0);
+    expect(spent.arcs.some((arc) => arc.radius === 3.5)).toBe(false);
+  });
+
   it('omits the wall-bounce aim preview for a zero-bounce Bulwark but keeps it for Striker', () => {
     const renderAim = (chassis: 'striker' | 'bulwark'): RecordingContext => {
       const world = createWorld(0, 'solo');
