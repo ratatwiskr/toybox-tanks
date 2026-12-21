@@ -1,0 +1,726 @@
+import { describe, expect, it } from 'vitest';
+
+import { soundForEvent } from '../../src/audio/events';
+import { CONFIG } from '../../src/config';
+import { hudDisabledStatus } from '../../src/presentation/hud-model';
+import {
+  hordeHudModel,
+  hordeSummary,
+  waveCompositionMarkup,
+} from '../../src/presentation/horde-hud';
+import { explodeBlast, makeMine } from '../../src/sim/combat';
+import {
+  advanceHordeDirector,
+  gateCountForWave,
+  HORDE,
+  planHordeWave,
+  waveComposition,
+  type HordeSpawnFactory,
+} from '../../src/sim/horde';
+import { cellOf, passable } from '../../src/sim/nav';
+import type { Command, SimulationEvent, Tank, World } from '../../src/sim/types';
+import {
+  createHordeWorld,
+  createTank,
+  discardGestures,
+  reviveCandidate,
+  stepWorld,
+} from '../../src/sim/world';
+
+const STAY: Command = { x: 0, y: 0, turn: 0, fire: false };
+const FIRE: Command = { x: 0, y: 0, turn: 0, fire: true };
+const ALT: Command = { x: 0, y: 0, turn: 0, fire: false, alt: true };
+
+function stay(world: World): Command[] {
+  return world.players.map(() => ({ ...STAY }));
+}
+
+function stepUntil(
+  world: World,
+  done: (world: World) => boolean,
+  maxTicks: number,
+  commands?: (world: World) => readonly Command[],
+): void {
+  for (let tick = 0; tick < maxTicks && !done(world); tick += 1) {
+    stepWorld(world, CONFIG.fixedStep, commands?.(world) ?? stay(world));
+  }
+}
+
+function snapshotForCompare(world: World): string {
+  return JSON.stringify({
+    time: world.time,
+    state: world.state,
+    rngState: world.rngState,
+    shots: world.shots,
+    players: world.players.map((tank) => ({
+      id: tank.id,
+      x: tank.x,
+      y: tank.y,
+      alive: tank.alive,
+      ammo: tank.ammo,
+    })),
+    enemies: world.enemies.map((tank) => ({ id: tank.id, x: tank.x, y: tank.y, kind: tank.kind })),
+    horde: world.horde,
+    corks: world.corks.map((cork) => ({
+      id: cork.id,
+      hitsRemaining: cork.hitsRemaining,
+      destroyed: cork.destroyed,
+    })),
+  });
+}
+
+describe('horde wave director', () => {
+  it('is deterministic and resets its RNG for the same arena', () => {
+    const a = createHordeWorld(0, 'coop');
+    const b = createHordeWorld(0, 'coop');
+    expect(a.runKind).toBe('horde');
+    expect(a.gates).toEqual(b.gates);
+    expect(a.rngState).toBe(b.rngState);
+
+    expect(planHordeWave(a, 6)).toEqual(planHordeWave(b, 6));
+    expect(a.rngState).toBe(b.rngState);
+
+    const ca = createHordeWorld(0, 'coop');
+    const cb = createHordeWorld(0, 'coop');
+    for (let tick = 0; tick < 720; tick += 1) {
+      stepWorld(ca, CONFIG.fixedStep, stay(ca));
+      stepWorld(cb, CONFIG.fixedStep, stay(cb));
+    }
+    expect(snapshotForCompare(ca)).toBe(snapshotForCompare(cb));
+  });
+
+  it('escalates counts, unlocks, gates, and mixed bursts without HP scaling', () => {
+    expect(gateCountForWave(1)).toBe(1);
+    expect(gateCountForWave(3)).toBe(2);
+    expect(gateCountForWave(7)).toBe(3);
+    expect(gateCountForWave(10)).toBe(4);
+
+    const total = (wave: number): number =>
+      waveComposition(wave).reduce((sum, group) => sum + group.count, 0);
+    expect(total(1)).toBe(3);
+    expect(total(10)).toBeGreaterThan(total(2));
+    expect(waveComposition(1).map((group) => group.kind)).toEqual(['roamer']);
+    expect(waveComposition(3).map((group) => group.kind)).toContain('sentry');
+    expect(waveComposition(3).map((group) => group.kind)).toContain('bruiser');
+    expect(waveComposition(5).map((group) => group.kind)).toContain('lobber');
+    expect(waveComposition(7).map((group) => group.kind)).toContain('prankster');
+    for (const wave of [1, 5, 10, 25, 100]) {
+      expect(total(wave)).toBeLessThanOrEqual(HORDE.maxQueue);
+    }
+
+    const mixed = planHordeWave(createHordeWorld(0, 'coop'), 8);
+    const uniqueKinds = new Set(mixed.queue.map((spawn) => spawn.kind));
+    expect(uniqueKinds.size).toBeGreaterThan(2);
+    expect(mixed.queue.some((spawn) => spawn.delay === 0.18)).toBe(true);
+    expect(mixed.queue.every((spawn) => mixed.gates.includes(spawn.gateId))).toBe(true);
+    expect(mixed.gates.length).toBeLessThanOrEqual(createHordeWorld(0, 'coop').gates.length);
+    const gatesWorld = createHordeWorld(0, 'coop');
+    const lateGateCounts = new Set<number>();
+    for (const wave of [10, 11, 12, 13]) {
+      lateGateCounts.add(planHordeWave(gatesWorld, wave).gates.length);
+    }
+    expect(lateGateCounts.has(3)).toBe(true);
+    expect(lateGateCounts.has(4)).toBe(true);
+  });
+
+  it('walks intermission, gate telegraph, spawning, and fighting in order', () => {
+    const world = createHordeWorld(0, 'coop');
+    const horde = world.horde;
+    if (horde === null) throw new Error('Missing horde state');
+
+    expect(horde.phase).toBe('intermission');
+    const events: SimulationEvent[] = [];
+    advanceHordeDirector(world, HORDE.intermission, events);
+    expect(horde.phase).toBe('gate-telegraph');
+    expect(events).toContainEqual({ type: 'gate-warning', wave: 1 });
+    expect(horde.activeGates).toHaveLength(1);
+    expect(horde.queue).toHaveLength(3);
+    expect(horde.telegraphLeft).toBe(HORDE.telegraph);
+
+    stepUntil(world, (current) => current.horde?.phase === 'spawning', 400);
+    expect(world.horde?.phase).toBe('spawning');
+    const started = world.events.some((line) => line.includes('Wave 1 started'));
+    expect(started).toBe(true);
+
+    stepUntil(world, (current) => current.horde?.phase === 'fighting', 400);
+    expect(world.horde?.phase).toBe('fighting');
+    expect(world.enemies.length).toBe(3);
+    for (const enemy of world.enemies) {
+      expect(passable(world, cellOf(enemy.x, enemy.y))).toBe(true);
+    }
+  });
+
+  it('keeps the active enemy cap and continues spawning when one dies', () => {
+    const world = createHordeWorld(0, 'coop');
+    const horde = world.horde;
+    if (horde === null) throw new Error('Missing horde state');
+    horde.phase = 'spawning';
+    horde.activeGates = world.gates.map((gate) => gate.id);
+    horde.queue = Array.from({ length: 20 }, (_, index) => ({
+      kind: index % 2 === 0 ? 'roamer' : 'sentry',
+      gateId: world.gates[index % world.gates.length]?.id ?? 'north',
+      delay: 0,
+    }));
+    horde.waveEnemyIds = [];
+    horde.spawned = 0;
+    horde.alive = 0;
+    horde.destroyed = 0;
+
+    const factory: HordeSpawnFactory = (current, kind, gate, id) => {
+      const enemy = createTank(id, 'enemy', gate.entryX, gate.entryY, kind);
+      // Move spawned tanks away from gate entries so only the cap is under test.
+      enemy.x = 420 + current.enemies.length * 12;
+      enemy.y = 300;
+      current.enemies.push(enemy);
+      return enemy;
+    };
+
+    for (let tick = 0; tick < 60; tick += 1) {
+      advanceHordeDirector(world, CONFIG.fixedStep, [], factory);
+    }
+    expect(world.enemies).toHaveLength(HORDE.activeCap);
+    expect(horde.spawned).toBe(HORDE.activeCap);
+    expect(horde.queue).toHaveLength(20 - HORDE.activeCap);
+
+    const victim = world.enemies[0];
+    if (victim === undefined) throw new Error('Missing enemy');
+    victim.alive = false;
+    advanceHordeDirector(world, CONFIG.fixedStep, [], factory);
+    expect(world.enemies).toHaveLength(HORDE.activeCap + 1);
+    expect(horde.spawned).toBe(HORDE.activeCap + 1);
+  });
+
+  it('waits for an occupied gate, then falls back without ever spawning in solid terrain', () => {
+    const world = createHordeWorld(0, 'coop');
+    const horde = world.horde;
+    const gate = world.gates[0];
+    const blocker = world.players[0];
+    if (horde === null || gate === undefined || blocker === undefined) {
+      throw new Error('Missing horde fixture');
+    }
+    horde.phase = 'spawning';
+    horde.activeGates = [gate.id];
+    horde.queue = [{ kind: 'roamer', gateId: gate.id, delay: 0 }];
+    horde.waveEnemyIds = [];
+    horde.spawned = 0;
+    horde.alive = 0;
+    blocker.alive = true;
+    blocker.x = gate.entryX;
+    blocker.y = gate.entryY;
+
+    let spawns = 0;
+    const factory: HordeSpawnFactory = (current, kind, spawnGate, id) => {
+      spawns += 1;
+      const enemy = createTank(id, 'enemy', spawnGate.entryX, spawnGate.entryY, kind);
+      current.enemies.push(enemy);
+      return enemy;
+    };
+
+    advanceHordeDirector(world, 0.5, [], factory);
+    expect(spawns).toBe(0);
+    expect(horde.queue).toHaveLength(1);
+    advanceHordeDirector(world, 0.5, [], factory);
+    expect(spawns).toBe(0);
+    advanceHordeDirector(world, HORDE.spawnWaitMax, [], factory);
+    expect(spawns).toBe(1);
+    expect(horde.queue).toHaveLength(0);
+
+    const blocked = {
+      ...gate,
+      id: 'blocked',
+      entryX: CONFIG.tile / 2,
+      entryY: CONFIG.tile / 2,
+    };
+    const solidWorld = createHordeWorld(0, 'coop');
+    const solidHorde = solidWorld.horde;
+    if (solidHorde === null) throw new Error('Missing solid-world horde state');
+    solidWorld.gates = [blocked];
+    solidHorde.phase = 'spawning';
+    solidHorde.activeGates = ['blocked'];
+    solidHorde.queue = [{ kind: 'roamer', gateId: 'blocked', delay: 0 }];
+    solidHorde.waveEnemyIds = [];
+    solidHorde.spawned = 0;
+    solidHorde.alive = 0;
+    const solidEnemies: Tank[] = [];
+    const solidFactory: HordeSpawnFactory = (current, kind, spawnGate, id) => {
+      const enemy = createTank(id, 'enemy', spawnGate.entryX, spawnGate.entryY, kind);
+      current.enemies.push(enemy);
+      solidEnemies.push(enemy);
+      return enemy;
+    };
+    for (let tick = 0; tick < 20; tick += 1) {
+      advanceHordeDirector(solidWorld, CONFIG.fixedStep, [], solidFactory);
+    }
+    expect(solidEnemies).toHaveLength(0);
+    expect(solidHorde.queue).toHaveLength(1);
+  });
+});
+
+describe('horde wave clear, revival, and defeat', () => {
+  it('clears only when the queue is empty and every wave enemy is dead', () => {
+    const world = createHordeWorld(0, 'coop');
+    const horde = world.horde;
+    if (horde === null) throw new Error('Missing horde state');
+    const gate = world.gates[0];
+    if (gate === undefined) throw new Error('Missing gate');
+
+    horde.phase = 'spawning';
+    horde.queue = [{ kind: 'roamer', gateId: gate.id, delay: 99 }];
+    horde.waveEnemyIds = [];
+    stepWorld(world, CONFIG.fixedStep, stay(world));
+    expect(world.state).toBe('playing');
+    expect(world.horde?.wave).toBe(1);
+    expect(world.horde?.phase).toBe('spawning');
+
+    const enemy = createTank('e1', 'enemy', gate.entryX, gate.entryY, 'roamer');
+    enemy.cooldown = 999;
+    world.enemies = [enemy];
+    horde.queue = [];
+    horde.waveEnemyIds = ['e1'];
+    stepWorld(world, CONFIG.fixedStep, stay(world));
+    expect(world.horde?.phase).toBe('fighting');
+    expect(world.horde?.wave).toBe(1);
+
+    world.shells.push({
+      id: 99,
+      owner: 'p1',
+      faction: 'player',
+      x: 400,
+      y: 300,
+      vx: 0,
+      vy: 0,
+      bounces: 0,
+      maxBounces: 1,
+      bumperBounces: 0,
+      age: 0,
+      dead: false,
+    });
+    enemy.alive = false;
+    enemy.hp = 0;
+    const events = stepWorld(world, CONFIG.fixedStep, stay(world));
+    expect(events).toContainEqual({ type: 'wave-clear', wave: 1 });
+    expect(world.state).toBe('playing');
+    expect(world.horde?.phase).toBe('intermission');
+    expect(world.horde?.wave).toBe(2);
+    expect(world.horde?.stats.wavesCleared).toBe(1);
+    expect(world.horde?.stats.wavesReached).toBe(2);
+    expect(world.horde?.queue).toEqual([]);
+    expect(world.horde?.waveEnemyIds).toEqual([]);
+    expect(world.shells).toHaveLength(0);
+    expect(world.enemies).toHaveLength(0);
+    expect(world.horde?.intermissionLeft).toBeCloseTo(HORDE.intermission, 5);
+  });
+
+  it('lets same-step defeat win over a wave clear', () => {
+    const world = createHordeWorld(0, 'coop');
+    const horde = world.horde;
+    if (horde === null) throw new Error('Missing horde state');
+    const gate = world.gates[0];
+    if (gate === undefined) throw new Error('Missing gate');
+    horde.phase = 'fighting';
+    horde.queue = [];
+    horde.wave = 3;
+    const enemy = createTank('e1', 'enemy', gate.entryX, gate.entryY, 'roamer');
+    enemy.alive = false;
+    enemy.hp = 0;
+    world.enemies = [enemy];
+    horde.waveEnemyIds = ['e1'];
+    for (const player of world.players) {
+      player.alive = false;
+      player.hp = 0;
+    }
+
+    const events = stepWorld(world, CONFIG.fixedStep, stay(world));
+    expect(world.state).toBe('defeat');
+    expect(world.horde?.wave).toBe(3);
+    expect(world.horde?.phase).toBe('fighting');
+    expect(world.horde?.stats.wavesCleared).toBe(0);
+    expect(events.some((event) => event.type === 'wave-clear')).toBe(false);
+    expect(events.some((event) => event.type === 'outcome' && event.state === 'defeat')).toBe(true);
+  });
+
+  it('revives exactly one downed co-op teammate at wave clear, without spending campaign revive', () => {
+    const world = createHordeWorld(0, 'coop');
+    const horde = world.horde;
+    const [alive, dead] = world.players;
+    if (horde === null || alive === undefined || dead === undefined) {
+      throw new Error('Missing horde fixture');
+    }
+    dead.alive = false;
+    dead.hp = 0;
+    dead.ammo = 0;
+    horde.phase = 'fighting';
+    horde.queue = [];
+    horde.waveEnemyIds = [];
+    horde.stats.enemiesDestroyed = 4;
+    horde.stats.playerDowns = 1;
+
+    const events = stepWorld(world, CONFIG.fixedStep, stay(world));
+    expect(world.state).toBe('playing');
+    expect(dead.alive).toBe(true);
+    expect(dead.hp).toBe(dead.maxHp);
+    expect(dead.invuln).toBeGreaterThan(CONFIG.reviveProtection - 0.05);
+    expect(dead.ammo).toBeGreaterThan(0);
+    expect(world.reviveUsed).toBe(false);
+    expect(world.horde?.stats.waveRevives).toBe(1);
+    expect(world.horde?.wave).toBe(2);
+    expect(world.horde?.phase).toBe('intermission');
+    expect(events).toContainEqual({ type: 'wave-revive', id: 'p2' });
+    expect(reviveCandidate(world)).toBeNull();
+  });
+
+  it('does not revive while combat is live, with both alive, in solo, or with both down', () => {
+    // Proximity revive is campaign-only even when a partner camps the wreck.
+    const camping = createHordeWorld(0, 'coop');
+    const campHorde = camping.horde;
+    const gate = camping.gates[0];
+    const [camper, wreck] = camping.players;
+    if (campHorde === null || gate === undefined || camper === undefined || wreck === undefined) {
+      throw new Error('Missing horde fixture');
+    }
+    wreck.alive = false;
+    wreck.hp = 0;
+    camper.x = wreck.x + 10;
+    camper.y = wreck.y;
+    campHorde.phase = 'fighting';
+    campHorde.queue = [{ kind: 'roamer', gateId: gate.id, delay: 999 }];
+    const enemy = createTank('e1', 'enemy', gate.entryX, gate.entryY, 'roamer');
+    enemy.cooldown = 999;
+    enemy.ai.wait = 999;
+    camping.enemies = [enemy];
+    campHorde.waveEnemyIds = ['e1'];
+    expect(reviveCandidate(camping)).toBeNull();
+    for (let tick = 0; tick < 600; tick += 1) {
+      stepWorld(camping, CONFIG.fixedStep, stay(camping));
+    }
+    expect(wreck.alive).toBe(false);
+    expect(camping.reviveUsed).toBe(false);
+    expect(campHorde.stats.waveRevives).toBe(0);
+
+    // Both players alive: no revive needed.
+    const bothAlive = createHordeWorld(0, 'coop');
+    if (bothAlive.horde === null) throw new Error('Missing horde state');
+    bothAlive.horde.phase = 'fighting';
+    bothAlive.horde.queue = [];
+    bothAlive.horde.waveEnemyIds = [];
+    stepWorld(bothAlive, CONFIG.fixedStep, stay(bothAlive));
+    expect(bothAlive.horde.stats.waveRevives).toBe(0);
+
+    // Solo never revives even with a wave clear.
+    const solo = createHordeWorld(0, 'solo');
+    if (solo.horde === null) throw new Error('Missing horde state');
+    solo.horde.phase = 'fighting';
+    solo.horde.queue = [];
+    solo.horde.waveEnemyIds = [];
+    const soloEvents = stepWorld(solo, CONFIG.fixedStep, stay(solo));
+    expect(solo.state).toBe('playing');
+    expect(solo.horde.stats.waveRevives).toBe(0);
+    expect(soloEvents.some((event) => event.type === 'wave-revive')).toBe(false);
+
+    // Both down: defeat, never a revive.
+    const bothDown = createHordeWorld(0, 'coop');
+    if (bothDown.horde === null) throw new Error('Missing horde state');
+    bothDown.horde.phase = 'fighting';
+    bothDown.horde.queue = [];
+    bothDown.horde.waveEnemyIds = [];
+    for (const player of bothDown.players) {
+      player.alive = false;
+      player.hp = 0;
+    }
+    stepWorld(bothDown, CONFIG.fixedStep, stay(bothDown));
+    expect(bothDown.state).toBe('defeat');
+    expect(bothDown.horde.stats.waveRevives).toBe(0);
+  });
+});
+
+describe('horde intermission input suppression', () => {
+  it('blocks Striker fire and alt gestures until release, and allows them after intermission', () => {
+    const world = createHordeWorld(0, 'coop');
+    const p1 = world.players[0];
+    if (p1 === undefined) throw new Error('Missing P1');
+    const initialMines = p1.mines;
+
+    const events: SimulationEvent[] = [];
+    stepWorld(world, CONFIG.fixedStep, [
+      { ...STAY, fire: true, alt: true },
+      { ...STAY, fire: true, alt: true },
+    ]);
+    expect(world.shots).toBe(0);
+    expect(world.mines).toHaveLength(0);
+    expect(p1.mines).toBe(initialMines);
+    expect(p1.fireBlocked).toBe(true);
+
+    // Keep holding fire through intermission and telegraph into spawning.
+    stepUntil(
+      world,
+      (current) => current.state !== 'playing' || current.horde?.phase === 'spawning',
+      720,
+      () => [
+        { ...STAY, fire: true, alt: true },
+        { ...STAY, fire: true, alt: true },
+      ],
+    );
+    expect(world.horde?.phase).toBe('spawning');
+    expect(world.shots).toBe(0);
+    expect(p1.fireBlocked).toBe(true);
+
+    // Release clears the block; a fresh press fires.
+    stepWorld(world, CONFIG.fixedStep, stay(world));
+    expect(p1.fireBlocked).toBe(false);
+    stepWorld(world, CONFIG.fixedStep, [
+      { ...STAY, fire: true },
+      { ...STAY, fire: false },
+    ]);
+    expect(world.shots).toBeGreaterThan(0);
+    expect(events).toEqual([]);
+  });
+
+  it('lays a mine with alt only after intermission and a fresh press', () => {
+    const world = createHordeWorld(0, 'coop');
+    const p1 = world.players[0];
+    if (p1 === undefined) throw new Error('Missing P1');
+    const startMines = p1.mines;
+    stepUntil(
+      world,
+      (current) => current.horde?.phase === 'spawning',
+      720,
+      () => [
+        { ...STAY, fire: true, alt: true },
+        { ...STAY, fire: true, alt: true },
+      ],
+    );
+    expect(world.mines).toHaveLength(0);
+    expect(p1.mines).toBe(startMines);
+
+    stepWorld(world, CONFIG.fixedStep, stay(world));
+    stepWorld(world, CONFIG.fixedStep, [ALT, STAY]);
+    expect(world.mines).toHaveLength(1);
+    expect(p1.mines).toBe(startMines - 1);
+  });
+
+  it('discards a Mortar charge gesture across intermission and only starts on a fresh press', () => {
+    const world = createHordeWorld(0, 'coop', ['mortar', 'striker']);
+    const mortar = world.players[0];
+    if (mortar === undefined) throw new Error('Missing Mortar');
+    const mortarCommand = (fire: boolean): Command => ({ x: 0, y: 0, turn: 0, fire });
+
+    for (let tick = 0; tick < 30; tick += 1) {
+      stepWorld(world, CONFIG.fixedStep, [mortarCommand(true), STAY]);
+    }
+    expect(mortar.fireHeld).toBeNull();
+    expect(mortar.charge).toBe(0);
+    expect(world.poms).toHaveLength(0);
+
+    stepUntil(
+      world,
+      (current) => current.horde?.phase === 'spawning',
+      720,
+      () => [mortarCommand(true), STAY],
+    );
+    expect(mortar.fireHeld).toBeNull();
+    expect(world.poms).toHaveLength(0);
+
+    stepWorld(world, CONFIG.fixedStep, [mortarCommand(false), STAY]);
+    expect(mortar.fireHeld).toBeNull();
+    stepWorld(world, CONFIG.fixedStep, [mortarCommand(true), STAY]);
+    expect(mortar.fireHeld).not.toBeNull();
+  });
+
+  it('freezes intermission and telegraph timers while paused and clears gestures', () => {
+    const world = createHordeWorld(0, 'coop');
+    const horde = world.horde;
+    const p1 = world.players[0];
+    if (horde === null || p1 === undefined) throw new Error('Missing horde fixture');
+    p1.fireHeld = 0.7;
+    p1.firePrev = false;
+    p1.altPrev = true;
+    discardGestures(world);
+    expect(p1.fireHeld).toBeNull();
+    expect(p1.firePrev).toBe(true);
+    expect(p1.altPrev).toBe(false);
+
+    stepWorld(world, CONFIG.fixedStep, [FIRE, STAY]);
+    const time = world.time;
+    const intermission = horde.intermissionLeft;
+    world.state = 'paused';
+    stepWorld(world, CONFIG.fixedStep, [FIRE, STAY]);
+    expect(world.time).toBe(time);
+    expect(horde.intermissionLeft).toBe(intermission);
+    expect(horde.phase).toBe('intermission');
+  });
+});
+
+describe('horde damage accounting and terrain interactions', () => {
+  it('lets a mine planted on a gate kill a spawn, count it, and clear the wave', () => {
+    const world = createHordeWorld(0, 'coop');
+    const horde = world.horde;
+    const gate = world.gates[0];
+    const p1 = world.players[0];
+    if (horde === null || gate === undefined || p1 === undefined) {
+      throw new Error('Missing horde fixture');
+    }
+    horde.phase = 'spawning';
+    horde.activeGates = [gate.id];
+    horde.queue = [{ kind: 'roamer', gateId: gate.id, delay: 0 }];
+    horde.waveEnemyIds = [];
+    horde.spawned = 0;
+    horde.alive = 0;
+    horde.destroyed = 0;
+
+    const mine = makeMine(world, p1, gate.entryX, gate.entryY, {
+      fuseLeft: null,
+      armLeft: 0,
+    });
+    mine.state = 'armed';
+
+    stepUntil(world, (current) => current.horde?.stats.wavesCleared === 1, 120);
+    expect(horde.stats.wavesCleared).toBe(1);
+    expect(horde.stats.enemiesDestroyed).toBe(1);
+    expect(horde.phase).toBe('intermission');
+    expect(world.horde?.wave).toBe(2);
+    expect(world.enemies).toHaveLength(0);
+    expect(p1.mineCooldown).toBeGreaterThan(0);
+  });
+
+  it('counts enemy friendly-fire blast deaths in horde stats', () => {
+    const world = createHordeWorld(0, 'coop');
+    const horde = world.horde;
+    if (horde === null) throw new Error('Missing horde state');
+    horde.phase = 'fighting';
+    horde.queue = [];
+    const a = createTank('e1', 'enemy', 760, 120, 'roamer');
+    const b = createTank('e2', 'enemy', 790, 120, 'sentry');
+    a.cooldown = 999;
+    b.cooldown = 999;
+    world.enemies = [a, b];
+    horde.waveEnemyIds = ['e1', 'e2'];
+    const events: SimulationEvent[] = [];
+    explodeBlast(
+      world,
+      {
+        x: 775,
+        y: 120,
+        radius: 70,
+        corkRadius: 50,
+        faction: 'enemy',
+        source: 'pom',
+        chainRadius: 0,
+      },
+      events,
+    );
+    expect(a.alive).toBe(false);
+    expect(b.alive).toBe(false);
+    expect(horde.stats.enemiesDestroyed).toBe(2);
+    expect(horde.destroyed).toBe(2);
+    expect(events.filter((event) => event.type === 'damage')).toHaveLength(2);
+  });
+
+  it('keeps cork destruction for the run and resets it on a fresh arena world', () => {
+    const world = createHordeWorld(1, 'coop');
+    const cork = world.corks[0];
+    if (cork === undefined) throw new Error('Cork Ring cork missing');
+    cork.hitsRemaining = 1;
+    explodeBlast(world, {
+      x: cork.x + cork.w / 2,
+      y: cork.y + cork.h / 2,
+      radius: 50,
+      corkRadius: 30,
+      faction: 'player',
+      source: 'mine',
+      ownerId: 'p1',
+      chainRadius: 0,
+    });
+    expect(cork.destroyed).toBe(true);
+    expect(cork.hitsRemaining).toBe(0);
+    stepUntil(world, () => false, 30);
+    expect(world.corks[0]?.destroyed).toBe(true);
+
+    const retry = createHordeWorld(1, 'coop');
+    expect(retry.corks.length).toBeGreaterThan(0);
+    expect(retry.corks.every((tile) => !tile.destroyed && tile.hitsRemaining === 3)).toBe(true);
+    expect(retry.rngState).toBe(1234 + 1);
+    expect(retry.horde?.wave).toBe(1);
+    expect(retry.horde?.stats.wavesCleared).toBe(0);
+  });
+});
+
+describe('horde presentation helpers and audio mapping', () => {
+  it('maps horde simulation events to sound cues', () => {
+    expect(soundForEvent({ type: 'gate-warning', wave: 1 })).toBeNull();
+    expect(soundForEvent({ type: 'wave-start', wave: 1 })).toBeNull();
+    expect(soundForEvent({ type: 'wave-clear', wave: 1 })).toBe('roomClear');
+    expect(soundForEvent({ type: 'wave-revive', id: 'p2' })).toBe('playerRespawn');
+  });
+
+  it('shows a wave-clear hint for downed co-op players and a run-over hint in solo', () => {
+    const coop = createHordeWorld(0, 'coop');
+    const dead = coop.players[1];
+    if (dead === undefined) throw new Error('Missing P2');
+    expect(hudDisabledStatus(dead, coop)).toEqual({
+      label: 'OUT',
+      hint: 'Returns at wave clear',
+      progress: null,
+    });
+    const solo = createHordeWorld(0, 'solo');
+    const soloPlayer = solo.players[0];
+    if (soloPlayer === undefined) throw new Error('Missing solo player');
+    expect(hudDisabledStatus(soloPlayer, solo).hint).toBe('Run over');
+  });
+
+  it('builds intermission, telegraph, and fighting HUD models with preview icons', () => {
+    const world = createHordeWorld(0, 'coop');
+    const horde = world.horde;
+    if (horde === null) throw new Error('Missing horde state');
+    const intermission = hordeHudModel(world);
+    expect(intermission?.banner?.title).toContain('Wave 1');
+    expect(intermission?.banner?.note).toContain('R×3');
+    expect(intermission?.icons).toContain('wave-icon');
+    expect(intermission?.icons).toContain('title="roamer"');
+    expect(intermission?.countsText).toContain('0 alive');
+    expect(intermission?.queued).toBe(0);
+    expect(hordeHudModel(world)?.banner?.progress).toBe(0);
+
+    horde.phase = 'gate-telegraph';
+    horde.wave = 3;
+    horde.activeGates = ['north'];
+    horde.telegraphLeft = HORDE.telegraph;
+    const telegraph = hordeHudModel(world);
+    expect(telegraph?.banner?.title).toBe('Wave 3 incoming');
+    expect(telegraph?.banner?.note).toContain('incoming');
+    expect(telegraph?.icons).toContain('title="sentry"');
+    expect(telegraph?.icons).toContain('title="bruiser"');
+
+    horde.phase = 'fighting';
+    horde.queue = [{ kind: 'roamer', gateId: 'north', delay: 1 }];
+    const fighting = hordeHudModel(world);
+    expect(fighting?.banner).toBeNull();
+    expect(fighting?.queued).toBe(1);
+
+    horde.phase = 'intermission';
+    horde.wave = 4;
+    horde.intermissionLeft = 1.5;
+    expect(hordeHudModel(world)?.banner?.title).toBe('Wave 3 cleared');
+    expect(waveCompositionMarkup(waveComposition(3))).toContain('title="sentry"');
+  });
+
+  it('formats the defeat summary with stats and session best', () => {
+    const text = hordeSummary(
+      {
+        wavesReached: 4,
+        wavesCleared: 3,
+        enemiesDestroyed: 8,
+        playerDowns: 2,
+        waveRevives: 1,
+        time: 65.4,
+      },
+      6,
+    );
+    expect(text).toContain('Reached wave 4');
+    expect(text).toContain('cleared 3');
+    expect(text).toContain('8 tanks stopped');
+    expect(text).toContain('2 downs');
+    expect(text).toContain('1 revive');
+    expect(text).toContain('01:05');
+    expect(text).toContain('Best this session: wave 6');
+  });
+});

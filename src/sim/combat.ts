@@ -5,6 +5,7 @@ import { bumperNormal, canDeflectShell } from './bulwark';
 import { canHit, firstTerrain, rayCircle, reflect } from './collision';
 import type { TerrainHit, WallHit } from './collision';
 import { addDecal, poof, record, spawnExplosion } from './feedback';
+import { recordHordeDamage } from './horde';
 import { KINDS, MINE } from './kinds';
 import { cellOf, passable } from './nav';
 import { firstShellContact } from './shell-contact';
@@ -57,6 +58,7 @@ export function damage(world: World, tank: Tank, events?: SimulationEvent[]): bo
   tank.charge = 0;
   tank.fireHeld = null;
   tank.firePrev = true;
+  recordHordeDamage(world, tank);
   spawnExplosion(world, tank.x, tank.y);
   record(world, `Hit · ${tank.id} · HP 0`);
   record(world, `Disabled · ${tank.id}`);

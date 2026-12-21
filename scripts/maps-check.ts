@@ -2,11 +2,19 @@ import process from 'node:process';
 
 import { createServer } from 'vite';
 
-import type { CampaignMapValidation, GridCell, MapData } from '../src/sim/maps.ts';
+import type {
+  CampaignMapValidation,
+  GridCell,
+  HordeMapValidation,
+  HordeMapData,
+  MapData,
+} from '../src/sim/maps.ts';
 
 interface MapsModule {
   readonly MAPS: readonly MapData[];
+  readonly HORDES: readonly HordeMapData[];
   readonly validateCampaign: (maps: readonly MapData[]) => readonly CampaignMapValidation[];
+  readonly validateHordes: (maps: readonly HordeMapData[]) => readonly HordeMapValidation[];
 }
 
 function isMapsModule(value: unknown): value is MapsModule {
@@ -15,8 +23,12 @@ function isMapsModule(value: unknown): value is MapsModule {
     value !== null &&
     'MAPS' in value &&
     Array.isArray(value.MAPS) &&
+    'HORDES' in value &&
+    Array.isArray(value.HORDES) &&
     'validateCampaign' in value &&
-    typeof value.validateCampaign === 'function'
+    typeof value.validateCampaign === 'function' &&
+    'validateHordes' in value &&
+    typeof value.validateHordes === 'function'
   );
 }
 
@@ -24,7 +36,7 @@ function cellKey(cell: GridCell): string {
   return `${String(cell.x)},${String(cell.y)}`;
 }
 
-function renderMap(check: CampaignMapValidation): string[] {
+function renderMap(check: MapValidationLike): string[] {
   const unreachable = new Set(check.unreachable.map(cellKey));
   const spawnSight = new Set(check.spawnSight.map(cellKey));
 
@@ -41,8 +53,10 @@ function renderMap(check: CampaignMapValidation): string[] {
   );
 }
 
-function report(check: CampaignMapValidation, stage: number): string[] {
-  const lines = [`Stage ${String(stage)}: ${check.map.name} (${check.ok ? 'OK' : 'INVALID'})`];
+type MapValidationLike = CampaignMapValidation | HordeMapValidation;
+
+function report(check: MapValidationLike, label: string): string[] {
+  const lines = [`${label}: ${check.map.name} (${check.ok ? 'OK' : 'INVALID'})`];
 
   if (check.errors.length === 0) {
     lines.push('  errors: none');
@@ -85,25 +99,37 @@ async function main(): Promise<void> {
   try {
     const loaded: unknown = await server.ssrLoadModule('/src/sim/maps.ts');
     if (!isMapsModule(loaded)) {
-      throw new Error('maps module did not expose MAPS and validateCampaign');
+      throw new Error(
+        'maps module did not expose MAPS, HORDES, validateCampaign, and validateHordes',
+      );
     }
 
     const checks = loaded.validateCampaign(loaded.MAPS);
+    const hordeChecks = loaded.validateHordes(loaded.HORDES);
     const lines: string[] = [];
 
     checks.forEach((check, index) => {
-      lines.push(...report(check, index + 1));
+      lines.push(...report(check, `Stage ${String(index + 1)}`));
+      lines.push('');
+    });
+    hordeChecks.forEach((check, index) => {
+      lines.push(...report(check, `Horde arena ${String(index + 1)}`));
       lines.push('');
     });
 
     const invalid = checks.filter((check) => !check.ok).length;
+    const invalidHorde = hordeChecks.filter((check) => !check.ok).length;
     const warnings = checks.reduce((total, check) => total + check.warnings.length, 0);
+    const hordeWarnings = hordeChecks.reduce((total, check) => total + check.warnings.length, 0);
     lines.push(
       `${String(checks.length)} rooms checked: ${String(invalid)} invalid, ${String(warnings)} warnings.`,
     );
+    lines.push(
+      `${String(hordeChecks.length)} horde arenas checked: ${String(invalidHorde)} invalid, ${String(hordeWarnings)} warnings.`,
+    );
     process.stdout.write(`${lines.join('\n')}\n`);
 
-    if (invalid > 0) {
+    if (invalid > 0 || invalidHorde > 0) {
       process.exitCode = 1;
     }
   } finally {

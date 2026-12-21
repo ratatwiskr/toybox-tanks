@@ -52,6 +52,7 @@ describe('svg loader', () => {
         'fx-ricochet',
         'fx-pickup-glow',
         'prop-bumper',
+        'prop-horde-gate',
         'fx-explosion',
         'fx-explosion-flash',
         'fx-explosion-debris',
@@ -77,6 +78,21 @@ describe('svg loader', () => {
       expect(validateSvg(svg), id).toEqual([]);
       expect(svg.replace(/\s+/g, ' '), id).toContain('viewBox="0 0 128 128"');
     }
+  });
+
+  it('keeps the horde gate SVG valid at 64x64 viewBox', () => {
+    const svg = readFileSync(
+      fileURLToPath(new URL('../../src/assets/svg/prop-horde-gate.svg', import.meta.url)),
+      'utf8',
+    );
+
+    expect(validateSvg(svg)).toEqual([]);
+    expect(svg.replace(/\s+/g, ' ')).toContain('viewBox="0 0 64 64"');
+    expect(ASSET_MANIFEST['prop-horde-gate']).toMatchObject({
+      file: 'prop-horde-gate.svg',
+      kind: 'sprite',
+      sizeTiles: 1,
+    });
   });
 
   it('keeps checked-in tank art in the documented split-layer contract', () => {

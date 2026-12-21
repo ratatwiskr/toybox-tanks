@@ -91,6 +91,13 @@ function directionLabel(angle: number): string {
 }
 
 export function hudDisabledStatus(player: Tank, world: World): DisabledHudStatus {
+  if (world.runKind === 'horde') {
+    return {
+      label: 'OUT',
+      hint: world.mode === 'coop' ? 'Returns at wave clear' : 'Run over',
+      progress: null,
+    };
+  }
   const candidate = reviveCandidate(world);
   if (candidate !== null && candidate.dead.id === player.id) {
     const progress = clamp01(player.reviveProgress / CONFIG.reviveHold);

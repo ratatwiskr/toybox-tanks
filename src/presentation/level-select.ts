@@ -1,6 +1,6 @@
 import { ENEMY_REGISTRY, enemyEntryForSymbol } from '../sim/enemy-registry';
 import { enemyCounts, type MapData, type MapValidation } from '../sim/maps';
-import type { Mode } from '../sim/types';
+import type { Mode, RunKind } from '../sim/types';
 
 export type MenuScreen = 'modes' | 'levels' | 'options' | 'confirm' | 'tanks';
 
@@ -11,6 +11,7 @@ export interface LevelSelectOptions {
   readonly checks?: readonly MapValidation[];
   readonly tanksLabel?: string;
   readonly launchLabel?: string;
+  readonly runKind?: RunKind;
 }
 
 function escapeHtml(value: string): string {
@@ -79,7 +80,15 @@ function mapPreviewSvg(map: MapData): string {
   return `<svg class="level-preview__map" viewBox="0 0 ${String(columns)} ${String(rows.length)}" aria-hidden="true" focusable="false"><rect width="${String(columns)}" height="${String(rows.length)}" fill="#12314e"/><rect x="0.1" y="0.1" width="${String(columns - 0.2)}" height="${String(rows.length - 0.2)}" rx="0.2" fill="none" stroke="#93c5fd" stroke-width="0.08" stroke-dasharray="0.35 0.25"/>${cells.join('')}</svg>`;
 }
 
-function enemyLabel(map: MapData, mode: Mode): string {
+function gateCount(map: MapData): number {
+  return 'gates' in map && Array.isArray(map.gates) ? map.gates.length : 0;
+}
+
+function enemyLabel(map: MapData, mode: Mode, runKind: RunKind = 'campaign'): string {
+  if (runKind === 'horde') {
+    const gates = gateCount(map);
+    return `${String(gates)} ${gates === 1 ? 'gate' : 'gates'} · endless waves`;
+  }
   const counts = enemyCounts(map.grid);
   const count = mode === 'solo' ? counts.solo : counts.coop;
   return `${String(count)} ${count === 1 ? 'enemy' : 'enemies'}`;
@@ -91,19 +100,26 @@ function rowMarkup(
   mode: Mode,
   selected: number,
   check: MapValidation | undefined,
+  runKind: RunKind,
 ): string {
   const stage = roomNumber(index);
   const isSelected = index === selected;
   const invalid = check !== undefined && !check.ok;
   const reason = invalid ? (check.errors[0] ?? 'Invalid map.') : '';
-  const enemies = enemyLabel(map, mode);
-  return `<button type="button" class="lrow${isSelected ? ' lrow--selected' : ''}${invalid ? ' lrow--invalid' : ''}" data-action="level" data-room="${String(index)}" aria-pressed="${String(isSelected)}"${invalid ? ' disabled aria-disabled="true"' : ''} aria-label="Stage ${stage}: ${escapeHtml(map.name)}, ${enemies}${invalid ? ` (unavailable: ${escapeHtml(reason)})` : ''}"><span class="lrow__number" aria-hidden="true">${stage}</span><span class="lrow__name">${escapeHtml(map.name)}</span><span class="lrow__enemies" aria-hidden="true">${String(enemyCounts(map.grid)[mode])}</span></button>`;
+  const enemies = enemyLabel(map, mode, runKind);
+  const badge =
+    runKind === 'horde'
+      ? `${String(gateCount(map))} ${gateCount(map) === 1 ? 'gate' : 'gates'}`
+      : String(enemyCounts(map.grid)[mode]);
+  const prefix = runKind === 'horde' ? 'Arena' : 'Stage';
+  return `<button type="button" class="lrow${isSelected ? ' lrow--selected' : ''}${invalid ? ' lrow--invalid' : ''}" data-action="level" data-room="${String(index)}" aria-pressed="${String(isSelected)}"${invalid ? ' disabled aria-disabled="true"' : ''} aria-label="${prefix} ${stage}: ${escapeHtml(map.name)}, ${enemies}${invalid ? ` (unavailable: ${escapeHtml(reason)})` : ''}"><span class="lrow__number" aria-hidden="true">${stage}</span><span class="lrow__name">${escapeHtml(map.name)}</span><span class="lrow__enemies" aria-hidden="true">${badge}</span></button>`;
 }
 
 export function levelPreviewMarkup(options: LevelSelectOptions): string {
   const selected = selectedRoomFor(options.maps, options.selectedRoom);
   const selectedMap = options.maps[selected];
   const selectedCheck = options.checks?.[selected];
+  const runKind = options.runKind ?? 'campaign';
   const launchText = escapeHtml(options.launchLabel ?? 'Roll out!');
   if (selectedMap === undefined) {
     return `<div class="level-preview__empty">Choose a blueprint</div><button type="button" class="wood-btn wood-btn-green level-preview__launch" data-action="launch" disabled>${launchText} <span aria-hidden="true">▶</span></button>`;
@@ -113,18 +129,33 @@ export function levelPreviewMarkup(options: LevelSelectOptions): string {
   const reason = invalid ? (selectedCheck.errors[0] ?? 'Invalid map.') : '';
   const launchDisabled = selectedCheck?.ok === false;
   const loadoutLine = options.tanksLabel ? `<small>${escapeHtml(options.tanksLabel)}</small>` : '';
-  return `<span class="level-preview__frame">${mapPreviewSvg(selectedMap)}</span><div class="level-preview__info"><b id="selectedStageTitle">Mission ${roomNumber(selected)}: ${escapeHtml(selectedMap.name)}</b><small>${escapeHtml(selectedMap.hint)}</small><small>${enemyLabel(selectedMap, options.mode)} · ${options.mode === 'solo' ? 'Solo practice' : 'Two-player co-op'}</small>${loadoutLine}${invalid ? `<span class="level-preview__problem">Map error: ${escapeHtml(reason)}</span>` : ''}</div><button type="button" class="wood-btn wood-btn-green level-preview__launch" data-action="launch"${launchDisabled ? ' disabled' : ''}>${launchText} <span aria-hidden="true">▶</span></button>`;
+  const titlePrefix = runKind === 'horde' ? 'Arena' : 'Mission';
+  const kindLine =
+    runKind === 'horde'
+      ? options.mode === 'solo'
+        ? 'Horde solo'
+        : 'Horde co-op'
+      : options.mode === 'solo'
+        ? 'Solo practice'
+        : 'Two-player co-op';
+  return `<span class="level-preview__frame">${mapPreviewSvg(selectedMap)}</span><div class="level-preview__info"><b id="selectedStageTitle">${titlePrefix} ${roomNumber(selected)}: ${escapeHtml(selectedMap.name)}</b><small>${escapeHtml(selectedMap.hint)}</small><small>${enemyLabel(selectedMap, options.mode, runKind)} · ${kindLine}</small>${loadoutLine}${invalid ? `<span class="level-preview__problem">Map error: ${escapeHtml(reason)}</span>` : ''}</div><button type="button" class="wood-btn wood-btn-green level-preview__launch" data-action="launch"${launchDisabled ? ' disabled' : ''}>${launchText} <span aria-hidden="true">▶</span></button>`;
 }
 
 export function levelSelectMarkup(options: LevelSelectOptions): string {
   const selected = selectedRoomFor(options.maps, options.selectedRoom);
-  const modeLabel = options.mode === 'solo' ? '1 PLAYER' : '2 PLAYER CO-OP';
+  const runKind = options.runKind ?? 'campaign';
+  const modeLabel =
+    (runKind === 'horde' ? 'HORDE · ' : '') +
+    (options.mode === 'solo' ? '1 PLAYER' : '2 PLAYER CO-OP');
   const rows = options.maps
-    .map((map, index) => rowMarkup(map, index, options.mode, selected, options.checks?.[index]))
+    .map((map, index) =>
+      rowMarkup(map, index, options.mode, selected, options.checks?.[index], runKind),
+    )
     .join('');
   const tanksChip = options.tanksLabel
     ? `<button type="button" class="wood-btn wood-btn-small level-select__tanks" data-action="tanks">${escapeHtml(options.tanksLabel)} <span class="level-select__tanks-caret" aria-hidden="true">▾</span></button>`
     : '';
 
-  return `<div class="level-select__toolbar"><button type="button" class="wood-btn wood-btn-small level-select__back" data-action="back-modes"><span aria-hidden="true">←</span> Back</button><span class="level-select__mode">${modeLabel}</span>${tanksChip}<div class="level-select__pager"><button type="button" class="wood-btn wood-btn-small level-select__page" data-action="level-page-up" aria-label="Previous rooms">▲</button><span class="level-select__counter" id="levelCounter" aria-live="polite">${String(selected + 1)} / ${String(options.maps.length)}</span><button type="button" class="wood-btn wood-btn-small level-select__page" data-action="level-page-down" aria-label="Next rooms">▼</button></div></div><div class="lbody"><div class="llist" id="levelList" role="group" aria-label="Campaign rooms">${rows}</div><div class="lprev" id="levelPreview">${levelPreviewMarkup(options)}</div></div>`;
+  const listLabel = runKind === 'horde' ? 'Horde arenas' : 'Campaign rooms';
+  return `<div class="level-select__toolbar"><button type="button" class="wood-btn wood-btn-small level-select__back" data-action="back-modes"><span aria-hidden="true">←</span> Back</button><span class="level-select__mode">${modeLabel}</span>${tanksChip}<div class="level-select__pager"><button type="button" class="wood-btn wood-btn-small level-select__page" data-action="level-page-up" aria-label="Previous rooms">▲</button><span class="level-select__counter" id="levelCounter" aria-live="polite">${String(selected + 1)} / ${String(options.maps.length)}</span><button type="button" class="wood-btn wood-btn-small level-select__page" data-action="level-page-down" aria-label="Next rooms">▼</button></div></div><div class="lbody"><div class="llist" id="levelList" role="group" aria-label="${listLabel}">${rows}</div><div class="lprev" id="levelPreview">${levelPreviewMarkup(options)}</div></div>`;
 }

@@ -16,9 +16,59 @@ export type SimulationEvent =
   | { readonly type: 'arc'; readonly action: 'launched' | 'landed'; readonly faction: Faction }
   | { readonly type: 'bumper'; readonly id: string }
   | { readonly type: 'revive'; readonly id: string }
-  | { readonly type: 'outcome'; readonly state: 'cleared' | 'defeat' | 'completed' };
+  | { readonly type: 'outcome'; readonly state: 'cleared' | 'defeat' | 'completed' }
+  | { readonly type: 'gate-warning'; readonly wave: number }
+  | { readonly type: 'wave-start'; readonly wave: number }
+  | { readonly type: 'wave-clear'; readonly wave: number }
+  | { readonly type: 'wave-revive'; readonly id: string };
 
 export type Mode = 'coop' | 'solo';
+
+export type RunKind = 'campaign' | 'horde';
+
+export type HordePhase = 'intermission' | 'gate-telegraph' | 'spawning' | 'fighting';
+
+export type GateSide = 'top' | 'bottom' | 'left' | 'right';
+
+export interface Gate {
+  readonly id: string;
+  readonly side: GateSide;
+  readonly x: number;
+  readonly y: number;
+  readonly angle: number;
+  readonly entryX: number;
+  readonly entryY: number;
+}
+
+export interface HordeSpawn {
+  readonly kind: EnemyKind;
+  readonly gateId: string;
+  delay: number;
+}
+
+export interface HordeStats {
+  wavesReached: number;
+  wavesCleared: number;
+  enemiesDestroyed: number;
+  playerDowns: number;
+  waveRevives: number;
+  time: number;
+}
+
+export interface HordeState {
+  phase: HordePhase;
+  wave: number;
+  intermissionLeft: number;
+  telegraphLeft: number;
+  activeGates: string[];
+  queue: HordeSpawn[];
+  waveEnemyIds: string[];
+  spawned: number;
+  alive: number;
+  destroyed: number;
+  spawnWait: number;
+  stats: HordeStats;
+}
 
 export type GameState =
   'menu' | 'playing' | 'paused' | 'cleared' | 'defeat' | 'completed' | 'error';
@@ -117,6 +167,7 @@ export interface Tank {
   mineCooldown: number;
   mines: number;
   altPrev: boolean;
+  fireBlocked: boolean;
   fireHeld: number | null;
   firePrev: boolean;
   targetId: string | null;
@@ -235,4 +286,7 @@ export interface World {
   bounces: number;
   rngState: number;
   reviveUsed: boolean;
+  runKind: RunKind;
+  horde: HordeState | null;
+  gates: Gate[];
 }

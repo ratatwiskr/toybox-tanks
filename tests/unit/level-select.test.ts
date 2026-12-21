@@ -5,7 +5,14 @@ import {
   validRoomOrFirst,
   type LevelSelectOptions,
 } from '../../src/presentation/level-select';
-import { enemyCounts, MAPS, type MapData, validateCampaign } from '../../src/sim/maps';
+import {
+  enemyCounts,
+  HORDES,
+  MAPS,
+  type MapData,
+  validateCampaign,
+  validateHordes,
+} from '../../src/sim/maps';
 import { createWorld } from '../../src/sim/world';
 
 function lastMap(): MapData {
@@ -175,6 +182,45 @@ describe('level select markup', () => {
     // Lowercase co-op-only enemies use the same kind color at a smaller radius.
     expect(previewAt('Corner Shark')).toContain('r="0.24"');
     expect(previewAt('Prank Alley')).toContain('4 enemies');
+  });
+
+  it('renders horde arena pickers with gate metadata and disables invalid arenas', () => {
+    const html = markup({
+      maps: HORDES,
+      checks: validateHordes(HORDES),
+      runKind: 'horde',
+      selectedRoom: 1,
+    });
+    expect(html.match(/data-action="level"/g)).toHaveLength(HORDES.length);
+    expect(html).toContain('HORDE · 2 PLAYER CO-OP');
+    expect(html).toContain('Arena 02: Cork Ring');
+    expect(html).toContain('Horde co-op');
+    expect(html).toContain('2 gates · endless waves');
+    expect(html).toContain('aria-label="Horde arenas"');
+    expect(html).not.toContain('Mission 01');
+    expect(rowMarkup(html, 1)).toContain('2 gates');
+
+    const solo = markup({
+      maps: HORDES,
+      checks: validateHordes(HORDES),
+      runKind: 'horde',
+      mode: 'solo',
+    });
+    expect(solo).toContain('HORDE · 1 PLAYER');
+    expect(solo).toContain('Horde solo');
+
+    const broken = HORDES.map((arena, index) =>
+      index === 0 ? { ...arena, grid: arena.grid.replace('.', '?') } : arena,
+    );
+    const brokenChecks = validateHordes(broken);
+    const invalid = markup({
+      maps: broken,
+      checks: brokenChecks,
+      runKind: 'horde',
+      selectedRoom: 0,
+    });
+    expect(rowMarkup(invalid, 0)).toContain('disabled');
+    expect(invalid).toContain('Map error:');
   });
 
   it('escapes authored names and hints before inserting them into the markup', () => {

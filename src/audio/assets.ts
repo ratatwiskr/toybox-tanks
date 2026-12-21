@@ -10,6 +10,7 @@ import enemyHit from '../assets/audio/sfx/20_enemy_hit_v1.wav?url';
 import enemyDestroyed from '../assets/audio/sfx/21_enemy_destroyed_v1.wav?url';
 import roomClear from '../assets/audio/sfx/room_clear.wav?url';
 import gameComplete from '../assets/audio/sfx/game_complete.wav?url';
+import playerRespawn from '../assets/audio/sfx/10_player_respawn.wav?url';
 import type { SoundId } from './events';
 
 export const MUSIC_URL = music;
@@ -25,6 +26,7 @@ export const SOUND_URLS: Readonly<Record<SoundId, string>> = {
   enemyDestroyed,
   roomClear,
   gameComplete,
+  playerRespawn,
 };
 
 export const SOUND_IDS: readonly SoundId[] = [
@@ -39,4 +41,5 @@ export const SOUND_IDS: readonly SoundId[] = [
   'enemyDestroyed',
   'roomClear',
   'gameComplete',
+  'playerRespawn',
 ];

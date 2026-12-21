@@ -20,11 +20,37 @@ import {
 import { updateEnemy } from './enemies';
 import { record } from './feedback';
 import { ENEMY_REGISTRY, isCoopOnlySymbol } from './enemy-registry';
+import {
+  HORDE,
+  advanceHordeDirector,
+  createHordeState,
+  isHordeWaveComplete,
+  type HordeSpawnFactory,
+} from './horde';
 import { KINDS } from './kinds';
-import { addMapBorder, MAPS, terrainFromRows, validateMap, type MapData } from './maps';
+import {
+  addMapBorder,
+  gateWorldGeometry,
+  HORDES,
+  MAPS,
+  terrainFromRows,
+  validateHordeMap,
+  validateMap,
+  type MapData,
+} from './maps';
 import { updatePoms } from './poms';
 import { nextRandom } from './rng';
-import type { Command, EnemyKind, Faction, Mode, SimulationEvent, Tank, World } from './types';
+import type {
+  Command,
+  EnemyKind,
+  Faction,
+  Gate,
+  Mode,
+  RunKind,
+  SimulationEvent,
+  Tank,
+  World,
+} from './types';
 
 export { activeShells, damage, shoot } from './combat';
 
@@ -78,6 +104,7 @@ export function createTank(
     mineCooldown: 0,
     mines: playerSpec?.mineStock ?? 0,
     altPrev: false,
+    fireBlocked: false,
     fireHeld: null,
     firePrev: true,
     targetId: null,
@@ -122,26 +149,26 @@ export function createEmptyWorld(mode: Mode): World {
     bounces: 0,
     rngState: 1234,
     reviveUsed: false,
+    runKind: 'campaign',
+    horde: null,
+    gates: [],
   };
 }
 
-function populateWorldFromMap(
+function populateFromRows(
   world: World,
-  data: MapData,
+  rows: readonly string[],
+  name: string,
   mode: Mode,
   loadout: PlayerLoadout,
+  withEnemies: boolean,
 ): void {
-  const checked = validateMap(data);
-  if (!checked.ok) {
-    throw new Error(`${data.name}:\n${checked.errors.join('\n')}`);
-  }
-
-  const terrain = terrainFromRows(checked.rows);
+  const terrain = terrainFromRows(rows);
   world.walls = terrain.walls;
   world.corks = terrain.corks;
   world.bumpers = terrain.bumpers;
 
-  addMapBorder(checked.rows).forEach((row, y) => {
+  addMapBorder(rows).forEach((row, y) => {
     for (let x = 0; x < row.length; x += 1) {
       const cell = row[x];
       if (cell === undefined) {
@@ -164,7 +191,7 @@ function populateWorldFromMap(
             chassis,
           ),
         );
-      } else if (ENEMY_SYMBOL_KIND.has(cell)) {
+      } else if (withEnemies && ENEMY_SYMBOL_KIND.has(cell)) {
         const kind = ENEMY_SYMBOL_KIND.get(cell);
         if (kind === undefined) continue;
         if (isCoopOnlySymbol(cell) && mode !== 'coop') {
@@ -192,7 +219,20 @@ function populateWorldFromMap(
   });
 
   world.players.sort((a, b) => a.id.localeCompare(b.id));
-  record(world, `Room loaded: ${data.name}`);
+  record(world, `${world.runKind === 'horde' ? 'Arena' : 'Room'} loaded: ${name}`);
+}
+
+function populateWorldFromMap(
+  world: World,
+  data: MapData,
+  mode: Mode,
+  loadout: PlayerLoadout,
+): void {
+  const checked = validateMap(data);
+  if (!checked.ok) {
+    throw new Error(`${data.name}:\n${checked.errors.join('\n')}`);
+  }
+  populateFromRows(world, checked.rows, data.name, mode, loadout, true);
 }
 
 export function createWorld(
@@ -212,6 +252,45 @@ export function createWorld(
   return world;
 }
 
+export function mapsForRun(runKind: RunKind): readonly MapData[] {
+  return runKind === 'horde' ? HORDES : MAPS;
+}
+
+export function createHordeWorld(
+  index: number,
+  mode: Mode,
+  loadout: PlayerLoadout = DEFAULT_LOADOUT,
+): World {
+  const data = HORDES[index];
+  if (data === undefined) {
+    throw new Error(`Unknown horde arena ${String(index)}`);
+  }
+  const checked = validateHordeMap(data);
+  if (!checked.ok) {
+    throw new Error(`${data.name}:\n${checked.errors.join('\n')}`);
+  }
+
+  const world = createEmptyWorld(mode);
+  world.room = index;
+  world.rngState = 1234 + index;
+  world.runKind = 'horde';
+  world.horde = createHordeState();
+  world.gates = data.gates.map(gateWorldGeometry);
+  populateFromRows(world, checked.rows, data.name, mode, loadout, false);
+  return world;
+}
+
+export function createWorldForRun(
+  runKind: RunKind,
+  index: number,
+  mode: Mode,
+  loadout: PlayerLoadout = DEFAULT_LOADOUT,
+): World {
+  return runKind === 'horde'
+    ? createHordeWorld(index, mode, loadout)
+    : createWorld(index, mode, loadout);
+}
+
 export function canTriggerSharedRetry(world: Pick<World, 'state'>): boolean {
   return world.state === 'playing' || world.state === 'defeat' || world.state === 'cleared';
 }
@@ -220,6 +299,7 @@ export function reviveCandidate(
   world: World,
 ): { readonly dead: Tank; readonly alive: Tank } | null {
   if (
+    world.runKind !== 'campaign' ||
     world.mode !== 'coop' ||
     world.state !== 'playing' ||
     world.reviveUsed ||
@@ -238,6 +318,7 @@ export function discardGestures(world: World): void {
   for (const player of world.players) {
     player.fireHeld = null;
     player.firePrev = true;
+    player.altPrev = false;
   }
 }
 
@@ -247,7 +328,9 @@ function resetReviveProgress(world: World): void {
   }
 }
 
-function completeRevive(world: World, dead: Tank, events?: SimulationEvent[]): void {
+// Shared restoration for campaign proximity revive and horde wave-end revive.
+// Only the campaign path spends the one-per-room revive charge.
+function restoreTank(world: World, dead: Tank): void {
   dead.alive = true;
   dead.hp = dead.maxHp;
   dead.vx = 0;
@@ -260,13 +343,32 @@ function completeRevive(world: World, dead: Tank, events?: SimulationEvent[]): v
   dead.ammoRecharge = 0;
   dead.fireHeld = null;
   dead.firePrev = true;
+  dead.fireBlocked = false;
   dead.altPrev = false;
   dead.hurt = 0;
   dead.invuln = CONFIG.reviveProtection;
-  world.reviveUsed = true;
   resetReviveProgress(world);
+}
+
+function completeRevive(world: World, dead: Tank, events?: SimulationEvent[]): void {
+  restoreTank(world, dead);
+  world.reviveUsed = true;
   record(world, `Revived · ${dead.id}`);
   events?.push({ type: 'revive', id: dead.id });
+}
+
+function waveEndRevive(world: World, events?: SimulationEvent[]): void {
+  if (world.mode !== 'coop' || world.players.length !== 2) return;
+  const [a, b] = world.players;
+  if (a === undefined || b === undefined) return;
+  const dead = !a.alive && b.alive ? a : !b.alive && a.alive ? b : null;
+  if (dead === null) return;
+  restoreTank(world, dead);
+  if (world.horde !== null) {
+    world.horde.stats.waveRevives += 1;
+  }
+  record(world, `Wave revive · ${dead.id}`);
+  events?.push({ type: 'wave-revive', id: dead.id });
 }
 
 function updateRevive(world: World, dt: number, events?: SimulationEvent[]): void {
@@ -363,8 +465,56 @@ export function evaluateOutcome(world: World, events?: SimulationEvent[]): void 
 
   if (world.players.every((player) => !player.alive)) {
     commitOutcome(world, 'defeat', events);
-  } else if (world.enemies.every((enemy) => !enemy.alive)) {
+  } else if (world.runKind === 'campaign' && world.enemies.every((enemy) => !enemy.alive)) {
     commitOutcome(world, world.room === MAPS.length - 1 ? 'completed' : 'cleared', events);
+  }
+}
+
+const spawnHordeEnemy: HordeSpawnFactory = (world, kind, gate: Gate, id): Tank => {
+  const enemy = createTank(id, 'enemy', gate.entryX, gate.entryY, kind, null);
+  enemy.angle = gate.angle;
+  enemy.heading = gate.angle;
+  const baseCooldown: Partial<Record<EnemyKind, number>> = { bruiser: 2, lobber: 2.5 };
+  const spawned = world.horde?.spawned ?? 1;
+  enemy.cooldown = (baseCooldown[kind] ?? 1.2) + Math.min(1.5, (spawned - 1) * 0.15);
+  enemy.mineCooldown = 1.5;
+  enemy.phase = nextRandom(world) * 6;
+  enemy.ai.wait = nextRandom(world) * 0.8;
+  world.enemies.push(enemy);
+  return enemy;
+};
+
+function processHordeWaveClear(world: World, events: SimulationEvent[]): void {
+  if (world.runKind !== 'horde' || world.horde === null || world.state !== 'playing') return;
+  if (!isHordeWaveComplete(world)) return;
+  const horde = world.horde;
+  const clearedWave = horde.wave;
+  horde.stats.wavesCleared += 1;
+  events.push({ type: 'wave-clear', wave: clearedWave });
+  record(world, `Wave ${String(clearedWave)} cleared`);
+  world.shells.length = 0;
+  world.mines.length = 0;
+  world.poms.length = 0;
+  resetReviveProgress(world);
+  waveEndRevive(world, events);
+  world.enemies = [];
+  horde.wave = clearedWave + 1;
+  horde.stats.wavesReached = Math.max(horde.stats.wavesReached, horde.wave);
+  horde.phase = 'intermission';
+  horde.intermissionLeft = HORDE.intermission;
+  horde.telegraphLeft = 0;
+  horde.activeGates = [];
+  horde.queue = [];
+  horde.waveEnemyIds = [];
+  horde.spawned = 0;
+  horde.alive = 0;
+  horde.destroyed = 0;
+  horde.spawnWait = 0;
+  for (const player of world.players) {
+    player.fireHeld = null;
+    player.firePrev = true;
+    player.altPrev = false;
+    player.fireBlocked = true;
   }
 }
 
@@ -423,6 +573,9 @@ export function stepWorld(
     player.ammoRecharge = recharge;
   }
 
+  advanceHordeDirector(world, dt, events, spawnHordeEnemy);
+  const hordeIntermission = world.runKind === 'horde' && world.horde?.phase === 'intermission';
+
   world.players.forEach((player, index) => {
     if (!player.alive) {
       return;
@@ -435,6 +588,12 @@ export function stepWorld(
       player.vx = 0;
       player.vy = 0;
       player.fireHeld = null;
+      if (hordeIntermission) {
+        player.fireBlocked = true;
+      } else if (player.fireBlocked && !command.fire) {
+        player.fireBlocked = false;
+      }
+      player.altPrev = command.alt === true;
       player.firePrev = command.fire;
       return;
     }
@@ -469,19 +628,30 @@ export function stepWorld(
       player.angle += command.turn * CONFIG.turretRotationSpeed * dt;
     }
 
+    const blocked = hordeIntermission || player.fireBlocked;
+    if (hordeIntermission) {
+      player.fireBlocked = true;
+    } else if (player.fireBlocked && !command.fire) {
+      player.fireBlocked = false;
+    }
+    const fireAllowed = !blocked;
+
     const alt = command.alt === true;
-    if (alt && !player.altPrev && chassis.id !== 'mortar' && chassis.mineStock > 0) {
+    if (fireAllowed && alt && !player.altPrev && chassis.id !== 'mortar' && chassis.mineStock > 0) {
       altWeapon(world, player, events);
     }
     player.altPrev = alt;
 
     // Weapon firing / gesture (PR4): Striker uses press-to-shoot; Mortar uses hold-to-lob release.
     if (chassis.id === 'mortar') {
-      if (!drivingMortar) {
+      if (!drivingMortar && fireAllowed) {
         updateMortarGesture(world, player, command.fire, command.cancel === true, dt, events);
+      } else {
+        player.fireHeld = null;
+        player.firePrev = command.fire;
       }
     } else {
-      if (command.fire) {
+      if (fireAllowed && command.fire) {
         shoot(world, player, events);
       }
       player.firePrev = command.fire;
@@ -524,5 +694,9 @@ export function stepWorld(
   // Do not short-circuit during projectile processing: defeat has priority
   // when the last enemy and last player fall in the same simulation step.
   evaluateOutcome(world, events);
+  if (world.runKind === 'horde') {
+    processHordeWaveClear(world, events);
+    world.enemies = world.enemies.filter((enemy) => enemy.alive);
+  }
   return events;
 }

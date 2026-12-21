@@ -11,7 +11,8 @@ export type SoundId =
   | 'enemyHit'
   | 'enemyDestroyed'
   | 'roomClear'
-  | 'gameComplete';
+  | 'gameComplete'
+  | 'playerRespawn';
 
 export function soundForEvent(event: SimulationEvent): SoundId | null {
   switch (event.type) {
@@ -43,5 +44,12 @@ export function soundForEvent(event: SimulationEvent): SoundId | null {
         : event.state === 'cleared'
           ? 'roomClear'
           : null;
+    case 'gate-warning':
+    case 'wave-start':
+      return null;
+    case 'wave-clear':
+      return 'roomClear';
+    case 'wave-revive':
+      return 'playerRespawn';
   }
 }

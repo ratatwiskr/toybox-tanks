@@ -205,6 +205,7 @@ test.describe('svg loader DOM path', () => {
         'fx-ricochet',
         'fx-pickup-glow',
         'prop-bumper',
+        'prop-horde-gate',
         'decal-scorch',
         'decal-cork-crumbs',
       ];
@@ -243,6 +244,7 @@ test.describe('svg loader DOM path', () => {
       'fx-ricochet': 128,
       'fx-pickup-glow': 128,
       'prop-bumper': 64,
+      'prop-horde-gate': 64,
       'decal-scorch': 128,
       'decal-cork-crumbs': 128,
     };

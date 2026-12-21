@@ -109,6 +109,7 @@ export type SpriteArtId =
   | 'fx-ricochet'
   | 'fx-pickup-glow'
   | 'prop-bumper'
+  | 'prop-horde-gate'
   | 'decal-scorch'
   | 'decal-cork-crumbs';
 
@@ -393,6 +394,62 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
       ctx.fill();
     }
     ctx.restore();
+  };
+
+  const drawGates = (world: World): void => {
+    if (world.gates.length === 0) return;
+    const horde = world.horde;
+    const warning = world.runKind === 'horde' && horde !== null && horde.phase === 'gate-telegraph';
+    const active = new Set(horde?.activeGates ?? []);
+    const gateImage = spriteImages['prop-horde-gate'];
+    const glowImage = spriteImages['fx-pickup-glow'];
+    const size = spriteSize('prop-horde-gate');
+
+    for (const gate of world.gates) {
+      const isWarning = warning && active.has(gate.id);
+      ctx.save();
+      ctx.translate(gate.x, gate.y);
+      if (isWarning) {
+        if (glowImage !== undefined) {
+          drawPickupGlow(ctx, glowImage, 0, 0, world.time * 1.8);
+        } else {
+          ctx.globalAlpha = 0.35 + 0.25 * Math.abs(Math.sin(world.time * 6));
+          ctx.fillStyle = '#fef08a';
+          ctx.beginPath();
+          ctx.arc(0, 0, size * 0.62, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        }
+      }
+      ctx.rotate(gate.angle);
+      if (gateImage !== undefined) {
+        ctx.drawImage(gateImage, -size / 2, -size / 2, size, size);
+        ctx.restore();
+        continue;
+      }
+      rounded(
+        -size * 0.42,
+        -size * 0.36,
+        size * 0.84,
+        size * 0.72,
+        size * 0.14,
+        '#d4aa70',
+        '#9a6d3c',
+      );
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(-size * 0.22, -size * 0.2);
+      ctx.lineTo(size * 0.02, 0);
+      ctx.lineTo(-size * 0.22, size * 0.2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(size * 0.02, -size * 0.2);
+      ctx.lineTo(size * 0.26, 0);
+      ctx.lineTo(size * 0.02, size * 0.2);
+      ctx.stroke();
+      ctx.restore();
+    }
   };
 
   const drawCork = (cork: Cork): void => {
@@ -818,6 +875,12 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
       ctx.font = 'bold 9px system-ui';
       ctx.textAlign = 'center';
       ctx.fillText(`${tank.id.toUpperCase()} OUT`, 0, 29);
+      if (world.runKind === 'horde' && world.mode === 'coop') {
+        ctx.fillStyle = '#514e46cc';
+        ctx.font = 'bold 7px system-ui';
+        ctx.fillText('Returns at wave clear', 0, 39);
+        ctx.font = 'bold 9px system-ui';
+      }
       drawReviveRing(tank, world);
       ctx.restore();
       return;
@@ -1482,6 +1545,7 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
       for (const bumper of world.bumpers) {
         drawBumperProp(bumper);
       }
+      drawGates(world);
       drawTelegraphs(world);
       drawPomMarkers(world);
       for (const enemy of world.enemies) {

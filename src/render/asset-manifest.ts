@@ -80,6 +80,12 @@ export const ASSET_MANIFEST = {
     kind: 'tile',
     sizeTiles: 1,
   },
+  'prop-horde-gate': {
+    id: 'prop-horde-gate',
+    file: 'prop-horde-gate.svg',
+    kind: 'sprite',
+    sizeTiles: 1,
+  },
   'mine-armed': { id: 'mine-armed', file: 'mine-armed.svg', kind: 'sprite', sizeTiles: 0.6 },
   'tile-mine-armed': {
     id: 'tile-mine-armed',

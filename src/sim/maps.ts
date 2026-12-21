@@ -6,7 +6,7 @@ import {
   isCoopOnlySymbol,
   type EnemyRegistry,
 } from './enemy-registry';
-import type { Bumper, Cork, Wall } from './types';
+import type { Bumper, Cork, Gate, GateSide, Wall } from './types';
 
 export interface GridCell {
   readonly x: number;
@@ -32,6 +32,22 @@ export interface MapValidation {
   readonly spawnSight: readonly GridCell[];
 }
 
+export interface HordeGateData {
+  readonly id: string;
+  readonly side: GateSide;
+  readonly x: number;
+  readonly y: number;
+}
+
+export interface HordeMapData extends MapData {
+  readonly gates: readonly HordeGateData[];
+}
+
+export interface HordeMapValidation extends MapValidation {
+  readonly index: number;
+  readonly map: HordeMapData;
+}
+
 export interface ValidateMapOptions {
   readonly registry?: EnemyRegistry;
   readonly duplicateName?: boolean;
@@ -41,6 +57,74 @@ export interface CampaignMapValidation extends MapValidation {
   readonly index: number;
   readonly map: MapData;
 }
+
+// Horde arenas use the same interior size and border. They declare gates on
+// the border instead of authored enemies; expectedEnemies stays 0.
+export const HORDES: readonly HordeMapData[] = [
+  {
+    name: 'Crossroads',
+    hint: 'Four gates press in from the edges. Keep moving and cover both lanes.',
+    expectedEnemies: 0,
+    gates: [
+      { id: 'north', side: 'top', x: 10, y: 0 },
+      { id: 'south', side: 'bottom', x: 10, y: 10 },
+      { id: 'west', side: 'left', x: 0, y: 4 },
+      { id: 'east', side: 'right', x: 21, y: 4 },
+    ],
+    grid: `......................
+......................
+....##........##......
+......................
+......................
+......................
+......................
+......................
+....##........##......
+...1..............2...
+......................`,
+  },
+  {
+    name: 'Cork Ring',
+    hint: 'Two gates and a ring of cork at the center. Open a lane before it closes in.',
+    expectedEnemies: 0,
+    gates: [
+      { id: 'west', side: 'left', x: 0, y: 5 },
+      { id: 'east', side: 'right', x: 21, y: 5 },
+    ],
+    grid: `......................
+......................
+......CCCCCCCCCC......
+......C........C......
+......C........C......
+......C........C......
+......C........C......
+......CCCCCCCCCC......
+......................
+...1..............2...
+......................`,
+  },
+  {
+    name: 'Gauntlet Gates',
+    hint: 'Three asymmetric gates, pillars, and a rubber bumper. Use bank shots to hold the lanes.',
+    expectedEnemies: 0,
+    gates: [
+      { id: 'north', side: 'top', x: 10, y: 0 },
+      { id: 'west', side: 'left', x: 0, y: 4 },
+      { id: 'east', side: 'right', x: 21, y: 4 },
+    ],
+    grid: `......................
+.###....##....###.....
+........#.............
+........#.............
+......................
+.......O.......###....
+......................
+....##.......##.......
+......................
+...1..............2...
+......................`,
+  },
+];
 
 export const MAP_INTERIOR_COLUMNS = CONFIG.columns - 2;
 export const MAP_INTERIOR_ROWS = CONFIG.rows - 2;
@@ -423,6 +507,44 @@ function hasBlockingErrors(errors: readonly string[]): boolean {
   return errors.length > 0;
 }
 
+export function gateSideEntryCell(gate: HordeGateData): GridCell {
+  return { x: gate.x, y: gate.y };
+}
+
+export function gateWorldGeometry(gate: HordeGateData): Gate {
+  // Authored coordinates are interior cells; the permanent border sits one tile
+  // outside them. The marker is drawn on the border tile next to the entry cell.
+  const entryColumn = gate.x + 1;
+  const entryRow = gate.y + 1;
+  const entryX = entryColumn * CONFIG.tile + CONFIG.tile / 2;
+  const entryY = CONFIG.gridY + entryRow * CONFIG.tile + CONFIG.tile / 2;
+  let markerColumn = entryColumn;
+  let markerRow = entryRow;
+  let angle: number;
+  if (gate.side === 'top') {
+    markerRow = 0;
+    angle = Math.PI / 2;
+  } else if (gate.side === 'bottom') {
+    markerRow = CONFIG.rows - 1;
+    angle = -Math.PI / 2;
+  } else if (gate.side === 'left') {
+    markerColumn = 0;
+    angle = 0;
+  } else {
+    markerColumn = CONFIG.columns - 1;
+    angle = Math.PI;
+  }
+  return {
+    id: gate.id,
+    side: gate.side,
+    x: markerColumn * CONFIG.tile + CONFIG.tile / 2,
+    y: CONFIG.gridY + markerRow * CONFIG.tile + CONFIG.tile / 2,
+    angle,
+    entryX,
+    entryY,
+  };
+}
+
 function cellCenter(cell: GridCell): { x: number; y: number } {
   // Authored grids exclude the generated wall border, so shift by one tile.
   return {
@@ -684,6 +806,205 @@ export function validateCampaign(maps: readonly MapData[]): readonly CampaignMap
 
   return maps.map((map, index) => ({
     ...validateMap(map, { duplicateName: (nameCounts.get(map.name) ?? 1) > 1 }),
+    index,
+    map,
+  }));
+}
+
+// Horde validation replaces authored enemies with declared border gates. Every
+// gate entry must reach both player spawns with intact cork treated as solid, so
+// no gate can be sealed at wave start.
+export function validateHordeMap(
+  data: HordeMapData,
+  options: ValidateMapOptions = {},
+): MapValidation {
+  const registry = options.registry ?? ENEMY_REGISTRY;
+  const enemySymbols = allEnemySymbols(registry);
+  const hordeSymbols = `#CO.12`;
+  const errors: string[] = [];
+  const warnings: string[] = [];
+  const rows = data.grid.trim().split(/\r?\n/);
+  const spawnCounts = { '1': 0, '2': 0 };
+  const spawnPositions: Partial<Record<'1' | '2', GridCell>> = {};
+  const unreachable: GridCell[] = [];
+  const spawnSight: GridCell[] = [];
+  const gateIds = new Set<string>();
+  let initiallyReachable = false;
+  const minimumSpawnDistance = 3;
+
+  if (data.name.trim() === '') {
+    errors.push('Arena name must not be empty.');
+  } else if (options.duplicateName === true) {
+    errors.push(`Arena name "${data.name}" is duplicated; arena names must be unique.`);
+  }
+  if (data.hint.trim() === '') {
+    errors.push('Arena hint must not be empty.');
+  } else if (data.hint.length > 120) {
+    errors.push(`Arena hint is ${String(data.hint.length)} characters; maximum is 120.`);
+  }
+
+  if (rows.length !== MAP_INTERIOR_ROWS) {
+    errors.push(`Expected ${String(MAP_INTERIOR_ROWS)} interior rows, got ${String(rows.length)}.`);
+  }
+
+  rows.forEach((row, y) => {
+    if (row.length !== MAP_INTERIOR_COLUMNS) {
+      errors.push(
+        `Row ${String(y + 1)}: expected ${String(MAP_INTERIOR_COLUMNS)} interior cells, got ${String(row.length)}.`,
+      );
+    }
+    for (let x = 0; x < row.length; x += 1) {
+      const cell = row[x];
+      if (cell === undefined) {
+        continue;
+      }
+      if (enemySymbols.includes(cell)) {
+        errors.push(
+          `Horde maps must not contain enemy symbols (found "${cell}" at row ${String(y + 1)}, column ${String(x + 1)}).`,
+        );
+      } else if (!hordeSymbols.includes(cell)) {
+        errors.push(`Unknown symbol "${cell}" at row ${String(y + 1)}, column ${String(x + 1)}.`);
+      }
+      if (cell === '1' || cell === '2') {
+        spawnCounts[cell] += 1;
+        spawnPositions[cell] = { x, y };
+      }
+    }
+  });
+
+  const shapeValid =
+    rows.length === MAP_INTERIOR_ROWS && rows.every((row) => row.length === MAP_INTERIOR_COLUMNS);
+
+  for (const spawn of ['1', '2'] as const) {
+    if (spawnCounts[spawn] !== 1) {
+      errors.push(`Need exactly one player ${spawn} spawn; found ${String(spawnCounts[spawn])}.`);
+    }
+  }
+
+  if (data.gates.length === 0) {
+    errors.push('At least one gate is required.');
+  }
+
+  const expectedEntry = (gate: HordeGateData): GridCell | null => {
+    if (gate.side === 'top') return { x: gate.x, y: 0 };
+    if (gate.side === 'bottom') return { x: gate.x, y: MAP_INTERIOR_ROWS - 1 };
+    if (gate.side === 'left') return { x: 0, y: gate.y };
+    return { x: MAP_INTERIOR_COLUMNS - 1, y: gate.y };
+  };
+
+  for (const gate of data.gates) {
+    if (gate.id.trim() === '') {
+      errors.push('Gate id must not be empty.');
+    } else if (gateIds.has(gate.id)) {
+      errors.push(`Gate id "${gate.id}" is duplicated; gate ids must be unique.`);
+    }
+    gateIds.add(gate.id);
+
+    const inBounds =
+      Number.isInteger(gate.x) &&
+      Number.isInteger(gate.y) &&
+      gate.x >= 0 &&
+      gate.x < MAP_INTERIOR_COLUMNS &&
+      gate.y >= 0 &&
+      gate.y < MAP_INTERIOR_ROWS;
+    const expected = expectedEntry(gate);
+    if (!inBounds || expected === null) {
+      errors.push(`Gate "${gate.id}" has an out-of-bounds entry cell.`);
+      continue;
+    }
+    if (gate.x !== expected.x || gate.y !== expected.y) {
+      errors.push(
+        `Gate "${gate.id}" on the ${gate.side} border must use entry cell row ${String(expected.y + 1)}, column ${String(expected.x + 1)}.`,
+      );
+    }
+    const entryCell = rows[expected.y]?.[expected.x];
+    if (entryCell !== '.') {
+      errors.push(
+        `Gate "${gate.id}" entry cell at row ${String(expected.y + 1)}, column ${String(expected.x + 1)} must be passable floor.`,
+      );
+    }
+    for (const spawn of ['1', '2'] as const) {
+      const position = spawnPositions[spawn];
+      if (position === undefined) {
+        continue;
+      }
+      const distance = Math.max(
+        Math.abs(expected.x - position.x),
+        Math.abs(expected.y - position.y),
+      );
+      if (distance <= minimumSpawnDistance) {
+        errors.push(
+          `Gate "${gate.id}" entry at row ${String(expected.y + 1)}, column ${String(expected.x + 1)} is within ${String(minimumSpawnDistance)} tiles of player spawn ${spawn}.`,
+        );
+      }
+    }
+  }
+
+  if (shapeValid && spawnCounts['1'] === 1) {
+    const initial = reachableCells(rows, true);
+    initiallyReachable = rows.every((row, y) =>
+      Array.from(row).every(
+        (cell, x) =>
+          cell === '#' || cell === 'C' || cell === 'O' || initial.has(`${String(x)},${String(y)}`),
+      ),
+    );
+
+    const cleared = reachableCells(rows, false);
+    rows.forEach((row, y) => {
+      for (let x = 0; x < row.length; x += 1) {
+        const cell = row[x];
+        if (
+          cell !== undefined &&
+          cell !== '#' &&
+          cell !== 'O' &&
+          !cleared.has(`${String(x)},${String(y)}`)
+        ) {
+          errors.push(`Unreachable floor at row ${String(y + 1)}, column ${String(x + 1)}.`);
+          unreachable.push({ x, y });
+        }
+      }
+    });
+
+    for (const gate of data.gates) {
+      const entry = expectedEntry(gate);
+      if (entry === null) continue;
+      if (!initial.has(`${String(entry.x)},${String(entry.y)}`)) {
+        errors.push(
+          `Gate "${gate.id}" entry at row ${String(entry.y + 1)}, column ${String(entry.x + 1)} cannot reach player spawn 1 without destroying cork.`,
+        );
+        continue;
+      }
+      for (const spawn of ['1', '2'] as const) {
+        const position = spawnPositions[spawn];
+        if (position === undefined) continue;
+        if (!initial.has(`${String(position.x)},${String(position.y)}`)) {
+          errors.push(
+            `Gate "${gate.id}" cannot reach player spawn ${spawn} without destroying cork.`,
+          );
+        }
+      }
+    }
+  }
+
+  return {
+    ok: errors.length === 0,
+    errors,
+    warnings,
+    rows,
+    initiallyReachable,
+    unreachable,
+    spawnSight,
+  };
+}
+
+export function validateHordes(maps: readonly HordeMapData[]): readonly HordeMapValidation[] {
+  const nameCounts = new Map<string, number>();
+  for (const map of maps) {
+    nameCounts.set(map.name, (nameCounts.get(map.name) ?? 0) + 1);
+  }
+
+  return maps.map((map, index) => ({
+    ...validateHordeMap(map, { duplicateName: (nameCounts.get(map.name) ?? 1) > 1 }),
     index,
     map,
   }));

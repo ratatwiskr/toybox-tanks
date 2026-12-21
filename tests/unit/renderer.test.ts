@@ -10,7 +10,7 @@ import type { RenderCanvas, RenderContext, TankImages } from '../../src/render/r
 import { KINDS, MINE } from '../../src/sim/kinds';
 import { MAPS } from '../../src/sim/maps';
 import type { Cork, EffectType, Mine, Pom, Tank, World } from '../../src/sim/types';
-import { createTank, createWorld } from '../../src/sim/world';
+import { createHordeWorld, createTank, createWorld } from '../../src/sim/world';
 
 function roomNamed(name: string): number {
   const index = MAPS.findIndex((map) => map.name === name);
@@ -342,6 +342,9 @@ function snapshot(world: World): World {
     bounces: world.bounces,
     rngState: world.rngState,
     reviveUsed: world.reviveUsed,
+    runKind: world.runKind,
+    horde: world.horde === null ? null : structuredClone(world.horde),
+    gates: world.gates.map((gate) => ({ ...gate })),
   };
 }
 
@@ -2139,6 +2142,112 @@ describe('floor pattern rendering', () => {
     expect(canvas.recording.fillRects.some((fill) => fill.style === '#e6d3ac')).toBe(true);
     expect(canvas.recording.arcs.filter((arc) => arc.radius === 23)).toHaveLength(
       world.players.length,
+    );
+  });
+});
+
+describe('horde gate rendering', () => {
+  it('draws gate images at border markers with inward rotation and no mutation', () => {
+    const world = createHordeWorld(0, 'coop');
+    const image = {} as unknown as CanvasImageSource;
+    const canvas = new RecordingCanvas();
+    const renderer = createRenderer(canvas);
+    const before = snapshot(world);
+
+    renderer.setSpriteImages({ 'prop-horde-gate': image });
+    renderer.render(world);
+
+    expect(snapshot(world)).toEqual(before);
+    const half = (ASSET_MANIFEST['prop-horde-gate'].sizeTiles * CONFIG.tile) / 2;
+    expect(canvas.recording.drawImageWorldPositions.filter((draw) => draw.image === image)).toEqual(
+      world.gates.map((gate) => ({ image, x: gate.x - half, y: gate.y - half })),
+    );
+    const rotations = canvas.recording.drawImageTransforms
+      .filter((draw) => draw.image === image)
+      .map((draw) => draw.rotation);
+    expect(rotations).toHaveLength(world.gates.length);
+    rotations.forEach((rotation, index) => {
+      expect(rotation).toBeCloseTo(world.gates[index]?.angle ?? 0, 9);
+    });
+  });
+
+  it('falls back to procedural chevrons when gate art is missing', () => {
+    const world = createHordeWorld(0, 'coop');
+    const canvas = new RecordingCanvas();
+    const before = snapshot(world);
+
+    createRenderer(canvas).render(world);
+
+    expect(snapshot(world)).toEqual(before);
+    const chevrons = canvas.recording.strokes.filter(
+      (path) => path.style === '#f59e0b' && path.points.length >= 3,
+    );
+    expect(chevrons.length).toBeGreaterThanOrEqual(world.gates.length);
+  });
+
+  it('pulses a glow behind active gates only during gate telegraph', () => {
+    const world = createHordeWorld(0, 'coop');
+    const horde = world.horde;
+    const activeGate = world.gates[0];
+    if (horde === null || activeGate === undefined) throw new Error('Missing horde fixture');
+    horde.phase = 'gate-telegraph';
+    horde.activeGates = [activeGate.id];
+    const gateImage = {} as unknown as CanvasImageSource;
+    const glowImage = {} as unknown as CanvasImageSource;
+    const canvas = new RecordingCanvas();
+    const renderer = createRenderer(canvas);
+    const before = snapshot(world);
+
+    renderer.setSpriteImages({
+      'prop-horde-gate': gateImage,
+      'fx-pickup-glow': glowImage,
+    });
+    renderer.render(world);
+
+    expect(snapshot(world)).toEqual(before);
+    expect(
+      canvas.recording.drawImageWorldPositions.filter((draw) => draw.image === glowImage),
+    ).toHaveLength(1);
+
+    const fallbackCanvas = new RecordingCanvas();
+    createRenderer(fallbackCanvas).setSpriteImages({ 'prop-horde-gate': gateImage });
+    createRenderer(fallbackCanvas).render(world);
+    expect(fallbackCanvas.recording.arcs.some((arc) => arc.fillStyle === '#fef08a')).toBe(true);
+
+    horde.phase = 'fighting';
+    const idleCanvas = new RecordingCanvas();
+    const idleRenderer = createRenderer(idleCanvas);
+    idleRenderer.setSpriteImages({
+      'prop-horde-gate': gateImage,
+      'fx-pickup-glow': glowImage,
+    });
+    idleRenderer.render(world);
+    expect(
+      idleCanvas.recording.drawImageWorldPositions.filter((draw) => draw.image === glowImage),
+    ).toHaveLength(0);
+  });
+
+  it('labels a downed horde partner with the wave-clear return hint and no revive ring', () => {
+    const world = createHordeWorld(0, 'coop');
+    const p2 = world.players[1];
+    if (p2 === undefined) throw new Error('Missing P2');
+    p2.alive = false;
+    p2.hp = 0;
+    p2.reviveProgress = CONFIG.reviveHold / 2;
+    const hordeContext = renderRecorded(world);
+
+    expect(textOf(hordeContext, 'P2 OUT').rotation).toBe(0);
+    expect(hordeContext.texts.some((entry) => entry.text === 'Returns at wave clear')).toBe(true);
+    expect(hordeContext.arcs.some((arc) => arc.radius === 26)).toBe(false);
+
+    const campaign = createWorld(0, 'coop');
+    const campaignP2 = campaign.players[1];
+    if (campaignP2 === undefined) throw new Error('Missing campaign P2');
+    campaignP2.alive = false;
+    campaignP2.hp = 0;
+    const campaignContext = renderRecorded(campaign);
+    expect(campaignContext.texts.some((entry) => entry.text === 'Returns at wave clear')).toBe(
+      false,
     );
   });
 });
