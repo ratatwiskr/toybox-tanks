@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
 import { CONFIG } from '../../src/config';
+import { STRIKER } from '../../src/sim/chassis';
 import { MAPS } from '../../src/sim/maps';
 
 interface Point {
@@ -78,7 +79,7 @@ test.describe('Toybox Tanks smoke', () => {
     );
     await expect(page.locator('#hudP1 .pips s')).toHaveCount(CONFIG.magazineSize);
     await expect(page.locator('#hudP1 .pips s.spent')).toHaveCount(0);
-    await expect(page.locator('#minePips1 s')).toHaveCount(2);
+    await expect(page.locator('#minePips1 s')).toHaveCount(STRIKER.mineStock);
     await expect(page.locator('#minePips1 s.spent')).toHaveCount(0);
 
     await page.keyboard.press('Backquote');

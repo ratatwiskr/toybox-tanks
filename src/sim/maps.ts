@@ -381,7 +381,7 @@ export function addMapBorder(rows: readonly string[]): string[] {
   return [border, ...rows.map((row) => `#${row}#`), border];
 }
 
-function terrainFromRows(rows: readonly string[]): Terrain {
+export function terrainFromRows(rows: readonly string[]): Terrain {
   const walls: Wall[] = [];
   const corks: Cork[] = [];
   const bumpers: Bumper[] = [];

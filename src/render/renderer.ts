@@ -342,7 +342,7 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
     const flash = Math.max(0, Math.min(1, bumper.flash / CONFIG.bumperFlashTime));
     const centerX = bumper.x + bumper.w / 2;
     const centerY = bumper.y + bumper.h / 2;
-    const size = ASSET_MANIFEST['prop-bumper'].sizeTiles * CONFIG.tile;
+    const size = spriteSize('prop-bumper');
     const image = spriteImages['prop-bumper'];
     ctx.save();
     ctx.translate(centerX, centerY);

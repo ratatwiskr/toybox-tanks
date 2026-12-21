@@ -51,6 +51,7 @@ describe('svg loader', () => {
         'fx-muzzle-flash',
         'fx-ricochet',
         'fx-pickup-glow',
+        'prop-bumper',
         'fx-explosion',
         'fx-explosion-flash',
         'fx-explosion-debris',

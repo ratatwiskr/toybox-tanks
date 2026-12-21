@@ -2,9 +2,7 @@ import { CONFIG } from '../config';
 import type { Bumper, Cork, Shell, Tank, Wall, World } from './types';
 
 // Geometry-only slice used by sight, aim, and map authoring checks.
-export type Terrain = Pick<World, 'walls' | 'corks'> & {
-  readonly bumpers?: readonly Bumper[];
-};
+export type Terrain = Pick<World, 'walls' | 'corks' | 'bumpers'>;
 
 export interface RayHit {
   readonly t: number;
@@ -150,7 +148,7 @@ export function firstTerrain(
     }
   }
 
-  for (const bumper of world.bumpers ?? []) {
+  for (const bumper of world.bumpers) {
     const hit = rayBox(x, y, dx, dy, bumper, radius);
     if (hit === null) {
       continue;

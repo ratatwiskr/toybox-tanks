@@ -21,7 +21,7 @@ import { updateEnemy } from './enemies';
 import { record } from './feedback';
 import { ENEMY_REGISTRY, isCoopOnlySymbol } from './enemy-registry';
 import { KINDS } from './kinds';
-import { addMapBorder, MAPS, validateMap, type MapData } from './maps';
+import { addMapBorder, MAPS, terrainFromRows, validateMap, type MapData } from './maps';
 import { updatePoms } from './poms';
 import { nextRandom } from './rng';
 import type { Command, EnemyKind, Faction, Mode, SimulationEvent, Tank, World } from './types';
@@ -136,6 +136,11 @@ function populateWorldFromMap(
     throw new Error(`${data.name}:\n${checked.errors.join('\n')}`);
   }
 
+  const terrain = terrainFromRows(checked.rows);
+  world.walls = terrain.walls;
+  world.corks = terrain.corks;
+  world.bumpers = terrain.bumpers;
+
   addMapBorder(checked.rows).forEach((row, y) => {
     for (let x = 0; x < row.length; x += 1) {
       const cell = row[x];
@@ -146,28 +151,7 @@ function populateWorldFromMap(
       const px = x * CONFIG.tile;
       const py = CONFIG.gridY + y * CONFIG.tile;
 
-      if (cell === '#') {
-        world.walls.push({ x: px, y: py, w: CONFIG.tile, h: CONFIG.tile });
-      } else if (cell === 'C') {
-        world.corks.push({
-          id: `c${String(x)},${String(y)}`,
-          x: px,
-          y: py,
-          w: CONFIG.tile,
-          h: CONFIG.tile,
-          hitsRemaining: 3,
-          destroyed: false,
-        });
-      } else if (cell === 'O') {
-        world.bumpers.push({
-          id: `o${String(x)},${String(y)}`,
-          x: px,
-          y: py,
-          w: CONFIG.tile,
-          h: CONFIG.tile,
-          flash: 0,
-        });
-      } else if (cell === '1' || (cell === '2' && mode === 'coop')) {
+      if (cell === '1' || (cell === '2' && mode === 'coop')) {
         const slot = cell === '1' ? 0 : 1;
         const chassis = loadout[slot];
         world.players.push(
