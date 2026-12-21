@@ -91,7 +91,7 @@ describe('collision and reflection', () => {
     expect(firstWall(world, 80, 80, 100, 100)?.ambiguous).toBe(true);
   });
 
-  it('walls block tanks but tanks never block tanks', () => {
+  it('walls block tanks but campaign tanks never block tanks', () => {
     const world = createEmptyWorld('coop');
     const player = createTank('p1', 'player', 70, 100);
     const ally = createTank('p2', 'player', 70, 100);

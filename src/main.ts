@@ -31,6 +31,7 @@ import {
 import { isSplitSvgLayers, preloadSvgAssets, svgAssets } from './render/svg-loader';
 import {
   enemyCounts,
+  gateCountForMap,
   HORDES,
   MAPS,
   validateCampaign,
@@ -66,11 +67,6 @@ function mapsForKind(runKind: RunKind): readonly MapData[] {
 
 function checksForKind(runKind: RunKind): readonly MapValidation[] {
   return runKind === 'horde' ? hordeChecks : mapChecks;
-}
-
-function hordeGateCount(map: MapData | undefined): number {
-  if (map === undefined || !('gates' in map)) return 0;
-  return Array.isArray(map.gates) ? map.gates.length : 0;
 }
 
 function requireElement(id: string): HTMLElement {
@@ -1418,7 +1414,7 @@ function updateHUD(): void {
   }
 
   if (choosingLevel) {
-    const gates = hordeGateCount(map);
+    const gates = gateCountForMap(map);
     if (shownRunKind === 'horde') {
       setText(roomInfo, `Arena ${String(shownRoom + 1)} / ${String(maps.length)}`);
       setText(roomEnemies, `${String(gates)} ${gates === 1 ? 'gate' : 'gates'} · endless waves`);

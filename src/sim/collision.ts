@@ -233,11 +233,99 @@ export function reflect(
   return { x: vx - 2 * dot * nx, y: vy - 2 * dot * ny };
 }
 
+type Obstacle = Wall | Bumper | Cork;
+
+function pushOutOfObstacles(tank: Tank, obstacles: readonly Obstacle[]): void {
+  for (let iteration = 0; iteration < 3; iteration += 1) {
+    let adjusted = false;
+    for (const wall of obstacles) {
+      const qx = Math.max(wall.x, Math.min(tank.x, wall.x + wall.w));
+      const qy = Math.max(wall.y, Math.min(tank.y, wall.y + wall.h));
+      const ox = tank.x - qx;
+      const oy = tank.y - qy;
+      const distance = Math.hypot(ox, oy);
+      if (distance >= tank.r - 1e-8) continue;
+      if (distance > 1e-8) {
+        const push = tank.r - distance;
+        tank.x += (ox / distance) * push;
+        tank.y += (oy / distance) * push;
+      } else {
+        const left = tank.x - wall.x;
+        const right = wall.x + wall.w - tank.x;
+        const top = tank.y - wall.y;
+        const bottom = wall.y + wall.h - tank.y;
+        const nearest = Math.min(left, right, top, bottom);
+        if (nearest === left) tank.x = wall.x - tank.r;
+        else if (nearest === right) tank.x = wall.x + wall.w + tank.r;
+        else if (nearest === top) tank.y = wall.y - tank.r;
+        else tank.y = wall.y + wall.h + tank.r;
+      }
+      adjusted = true;
+    }
+    if (!adjusted) break;
+  }
+}
+
+function separatePair(a: Tank, b: Tank): boolean {
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const min = a.r + b.r;
+  const distance = Math.hypot(dx, dy);
+  if (distance >= min - 1e-8) return false;
+  let nx: number;
+  let ny: number;
+  if (distance > 1e-8) {
+    nx = dx / distance;
+    ny = dy / distance;
+  } else {
+    nx = Math.cos(a.angle);
+    ny = Math.sin(a.angle);
+    if (Math.abs(nx) + Math.abs(ny) < 1e-6) {
+      nx = 1;
+      ny = 0;
+    }
+  }
+  const push = (min - distance) / 2;
+  a.x -= nx * push;
+  a.y -= ny * push;
+  b.x += nx * push;
+  b.y += ny * push;
+  return true;
+}
+
+// Horde vehicles are solid: alive tanks cannot overlap and push each other apart
+// without collision damage. Campaign keeps the original non-blocking tanks.
+export function separateTanks(world: World): void {
+  if (world.runKind !== 'horde') return;
+  const tanks = [...world.players, ...world.enemies].filter((tank) => tank.alive);
+  if (tanks.length < 2) return;
+  const obstacles = [...world.walls, ...world.bumpers, ...world.corks.filter(isSolidCork)];
+  for (let iteration = 0; iteration < 4; iteration += 1) {
+    let moved = false;
+    for (let i = 0; i < tanks.length; i += 1) {
+      const a = tanks[i];
+      if (a === undefined) continue;
+      for (let j = i + 1; j < tanks.length; j += 1) {
+        const b = tanks[j];
+        if (b === undefined || !separatePair(a, b)) continue;
+        moved = true;
+        pushOutOfObstacles(a, obstacles);
+        pushOutOfObstacles(b, obstacles);
+      }
+    }
+    if (!moved) break;
+  }
+}
+
 // Tanks use a circular collision shape; axis-separated movement slides along
 // walls. Small fixed-time substeps keep overlap correction stable.
 export function moveTank(world: World, tank: Tank, dx: number, dy: number): void {
   const pieces = Math.max(1, Math.ceil(Math.max(Math.abs(dx), Math.abs(dy)) / 5));
   const obstacles = [...world.walls, ...world.bumpers, ...world.corks.filter(isSolidCork)];
+  const solidTanks = world.runKind === 'horde';
+  const others = solidTanks
+    ? [...world.players, ...world.enemies].filter((other) => other.alive && other.id !== tank.id)
+    : [];
 
   for (let piece = 0; piece < pieces; piece += 1) {
     for (const axis of ['x', 'y'] as const) {
@@ -264,6 +352,26 @@ export function moveTank(world: World, tank: Tank, dx: number, dy: number): void
             }
             adjusted = true;
           }
+        }
+
+        for (const other of others) {
+          if (!other.alive) continue;
+          const ox = tank.x - other.x;
+          const oy = tank.y - other.y;
+          const min = tank.r + other.r;
+          const distance = Math.hypot(ox, oy);
+          if (distance >= min - 1e-8) continue;
+          if (distance > 1e-8) {
+            const push = (min - distance) / 2;
+            tank.x += (ox / distance) * push;
+            tank.y += (oy / distance) * push;
+            other.x -= (ox / distance) * push;
+            other.y -= (oy / distance) * push;
+            pushOutOfObstacles(other, obstacles);
+          } else {
+            tank[axis] -= amount;
+          }
+          adjusted = true;
         }
 
         if (!adjusted) {

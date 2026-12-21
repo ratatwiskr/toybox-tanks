@@ -1,6 +1,7 @@
 import { CONFIG } from '../config';
 import { hasLOS, moveTank } from './collision';
 import { layMine, shoot } from './combat';
+import { HORDE } from './horde';
 import { KINDS } from './kinds';
 import { solveBank } from './ballistics';
 import { cellOf, fleePath, planPatrol, pathTo } from './nav';
@@ -14,6 +15,73 @@ export function angleDelta(a: number, b: number): number {
 export function turnToward(a: number, b: number, max: number): number {
   const delta = angleDelta(a, b);
   return a + Math.max(-max, Math.min(max, delta));
+}
+
+function allyAvoidance(
+  world: World,
+  tank: Tank,
+  dirX: number,
+  dirY: number,
+): { x: number; y: number } {
+  if (world.runKind !== 'horde') return { x: 0, y: 0 };
+  let steerX = 0;
+  let steerY = 0;
+  for (const ally of world.enemies) {
+    if (!ally.alive || ally.id === tank.id) continue;
+    const relX = ally.x - tank.x;
+    const relY = ally.y - tank.y;
+    const dist = Math.hypot(relX, relY);
+    const range = tank.r + ally.r + 26;
+    if (dist < 1e-6 || dist >= range) continue;
+    if (relX * dirX + relY * dirY <= 0) continue;
+    const lateral = dirX * relY - dirY * relX;
+    const side = Math.abs(lateral) > 0.5 ? lateral : Math.sin(tank.phase * 7) >= 0 ? 1 : -1;
+    const nx = side > 0 ? dirY : -dirY;
+    const ny = side > 0 ? -dirX : dirX;
+    const weight = 1 - dist / range;
+    steerX += nx * weight;
+    steerY += ny * weight;
+  }
+  return { x: steerX, y: steerY };
+}
+
+function allyInShotLine(world: World, enemy: Tank, angle: number, maxDistance: number): boolean {
+  if (world.runKind !== 'horde') return false;
+  const ux = Math.cos(angle);
+  const uy = Math.sin(angle);
+  for (const ally of world.enemies) {
+    if (!ally.alive || ally.id === enemy.id) continue;
+    const relX = ally.x - enemy.x;
+    const relY = ally.y - enemy.y;
+    const along = relX * ux + relY * uy;
+    if (along <= 0 || along > maxDistance) continue;
+    const lateral = Math.abs(relX * uy - relY * ux);
+    if (lateral < ally.r + CONFIG.shellRadius + 1) return true;
+  }
+  return false;
+}
+
+function allyBlocksShot(world: World, enemy: Tank, target: Tank): boolean {
+  const distance = Math.hypot(target.x - enemy.x, target.y - enemy.y);
+  const angle = Math.atan2(target.y - enemy.y, target.x - enemy.x);
+  return allyInShotLine(world, enemy, angle, distance);
+}
+
+// Horde sentries step off their spawn gate so allied waves can enter behind them.
+function clearGateEntry(world: World, enemy: Tank, dt: number): void {
+  if (world.runKind !== 'horde') return;
+  for (const gate of world.gates) {
+    const dist = Math.hypot(enemy.x - gate.entryX, enemy.y - gate.entryY);
+    if (dist >= enemy.r + HORDE.entryClearance + 8) continue;
+    const speed = 55;
+    const px = enemy.x;
+    const py = enemy.y;
+    moveTank(world, enemy, Math.cos(gate.angle) * speed * dt, Math.sin(gate.angle) * speed * dt);
+    enemy.vx = (enemy.x - px) / Math.max(dt, 1e-6);
+    enemy.vy = (enemy.y - py) / Math.max(dt, 1e-6);
+    enemy.heading = gate.angle;
+    return;
+  }
 }
 
 export function followPath(
@@ -39,8 +107,20 @@ export function followPath(
   const vy = n.y - tank.y;
   const d = Math.hypot(vx, vy);
   if (d < 1e-6) return;
-  const mx = (vx / d) * speed * dt;
-  const my = (vy / d) * speed * dt;
+  let dirX = vx / d;
+  let dirY = vy / d;
+  const avoid = allyAvoidance(world, tank, dirX, dirY);
+  if (avoid.x !== 0 || avoid.y !== 0) {
+    const combinedX = dirX + avoid.x * 1.4;
+    const combinedY = dirY + avoid.y * 1.4;
+    const combinedLength = Math.hypot(combinedX, combinedY);
+    if (combinedLength > 1e-6) {
+      dirX = combinedX / combinedLength;
+      dirY = combinedY / combinedLength;
+    }
+  }
+  const mx = dirX * speed * dt;
+  const my = dirY * speed * dt;
   const px = tank.x;
   const py = tank.y;
   moveTank(world, tank, mx, my);
@@ -56,6 +136,7 @@ export function followPath(
 }
 
 function updateSentry(world: World, enemy: Tank, dt: number, events?: SimulationEvent[]): void {
+  clearGateEntry(world, enemy, dt);
   const visible = world.players
     .filter((player) => player.alive && hasLOS(world, enemy, player))
     .sort(
@@ -77,13 +158,15 @@ function updateSentry(world: World, enemy: Tank, dt: number, events?: Simulation
   const aim = Math.atan2(target.y - enemy.y, target.x - enemy.x);
   enemy.angle = aim;
 
-  if (enemy.cooldown <= 0 && Math.abs(angleDelta(enemy.angle, aim)) < 0.09) {
+  const canFire = (): boolean =>
+    hasLOS(world, enemy, target) && !allyBlocksShot(world, enemy, target);
+  if (enemy.cooldown <= 0 && Math.abs(angleDelta(enemy.angle, aim)) < 0.09 && canFire()) {
     enemy.charge += dt;
 
     if (enemy.charge >= CONFIG.enemyTelegraph) {
       // Require actual barrel alignment and unobstructed shell-radius clearance
       // at the firing instant. No prediction and no planned ricochets.
-      if (hasLOS(world, enemy, target)) {
+      if (canFire()) {
         shoot(world, enemy, events);
       }
       enemy.charge = 0;
@@ -121,14 +204,12 @@ function updateRoamer(world: World, enemy: Tank, dt: number, events?: Simulation
     }
     followPath(world, enemy, enemy.ai.path, spec.speed, dt);
     enemy.angle = aim;
-    if (
-      enemy.cooldown <= 0 &&
-      Math.abs(angleDelta(enemy.angle, aim)) < 0.12 &&
-      hasLOS(world, enemy, target)
-    ) {
+    const canFire = (): boolean =>
+      hasLOS(world, enemy, target) && !allyBlocksShot(world, enemy, target);
+    if (enemy.cooldown <= 0 && Math.abs(angleDelta(enemy.angle, aim)) < 0.12 && canFire()) {
       enemy.charge += dt;
       if (enemy.charge >= spec.tele) {
-        if (hasLOS(world, enemy, target)) {
+        if (canFire()) {
           shoot(world, enemy, events);
         }
         enemy.charge = 0;
@@ -203,7 +284,7 @@ function updateBruiser(world: World, enemy: Tank, dt: number, events?: Simulatio
       enemy.ai.plan = { ...enemy.ai.plan, time: enemy.ai.plan.time - dt };
       if (enemy.ai.plan.time <= 0 && enemy.cooldown <= 0) {
         enemy.angle = enemy.ai.plan.solution.angle;
-        if (shoot(world, enemy, events)) {
+        if (!allyInShotLine(world, enemy, enemy.angle, 240) && shoot(world, enemy, events)) {
           enemy.cooldown = bruiserCooldown(world, enemy);
         }
         enemy.ai.plan = null;
@@ -216,6 +297,7 @@ function updateBruiser(world: World, enemy: Tank, dt: number, events?: Simulatio
     if (enemy.cooldown <= 0) {
       let bank: ReturnType<typeof solveBank> = null;
       for (const player of inVision) {
+        if (allyBlocksShot(world, enemy, player)) continue;
         const sol = solveBank(world, enemy, player);
         if (sol !== null && (bank === null || sol.score < bank.score)) bank = sol;
       }
@@ -233,10 +315,12 @@ function updateBruiser(world: World, enemy: Tank, dt: number, events?: Simulatio
       const directTarget = visible[0];
       const aim = Math.atan2(directTarget.y - enemy.y, directTarget.x - enemy.x);
       enemy.angle = aim;
-      if (enemy.cooldown <= 0 && Math.abs(angleDelta(enemy.angle, aim)) < 0.12) {
+      const canFireDirect = (): boolean =>
+        hasLOS(world, enemy, directTarget) && !allyBlocksShot(world, enemy, directTarget);
+      if (enemy.cooldown <= 0 && Math.abs(angleDelta(enemy.angle, aim)) < 0.12 && canFireDirect()) {
         enemy.charge += dt;
         if (enemy.charge >= spec.tele) {
-          if (hasLOS(world, enemy, directTarget) && shoot(world, enemy, events)) {
+          if (canFireDirect() && shoot(world, enemy, events)) {
             enemy.cooldown = bruiserCooldown(world, enemy);
           }
           enemy.charge = 0;

@@ -126,6 +126,11 @@ export const HORDES: readonly HordeMapData[] = [
   },
 ];
 
+export function gateCountForMap(map: MapData | undefined): number {
+  if (map === undefined || !('gates' in map)) return 0;
+  return Array.isArray(map.gates) ? map.gates.length : 0;
+}
+
 export const MAP_INTERIOR_COLUMNS = CONFIG.columns - 2;
 export const MAP_INTERIOR_ROWS = CONFIG.rows - 2;
 
@@ -972,17 +977,15 @@ export function validateHordeMap(
         errors.push(
           `Gate "${gate.id}" entry at row ${String(entry.y + 1)}, column ${String(entry.x + 1)} cannot reach player spawn 1 without destroying cork.`,
         );
-        continue;
       }
-      for (const spawn of ['1', '2'] as const) {
-        const position = spawnPositions[spawn];
-        if (position === undefined) continue;
-        if (!initial.has(`${String(position.x)},${String(position.y)}`)) {
-          errors.push(
-            `Gate "${gate.id}" cannot reach player spawn ${spawn} without destroying cork.`,
-          );
-        }
-      }
+    }
+    const spawn2 = spawnPositions['2'];
+    if (
+      spawnCounts['2'] === 1 &&
+      spawn2 !== undefined &&
+      !initial.has(`${String(spawn2.x)},${String(spawn2.y)}`)
+    ) {
+      errors.push('Player spawn 2 cannot be reached from player spawn 1 without destroying cork.');
     }
   }
 

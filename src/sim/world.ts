@@ -8,7 +8,7 @@ import {
   type PlayerLoadout,
 } from './chassis';
 import { INITIAL_HULL_ANGLE, updateHullHeading } from './bulwark';
-import { moveTank } from './collision';
+import { moveTank, separateTanks } from './collision';
 import {
   advanceShell,
   altWeapon,
@@ -574,6 +574,7 @@ export function stepWorld(
   }
 
   advanceHordeDirector(world, dt, events, spawnHordeEnemy);
+  separateTanks(world);
   const hordeIntermission = world.runKind === 'horde' && world.horde?.phase === 'intermission';
 
   world.players.forEach((player, index) => {
@@ -664,6 +665,7 @@ export function stepWorld(
   for (const enemy of world.enemies) {
     updateEnemy(world, enemy, dt, events);
   }
+  separateTanks(world);
 
   updateMines(world, dt, events);
 

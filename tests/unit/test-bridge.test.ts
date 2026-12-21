@@ -339,7 +339,7 @@ describe('test bridge', () => {
 
     const telegraph = bridge.loadScenario('horde-gate-telegraph', { room: 1 });
     expect(telegraph.horde?.phase).toBe('gate-telegraph');
-    expect(telegraph.horde?.activeGates).toHaveLength(1);
+    expect(telegraph.horde?.activeGates).toHaveLength(2);
     expect(telegraph.horde?.queue.length).toBeGreaterThan(0);
 
     const fighting = bridge.loadScenario('horde-fighting');

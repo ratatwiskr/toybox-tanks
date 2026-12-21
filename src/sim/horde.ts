@@ -59,8 +59,7 @@ export function createHordeState(): HordeState {
 export function gateCountForWave(wave: number): number {
   if (wave >= 10) return 4;
   if (wave >= 7) return 3;
-  if (wave >= 3) return 2;
-  return 1;
+  return 2;
 }
 
 // Composition escalates through count, unlocks, and mixed pressure only. Every
@@ -76,7 +75,7 @@ export function waveComposition(wave: number): readonly WaveGroup[] {
     groups.push({ kind: 'bruiser', count: Math.min(3, 1 + Math.floor((safeWave - 3) / 4)) });
   }
   if (safeWave >= 5) {
-    groups.push({ kind: 'lobber', count: Math.min(3, 2 + Math.floor((safeWave - 9) / 4)) });
+    groups.push({ kind: 'lobber', count: Math.min(3, 1 + Math.floor((safeWave - 5) / 4)) });
   }
   if (safeWave >= 7) {
     groups.push({ kind: 'prankster', count: Math.min(3, 1 + Math.floor((safeWave - 7) / 4)) });
@@ -156,17 +155,17 @@ export function planHordeWave(
 
   const kinds = mixedKinds(wave);
   const cadence = spawnCadence(wave);
+  const gateTotal = activeGates.length;
   const queue: HordeSpawn[] = kinds.map((kind, index) => {
-    const gateId =
-      activeGates[
-        clamp(Math.floor(nextRandom(world) * activeGates.length), 0, activeGates.length - 1)
-      ] ??
-      activeGates[0] ??
-      '';
+    const batch = Math.floor(index / gateTotal);
+    const slot = index % gateTotal;
+    // Round-robin gates so each short burst starts from a different spawn point
+    // and consecutive batches rotate across the active gates.
+    const gateId = activeGates[(slot + batch) % gateTotal] ?? activeGates[0] ?? '';
     let delay: number;
     if (index === 0) {
       delay = HORDE.firstSpawnDelay;
-    } else if (wave >= 7 && index % 4 === 3) {
+    } else if (slot !== 0) {
       delay = 0.18;
     } else {
       const jitter = (nextRandom(world) * 2 - 1) * 0.12;

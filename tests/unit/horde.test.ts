@@ -8,6 +8,7 @@ import {
   hordeSummary,
   waveCompositionMarkup,
 } from '../../src/presentation/horde-hud';
+import { moveTank, separateTanks } from '../../src/sim/collision';
 import { explodeBlast, makeMine } from '../../src/sim/combat';
 import {
   advanceHordeDirector,
@@ -90,7 +91,7 @@ describe('horde wave director', () => {
   });
 
   it('escalates counts, unlocks, gates, and mixed bursts without HP scaling', () => {
-    expect(gateCountForWave(1)).toBe(1);
+    expect(gateCountForWave(1)).toBe(2);
     expect(gateCountForWave(3)).toBe(2);
     expect(gateCountForWave(7)).toBe(3);
     expect(gateCountForWave(10)).toBe(4);
@@ -133,7 +134,7 @@ describe('horde wave director', () => {
     advanceHordeDirector(world, HORDE.intermission, events);
     expect(horde.phase).toBe('gate-telegraph');
     expect(events).toContainEqual({ type: 'gate-warning', wave: 1 });
-    expect(horde.activeGates).toHaveLength(1);
+    expect(horde.activeGates).toHaveLength(2);
     expect(horde.queue).toHaveLength(3);
     expect(horde.telegraphLeft).toBe(HORDE.telegraph);
 
@@ -253,6 +254,123 @@ describe('horde wave director', () => {
     }
     expect(solidEnemies).toHaveLength(0);
     expect(solidHorde.queue).toHaveLength(1);
+  });
+});
+
+describe('horde spawn spread and vehicle collision', () => {
+  it('spreads spawns across multiple gates in short bursts', () => {
+    const world = createHordeWorld(0, 'coop');
+    const early = planHordeWave(world, 1);
+    expect(early.gates.length).toBe(2);
+    expect(early.queue[0]?.gateId).not.toBe(early.queue[1]?.gateId);
+    expect(early.queue[1]?.delay).toBeLessThanOrEqual(0.2);
+    expect(new Set(early.queue.map((spawn) => spawn.gateId)).size).toBeGreaterThan(1);
+
+    const mid = planHordeWave(world, 4);
+    const counts = new Map<string, number>();
+    for (const spawn of mid.queue) {
+      counts.set(spawn.gateId, (counts.get(spawn.gateId) ?? 0) + 1);
+    }
+    expect(Math.max(...counts.values()) - Math.min(...counts.values())).toBeLessThanOrEqual(1);
+  });
+
+  it('pushes overlapping horde tanks apart without damage', () => {
+    const world = createHordeWorld(0, 'coop');
+    const horde = world.horde;
+    if (horde === null) throw new Error('Missing horde state');
+    horde.phase = 'fighting';
+    horde.queue = [];
+    const a = createTank('e1', 'enemy', 400, 270, 'sentry');
+    const b = createTank('e2', 'enemy', 406, 270, 'sentry');
+    a.cooldown = 999;
+    b.cooldown = 999;
+    world.enemies = [a, b];
+    horde.waveEnemyIds = [a.id, b.id];
+
+    separateTanks(world);
+
+    expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThanOrEqual(a.r + b.r - 1e-6);
+    expect(a.x).toBeLessThan(400);
+    expect(b.x).toBeGreaterThan(406);
+    expect(a.alive && b.alive).toBe(true);
+    expect(a.hp).toBe(a.maxHp);
+    expect(b.hp).toBe(b.maxHp);
+  });
+
+  it('pushes a parked horde tank when a player drives into it', () => {
+    const world = createHordeWorld(0, 'coop');
+    const horde = world.horde;
+    const player = world.players[0];
+    if (horde === null || player === undefined) throw new Error('Missing horde fixture');
+    horde.phase = 'fighting';
+    horde.queue = [];
+    player.x = 400;
+    player.y = 270;
+    const enemy = createTank('e1', 'enemy', 430, 270, 'sentry');
+    enemy.cooldown = 999;
+    world.enemies = [enemy];
+    horde.waveEnemyIds = [enemy.id];
+
+    moveTank(world, player, 40, 0);
+
+    expect(Math.hypot(player.x - enemy.x, player.y - enemy.y)).toBeGreaterThanOrEqual(
+      player.r + enemy.r - 1e-6,
+    );
+    expect(player.x).toBeGreaterThan(400);
+    expect(enemy.x).toBeGreaterThan(430);
+    expect(player.alive && enemy.alive).toBe(true);
+    expect(player.hp).toBe(player.maxHp);
+    expect(enemy.hp).toBe(enemy.maxHp);
+  });
+
+  it('clears a horde sentry away from its gate entry', () => {
+    const world = createHordeWorld(0, 'coop');
+    const horde = world.horde;
+    const gate = world.gates[0];
+    if (horde === null || gate === undefined) throw new Error('Missing horde fixture');
+    horde.phase = 'fighting';
+    horde.queue = [];
+    const sentry = createTank('e1', 'enemy', gate.entryX, gate.entryY, 'sentry');
+    sentry.cooldown = 999;
+    world.enemies = [sentry];
+    horde.waveEnemyIds = [sentry.id];
+
+    for (let tick = 0; tick < 240; tick += 1) {
+      stepWorld(world, CONFIG.fixedStep, stay(world));
+    }
+
+    const dist = Math.hypot(sentry.x - gate.entryX, sentry.y - gate.entryY);
+    expect(dist).toBeGreaterThan(HORDE.entryClearance + sentry.r);
+    expect(sentry.alive).toBe(true);
+  });
+
+  it('holds enemy fire while an ally blocks the line to the player', () => {
+    const world = createHordeWorld(0, 'coop');
+    const horde = world.horde;
+    const player = world.players[0];
+    if (horde === null || player === undefined) throw new Error('Missing horde fixture');
+    horde.phase = 'fighting';
+    horde.queue = [];
+    player.x = 300;
+    player.y = 270;
+    const shooter = createTank('e1', 'enemy', 460, 270, 'sentry');
+    const ally = createTank('e2', 'enemy', 380, 270, 'sentry');
+    shooter.cooldown = 0;
+    ally.cooldown = 999;
+    world.enemies = [shooter, ally];
+    horde.waveEnemyIds = [shooter.id, ally.id];
+
+    for (let tick = 0; tick < 120; tick += 1) {
+      stepWorld(world, CONFIG.fixedStep, stay(world));
+    }
+    expect(world.shots).toBe(0);
+    expect(ally.alive).toBe(true);
+
+    ally.y = 400;
+    for (let tick = 0; tick < 180 && world.shots === 0; tick += 1) {
+      stepWorld(world, CONFIG.fixedStep, stay(world));
+    }
+    expect(world.shots).toBeGreaterThan(0);
   });
 });
 

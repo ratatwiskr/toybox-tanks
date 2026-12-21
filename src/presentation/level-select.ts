@@ -1,5 +1,5 @@
 import { ENEMY_REGISTRY, enemyEntryForSymbol } from '../sim/enemy-registry';
-import { enemyCounts, type MapData, type MapValidation } from '../sim/maps';
+import { enemyCounts, gateCountForMap, type MapData, type MapValidation } from '../sim/maps';
 import type { Mode, RunKind } from '../sim/types';
 
 export type MenuScreen = 'modes' | 'levels' | 'options' | 'confirm' | 'tanks';
@@ -80,13 +80,9 @@ function mapPreviewSvg(map: MapData): string {
   return `<svg class="level-preview__map" viewBox="0 0 ${String(columns)} ${String(rows.length)}" aria-hidden="true" focusable="false"><rect width="${String(columns)}" height="${String(rows.length)}" fill="#12314e"/><rect x="0.1" y="0.1" width="${String(columns - 0.2)}" height="${String(rows.length - 0.2)}" rx="0.2" fill="none" stroke="#93c5fd" stroke-width="0.08" stroke-dasharray="0.35 0.25"/>${cells.join('')}</svg>`;
 }
 
-function gateCount(map: MapData): number {
-  return 'gates' in map && Array.isArray(map.gates) ? map.gates.length : 0;
-}
-
 function enemyLabel(map: MapData, mode: Mode, runKind: RunKind = 'campaign'): string {
   if (runKind === 'horde') {
-    const gates = gateCount(map);
+    const gates = gateCountForMap(map);
     return `${String(gates)} ${gates === 1 ? 'gate' : 'gates'} · endless waves`;
   }
   const counts = enemyCounts(map.grid);
@@ -109,7 +105,7 @@ function rowMarkup(
   const enemies = enemyLabel(map, mode, runKind);
   const badge =
     runKind === 'horde'
-      ? `${String(gateCount(map))} ${gateCount(map) === 1 ? 'gate' : 'gates'}`
+      ? `${String(gateCountForMap(map))} ${gateCountForMap(map) === 1 ? 'gate' : 'gates'}`
       : String(enemyCounts(map.grid)[mode]);
   const prefix = runKind === 'horde' ? 'Arena' : 'Stage';
   return `<button type="button" class="lrow${isSelected ? ' lrow--selected' : ''}${invalid ? ' lrow--invalid' : ''}" data-action="level" data-room="${String(index)}" aria-pressed="${String(isSelected)}"${invalid ? ' disabled aria-disabled="true"' : ''} aria-label="${prefix} ${stage}: ${escapeHtml(map.name)}, ${enemies}${invalid ? ` (unavailable: ${escapeHtml(reason)})` : ''}"><span class="lrow__number" aria-hidden="true">${stage}</span><span class="lrow__name">${escapeHtml(map.name)}</span><span class="lrow__enemies" aria-hidden="true">${badge}</span></button>`;
