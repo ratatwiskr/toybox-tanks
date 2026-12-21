@@ -5,7 +5,17 @@ import { firstTerrain, isSolidCork, reflect } from '../sim/collision';
 import { BULWARK_BUMPER, CHASSIS, MORTAR_WEAPON, STRIKER } from '../sim/chassis';
 import { ENEMY_REGISTRY, enemyEntryForKind } from '../sim/enemy-registry';
 import { KINDS, MINE, type EnemyKindSpec } from '../sim/kinds';
-import type { Cork, Effect, EffectType, Faction, Shell, Tank, Wall, World } from '../sim/types';
+import type {
+  Bumper,
+  Cork,
+  Effect,
+  EffectType,
+  Faction,
+  Shell,
+  Tank,
+  Wall,
+  World,
+} from '../sim/types';
 import { reviveCandidate } from '../sim/world';
 import { ASSET_MANIFEST } from './asset-manifest';
 import { computeCanvasSize } from './canvas-size';
@@ -98,6 +108,7 @@ export type SpriteArtId =
   | 'fx-muzzle-flash'
   | 'fx-ricochet'
   | 'fx-pickup-glow'
+  | 'prop-bumper'
   | 'decal-scorch'
   | 'decal-cork-crumbs';
 
@@ -327,6 +338,63 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
     ctx.fill();
   };
 
+  const drawBumperProp = (bumper: Bumper): void => {
+    const flash = Math.max(0, Math.min(1, bumper.flash / CONFIG.bumperFlashTime));
+    const centerX = bumper.x + bumper.w / 2;
+    const centerY = bumper.y + bumper.h / 2;
+    const size = ASSET_MANIFEST['prop-bumper'].sizeTiles * CONFIG.tile;
+    const image = spriteImages['prop-bumper'];
+    ctx.save();
+    ctx.translate(centerX, centerY);
+    ctx.scale(1 + 0.08 * flash, 1 - 0.12 * flash);
+    if (image !== undefined) {
+      ctx.drawImage(image, -size / 2, -size / 2, size, size);
+    } else {
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.2)';
+      ctx.beginPath();
+      ctx.arc(0, size * 0.03, size * 0.36, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#ec4899';
+      ctx.strokeStyle = '#831843';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(0, 0, size * 0.36, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#f472b6';
+      ctx.strokeStyle = '#fbcfe8';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, size * 0.27, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#fde047';
+      ctx.strokeStyle = '#a16207';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(0, 0, size * 0.15, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, size * 0.23, Math.PI * 1.1, Math.PI * 1.6);
+      ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(-size * 0.05, -size * 0.05, size * 0.03, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    if (flash > 0) {
+      ctx.globalAlpha = 0.25 * flash;
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(0, 0, size * 0.36, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  };
+
   const drawCork = (cork: Cork): void => {
     const damage = cork.hitsRemaining >= 3 ? 0 : cork.hitsRemaining === 2 ? 1 : 2;
     const imageId: CorkImageId = damage === 0 ? 'cork-3' : damage === 1 ? 'cork-2' : 'cork-1';
@@ -537,7 +605,11 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
     ctx.lineTo(player.x + dx * length, player.y + dy * length);
     ctx.stroke();
 
-    if (hit !== null && hit.kind === 'wall' && !hit.ambiguous && spec.wallBounces > 0) {
+    if (
+      hit !== null &&
+      !hit.ambiguous &&
+      ((hit.kind === 'wall' && spec.wallBounces > 0) || hit.kind === 'bumper')
+    ) {
       const reflected = reflect(dx, dy, hit.nx, hit.ny);
       const x = player.x + dx * length + hit.nx * 0.05;
       const y = player.y + dy * length + hit.ny * 0.05;
@@ -1301,6 +1373,9 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
         ctx.strokeRect(cork.x, cork.y, cork.w, cork.h);
       }
     }
+    for (const bumper of world.bumpers) {
+      ctx.strokeRect(bumper.x, bumper.y, bumper.w, bumper.h);
+    }
     for (const tank of [...world.players, ...world.enemies]) {
       ctx.strokeStyle = tank.alive ? '#003eff' : '#777';
       ctx.beginPath();
@@ -1403,6 +1478,9 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
         if (isSolidCork(cork)) {
           drawCork(cork);
         }
+      }
+      for (const bumper of world.bumpers) {
+        drawBumperProp(bumper);
       }
       drawTelegraphs(world);
       drawPomMarkers(world);

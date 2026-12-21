@@ -33,6 +33,8 @@ describe('gameplay configuration', () => {
     expect(CONFIG.enemyTelegraph).toBe(0.5);
     expect(CONFIG.stickDeadzone).toBe(0.22);
     expect(CONFIG.maxProjectileContacts).toBe(4);
+    expect(CONFIG.bumperBounceLimit).toBe(4);
+    expect(CONFIG.bumperFlashTime).toBe(0.18);
     expect(CONFIG.separationEpsilon).toBe(0.025);
   });
 

@@ -25,6 +25,9 @@ export function passable(world: World, cell: Point): boolean {
   for (const wall of world.walls) {
     if (wall.x === x && wall.y === y) return false;
   }
+  for (const bumper of world.bumpers) {
+    if (bumper.x === x && bumper.y === y) return false;
+  }
   for (const cork of world.corks) {
     if (isSolidCork(cork) && cork.x === x && cork.y === y) return false;
   }

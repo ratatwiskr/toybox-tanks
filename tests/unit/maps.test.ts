@@ -166,6 +166,23 @@ describe('map validation', () => {
     expect(checked.errors.some((error) => error.includes('Unreachable floor'))).toBe(true);
   });
 
+  it('treats rubber bumpers as blocking for reachability', () => {
+    let grid = FIXTURE_GRID;
+    for (const [x, y] of [
+      [4, 5],
+      [6, 5],
+      [5, 4],
+      [5, 6],
+    ] as const) {
+      grid = replaceCell(grid, x, y, 'O');
+    }
+
+    const checked = validateMap({ grid });
+    expect(checked.ok).toBe(false);
+    expect(checked.errors).toContain('Unreachable floor at row 6, column 6.');
+    expect(checked.unreachable).toContainEqual({ x: 5, y: 5 });
+  });
+
   it('keeps reachability markers when metadata or symbol errors also exist', () => {
     let grid = FIXTURE_GRID;
     grid = replaceCell(grid, 4, 5, '#');
@@ -199,6 +216,14 @@ describe('map validation', () => {
     expect(checked.ok).toBe(false);
     expect(checked.errors).toContain('Player spawn 2 is not reachable from player spawn 1.');
     expect(checked.unreachable).toContainEqual({ x: 18, y: 9 });
+  });
+
+  it('accepts rubber bumper props as solid terrain', () => {
+    const grid = replaceCell(FIXTURE_GRID, 13, 4, 'O');
+    const checked = validateMap({ grid, expectedEnemies: 4 });
+
+    expect(checked.ok, checked.errors.join('; ')).toBe(true);
+    expect(checked.initiallyReachable).toBe(true);
   });
 
   it('rejects an enemy within three Chebyshev tiles of a player spawn', () => {
@@ -412,6 +437,9 @@ describe('campaign maps', () => {
       expect(coop.corks, map.name).toHaveLength(
         Array.from(cells).filter((cell) => cell === 'C').length,
       );
+      expect(coop.bumpers, map.name).toHaveLength(
+        Array.from(cells).filter((cell) => cell === 'O').length,
+      );
 
       const solo = createWorld(index, 'solo');
       expect(solo.room, map.name).toBe(index);
@@ -419,6 +447,7 @@ describe('campaign maps', () => {
       expect(solo.enemies, map.name).toHaveLength(counts.solo);
       expect(solo.walls, map.name).toEqual(coop.walls);
       expect(solo.corks, map.name).toEqual(coop.corks);
+      expect(solo.bumpers, map.name).toEqual(coop.bumpers);
     }
   });
 });

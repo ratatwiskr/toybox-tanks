@@ -1616,6 +1616,7 @@ async function preloadSvgArtwork(): Promise<void> {
     'tank-prankster',
   ] as const;
   const spriteIds = [
+    'prop-bumper',
     'mine-armed',
     'tile-mine-armed',
     'mine-unarmed',

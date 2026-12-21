@@ -74,6 +74,12 @@ export const ASSET_MANIFEST = {
   'cork-3': { id: 'cork-3', file: 'cork-3.svg', kind: 'tile', sizeTiles: 1 },
   'cork-2': { id: 'cork-2', file: 'cork-2.svg', kind: 'tile', sizeTiles: 1 },
   'cork-1': { id: 'cork-1', file: 'cork-1.svg', kind: 'tile', sizeTiles: 1 },
+  'prop-bumper': {
+    id: 'prop-bumper',
+    file: 'prop-bumper.svg',
+    kind: 'tile',
+    sizeTiles: 1,
+  },
   'mine-armed': { id: 'mine-armed', file: 'mine-armed.svg', kind: 'sprite', sizeTiles: 0.6 },
   'tile-mine-armed': {
     id: 'tile-mine-armed',

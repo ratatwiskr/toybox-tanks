@@ -106,6 +106,7 @@ export function createEmptyWorld(mode: Mode): World {
     time: 0,
     walls: [],
     corks: [],
+    bumpers: [],
     players: [],
     enemies: [],
     shells: [],
@@ -156,6 +157,15 @@ function populateWorldFromMap(
           h: CONFIG.tile,
           hitsRemaining: 3,
           destroyed: false,
+        });
+      } else if (cell === 'O') {
+        world.bumpers.push({
+          id: `o${String(x)},${String(y)}`,
+          x: px,
+          y: py,
+          w: CONFIG.tile,
+          h: CONFIG.tile,
+          flash: 0,
         });
       } else if (cell === '1' || (cell === '2' && mode === 'coop')) {
         const slot = cell === '1' ? 0 : 1;
@@ -385,6 +395,10 @@ export function stepWorld(
 
   const events: SimulationEvent[] = [];
   world.time += dt;
+
+  for (const bumper of world.bumpers) {
+    bumper.flash = Math.max(0, bumper.flash - dt);
+  }
 
   for (const tank of [...world.players, ...world.enemies]) {
     tank.cooldown = Math.max(0, tank.cooldown - dt);

@@ -29,6 +29,8 @@ export const CONFIG = {
   enemyTelegraph: 0.5,
   stickDeadzone: 0.22,
   maxProjectileContacts: 4,
+  bumperBounceLimit: 4,
+  bumperFlashTime: 0.18,
   separationEpsilon: 0.025,
   reviveHold: 1.5,
   reviveRange: 36,

@@ -6,7 +6,7 @@ import {
   isCoopOnlySymbol,
   type EnemyRegistry,
 } from './enemy-registry';
-import type { Cork, Wall } from './types';
+import type { Bumper, Cork, Wall } from './types';
 
 export interface GridCell {
   readonly x: number;
@@ -46,11 +46,12 @@ export const MAP_INTERIOR_COLUMNS = CONFIG.columns - 2;
 export const MAP_INTERIOR_ROWS = CONFIG.rows - 2;
 
 // Authored grids contain only the interior. # = wood; C = three-hit cork;
-// . = floor; 1/2 = player spawns. Enemy symbols come from ENEMY_REGISTRY;
-// uppercase spawns in both modes, lowercase is co-op-only. Every enemy must
-// stay reachable without destroying cork. The border is automatic.
+// O = rubber bumper; . = floor; 1/2 = player spawns. Enemy symbols come from
+// ENEMY_REGISTRY; uppercase spawns in both modes, lowercase is co-op-only.
+// Every enemy must stay reachable without destroying cork. The border is
+// automatic.
 function validSymbols(registry: EnemyRegistry): string {
-  return `#C.12${allEnemySymbols(registry)}`;
+  return `#CO.12${allEnemySymbols(registry)}`;
 }
 export const MAPS: readonly MapData[] = [
   {
@@ -97,7 +98,7 @@ export const MAPS: readonly MapData[] = [
 ....#.........#...#.R.
 ....#.........#.......
 ........###...#.......
-......................
+..........O...........
 ..1..............2....
 ......................`,
   },
@@ -140,7 +141,7 @@ export const MAPS: readonly MapData[] = [
     grid: `..S................R..
 ...##...##...##...##..
 ...##...##...##...##..
-......................
+..........O...........
 ..CCCC........CCCC....
 ......R......S........
 ..CCCC........CCCC....
@@ -383,6 +384,7 @@ export function addMapBorder(rows: readonly string[]): string[] {
 function terrainFromRows(rows: readonly string[]): Terrain {
   const walls: Wall[] = [];
   const corks: Cork[] = [];
+  const bumpers: Bumper[] = [];
 
   addMapBorder(rows).forEach((row, y) => {
     for (let x = 0; x < row.length; x += 1) {
@@ -401,11 +403,20 @@ function terrainFromRows(rows: readonly string[]): Terrain {
           hitsRemaining: 3,
           destroyed: false,
         });
+      } else if (cell === 'O') {
+        bumpers.push({
+          id: `o${String(x)},${String(y)}`,
+          x: px,
+          y: py,
+          w: CONFIG.tile,
+          h: CONFIG.tile,
+          flash: 0,
+        });
       }
     }
   });
 
-  return { walls, corks };
+  return { walls, corks, bumpers };
 }
 
 function hasBlockingErrors(errors: readonly string[]): boolean {
@@ -440,7 +451,13 @@ function reachableCells(rows: readonly string[], corkBlocks: boolean): Set<strin
     const [x, y] = next;
     const key = `${String(x)},${String(y)}`;
     const cell = rows[y]?.[x];
-    if (visited.has(key) || cell === undefined || cell === '#' || (corkBlocks && cell === 'C')) {
+    if (
+      visited.has(key) ||
+      cell === undefined ||
+      cell === '#' ||
+      cell === 'O' ||
+      (corkBlocks && cell === 'C')
+    ) {
       continue;
     }
 
@@ -581,7 +598,8 @@ export function validateMap(
     const initial = reachableCells(rows, true);
     initiallyReachable = rows.every((row, y) =>
       Array.from(row).every(
-        (cell, x) => cell === '#' || cell === 'C' || initial.has(`${String(x)},${String(y)}`),
+        (cell, x) =>
+          cell === '#' || cell === 'C' || cell === 'O' || initial.has(`${String(x)},${String(y)}`),
       ),
     );
 
@@ -591,7 +609,12 @@ export function validateMap(
     rows.forEach((row, y) => {
       for (let x = 0; x < row.length; x += 1) {
         const cell = row[x];
-        if (cell !== undefined && cell !== '#' && !cleared.has(`${String(x)},${String(y)}`)) {
+        if (
+          cell !== undefined &&
+          cell !== '#' &&
+          cell !== 'O' &&
+          !cleared.has(`${String(x)},${String(y)}`)
+        ) {
           errors.push(`Unreachable floor at row ${String(y + 1)}, column ${String(x + 1)}.`);
           unreachable.push({ x, y });
         }

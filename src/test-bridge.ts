@@ -491,6 +491,7 @@ function scenarioWorld(name: ScenarioName, options: ScenarioOptions): World {
         vy: 0,
         bounces: 0,
         maxBounces: 1,
+        bumperBounces: 0,
         age: 1,
         dead: false,
       });

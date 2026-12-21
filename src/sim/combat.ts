@@ -391,6 +391,7 @@ function fireDirectShell(
     vy: Math.sin(tank.angle) * shot.speed,
     bounces: 0,
     maxBounces,
+    bumperBounces: 0,
     age: 0,
     dead: false,
   };
@@ -552,12 +553,37 @@ export function shellWallContact(
   shell.vx = velocity.x;
   shell.vy = velocity.y;
   shell.bounces += 1;
+  shell.bumperBounces = 0;
   world.bounces += 1;
   events?.push({ type: 'terrain', kind: 'bounce' });
   shell.x += hit.nx * CONFIG.separationEpsilon;
   shell.y += hit.ny * CONFIG.separationEpsilon;
   poof(world, shell.x, shell.y, 'ricochet', Math.atan2(hit.ny, hit.nx));
   record(world, `Bounce · ${shell.owner}`);
+  return true;
+}
+
+function shellBumperContact(
+  world: World,
+  shell: Shell,
+  hit: TerrainHit & { readonly kind: 'bumper' },
+  events?: SimulationEvent[],
+): boolean {
+  if (hit.ambiguous || shell.bumperBounces >= CONFIG.bumperBounceLimit) {
+    events?.push({ type: 'terrain', kind: 'wall' });
+    shell.dead = true;
+    poof(world, shell.x, shell.y, 'spark');
+    return false;
+  }
+
+  const velocity = reflect(shell.vx, shell.vy, hit.nx, hit.ny);
+  shell.vx = velocity.x;
+  shell.vy = velocity.y;
+  shell.bumperBounces += 1;
+  hit.bumper.flash = CONFIG.bumperFlashTime;
+  shell.x += hit.nx * CONFIG.separationEpsilon;
+  shell.y += hit.ny * CONFIG.separationEpsilon;
+  events?.push({ type: 'terrain', kind: 'bounce' });
   return true;
 }
 
@@ -569,6 +595,9 @@ function shellTerrainContact(
 ): boolean {
   if (hit.kind === 'wall') {
     return shellWallContact(world, shell, hit, events);
+  }
+  if (hit.kind === 'bumper') {
+    return shellBumperContact(world, shell, hit, events);
   }
 
   shell.dead = true;

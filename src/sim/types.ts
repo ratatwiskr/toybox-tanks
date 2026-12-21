@@ -136,6 +136,7 @@ export interface Shell {
   vy: number;
   bounces: number;
   maxBounces: number;
+  bumperBounces: number;
   age: number;
   dead: boolean;
 }
@@ -182,6 +183,11 @@ export interface Wall {
   readonly h: number;
 }
 
+export interface Bumper extends Wall {
+  readonly id: string;
+  flash: number;
+}
+
 export interface Cork extends Wall {
   readonly id: string;
   hitsRemaining: number;
@@ -213,6 +219,7 @@ export interface World {
   time: number;
   walls: Wall[];
   corks: Cork[];
+  bumpers: Bumper[];
   players: Tank[];
   enemies: Tank[];
   shells: Shell[];

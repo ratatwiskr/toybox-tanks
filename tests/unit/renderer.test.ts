@@ -326,6 +326,7 @@ function snapshot(world: World): World {
     time: world.time,
     walls: world.walls.map((wall) => ({ ...wall })),
     corks: world.corks.map((cork) => ({ ...cork })),
+    bumpers: world.bumpers.map((bumper) => ({ ...bumper })),
     players: world.players.map((tank) => ({ ...tank })),
     enemies: world.enemies.map((tank) => ({ ...tank })),
     shells: world.shells.map((shell) => ({ ...shell })),
@@ -468,6 +469,7 @@ describe('renderer contract', () => {
       vy: 0,
       bounces: 1,
       maxBounces: 1,
+      bumperBounces: 0,
       age: 0,
       dead: false,
     });
@@ -793,6 +795,35 @@ describe('tank body and turret rendering', () => {
     expect(spent.arcs.some((arc) => arc.radius === CONFIG.reviveRange)).toBe(false);
     expect(spent.arcs.some((arc) => arc.style === '#378ebb' && arc.radius === 26)).toBe(false);
     expect(textOf(spent, 'P2 OUT').rotation).toBe(0);
+  });
+
+  it('draws rubber bumpers with a short squash and flash after impact', () => {
+    const renderBumper = (flash: number, withImage: boolean): RecordingContext => {
+      const world = createWorld(0, 'solo');
+      world.bumpers = [{ id: 'o1', x: 300, y: 200, w: CONFIG.tile, h: CONFIG.tile, flash }];
+      const canvas = new RecordingCanvas();
+      const renderer = createRenderer(canvas);
+      if (withImage) {
+        renderer.setSpriteImages({ 'prop-bumper': {} as unknown as CanvasImageSource });
+      }
+      renderer.render(world);
+      return canvas.recording;
+    };
+
+    const idle = renderBumper(0, true);
+    const idleTransform = idle.drawImageTransforms.at(-1);
+    expect(idleTransform?.scaleX).toBe(1);
+    expect(idleTransform?.scaleY).toBe(1);
+
+    const hit = renderBumper(CONFIG.bumperFlashTime, true);
+    const squash = hit.drawImageTransforms.at(-1);
+    expect(squash?.scaleX).toBeGreaterThan(1);
+    expect(squash?.scaleY).toBeLessThan(1);
+    expect(hit.arcs.some((arc) => arc.fillStyle === '#ffffff')).toBe(true);
+
+    const procedural = renderBumper(0, false);
+    expect(procedural.arcs.some((arc) => arc.fillStyle === '#ec4899')).toBe(true);
+    expect(procedural.arcs.some((arc) => arc.fillStyle === '#fde047')).toBe(true);
   });
 
   it('hides the aim guide after the aim-line shot budget is spent', () => {
@@ -1170,6 +1201,7 @@ describe('sprite and effect art rendering', () => {
         vy: 0,
         bounces: 0,
         maxBounces: 1,
+        bumperBounces: 0,
         age: 0,
         dead: false,
       },
@@ -1183,6 +1215,7 @@ describe('sprite and effect art rendering', () => {
         vy: 0,
         bounces: 1,
         maxBounces: 1,
+        bumperBounces: 0,
         age: 0,
         dead: false,
       },
@@ -1329,6 +1362,7 @@ describe('sprite and effect art rendering', () => {
         vy: 0,
         bounces: 0,
         maxBounces: 1,
+        bumperBounces: 0,
         age: 0,
         dead: false,
       },

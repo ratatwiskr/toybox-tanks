@@ -1,8 +1,10 @@
 import { CONFIG } from '../config';
-import type { Cork, Shell, Tank, Wall, World } from './types';
+import type { Bumper, Cork, Shell, Tank, Wall, World } from './types';
 
 // Geometry-only slice used by sight, aim, and map authoring checks.
-export type Terrain = Pick<World, 'walls' | 'corks'>;
+export type Terrain = Pick<World, 'walls' | 'corks'> & {
+  readonly bumpers?: readonly Bumper[];
+};
 
 export interface RayHit {
   readonly t: number;
@@ -17,7 +19,8 @@ export interface WallHit extends RayHit {
 
 export type TerrainHit =
   | (WallHit & { readonly kind: 'wall' })
-  | (WallHit & { readonly kind: 'cork'; readonly cork: Cork });
+  | (WallHit & { readonly kind: 'cork'; readonly cork: Cork })
+  | (WallHit & { readonly kind: 'bumper'; readonly bumper: Bumper });
 
 // Ray against a shell-radius-expanded AABB. Corner ties are deliberately
 // reported as ambiguous so the caller can remove the shell instead of choosing
@@ -147,6 +150,27 @@ export function firstTerrain(
     }
   }
 
+  for (const bumper of world.bumpers ?? []) {
+    const hit = rayBox(x, y, dx, dy, bumper, radius);
+    if (hit === null) {
+      continue;
+    }
+
+    if (best === null || hit.t < best.t - 1e-7) {
+      best = { ...hit, kind: 'bumper', wall: bumper, bumper };
+    } else if (Math.abs(hit.t - best.t) < 1e-7) {
+      const sameBumperFace =
+        best.kind === 'bumper' &&
+        !hit.ambiguous &&
+        !best.ambiguous &&
+        hit.nx === best.nx &&
+        hit.ny === best.ny;
+      if (!sameBumperFace) {
+        best.ambiguous = true;
+      }
+    }
+  }
+
   return best;
 }
 
@@ -215,7 +239,7 @@ export function reflect(
 // walls. Small fixed-time substeps keep overlap correction stable.
 export function moveTank(world: World, tank: Tank, dx: number, dy: number): void {
   const pieces = Math.max(1, Math.ceil(Math.max(Math.abs(dx), Math.abs(dy)) / 5));
-  const obstacles = [...world.walls, ...world.corks.filter(isSolidCork)];
+  const obstacles = [...world.walls, ...world.bumpers, ...world.corks.filter(isSolidCork)];
 
   for (let piece = 0; piece < pieces; piece += 1) {
     for (const axis of ['x', 'y'] as const) {
