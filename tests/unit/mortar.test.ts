@@ -5,7 +5,7 @@ import { advanceWorld } from '../../src/presentation/body-heading';
 import { MORTAR_WEAPON } from '../../src/sim/chassis';
 import { GROUND_LOCK_TIME } from '../../src/sim/kinds';
 import { spawnPom } from '../../src/sim/poms';
-import type { Command } from '../../src/sim/types';
+import type { Command, SimulationEvent } from '../../src/sim/types';
 import {
   createEmptyWorld,
   createTank,
@@ -270,7 +270,9 @@ describe('mortar sim (PR4 slice 04b)', () => {
     stepWorld(world, DT, [command()]);
     stepWorld(world, DT, [command({ fire: true })]);
     expect(player.fireHeld).not.toBeNull();
-    damage(world, player);
+    const events: SimulationEvent[] = [];
+    damage(world, player, events);
+    expect(events).toContainEqual({ type: 'arc', action: 'canceled', faction: 'player' });
     expect(player.fireHeld).toBeNull();
     expect(player.firePrev).toBe(true);
     const poms = world.poms.length;
@@ -334,7 +336,8 @@ describe('mortar sim (PR4 slice 04b)', () => {
     stepWorld(world, DT, [command({ fire: true })]);
     expect(player.fireHeld).not.toBeNull();
 
-    stepWorld(world, DT, [command({ x: 1, fire: true })]);
+    const events = stepWorld(world, DT, [command({ x: 1, fire: true })]);
+    expect(events).toContainEqual({ type: 'arc', action: 'canceled', faction: 'player' });
     expect(player.fireHeld).toBeNull();
     expect(player.firePrev).toBe(true);
     expect(world.poms).toHaveLength(0);

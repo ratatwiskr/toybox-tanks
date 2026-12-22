@@ -52,6 +52,9 @@ export function damage(world: World, tank: Tank, events?: SimulationEvent[]): bo
     return false;
   }
 
+  if (tank.chassis === 'mortar' && tank.fireHeld !== null) {
+    events?.push({ type: 'arc', action: 'canceled', faction: tank.faction });
+  }
   tank.hp = 0;
   tank.alive = false;
   tank.hurt = 0.25;
@@ -273,8 +276,12 @@ export function updateMines(world: World, dt: number, events?: SimulationEvent[]
         boom(world, mine, events);
         continue;
       }
-      if (fuseBefore > MINE.warn && mine.fuseLeft <= MINE.warn) {
-        events?.push({ type: 'mine', action: 'warning', faction: mine.faction });
+      if (mine.fuseLeft <= MINE.warn) {
+        const beforeTick = Math.ceil(fuseBefore / MINE.warnTick - 1e-6);
+        const afterTick = Math.ceil(mine.fuseLeft / MINE.warnTick - 1e-6);
+        if (beforeTick > afterTick) {
+          events?.push({ type: 'mine', action: 'warning', faction: mine.faction });
+        }
       }
     }
 

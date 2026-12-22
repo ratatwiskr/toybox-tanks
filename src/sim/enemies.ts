@@ -448,7 +448,7 @@ function updateLobber(world: World, enemy: Tank, dt: number, events?: Simulation
   }
 }
 
-function updatePrankster(world: World, enemy: Tank, dt: number): void {
+function updatePrankster(world: World, enemy: Tank, dt: number, events?: SimulationEvent[]): void {
   const spec = KINDS.prankster;
   enemy.mineCooldown = Math.max(0, enemy.mineCooldown - dt);
 
@@ -500,7 +500,7 @@ function updatePrankster(world: World, enemy: Tank, dt: number): void {
     ) &&
     world.mines.every((mine) => mine.dead || Math.hypot(mine.x - enemy.x, mine.y - enemy.y) > 55)
   ) {
-    const mine = layMine(world, enemy, enemy.x, enemy.y, { fuseLeft: null, armLeft: 0.4 });
+    const mine = layMine(world, enemy, enemy.x, enemy.y, { fuseLeft: null, armLeft: 0.4 }, events);
     if (mine !== null) {
       enemy.mineCooldown = seen ? spec.mineCdSeen : spec.mineCd;
     }
@@ -542,5 +542,5 @@ export function updateEnemy(
     updateLobber(world, enemy, dt, events);
     return;
   }
-  updatePrankster(world, enemy, dt);
+  updatePrankster(world, enemy, dt, events);
 }

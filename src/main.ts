@@ -206,6 +206,9 @@ const mobile = createMobileControls({
   app,
   stage,
   focusGame,
+  onUiClick: () => {
+    audio.play('uiClick');
+  },
   onSettingsChange: () => {
     clearInputs();
     pauseGame('Controls changed — resume when ready.');

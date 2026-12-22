@@ -50,7 +50,7 @@ describe('audio events through the shared presentation step', () => {
     const events = advanceWorld(world, CONFIG.fixedStep);
     expect(world.shells).toEqual([]);
     expect(events).toEqual([{ type: 'terrain', kind: 'shellCollision' }]);
-    expect(events.map(soundForEvent)).toEqual(['softImpact']);
+    expect(events.map(soundForEvent)).toEqual(['shellCollision']);
     expect(soundForEvent({ type: 'terrain', kind: 'cork' })).toBe('corkBounce');
     const afterCollision = advanceWorld(world, CONFIG.fixedStep);
     expect(afterCollision).toEqual([]);

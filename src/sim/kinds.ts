@@ -146,6 +146,7 @@ export const MINE = {
   fuse: 20,
   fusePlayer: 20,
   warn: 0.35,
+  warnTick: 0.1,
   chainDelay: 0.12,
   layGap: 0.5,
   minSpacing: 24,

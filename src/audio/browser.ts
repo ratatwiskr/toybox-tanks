@@ -13,7 +13,7 @@ export function createBrowserPlayback(): Playback {
   let musicPending = false;
   let levels: Levels = { muted: false, music: 0.2, effects: 0.7 };
   const buffers = new Map<SoundId, AudioBuffer>();
-  const voices = new Set<AudioBufferSourceNode>();
+  const voices = new Map<AudioBufferSourceNode, SoundId>();
   const warnings = new Set<string>();
   const music = new Audio(MUSIC_URL);
   music.loop = true;
@@ -47,8 +47,16 @@ export function createBrowserPlayback(): Playback {
     removeVoice(source);
   }
 
+  function stopVoices(keep?: SoundId): void {
+    for (const [source, id] of [...voices]) {
+      if (id !== keep) stopVoice(source);
+    }
+  }
+
   function stopEffects(): void {
-    for (const source of [...voices]) stopVoice(source);
+    // Keep the short UI click audible when the click also resets or pauses
+    // the scene during the same gesture.
+    stopVoices('uiClick');
   }
 
   function playMusic(): void {
@@ -120,7 +128,7 @@ export function createBrowserPlayback(): Playback {
       )
         return;
       if (voices.size >= MAX_VOICES) {
-        const oldest = voices.values().next().value;
+        const oldest = voices.keys().next().value;
         if (oldest !== undefined) stopVoice(oldest);
       }
       try {
@@ -130,7 +138,7 @@ export function createBrowserPlayback(): Playback {
         source.onended = () => {
           removeVoice(source);
         };
-        voices.add(source);
+        voices.set(source, id);
         try {
           source.start();
         } catch (error) {
@@ -162,7 +170,7 @@ export function createBrowserPlayback(): Playback {
       disposed = true;
       wantedMusic = false;
       abort.abort();
-      stopEffects();
+      stopVoices();
       music.pause();
       music.removeAttribute('src');
       music.load();

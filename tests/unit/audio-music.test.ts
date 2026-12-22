@@ -48,6 +48,14 @@ function browserFixture() {
   media.pause.mockImplementation(() => {
     media.paused = true;
   });
+  const sources: Array<{
+    buffer: unknown;
+    onended: (() => void) | null;
+    connect: ReturnType<typeof vi.fn>;
+    disconnect: ReturnType<typeof vi.fn>;
+    start: ReturnType<typeof vi.fn>;
+    stop: ReturnType<typeof vi.fn>;
+  }> = [];
   const context = {
     state: 'running',
     destination: {},
@@ -56,6 +64,18 @@ function browserFixture() {
       connect: vi.fn(),
       disconnect: vi.fn(),
     })),
+    createBufferSource: vi.fn(() => {
+      const source = {
+        buffer: null as unknown,
+        onended: null as (() => void) | null,
+        connect: vi.fn(),
+        disconnect: vi.fn(),
+        start: vi.fn(),
+        stop: vi.fn(),
+      };
+      sources.push(source);
+      return source;
+    }),
     resume: vi.fn(() => resume.promise),
     close: vi.fn(() => Promise.resolve()),
     decodeAudioData: vi.fn((data: ArrayBuffer) => Promise.resolve({ length: data.byteLength })),
@@ -76,7 +96,7 @@ function browserFixture() {
     ),
   );
   const warning = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-  return { resume, media, context, warning, playback: createBrowserPlayback() };
+  return { resume, media, context, sources, warning, playback: createBrowserPlayback() };
 }
 
 afterEach(() => {
@@ -97,7 +117,7 @@ describe('music and effect activation are independent', () => {
     expect(await unlocking).toBe(true);
     expect(playback.music.mock.calls).toEqual([['play']]);
     session.consume([{ type: 'shot', faction: 'player' }]);
-    expect(playback.effect).toHaveBeenCalledWith('playerFire');
+    expect(playback.effect).toHaveBeenCalledWith('cannonFirePlayer');
     session.dispose();
   });
 
@@ -161,5 +181,24 @@ describe('music and effect activation are independent', () => {
     expect(media.play).toHaveBeenCalledTimes(1);
     expect(media.paused).toBe(false);
     playback.dispose();
+  });
+
+  it('keeps a UI click audible when effects stop during the same gesture', async () => {
+    const { playback, resume, sources } = browserFixture();
+    const unlocking = playback.unlock();
+    resume.finish();
+    expect(await unlocking).toBe(true);
+    playback.effect('uiClick');
+    playback.effect('cannonFirePlayer');
+    const click = sources[0];
+    const fire = sources[1];
+    if (click === undefined || fire === undefined) throw new Error('Missing effect voices');
+
+    playback.stopEffects();
+    expect(click.stop).not.toHaveBeenCalled();
+    expect(fire.stop).toHaveBeenCalledTimes(1);
+
+    playback.dispose();
+    expect(click.stop).toHaveBeenCalledTimes(1);
   });
 });

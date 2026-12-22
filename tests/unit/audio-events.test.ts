@@ -99,11 +99,11 @@ describe('authoritative simulation audio events', () => {
 
   it('maps terrain contacts to distinct cues', () => {
     expect(soundForEvent({ type: 'terrain', kind: 'bounce' })).toBe('wallRicochet');
-    expect(soundForEvent({ type: 'terrain', kind: 'wall' })).toBe('hardImpact');
+    expect(soundForEvent({ type: 'terrain', kind: 'wall' })).toBe('wallHitHard');
     expect(soundForEvent({ type: 'terrain', kind: 'bumper' })).toBe('bumperBoing');
     expect(soundForEvent({ type: 'terrain', kind: 'cork' })).toBe('corkBounce');
     expect(soundForEvent({ type: 'terrain', kind: 'corkBreak' })).toBe('corkBreak');
-    expect(soundForEvent({ type: 'terrain', kind: 'shellCollision' })).toBe('softImpact');
+    expect(soundForEvent({ type: 'terrain', kind: 'shellCollision' })).toBe('shellCollision');
   });
 
   it('maps a Bulwark deflection onto its own cue', () => {
@@ -133,6 +133,45 @@ describe('authoritative simulation audio events', () => {
     const warning: SimulationEvent[] = [];
     updateMines(world, 0.1, warning);
     expect(warning).toContainEqual({ type: 'mine', action: 'warning', faction: 'player' });
+  });
+
+  it('emits one warning per tick interval while the fuse is in the warning window', () => {
+    const { world } = arena();
+    world.mines.push({
+      id: 1,
+      ownerId: 'p1',
+      x: 120,
+      y: 120,
+      faction: 'player',
+      state: 'armed',
+      age: 1,
+      armLeft: 0,
+      fuseLeft: 0.35,
+      warnLeft: 0,
+      dead: false,
+    });
+    const events: SimulationEvent[] = [];
+    for (let tick = 0; tick < 6; tick += 1) {
+      updateMines(world, 0.05, events);
+    }
+    const warnings = events.filter((event) => event.type === 'mine' && event.action === 'warning');
+    expect(warnings).toHaveLength(3);
+  });
+
+  it('emits a laid event when a Prankster places a mine', () => {
+    const world = createEmptyWorld('solo');
+    const player = createTank('p1', 'player', 300, 300);
+    const prankster = createTank('s0', 'enemy', 600, 300, 'prankster');
+    prankster.mineCooldown = 0;
+    prankster.ai.wait = 1;
+    world.players = [player];
+    world.enemies = [prankster];
+    const events: SimulationEvent[] = [];
+
+    updateEnemy(world, prankster, CONFIG.fixedStep, events);
+
+    expect(world.mines).toHaveLength(1);
+    expect(events).toContainEqual({ type: 'mine', action: 'laid', faction: 'enemy' });
   });
 
   it('emits an enemy telegraph when a sentry starts charging', () => {

@@ -1,20 +1,22 @@
 import type { SimulationEvent } from '../sim/types';
 
 export type SoundId =
-  | 'playerFire'
-  | 'enemyFire'
+  | 'cannonFirePlayer'
+  | 'cannonFireEnemy'
   | 'wallRicochet'
   | 'bumperBoing'
-  | 'softImpact'
-  | 'hardImpact'
+  | 'wallHitHard'
+  | 'shellCollision'
   | 'corkBounce'
   | 'corkBreak'
   | 'bulwarkDeflect'
-  | 'playerHit'
-  | 'enemyHit'
+  | 'tankHitPlayer'
+  | 'tankHitEnemy'
   | 'tankPopPlayer'
   | 'tankPopEnemy'
-  | 'explosionBig'
+  | 'explosionMine'
+  | 'explosionMortar'
+  | 'explosionLobber'
   | 'enemyTelegraph'
   | 'minePlace'
   | 'mineArmTick'
@@ -22,9 +24,13 @@ export type SoundId =
   | 'mortarCancel'
   | 'mortarLaunch'
   | 'mortarWhistle'
+  | 'lobberLaunch'
+  | 'lobberWhistle'
   | 'reviveTick'
   | 'reviveComplete'
+  | 'waveRevive'
   | 'roomClear'
+  | 'waveClear'
   | 'gameComplete'
   | 'uiClick'
   | 'uiLaunch';
@@ -33,27 +39,27 @@ type TerrainKind = Extract<SimulationEvent, { type: 'terrain' }>['kind'];
 
 const TERRAIN_SOUNDS: Readonly<Record<TerrainKind, SoundId>> = {
   bounce: 'wallRicochet',
-  wall: 'hardImpact',
+  wall: 'wallHitHard',
   bumper: 'bumperBoing',
   cork: 'corkBounce',
   corkBreak: 'corkBreak',
-  shellCollision: 'softImpact',
+  shellCollision: 'shellCollision',
 };
 
 export function soundForEvent(event: SimulationEvent): SoundId | null {
   switch (event.type) {
     case 'shot':
-      return event.faction === 'player' ? 'playerFire' : 'enemyFire';
+      return event.faction === 'player' ? 'cannonFirePlayer' : 'cannonFireEnemy';
     case 'terrain':
       return TERRAIN_SOUNDS[event.kind];
     case 'damage':
       return event.faction === 'player'
         ? event.destroyed
           ? 'tankPopPlayer'
-          : 'playerHit'
+          : 'tankHitPlayer'
         : event.destroyed
           ? 'tankPopEnemy'
-          : 'enemyHit';
+          : 'tankHitEnemy';
     case 'bumper':
       return 'bulwarkDeflect';
     case 'mine':
@@ -61,17 +67,17 @@ export function soundForEvent(event: SimulationEvent): SoundId | null {
         ? 'minePlace'
         : event.action === 'warning'
           ? 'mineArmTick'
-          : 'explosionBig';
+          : 'explosionMine';
     case 'arc':
-      return event.action === 'charging'
-        ? 'mortarCharge'
-        : event.action === 'canceled'
-          ? 'mortarCancel'
-          : event.action === 'launched'
-            ? 'mortarLaunch'
-            : event.action === 'whistle'
-              ? 'mortarWhistle'
-              : 'explosionBig';
+      if (event.action === 'charging') return 'mortarCharge';
+      if (event.action === 'canceled') return 'mortarCancel';
+      if (event.action === 'launched') {
+        return event.faction === 'player' ? 'mortarLaunch' : 'lobberLaunch';
+      }
+      if (event.action === 'whistle') {
+        return event.faction === 'player' ? 'mortarWhistle' : 'lobberWhistle';
+      }
+      return event.faction === 'player' ? 'explosionMortar' : 'explosionLobber';
     case 'revive':
       return event.action === 'tick' ? 'reviveTick' : 'reviveComplete';
     case 'enemy-telegraph':
@@ -86,8 +92,8 @@ export function soundForEvent(event: SimulationEvent): SoundId | null {
     case 'wave-start':
       return null;
     case 'wave-clear':
-      return 'roomClear';
+      return 'waveClear';
     case 'wave-revive':
-      return 'reviveComplete';
+      return 'waveRevive';
   }
 }

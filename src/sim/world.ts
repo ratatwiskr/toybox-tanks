@@ -403,6 +403,9 @@ function updateMortarGesture(
   events?: SimulationEvent[],
 ): void {
   if (!player.alive) {
+    if (player.fireHeld !== null) {
+      events?.push({ type: 'arc', action: 'canceled', faction: player.faction });
+    }
     player.fireHeld = null;
     player.firePrev = fire;
     return;
@@ -521,6 +524,9 @@ function processHordeWaveClear(world: World, events: SimulationEvent[]): void {
   horde.destroyed = 0;
   horde.spawnWait = 0;
   for (const player of world.players) {
+    if (player.fireHeld !== null) {
+      events.push({ type: 'arc', action: 'canceled', faction: player.faction });
+    }
     player.fireHeld = null;
     player.firePrev = true;
     player.altPrev = false;
@@ -598,7 +604,10 @@ export function stepWorld(
       // through the lock must not become a fresh press when it ends.
       player.vx = 0;
       player.vy = 0;
-      player.fireHeld = null;
+      if (player.fireHeld !== null) {
+        events.push({ type: 'arc', action: 'canceled', faction: player.faction });
+        player.fireHeld = null;
+      }
       if (hordeIntermission) {
         player.fireBlocked = true;
       } else if (player.fireBlocked && !command.fire) {
@@ -631,7 +640,10 @@ export function stepWorld(
     // input, not measured velocity, so the rule stays deterministic.
     const drivingMortar = chassis.id === 'mortar' && Math.hypot(mx, my) > 0;
     if (drivingMortar) {
-      player.fireHeld = null;
+      if (player.fireHeld !== null) {
+        events.push({ type: 'arc', action: 'canceled', faction: player.faction });
+        player.fireHeld = null;
+      }
       if (command.fire) player.firePrev = true;
     } else if (command.aim !== undefined) {
       player.angle = command.aim;
@@ -658,7 +670,10 @@ export function stepWorld(
       if (!drivingMortar && fireAllowed) {
         updateMortarGesture(world, player, command.fire, command.cancel === true, dt, events);
       } else {
-        player.fireHeld = null;
+        if (player.fireHeld !== null) {
+          events.push({ type: 'arc', action: 'canceled', faction: player.faction });
+          player.fireHeld = null;
+        }
         player.firePrev = command.fire;
       }
     } else {

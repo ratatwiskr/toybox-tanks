@@ -126,6 +126,7 @@ interface MobileHost {
   readonly app: HTMLElement;
   readonly stage: HTMLElement;
   focusGame(): void;
+  onUiClick(): void;
   onSettingsChange(): void;
   onGeometryChange(): void;
 }
@@ -242,6 +243,7 @@ export function createMobileControls(host: MobileHost): MobileControls {
   });
 
   rotateDismiss.addEventListener('click', () => {
+    host.onUiClick();
     host.focusGame();
     hintDismissed = true;
     rotate.hidden = true;
@@ -603,6 +605,7 @@ export function createMobileControls(host: MobileHost): MobileControls {
   }
 
   fullscreen.addEventListener('click', () => {
+    host.onUiClick();
     void toggleFullscreen();
   });
 

@@ -791,8 +791,8 @@ describe('horde presentation helpers and audio mapping', () => {
   it('maps horde simulation events to sound cues', () => {
     expect(soundForEvent({ type: 'gate-warning', wave: 1 })).toBeNull();
     expect(soundForEvent({ type: 'wave-start', wave: 1 })).toBeNull();
-    expect(soundForEvent({ type: 'wave-clear', wave: 1 })).toBe('roomClear');
-    expect(soundForEvent({ type: 'wave-revive', id: 'p2' })).toBe('reviveComplete');
+    expect(soundForEvent({ type: 'wave-clear', wave: 1 })).toBe('waveClear');
+    expect(soundForEvent({ type: 'wave-revive', id: 'p2' })).toBe('waveRevive');
   });
 
   it('shows a wave-clear hint for downed co-op players and a run-over hint in solo', () => {

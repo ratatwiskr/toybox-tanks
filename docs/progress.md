@@ -19,22 +19,28 @@ clips and wires them to gameplay events:
   `src/assets/audio/sfx/` and removed the replaced clips
   (`09_player_disabled.wav`, `10_player_respawn.wav`,
   `18_wall_bounce_v1.wav`, `21_enemy_destroyed_v1.wav`).
+- Renamed legacy numbered files to semantic `snake_case` names matching sound
+  IDs: `shell_collision.wav`, `wall_hit_hard.wav`, `tank_hit_player.wav`,
+  `cannon_fire_player.wav`, `cannon_fire_enemy.wav`, `tank_hit_enemy.wav`.
+- Split shared cues into independently replaceable duplicate files:
+  `explosion_mine.wav`, `explosion_mortar.wav`, `explosion_lobber.wav`,
+  `wave_clear.wav`, `wave_revive.wav`, `lobber_launch.wav`, `lobber_whistle.wav`.
 - Extended `src/sim/types.ts` and authoritative sim emitters: distinct terrain
   events (`bumper`, `corkBreak`), `enemy-telegraph`, Mortar/Lobber `arc`
-  `charging`/`canceled`/`whistle` actions, mine fuse `warning`, and `revive`
-  `tick`/`complete` actions (`src/config.ts` `reviveTickInterval`).
-- Rewired `src/audio/events.ts` and `src/audio/assets.ts` to 27 sound IDs,
-  including separate wall ricochet, rubber bumper boing, Bulwark deflect, cork
-  bounce/break, tank pops, big blast, mine, Mortar, revive and UI cues.
-- Added `AudioSession.play()` for direct UI cues (`ui_click.wav` on dialog and
-  pause buttons, `ui_launch.wav` on room launch). Updated audio tests and
-  `docs/audio.md`.
+  `charging`/`canceled`/`whistle` actions, repeating mine fuse `warning`
+  (`MINE.warnTick`), `revive` `tick`/`complete` actions (`src/config.ts`
+  `reviveTickInterval`), Prankster mine `laid`, and Mortar cancel on silent
+  charge discards (driving, blocked fire, damage, horde wave clear).
+- Rewired `src/audio/events.ts` and `src/audio/assets.ts` to 33 sound IDs.
+  Added UI clicks for fullscreen and rotate-hint dismiss; the short `uiClick`
+  voice survives same-gesture reset/pause so launch/menu/pause clicks are audible.
+- Updated `docs/audio.md`, audio/sim tests and `docs/progress.md`.
 
 ## Next action
 
-Owner: listen/mix-check the new clips in a browser (telegraph, whistle lead,
-tank pops, overlapping blasts, UI click/launch), then open/update the PR and
-run full `npm run verify` and browser suites.
+Owner: listen/mix-check the new clips in a browser (separate explosion files,
+wave clear/revive, telegraph, whistle lead, tank pops, UI click/launch), then
+open/update the PR and run full `npm run verify` and browser suites.
 
 ## Open items
 
@@ -48,12 +54,12 @@ run full `npm run verify` and browser suites.
 ## Verification
 
 Local evidence on 2026-12-22 (working tree on
-`feature/104-add-further-sounds`, parent `2ae482f`; Node `24.11.0` /
+`feature/104-add-further-sounds`, based on `3fb35ba`; Node `24.11.0` /
 npm `12.2.0`):
 
-- Focused unit run (audio, horde, mines, revive, cork, mortar, poms, enemies,
-  bulwark, combat) — exit 0 (13 files / 191 tests).
-- `npm run verify:fast` — exit 0 (format, lint, typecheck, 62 files / 659 tests).
+- Focused unit run (audio events/session/music/step integration, horde, mortar,
+  mines) — exit 0 (7 files / 91 tests).
+- `npm run verify:fast` — exit 0 (format, lint, typecheck, 62 files / 662 tests).
 - Not run: `npm run maps:check`, `test:coverage`, full `npm run verify`,
   Playwright e2e/release/visual, `test:browsers`, hardware/audible checks.
 
