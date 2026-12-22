@@ -12,52 +12,47 @@ Live PR, CI and deployment state is authoritative on GitHub.
 
 ## Active work
 
-Local branch `docs/evergreen-guidance-cleanup` (not pushed): evergreen
-documentation cleanup.
+Local branch `fix/109-bulwark-shield` (not pushed): fix Bulwark front bumper
+failing to catch eligible direct frontal shell hits (issue #109).
 
-- Rewrote and trimmed `AGENTS.md`, `README.md`, and the active docs. Added
-  `docs/README.md` as the docs map and source-of-truth lookup, with contents lists
-  where lookup helps. Removed volatile counts/numbers, stale PR/status narrative,
-  and duplicated historical detail; docs now point to source files instead.
-- Deleted superseded migration/OpenCode handoffs, plan folders, task notes,
-  evidence notes, and the stale asset-integration plan. Moved the original Gate A
-  baseline to `docs/history/baseline-2026-11.md` and updated the history index.
-  Removed historical files remain in git history.
-- Added ADR 0010 to record status corrections and source pointers for earlier ADRs
-  without editing accepted ADRs. Added the durable rule to write a new ADR and
-  link earlier records.
-- Added the screenshot rule: keep `tests/visual/catalogue-support.ts` scenes
-  current and remind the owner to extract a new screenshot baseline
-  (`npm run capture:visual:baseline`) for visual-relevant changes on a branch.
-- Added handoff and temp-file guidance: agents may write issue/PR-named
-  handoffs under `.tmp/handoffs/` to split large tasks across sessions, must
-  name `.tmp/github/` files by PR or issue number, and must call out stale
-  `.tmp/` files for cleanup. Replaced commit-SHA requirements with branch and
-  working-tree context.
+- Root cause: an eligible front-arc deflection could leave the shell moving back
+  into the tank contact circle, or the shell already overlapped the circle when
+  the Bulwark moved or was pushed onto it. The bumper emitted its event and
+  cooldown, then the same shell hit the Bulwark again in the same fixed step and
+  disabled it.
+- Fix: `resolveBumperDeflection` in `src/sim/bulwark.ts` keeps the flat-plate
+  normal when that reflection sends the shell clear of the contact circle, uses
+  the contact radial normal for grazing or overlapping contacts, and places the
+  shell just outside the contact circle. `src/sim/combat.ts` uses it.
+- Added ADR 0011 to record the correction to ADR 0009's separation normal
+  without editing ADR 0009, and updated the architecture contract and docs index.
+- Tests added in `tests/unit/bulwark.test.ts` reproduced the failure first:
+  overlapping front contacts and oblique front contacts produced a bumper event
+  followed by same-step damage before the fix.
 
 ## Next action
 
-Owner: review the local branch and apply GitHub updates if wanted. This docs-only
-change has no visual-relevant edits, so no new screenshot baseline is required.
+Owner: review the local branch, playtest Bulwark in horde and campaign, and
+apply GitHub updates if wanted. Rendering behavior did not change, so no new
+screenshot baseline is required.
 
 ## Open items
 
-- Earlier ADRs 0002, 0004, 0007, 0008, and 0009 were intentionally not edited;
-  ADR 0010 explains their stale lineage/status notes and dead links to deleted
-  plan or asset documents, which remain in git history.
-- No production code, tests, dependencies, CI, or configuration changed.
+- ADR 0009 remains unedited; ADR 0011 records the corrected deflection geometry.
+- Browser, e2e, visual, release, and browser-matrix suites were not run here;
+  see Verification.
 
 ## Verification
 
-Local evidence on 2026-12-22 (working tree on
-`docs/evergreen-guidance-cleanup`; Node `24.11.0` / npm `12.2.0`):
+Local evidence on 2026-12-22 (working tree on `fix/109-bulwark-shield`; Node
+`24.11.0` / npm `12.2.0`):
 
-- `npx prettier --write` on changed markdown — exit 0.
-- `npm run format:check` — exit 0.
-- Relative-link check over active docs — 0 missing targets, exit 0.
-- `git diff --check` — exit 0.
-- Not run: unit, coverage, browser, e2e, visual, release suites (docs-only
-  change).
+- Failing tests first: new `tests/unit/bulwark.test.ts` cases failed with the
+  Bulwark disabled after the bumper event.
+- `npm run verify:fast` — exit 0 (format, lint, typecheck, unit tests).
+- `npm run test:coverage` — exit 0 (simulation coverage thresholds pass).
+- Not run: `maps:check`, browser e2e, visual, release, and browser-matrix
+  suites (no map, UI, or rendering changes).
 
 ## Environment
 
