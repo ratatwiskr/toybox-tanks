@@ -12,46 +12,53 @@ Live PR, CI and deployment state is authoritative on GitHub.
 
 ## Active work
 
-Branch `feature/100-remove-vehicle-labels` (Refs #100) removes vehicle labels
-and makes game text unselectable:
+Local branch `docs/evergreen-guidance-cleanup` (not pushed): evergreen
+documentation cleanup.
 
-- Alive player and enemy vehicles no longer draw the `P1`/`P2` or enemy-kind
-  letter label in the canvas renderer. Disabled-player `P1/P2 OUT` and horde
-  `Returns at wave clear` labels remain.
-- The page shell and touch control layer (including the landscape rotate hint)
-  use `user-select: none` with `-webkit-user-select: none`, so mobile touches
-  do not select text instead of controlling a vehicle.
+- Rewrote and trimmed `AGENTS.md`, `README.md`, and the active docs. Added
+  `docs/README.md` as the docs map and source-of-truth lookup, with contents lists
+  where lookup helps. Removed volatile counts/numbers, stale PR/status narrative,
+  and duplicated historical detail; docs now point to source files instead.
+- Deleted superseded migration/OpenCode handoffs, plan folders, task notes,
+  evidence notes, and the stale asset-integration plan. Moved the original Gate A
+  baseline to `docs/history/baseline-2026-11.md` and updated the history index.
+  Removed historical files remain in git history.
+- Added ADR 0010 to record status corrections and source pointers for earlier ADRs
+  without editing accepted ADRs. Added the durable rule to write a new ADR and
+  link earlier records.
+- Added the screenshot rule: keep `tests/visual/catalogue-support.ts` scenes
+  current and remind the owner to extract a new screenshot baseline
+  (`npm run capture:visual:baseline`) for visual-relevant changes on a branch.
 
 ## Next action
 
-Owner: review the removed labels and touch behavior in a real mobile browser.
+Owner: review the local branch/commit and apply GitHub updates if wanted. This
+docs-only change has no visual-relevant edits, so no new screenshot baseline is
+required.
 
 ## Open items
 
-- No browser, e2e, release, or visual capture was run for this change;
-  appearance and touch-text selection are not verified in a browser by the
-  implementing model.
-- `docs/visual-catalogue/current/` was not refreshed; older candidate captures
-  may still show the removed labels.
+- Earlier ADRs 0002, 0004, 0007, 0008, and 0009 were intentionally not edited;
+  ADR 0010 explains their stale lineage/status notes and dead links to deleted
+  plan or asset documents, which remain in git history.
+- No production code, tests, dependencies, CI, or configuration changed.
 
 ## Verification
 
 Local evidence on 2026-12-22 (working tree on
-`feature/100-remove-vehicle-labels`, based on `origin/main` `bed4d7c`; Node
-`24.11.0` / npm `12.2.0`):
+`docs/evergreen-guidance-cleanup`, based on `main` `7f6b903`; Node `24.11.0` /
+npm `12.2.0`):
 
-- Focused renderer and touch-text-selection tests failed before the change
-  (labels still drawn, CSS rules missing) and passed after it — exit 0.
-- `npx prettier --write tests/unit/touch-text-selection.test.ts` — exit 0.
-- `npm run verify:fast` — exit 0 (format, lint, typecheck, 63 files / 665
-  tests).
-- Not run: `npm run verify`, `test:coverage`, `maps:check`, browser/e2e/release/visual
-  suites (including the new computed `user-select` assertion in
-  `tests/e2e/mobile.spec.ts`).
+- `npx prettier --write` on changed markdown — exit 0.
+- `npm run format:check` — exit 0.
+- Relative-link check over active docs — 0 missing targets, exit 0.
+- `git diff --check` — exit 0.
+- Not run: unit, coverage, browser, e2e, visual, release suites (docs-only
+  change).
 
 ## Environment
 
-Sandbox has Node `24.11.0` / npm `12.2.0` (not the Volta pins `24.22.2` /
-`11.19.1`). `PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/toybox-tanks-playwright"`.
+Sandbox has Node `24.11.0` / npm `12.2.0` (not the Volta pins in `package.json`).
+`PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/toybox-tanks-playwright"`.
 See `docs/verification.md` and `AGENTS.md` for the durable procedure and
 guardrails.

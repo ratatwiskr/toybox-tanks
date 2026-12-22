@@ -1,5 +1,9 @@
 # Toybox Tanks — Stage A baseline report
 
+> Historical record, frozen as written on 2026-11-06. Referenced
+> `docs/evidence/gate-a/` and `docs/handoff.md` were later removed and remain in
+> git history. Current guidance starts at `docs/README.md`.
+
 Prepared: 2026-11-06  
 Gate: A — inspect and baseline  
 Status: complete; awaiting owner review before Gate B

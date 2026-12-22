@@ -8,12 +8,12 @@ scope until a separate task explicitly requests them. Current work is in
 
 - Temporary tank tracks, sampled by movement distance and faded over time.
 - Faster, non-ricocheting rockets.
-- Further enemy kinds or behaviors beyond the implemented sentry, roamer, bruiser,
-  lobber, and prankster set.
+- Further enemy kinds or behaviors beyond the implemented enemy set (see
+  `src/sim/enemy-registry.ts`).
 - Additional destructible materials beyond three-hit cork.
-- Further campaign rooms beyond the current 19, or reordering existing rooms.
-- Broader artwork adoption beyond the integrated floor art; see
-  `docs/asset-integration-plan.md`.
+- Further campaign rooms or reordering existing rooms.
+- Broader artwork adoption or new art assets beyond current bundled/SVG
+  rendering; see `src/render/` and ADR 0004/0005.
 
 ## Durable design direction (not a task list)
 

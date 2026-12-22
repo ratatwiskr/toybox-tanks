@@ -1,7 +1,16 @@
 # Verification
 
-This document records how the project is verified, what each command proves, and which
-gates remain open. Run commands from the repository root.
+This document records how the project is verified, what each command proves, and
+which checks stay manual. Run commands from the repository root. Exact script
+definitions and step order live in `package.json`.
+
+Contents: [Full gate](#full-gate) · [TypeScript and lint](#typescript-and-lint) ·
+[Unit tests and coverage](#unit-tests-and-coverage) · [Map validation](#map-validation) ·
+[Test build and bridge](#test-build-and-bridge) · [Browser suites](#browser-suites) ·
+[Test-writing and guardrail rules](#test-writing-and-guardrail-rules) ·
+[Browser cache and sandbox](#browser-cache-and-sandbox) ·
+[Visual approval gate](#visual-approval-gate) ·
+[Manual and hardware checks](#manual-and-hardware-checks) · [CI](#ci)
 
 ## Full gate
 
@@ -9,110 +18,80 @@ gates remain open. Run commands from the repository root.
 npm run verify
 ```
 
-`verify` runs, in order:
+`verify` runs the full sequential gate, including map validation, coverage, e2e,
+candidate screenshot capture, and release checks. `verify:fast` runs format,
+lint, typecheck, and unit tests; it does not run `maps:check`, coverage, or
+browsers. CI runs the full gate plus `npm run test:browsers`.
 
-1. `format:check`
-2. `lint`
-3. `typecheck`
-4. `maps:check`
-5. `test:coverage`
-6. `test:e2e`
-7. `test:visual` (candidate capture only; see below)
-8. `test:release`
+## TypeScript and lint
 
-`verify:fast` runs format, lint, typecheck, and unit tests; it does not run
-`maps:check`, coverage, or browsers. CI runs the full gate plus
-`npm run test:browsers`.
+`npm run typecheck` checks every focused TypeScript project (`tsconfig.*.json`):
+browser application source, the DOM/Node-free simulation project, tooling,
+unit/architecture tests, e2e/visual/release specs, and guardrail fixtures.
 
-## TypeScript
-
-`npm run typecheck` checks every focused project:
-
-| Project                  | Scope                                                                        |
-| ------------------------ | ---------------------------------------------------------------------------- |
-| `tsconfig.app.json`      | Browser application source.                                                  |
-| `tsconfig.sim.json`      | `src/config.ts` and `src/sim/**`, DOM- and Node-free.                        |
-| `tsconfig.tooling.json`  | Vite, Vitest, Playwright configuration, and `scripts/maps-check.ts`.         |
-| `tsconfig.unit.json`     | Unit and architecture tests (includes `DOM` for the renderer contract test). |
-| `tsconfig.e2e.json`      | E2E, visual, and release specs.                                              |
-| `tsconfig.fixtures.json` | Guardrail fixtures (compiled, never bundled).                                |
-
-## Lint and guardrails
-
-`npm run lint` runs ESLint with `--max-warnings 0`. The config uses type-checked strict
-rules, forbids `any`/unsafe operations/non-null assertions/inline config, and applies
-simulation-only restrictions to `src/config.ts` and `src/sim/**`.
+`npm run lint` runs ESLint with zero allowed warnings. The config uses
+type-checked strict rules, forbids `any`/unsafe operations/non-null
+assertions/inline config, and applies simulation-only restrictions to
+`src/config.ts` and `src/sim/**`.
 
 `tests/architecture/guardrails.test.ts` starts ESLint programmatically with
-`ignore: false` and lints:
-
-- a positive fixture that must have zero messages;
-- one negative fixture per violation, asserting the exact rule ID:
-  - prohibited import → `no-restricted-imports`
-  - restricted global → `no-restricted-globals`
-  - explicit `any` → `@typescript-eslint/no-explicit-any`
-  - unhandled union variant → `@typescript-eslint/switch-exhaustiveness-check`
-
-The test also asserts exactly one violation per negative fixture. This proves the
-guardrail rejects the intended mistake, not merely that some error occurred.
+`ignore: false` and lints a positive fixture that must have zero messages and one
+negative fixture per violation, asserting the exact rule ID and exactly one
+violation per negative fixture. This proves the guardrail rejects the intended
+mistake, not merely that some error occurred. Rule IDs are listed in
+`docs/architecture.md#guardrails`.
 
 ## Unit tests and coverage
 
 `npm run test:unit` runs Vitest over `tests/unit/**` and `tests/architecture/**`.
 `passWithNoTests` is false, so an empty suite fails.
 
-`npm run test:coverage` covers only `src/config.ts` and `src/sim/**` with thresholds:
-
-- statements, lines, functions: 85%
-- branches: 80%
-
-Coverage is a floor, not proof. Collision, outcome, and determinism invariants have named
-tests regardless of percentage. Gamepad and test-bridge code are covered by named unit
-tests but are outside the simulation coverage include set; do not lower or broaden the
+`npm run test:coverage` covers only `src/config.ts` and `src/sim/**` with
+thresholds defined in the coverage configuration. Coverage is a floor, not proof.
+Collision, outcome, and determinism invariants have named tests regardless of
+percentage. Gamepad and test-bridge code are covered by named unit tests but are
+outside the simulation coverage include set; do not lower or broaden the
 simulation thresholds to include them.
 
 ## Map validation
 
-`npm run maps:check` loads `MAPS` through Vite SSR, runs the same
-`validateCampaign` validator used at boot, and prints each room's errors,
-warnings, and an ASCII authoring view. `x` marks cells unreachable after cork
-clearing; `!` marks enemies with spawn line-of-sight. The spawn buffer is three
-Chebyshev tiles. An enemy unreachable with intact cork treated as solid is an
-error. It exits `1` when any room has errors and does not import DOM or renderer
-code.
+`npm run maps:check` loads `MAPS` through Vite SSR, runs the same validator used
+at boot, and prints each room's and horde arena's errors, warnings, and an ASCII
+authoring view. The report marks unreachable cells and enemies with spawn
+line-of-sight. Rule details, symbol set, spawn buffer, and arena checks live in
+`src/sim/maps.ts` and its tests. It exits `1` when any map has errors and does not
+import DOM or renderer code.
 
-## Test build and test bridge
+## Test build and bridge
 
 The deterministic bridge exists only in the dedicated test build:
 
 ```sh
-npm run dev:test    # Vite dev server with __TEST_BUILD__ = true
+npm run dev:test    # Vite dev server with the test build flag
 npm run build:test  # test bundle in dist-test/
 ```
 
-`vite.config.ts` replaces the compile-time `__TEST_BUILD__` constant with `mode === 'test'`.
-`src/main.ts` installs `window.__TOYBOX_TEST__` only under that constant. A `?test=1`
-query parameter cannot enable the bridge in `dist/` or `dist-single/`; both release suites
-assert its runtime absence in addition to the source/bundle check.
+`vite.config.ts` replaces the compile-time `__TEST_BUILD__` constant for the test
+mode. `src/main.ts` installs `window.__TOYBOX_TEST__` only under that constant. A
+`?test=1` query parameter cannot enable the bridge in `dist/` or `dist-single/`;
+both release suites assert its runtime absence in addition to the source/bundle
+check.
 
-The bridge API is typed in `src/test-bridge.ts`:
+The bridge API and scenario names are typed in `src/test-bridge.ts`:
 
-- `loadScenario(name, options?)` loads a validated `menu`, `level-select`, `coop`, `solo`,
-  `room`, `active-shot`, `disabled-player`, `revive-progress`, `revive-protected`, `paused`,
-  `cleared`, `defeat`, `completed`, `error`, `tanks`, `mine-chain`, `mortar-charge`,
-  `bulwark-deflect`, or `bulwark-cooldown` fixture. `level-select` asks the host to open
-  the level-select overlay for the requested mode.
-- `advanceTicks(count, { commands?, sampleInput? })` steps bounded ticks synchronously.
-  `commands` and `sampleInput` are mutually exclusive; `sampleInput` reads the real
-  keyboard/gamepad adapters once per tick.
-- `snapshot()` returns copied gameplay state including room/state/time/ticks, entities,
-  effects, and recent events. It never exposes the mutable world.
-- `events()`, `render()`, and `clearInput()` support event assertions, explicit drawing,
-  and input reset between scenarios.
+- `loadScenario(name, options?)` loads a validated scenario fixture.
+- `advanceTicks(count, { commands?, sampleInput? })` steps bounded ticks
+  synchronously. `commands` and `sampleInput` are mutually exclusive;
+  `sampleInput` reads the real keyboard/gamepad adapters once per tick.
+- `snapshot()` returns copied gameplay state including room/state/time/ticks,
+  entities, effects, and recent events. It never exposes the mutable world.
+- `events()`, `render()`, and `clearInput()` support event assertions, explicit
+  drawing, and input reset between scenarios.
 
-Calling `loadScenario` or `advanceTicks` takes the simulation clock: RAF still renders and
-updates the HUD, but no real-time stepping can race manual ticks. Tests that do not use the
-bridge keep ordinary RAF simulation, which the real-time smoke suite exercises.
+Calling `loadScenario` or `advanceTicks` takes the simulation clock: RAF still
+renders and updates the HUD, but no real-time stepping can race manual ticks.
+Tests that do not use the bridge keep ordinary RAF simulation, which the
+real-time smoke suite exercises.
 
 ## Browser suites
 
@@ -132,119 +111,154 @@ commands use `TOYBOX_BROWSER_CACHE` when set, otherwise
 `PLAYWRIGHT_BROWSERS_PATH`, otherwise `$HOME/.cache/toybox-tanks-playwright`;
 inside the sandbox launchers they inherit that same dedicated cache.
 
-- `test:e2e` — Chromium against the test-mode Vite dev server. Covers page load, canvas
-  paint, keyboard-started co-op through the level-select overlay, launching a non-default
-  campaign room, reopening level select from the pause overlay, real `d` key movement read
-  from the debug panel, Escape pause/resume, retry/restart, solo mode, and unexpected
-  console/page errors. It also runs bridge scenario/manual-tick tests, real keyboard
-  sampling during explicit ticks, and the synthetic-gamepad flow (move, aim, fire,
-  pause/resume via Start, disconnect cleanup).
-- `test:e2e:smoke` — the `@smoke`-tagged subset: real-time menu/co-op movement, pause and
-  retry, solo room launch, and HUD pip readiness. Use it while iterating; it is not a replacement for
-  the full `test:e2e` gate.
-- `test:visual` — captures ten scenes under `test-results/visual-candidates/`: menu,
-  co-op gameplay, active shot, disabled player, pause, clear, defeat, completion, resized
-  gameplay, and level select. It does **not** compare against committed snapshots and does
-  **not** claim aesthetic approval. `test:visual:compare` is the separate opt-in development
-  comparison against `docs/visual-catalogue/current/`, which includes a `ui-level-select`
-  full-frame scene plus Bulwark scenes (`bulwark-ready`, `bulwark-deflect`,
-  `bulwark-cooldown`, `ui-hud-bulwark`, `touch-landscape-bulwark`); it is not part of
-  `verify`.
-- `test:release` — rebuilds both releases, serves `dist/` through Vite preview, and opens
-  `dist-single/index.html` through `file://` in Chromium. Each artifact runs a normal smoke
-  test plus a `?test=1` check proving `window.__TOYBOX_TEST__` is absent. The hosted build
-  also runs `tests/release/journey.spec.ts` (Chromium only): co-op, pause, a reload, solo,
-  and the `?test=1` check on one page, failing on page errors, console errors, and 4xx/5xx
-  responses, then fetching every same-origin asset the page requested and requiring HTTP 200,
-  a non-empty body, and a matching content type for JavaScript, CSS, and audio files.
-  Requests the browser cancels on navigation are not errors. Because `test:release` is part
-  of `verify`, this journey runs on every pull request before merge.
+- `test:e2e` — Chromium against the test-mode Vite dev server. Covers page load,
+  canvas paint, real keyboard co-op through level select, launching campaign
+  rooms, level select from pause, movement read from the debug panel, pause and
+  retry, solo mode, unexpected console/page errors, bridge scenarios and manual
+  ticks, real keyboard sampling during explicit ticks, mobile layout, and the
+  synthetic-gamepad flow.
+- `test:e2e:smoke` — the `@smoke`-tagged subset for quick iteration; not a
+  replacement for the full `test:e2e` gate.
+- `test:visual` — unapproved candidate screenshot capture in
+  `test-results/visual-candidates/`. It does not compare against committed
+  snapshots and does not claim aesthetic approval. The development comparison
+  (`test:visual:compare`) is separate and opt-in; its scenes come from
+  `tests/visual/catalogue-support.ts` and it is not part of `verify`.
+- `test:release` — rebuilds releases, serves `dist/` through Vite preview, and
+  opens `dist-single/index.html` through `file://` in Chromium. Each artifact
+  runs a normal smoke test plus a `?test=1` check proving
+  `window.__TOYBOX_TEST__` is absent. The hosted build also runs the release
+  journey: co-op, pause, reload, solo, the `?test=1` check, page/console errors,
+  and every same-origin asset requested (status, non-empty body, content type).
+  Because `test:release` is part of `verify`, this journey runs on every pull
+  request before merge.
 - `test:browsers` — hosted release smoke in Chromium, Firefox, and WebKit.
 - `test:pages` — post-deploy smoke of the published GitHub Pages site. It needs
-  `PAGES_BASE_URL` and `PAGES_EXPECTED_SHA`, so it runs only in the `pages-smoke` job after
-  `main` is deployed and is not part of `verify`. It polls `deployed-commit.txt` until the
-  expected commit is served, then runs co-op, solo, and `?test=1` on separate fresh pages
-  without navigating away from a running game, and checks every requested same-origin asset
-  the same way as `journey.spec.ts`. It does not verify audible playback or browsers other
-  than Chromium.
+  `PAGES_BASE_URL` and `PAGES_EXPECTED_SHA`, runs only in the `pages-smoke` job
+  after `main` deploys, and is not part of `verify`. See `docs/pages.md`.
 
-Playwright artifacts use namespaced output directories (`test-results/e2e` and
-`test-results/release`) so the unapproved candidates in `test-results/visual-candidates/`
+Playwright artifacts use namespaced output directories so unapproved candidates
 survive later suites. CI uploads the whole `test-results/` tree.
 
 ### Local browser limitations
 
-- Chromium: passes the e2e and release suites.
-- WebKit: passes the e2e suite, including the synthetic-gamepad flow. WebKit throttles
-  `requestAnimationFrame` under Playwright, so specs wait on real frames rather than fixed
-  sleeps when the adapter must observe a neutral sample or a Start release.
-- Firefox: passes locally when the sandbox permits browser namespaces. Earlier
+- Chromium passes the e2e and release suites.
+- WebKit passes the e2e suite, including the synthetic-gamepad flow. WebKit
+  throttles `requestAnimationFrame` under Playwright, so specs wait on real frames
+  rather than fixed sleeps when the adapter must observe a neutral sample or a
+  Start release.
+- Firefox passes locally when the sandbox permits browser namespaces. Earlier
   sessions failed before page launch with
   `Sandbox: CanCreateUserNamespace() unshare(CLONE_NEWPID): EPERM` /
-  `Could not find profile folder.` That failure is an environment blocker and is never
-  reported as a pass. CI runs Firefox on a normal runner.
+  `Could not find profile folder.` That failure is an environment blocker and is
+  never reported as a pass. CI runs Firefox on a normal runner.
 
-Automated WebKit is not physical Safari/iOS verification. Synthetic gamepad tests are not
-physical controller verification.
+Automated WebKit is not physical Safari/iOS verification. Synthetic gamepad tests
+are not physical controller verification.
+
+## Test-writing and guardrail rules
+
+- For behavior-asserting tests, use TDD: write the smallest test at the lowest
+  layer that can catch the bug, see it fail for the expected reason, then change
+  production code. Prefer unit/sim/contract tests; keep e2e for real browser,
+  input, and layout integration. Avoid brittle tests.
+- No `any`, broad casts, unchecked non-null assertions, ignored type errors,
+  ESLint disables, broad excludes, weakened or deleted tests/assertions, weakened
+  coverage, or disabled checks. Add the tests an issue lists and explain any
+  narrow exception for review.
+- Never silently change validation scripts, CI, guardrail configuration,
+  dependencies, lockfiles, or formal regression references; get specific
+  approval. Development-catalogue updates must be reported, not described as
+  aesthetic approval.
+- Test critical collisions, hit assignment, simultaneous deaths, map errors,
+  reset independence, and reproducible sequences; coverage alone is insufficient.
+  Use real keyboard/realtime smoke plus controlled stepping. A Canvas tank is not
+  a DOM node; use structured state for mechanics and images for visuals.
+- `test:e2e` runs Chromium only; Firefox/WebKit need an explicit `--project`, and
+  `test:browsers` covers only the hosted release spec. Local e2e at default
+  parallelism (CI uses one worker) can fail a different timing-sensitive spec
+  each run; reproduce that spec alone, then run the full suite with
+  `--workers=1`. Do not add retries or weaken assertions.
+- `format:check` covers tracked docs too; run `npx prettier --write <file>` after
+  editing markdown.
+
+## Browser cache and sandbox
+
+The sandbox launchers (`_start_opencode_with_nono.sh`,
+`_start_freebuff_with_nono.sh`) set
+`PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/toybox-tanks-playwright"` and mount it
+read-only unless `PLAYWRIGHT_ACCESS=write`; do not edit them. Raw Playwright
+commands run through a launcher inherit that path; commands run outside a
+launcher (or from a temp worktree) must set it explicitly. Install browsers
+outside the sandbox. The three visual workflow commands use
+`TOYBOX_BROWSER_CACHE` when set, otherwise `PLAYWRIGHT_BROWSERS_PATH`, otherwise
+`$HOME/.cache/toybox-tanks-playwright`.
+
+- Keep browser/server work bounded on loopback and respect sandbox restrictions.
+  Put scratch scripts in `.tmp/` (git-ignored) or `$TMPDIR`, not `/tmp` or
+  `$HOME/.cache`, and clean them up. Prefer one branch in the main repo; do not
+  create worktrees unless asked. If a temp worktree is unavoidable, confirm tool
+  resolution there; do not install dependencies there.
+- Stop a stuck Playwright webServer process by exact PID, not broad `pkill -9`
+  patterns. Local Firefox may fail before launch with
+  `Sandbox: CanCreateUserNamespace() unshare(CLONE_NEWPID): EPERM` and
+  `Could not find profile folder.` Report the blocker; do not weaken the sandbox.
 
 ## Visual approval gate
 
-The visual regression gate is **pending**. `test:visual` captures ten candidate scenes
-for human review but no baselines are approved, so no formal reference comparison runs.
-See `docs/adr/0001-visual-gate-pending.md`. Do not auto-approve snapshots, commit generated
-baselines, or describe candidate capture as an approved visual suite. Approval must cover
-menu, level select, co-op gameplay, active shot, disabled player, pause, clear, defeat,
-completion, and resized gameplay.
+The visual regression gate is **pending**. `test:visual` captures candidate
+scenes for human review but no baselines are approved, so no formal reference
+comparison runs. See `docs/adr/0001-visual-gate-pending.md`. Do not auto-approve
+snapshots, commit generated baselines, or describe candidate capture as an
+approved visual suite.
 
-Separately, `npm run test:visual:compare` is an opt-in development check that compares
-fresh actuals against the overwriteable checkpoint in `docs/visual-catalogue/current/`.
-It is not part of `verify` or CI and does not constitute the pending approval gate. See
-`docs/development-workflow.md` for capture, comparison and report commands.
+Separately, `npm run test:visual:compare` compares fresh actuals against the
+overwriteable checkpoint in `docs/visual-catalogue/current/`. It is not part of
+`verify` or CI and does not constitute the pending approval gate. See
+`docs/development-workflow.md` for capture, comparison, and report commands.
 
-## PR 4 manual and hardware checks (not run locally)
+### Screenshot-baseline reminder
 
-The automated suites cover simulation, DOM/UI and browser smoke only. These PR 4
-checks remain **NOT RUN** by agents and need the owner on real hardware:
+When a branch contains visual-relevant changes, keep the shared scene registry
+in `tests/visual/catalogue-support.ts` up to date: add or adjust scenes for new
+states, effects, interactions, map situations, and layouts. Always remind the
+owner to extract a new screenshot baseline with
+`npm run capture:visual:baseline` after comparing and reviewing the changes, and
+state that reminder in the final report and PR description.
 
-- two physical gamepads in co-op, including Start and secondary-button timing;
-- phone/tablet touch feel for the Mortar hold-to-range gesture and hidden mine button;
-- shared-keyboard rollover with two players;
-- real Safari/iOS (automated WebKit is not a device check);
-- legibility of overlapping arc markers, blast rings and cooldown rings in a live room.
+## Manual and hardware checks
+
+Automated suites cover simulation, DOM/UI, and browser smoke only. These checks
+remain **owner/NOT RUN** by agents and need real hardware or a real device:
+
+- physical gamepads in co-op, including Start and secondary-button timing;
+- phone/tablet touch feel for Mortar hold-to-range, hidden mine buttons, and
+  Bulwark hull-facing bumper control;
+- shared-keyboard rollover with both players;
+- real Safari/iOS behavior (automated WebKit is not a device check);
+- legibility in live rooms of overlapping arc markers, blast rings, cooldown
+  rings, revives, and shells;
+- audible mix balance, whistle lead timing, telegraph clarity, and overlapping
+  blasts;
+- deflection/cooldown cadence feel and whether bumper arc or timing needs tuning.
 
 Synthetic gamepads and scripted touch do not substitute for these. Record results
 against the actual build SHA; do not mark them pass from automated runs.
 
-## PR 6 manual and hardware checks (not run locally)
-
-The Bulwark automation covers simulation rules, input routing, layout, and
-screenshots only. These checks remain **NOT RUN** until the owner playtests:
-
-- two physical gamepads and phone touch feel for hull-facing shield control;
-- shared-keyboard rollover and real Safari/iOS behavior;
-- live overlap legibility of the bumper arc, revives, Mortar rings, and shells;
-- deflection/cooldown cadence feel and whether the 3.5 s cooldown or 90° arc
-  needs tuning.
-
-Do not mark these pass from automated runs.
-
 ## CI
 
 `.github/workflows/verify.yml` runs on pushes to `main` and on pull requests:
+clean checkout, pinned Node with npm cache, `npm ci`, Playwright browser install,
+`npm run verify` (includes `maps:check`), `npm run test:browsers`, and upload of
+`playwright-report/` and `test-results/` on every outcome. Exact versions and step
+order live in the workflow and lockfile.
 
-1. clean checkout;
-2. Node `24.22.2` with npm cache;
-3. `npm ci`;
-4. `npx playwright install --with-deps chromium firefox webkit`;
-5. `npm run verify` (includes `maps:check`);
-6. `npm run test:browsers`;
-7. upload `playwright-report/` and `test-results/` on every outcome.
-
-On pushes to `main` only, the workflow then deploys the verified `dist/` to GitHub Pages and
-runs `npm run test:pages` against the published site. That job runs after the merge, so a
-failure there reports a broken live site but cannot block the merge. Anything that must stop
-a bad change from reaching `main` has to run in `verify` on the pull request, which is why
-the release journey lives in `test:release`.
+On pushes to `main` only, the workflow then deploys the verified `dist/` to
+GitHub Pages and runs `npm run test:pages` against the published site. That job
+runs after merge, so a failure there reports a broken live site but cannot block
+the merge. Anything that must stop a bad change from reaching `main` has to run
+in `verify` on the pull request, which is why the release journey lives in
+`test:release`.
 
 Retries remain at zero. Browser installation or sandbox failures are environment
 blockers, not passes. The workflow file alone does not enable branch protection or

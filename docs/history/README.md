@@ -30,17 +30,20 @@ git show <sha> --stat                  # what a historical milestone contained
 The archive below keeps the useful narrative in one place. It is not the only
 copy, so do not add new work here: update `docs/progress.md` while work is active,
 then move its detailed evidence here when the work merges or is superseded.
+Superseded plans, handoffs, and task notes that are not listed below were
+deleted; git history keeps them (`git log --all -- <path>`).
 
 ## Index
 
-| File                                                                             | Covers                                                                                                |
-| -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| [enemy-variety-2026-11.md](enemy-variety-2026-11.md)                             | Enemy kinds, mines, secondary weapon, touch secondary button, issue #38 campaign rooms 1–15 (PR #42). |
-| [assets-and-audio-2026-11.md](assets-and-audio-2026-11.md)                       | Issue #24 adapter hardening and floor art (PR #40), audio port (PR #37).                              |
-| [visual-and-presentation-2026-11.md](visual-and-presentation-2026-11.md)         | Issue #22 visual comparison workflow, independent tank body rotation (PR #31).                        |
-| [merged-baselines-and-mobile-2026-11.md](merged-baselines-and-mobile-2026-11.md) | Map borders (PR #14), cork and Cork Keep (PR #19, not #15), mobile/tablet input (PR #17).             |
-| [issue-58-art-svgs-2026-11.md](issue-58-art-svgs-2026-11.md)                     | Issue #58 A1–A3: SVG manifest/loader, wall/cork art (PR #64), tank art (PR #65).                      |
-| [issue-58-a4-svg-effects-2026-12.md](issue-58-a4-svg-effects-2026-12.md)         | Issue #58 A4: shell/mine/pom/effect SVGs, validator hardening (PR #66).                               |
-| [issue-83-pr4-2026-12.md](issue-83-pr4-2026-12.md)                               | Issue #83 PR 4: Striker/Mortar chassis, shootable mines, Mortar arcs (PR #92).                        |
-| [issue-103-polish-2026-12.md](issue-103-polish-2026-12.md)                       | Issue #103 fixes and improvements: aim budget, mine stock, bumpers, map validation (PR #106).         |
-| [horde-mode-2026-12.md](horde-mode-2026-12.md)                                   | Issue #107 horde mode: arenas, gates, wave director, solid vehicles, wave-end revive (PR #108).       |
+| File                                                                             | Covers                                                                                                        |
+| -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| [baseline-2026-11.md](baseline-2026-11.md)                                       | Gate A baseline of the original prototype: source organization, observed behavior, config, maps (2026-11-06). |
+| [enemy-variety-2026-11.md](enemy-variety-2026-11.md)                             | Enemy kinds, mines, secondary weapon, touch secondary button, issue #38 campaign rooms 1–15 (PR #42).         |
+| [assets-and-audio-2026-11.md](assets-and-audio-2026-11.md)                       | Issue #24 adapter hardening and floor art (PR #40), audio port (PR #37).                                      |
+| [visual-and-presentation-2026-11.md](visual-and-presentation-2026-11.md)         | Issue #22 visual comparison workflow, independent tank body rotation (PR #31).                                |
+| [merged-baselines-and-mobile-2026-11.md](merged-baselines-and-mobile-2026-11.md) | Map borders (PR #14), cork and Cork Keep (PR #19, not #15), mobile/tablet input (PR #17).                     |
+| [issue-58-art-svgs-2026-11.md](issue-58-art-svgs-2026-11.md)                     | Issue #58 A1–A3: SVG manifest/loader, wall/cork art (PR #64), tank art (PR #65).                              |
+| [issue-58-a4-svg-effects-2026-12.md](issue-58-a4-svg-effects-2026-12.md)         | Issue #58 A4: shell/mine/pom/effect SVGs, validator hardening (PR #66).                                       |
+| [issue-83-pr4-2026-12.md](issue-83-pr4-2026-12.md)                               | Issue #83 PR 4: Striker/Mortar chassis, shootable mines, Mortar arcs (PR #92).                                |
+| [issue-103-polish-2026-12.md](issue-103-polish-2026-12.md)                       | Issue #103 fixes and improvements: aim budget, mine stock, bumpers, map validation (PR #106).                 |
+| [horde-mode-2026-12.md](horde-mode-2026-12.md)                                   | Issue #107 horde mode: arenas, gates, wave director, solid vehicles, wave-end revive (PR #108).               |
