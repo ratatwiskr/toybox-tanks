@@ -28,7 +28,8 @@ history. Never infer merge state from a branch name, handoff title, or this file
   evidence except for roadmap #49 work, which uses PR descriptions.
 - Write evergreen docs: update only for durable rules or contracts (no dev logs)
   and never put volatile counts or numbers in guidance or docs (rooms, arenas,
-  enemies, scenes, sounds, files, tests, branch/PR/version state, tuning values).
+  enemies, scenes, sounds, files, tests, branch/PR/version state, commit SHAs,
+  tuning values).
   Point to the source instead (`src/sim/`, `src/audio/`,
   `tests/visual/catalogue-support.ts`, `src/test-bridge.ts`, `package.json`; more
   in `docs/README.md`). Frozen `docs/history/` records are exceptions.
@@ -127,19 +128,24 @@ history. Never infer merge state from a branch name, handoff title, or this file
 - Focused tests while iterating; `verify:fast`, `verify`, and `test:browsers` as
   required by `docs/verification.md`. Run browser suites sequentially; CI is
   authoritative, not the Git hook. Never claim an unrun, skipped, or blocked
-  check passed; record SHA/working-tree context, environment, commands, exits,
+  check passed; record branch/working-tree context rather than commit SHAs
+  (rebase and squash make SHAs stale), plus environment, commands, exits,
   artifacts, and limits. Test-writing rules (TDD, banned shortcuts, manual
   hardware limits, e2e project/worker rules) are in `docs/verification.md`.
 
-## Escalation and external advice
+## Handoffs and escalation
 
-For a second opinion or environment blocker, write a handoff in a git-ignored
-file such as `.tmp/handoffs/<topic>.md`, never under `docs/` or in a commit, and
-report its path. Include failing command/CI step, exact SHA/branch state,
-tool/browser versions, reproducible commands, exits, observed versus expected
-values, log paths, ruled-out hypotheses, and the question. No secrets or stale
-GitHub state. Advice is a hypothesis; re-run checks. It does not replace local
-verification.
+Use a git-ignored handoff under `.tmp/handoffs/`, named by issue or PR number
+and topic (for example `.tmp/handoffs/issue-<n>-<topic>.md`), to split a large
+task across sessions, get a second opinion, or record an environment blocker.
+Never put handoffs under `docs/` or in a commit; report the path. Include the
+failing command or CI step, branch/base and working-tree context (do not
+require or record commit SHAs; rebase and squash make them stale), tool and
+browser versions, reproducible commands, exits, observed versus expected values,
+log paths, ruled-out hypotheses, and the question. No secrets or stale GitHub
+state. Advice is a hypothesis; re-run checks. It does not replace local
+verification. On large tasks, tell the owner when old `.tmp/` files pile up and
+suggest cleanup.
 
 ## Environment and permissions
 
@@ -157,16 +163,19 @@ verification.
 - Read issues and PRs directly from GitHub; local copies go stale. Public
   unauthenticated API reads work (`curl -sS
 https://api.github.com/repos/ratatwiskr/toybox-tanks/pulls/<n>`, `/issues/<n>`,
-  or `/commits/<sha>/check-runs`); use `git` for local history. Do not create
+  or `/issues/<n>`); use `git` for local history. Do not create
   `docs/handoffs/current-issue.md`, `current-pr.md`, or similar dumps. Never infer
   merge state from a branch name or commit graph alone; query the PR and check CI
-  on the exact head SHA. `gh` and tokens are unavailable, so GitHub writes fail;
+  on its current head. `gh` and tokens are unavailable, so GitHub writes fail;
   never claim a write succeeded.
 - Keep the active PR description in a git-ignored `.tmp/github/pr-<n>.md` file
-  for the owner; write proposed GitHub updates under `.tmp/github/`, report the
-  path, and keep drafts out of commits. Non-tracked drafts need frontmatter with
-  `updated: YYYY-MM-DD HH:MM:SS TZ` and `branch: <current-branch>` (plus PR/issue
-  id when relevant).
+  for the owner. Name every `.tmp/github/` file by PR or issue number, such as
+  `pr-<n>.md` or `issue-<n>.md`; never use bare topic names. Write proposed
+  GitHub updates there, report the path, and keep drafts out of commits.
+  Non-tracked drafts need frontmatter with `updated: YYYY-MM-DD HH:MM:SS TZ` and
+  `branch: <current-branch>` (plus PR/issue id when relevant). When old files
+  pile up in `.tmp/github/` or `.tmp/`, call it out to the owner and suggest
+  cleanup.
 
 ## Deferred work and roadmap #49
 

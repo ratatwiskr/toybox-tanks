@@ -51,7 +51,7 @@ PAGES_BASE_URL=https://ratatwiskr.github.io/toybox-tanks/ \
 PAGES_EXPECTED_SHA=<full-40-character-commit-sha> npm run test:pages
 ```
 
-Replace the SHA placeholder with the actual commit. Failure artifacts are
+Replace the placeholder with the deployed commit. Failure artifacts are
 uploaded as `pages-smoke-artifacts`. A failed live smoke makes the workflow fail
 but does not automatically roll back an already published deployment.
 
@@ -60,7 +60,7 @@ but does not automatically roll back an already published deployment.
 - Pages source: GitHub Actions. No gh-pages branch or personal token is needed.
 - Restrict the github-pages environment deployment branches to main. This remote
   protection setting is not configured or verified by these repository files.
-- Inspect the Actions run for the tested SHA: verify, deploy-pages, and
+- Inspect the Actions run for the tested revision: verify, deploy-pages, and
   pages-smoke must succeed; retain the run URL and artifacts on failure.
 - Perform a short real-keyboard solo/co-op test on the published URL.
 - Physical gamepads, Safari/iOS compatibility, and visual approval remain

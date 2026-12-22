@@ -29,12 +29,16 @@ documentation cleanup.
 - Added the screenshot rule: keep `tests/visual/catalogue-support.ts` scenes
   current and remind the owner to extract a new screenshot baseline
   (`npm run capture:visual:baseline`) for visual-relevant changes on a branch.
+- Added handoff and temp-file guidance: agents may write issue/PR-named
+  handoffs under `.tmp/handoffs/` to split large tasks across sessions, must
+  name `.tmp/github/` files by PR or issue number, and must call out stale
+  `.tmp/` files for cleanup. Replaced commit-SHA requirements with branch and
+  working-tree context.
 
 ## Next action
 
-Owner: review the local branch/commit and apply GitHub updates if wanted. This
-docs-only change has no visual-relevant edits, so no new screenshot baseline is
-required.
+Owner: review the local branch and apply GitHub updates if wanted. This docs-only
+change has no visual-relevant edits, so no new screenshot baseline is required.
 
 ## Open items
 
@@ -46,8 +50,7 @@ required.
 ## Verification
 
 Local evidence on 2026-12-22 (working tree on
-`docs/evergreen-guidance-cleanup`, based on `main` `7f6b903`; Node `24.11.0` /
-npm `12.2.0`):
+`docs/evergreen-guidance-cleanup`; Node `24.11.0` / npm `12.2.0`):
 
 - `npx prettier --write` on changed markdown — exit 0.
 - `npm run format:check` — exit 0.

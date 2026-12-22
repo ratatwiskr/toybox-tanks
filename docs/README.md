@@ -3,7 +3,8 @@
 Use this index to find only the document you need. Keep docs short and evergreen:
 link to the authoritative source instead of copying volatile detail. Do not write
 counts or numbers that can go stale (rooms, arenas, enemies, scenes, sounds,
-tests, files), current branch/PR/version state, or tuning values in guidance.
+tests, files), current branch/PR/version state, commit SHAs, or tuning values in
+guidance.
 Frozen records in `docs/history/` are exceptions.
 
 ## Authority order

@@ -243,7 +243,8 @@ remain **owner/NOT RUN** by agents and need real hardware or a real device:
 - deflection/cooldown cadence feel and whether bumper arc or timing needs tuning.
 
 Synthetic gamepads and scripted touch do not substitute for these. Record results
-against the actual build SHA; do not mark them pass from automated runs.
+against the branch and working-tree context rather than a commit SHA (rebase and
+squash make SHAs stale); do not mark checks pass from automated runs.
 
 ## CI
 
