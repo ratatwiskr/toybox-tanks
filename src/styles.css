@@ -506,7 +506,9 @@ canvas {
   }
 }
 /* The shared-retry hint adds a pause-sign line; tighten tall portrait dialogs
-   so the six pause buttons still fit without scrolling at 1024x768. */
+   so the six pause buttons still fit without scrolling at 1024x768. The
+   two-column title grid can wrap labels like "Co-op 2 players" and "Sound on"
+   to two lines in wider system fonts, so tighten its button padding too. */
 @media (max-aspect-ratio: 3/2) and (min-height: 600px) {
   .dialog:not(.levels):not(.level-select) {
     padding: max(6px, 0.9vh) max(14px, 2.5vw);
@@ -516,6 +518,10 @@ canvas {
   }
   .dialog:not(.levels):not(.level-select) .buttons {
     gap: max(5px, 0.8vh);
+  }
+  .dialog.title-screen .buttons .wood-btn {
+    padding-top: 0.25em;
+    padding-bottom: 0.25em;
   }
 }
 .toast {

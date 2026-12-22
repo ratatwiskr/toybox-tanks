@@ -226,6 +226,8 @@ test.describe('Toybox Tanks smoke', () => {
     await page.goto('/');
     const solo = page.getByRole('button', { name: 'Solo', exact: true });
     const coop = page.getByRole('button', { name: 'Co-op 2 players', exact: true });
+    const hordeSolo = page.getByRole('button', { name: 'Horde Solo', exact: true });
+    const hordeCoop = page.getByRole('button', { name: 'Horde Co-op', exact: true });
     const options = page.getByRole('button', { name: 'Options', exact: true });
     const sound = page.getByRole('button', { name: 'Sound on', exact: true });
 
@@ -237,6 +239,10 @@ test.describe('Toybox Tanks smoke', () => {
 
     await page.keyboard.press('ArrowDown');
     await expect(coop).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await expect(hordeSolo).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await expect(hordeCoop).toBeFocused();
     await page.keyboard.press('ArrowDown');
     await expect(options).toBeFocused();
     await page.keyboard.press('ArrowDown');

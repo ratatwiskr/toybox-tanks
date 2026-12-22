@@ -231,6 +231,8 @@ test.describe('synthetic gamepad adapter', () => {
 
     const solo = page.getByRole('button', { name: 'Solo', exact: true });
     const coop = page.getByRole('button', { name: 'Co-op 2 players', exact: true });
+    const hordeSolo = page.getByRole('button', { name: 'Horde Solo', exact: true });
+    const hordeCoop = page.getByRole('button', { name: 'Horde Co-op', exact: true });
     const options = page.getByRole('button', { name: 'Options', exact: true });
     const sound = page.getByRole('button', { name: 'Sound on', exact: true });
     await expect(solo).toBeFocused();
@@ -239,9 +241,15 @@ test.describe('synthetic gamepad adapter', () => {
     await expect(coop).toBeFocused();
 
     await tapPadButton(page, 13);
-    await expect(options).toBeFocused();
+    await expect(hordeSolo).toBeFocused();
+
+    await tapPadButton(page, 13);
+    await expect(hordeCoop).toBeFocused();
 
     // The stick uses the same menu path as the d-pad.
+    await tapPadAxis(page, 1, 0.8);
+    await expect(options).toBeFocused();
+
     await tapPadAxis(page, 1, 0.8);
     await expect(sound).toBeFocused();
 
