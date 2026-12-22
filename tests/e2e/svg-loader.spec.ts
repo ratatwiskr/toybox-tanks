@@ -187,7 +187,6 @@ test.describe('svg loader DOM path', () => {
       const loader = (await import(/* @vite-ignore */ moduleUrl)) as SvgLoaderModule;
       const ids = [
         'mine-armed',
-        'tile-mine-armed',
         'mine-unarmed',
         'pom',
         'pom-marker',
@@ -226,7 +225,6 @@ test.describe('svg loader DOM path', () => {
 
     const expectedWidths: Readonly<Record<string, number>> = {
       'mine-armed': 64,
-      'tile-mine-armed': 128,
       'mine-unarmed': 64,
       pom: 64,
       'pom-marker': 100,

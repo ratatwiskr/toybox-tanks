@@ -12,56 +12,42 @@ Live PR, CI and deployment state is authoritative on GitHub.
 
 ## Active work
 
-Branch `feature/104-add-further-sounds` (Refs #104) adds the supplied sound
-clips and wires them to gameplay events:
+Branch `feature/111-replace-mine-image` (Refs #111) replaces the box-like mine
+artwork with the supplied yellow puck SVGs:
 
-- Moved the 19 supplied WAVs from `src/assets/audio/sfx/new_sounds/` into
-  `src/assets/audio/sfx/` and removed the replaced clips
-  (`09_player_disabled.wav`, `10_player_respawn.wav`,
-  `18_wall_bounce_v1.wav`, `21_enemy_destroyed_v1.wav`).
-- Renamed legacy numbered files to semantic `snake_case` names matching sound
-  IDs: `shell_collision.wav`, `wall_hit_hard.wav`, `tank_hit_player.wav`,
-  `cannon_fire_player.wav`, `cannon_fire_enemy.wav`, `tank_hit_enemy.wav`.
-- Split shared cues into independently replaceable duplicate files:
-  `explosion_mine.wav`, `explosion_mortar.wav`, `explosion_lobber.wav`,
-  `wave_clear.wav`, `wave_revive.wav`, `lobber_launch.wav`, `lobber_whistle.wav`.
-- Extended `src/sim/types.ts` and authoritative sim emitters: distinct terrain
-  events (`bumper`, `corkBreak`), `enemy-telegraph`, Mortar/Lobber `arc`
-  `charging`/`canceled`/`whistle` actions, repeating mine fuse `warning`
-  (`MINE.warnTick`), `revive` `tick`/`complete` actions (`src/config.ts`
-  `reviveTickInterval`), Prankster mine `laid`, and Mortar cancel on silent
-  charge discards (driving, blocked fire, damage, horde wave clear).
-- Rewired `src/audio/events.ts` and `src/audio/assets.ts` to 33 sound IDs.
-  Added UI clicks for fullscreen and rotate-hint dismiss; the short `uiClick`
-  voice survives same-gesture reset/pause so launch/menu/pause clicks are audible.
-- Updated `docs/audio.md`, audio/sim tests and `docs/progress.md`.
+- `src/assets/svg/mine-unarmed.svg` is the standard puck for mines still
+  arming; `src/assets/svg/mine-armed.svg` is the glowing, X-marked puck for
+  armed and warning mines.
+- Removed the superseded `tile-mine-armed.svg` asset, manifest entry, renderer
+  selection, preload id, and its now-unused tests.
+- Mine overlays (owner ring, pulsing light, warning ring) and gameplay geometry
+  are unchanged.
 
 ## Next action
 
-Owner: listen/mix-check the new clips in a browser (separate explosion files,
-wave clear/revive, telegraph, whistle lead, tank pops, UI click/launch), then
-open/update the PR and run full `npm run verify` and browser suites.
+Owner: review the two mine states in a browser and refresh the mine visual
+candidate if accepted.
 
 ## Open items
 
-- Audible playback, mix balance, whistle timing, telegraph clarity and UI cue
-  levels have **not** been checked; no browser/release suite has been run.
-- Consecutive wall-bounce pitch scaling from #104 was not implemented; the
-  single `wall_ricochet.wav` clip plays at normal pitch.
-- Defeat still has no dedicated cue (no suitable clip supplied).
-- No visual change, so no screenshot coverage update was needed.
+- No browser, e2e, release, or visual capture was run for the new SVG images;
+  appearance is not visually verified by the implementing model.
+- `docs/visual-catalogue/current/` was not refreshed.
 
 ## Verification
 
 Local evidence on 2026-12-22 (working tree on
-`feature/104-add-further-sounds`, based on `3fb35ba`; Node `24.11.0` /
-npm `12.2.0`):
+`feature/111-replace-mine-image`, based on `origin/main` `848d04f`; Node
+`24.11.0` / npm `12.2.0`):
 
-- Focused unit run (audio events/session/music/step integration, horde, mortar,
-  mines) — exit 0 (7 files / 91 tests).
-- `npm run verify:fast` — exit 0 (format, lint, typecheck, 62 files / 662 tests).
-- Not run: `npm run maps:check`, `test:coverage`, full `npm run verify`,
-  Playwright e2e/release/visual, `test:browsers`, hardware/audible checks.
+- `npx prettier --write docs/progress.md` — exit 0 (unchanged).
+- `npm run verify:fast` — exit 0 (format, lint, typecheck, 62 files / 661
+  tests).
+- Focused Chromium `tests/e2e/svg-loader.spec.ts` — exit 1: browser process
+  closed before launching a page (GPU process exit_code=256 / OOM-score
+  permission errors); environment blocker, not a test result.
+- Not run: full `npm run verify`, `test:coverage`, `maps:check`, release/visual
+  suites, other browsers, browser check of the new mine images.
 
 ## Environment
 

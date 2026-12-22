@@ -87,12 +87,6 @@ export const ASSET_MANIFEST = {
     sizeTiles: 1,
   },
   'mine-armed': { id: 'mine-armed', file: 'mine-armed.svg', kind: 'sprite', sizeTiles: 0.6 },
-  'tile-mine-armed': {
-    id: 'tile-mine-armed',
-    file: 'tile-mine-armed.svg',
-    kind: 'sprite',
-    sizeTiles: 0.72,
-  },
   'mine-unarmed': {
     id: 'mine-unarmed',
     file: 'mine-unarmed.svg',

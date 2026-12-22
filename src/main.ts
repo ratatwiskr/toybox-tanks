@@ -1771,7 +1771,6 @@ async function preloadSvgArtwork(): Promise<void> {
     'prop-bumper',
     'prop-horde-gate',
     'mine-armed',
-    'tile-mine-armed',
     'mine-unarmed',
     'pom',
     'pom-marker',

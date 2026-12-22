@@ -45,7 +45,6 @@ describe('svg loader', () => {
         'cork-3',
         'cork-2',
         'cork-1',
-        'tile-mine-armed',
         'decal-scorch',
         'decal-cork-crumbs',
         'fx-muzzle-flash',
@@ -221,7 +220,6 @@ describe('svg loader', () => {
   it('keeps checked-in A4 and decal/FX art in the documented viewBox contract', () => {
     const viewBoxes = {
       'mine-armed': '0 0 64 64',
-      'tile-mine-armed': '0 0 128 128',
       'mine-unarmed': '0 0 64 64',
       pom: '0 0 64 64',
       'pom-marker': '0 0 100 100',

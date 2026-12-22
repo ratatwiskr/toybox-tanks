@@ -89,7 +89,6 @@ export type TankImages = Partial<Record<TankArtId, TankLayers>>;
 
 export type SpriteArtId =
   | 'mine-armed'
-  | 'tile-mine-armed'
   | 'mine-unarmed'
   | 'pom'
   | 'pom-marker'
@@ -1139,11 +1138,7 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
       }
       const armed = mine.state !== 'arming';
       const warning = mine.state === 'warning';
-      const artId: SpriteArtId = armed
-        ? spriteImages['tile-mine-armed'] !== undefined
-          ? 'tile-mine-armed'
-          : 'mine-armed'
-        : 'mine-unarmed';
+      const artId: SpriteArtId = armed ? 'mine-armed' : 'mine-unarmed';
       const image = spriteImages[artId];
 
       ctx.save();

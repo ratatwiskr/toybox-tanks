@@ -1529,43 +1529,6 @@ describe('sprite and effect art rendering', () => {
     );
   });
 
-  it('prefers tile-mine-armed for armed mines when that art is available', () => {
-    const world = createWorld(0, 'coop');
-    world.players = [];
-    world.enemies = [];
-    const owner = createTank('p1', 'player', 300, 200);
-    world.mines = [
-      {
-        id: 0,
-        ownerId: owner.id,
-        x: 300,
-        y: 200,
-        faction: 'player',
-        state: 'armed',
-        age: 1,
-        armLeft: 0,
-        fuseLeft: MINE.fusePlayer,
-        warnLeft: 0,
-        dead: false,
-      },
-    ];
-    const images = {
-      'mine-armed': {} as unknown as CanvasImageSource,
-      'tile-mine-armed': {} as unknown as CanvasImageSource,
-      'mine-unarmed': {} as unknown as CanvasImageSource,
-    };
-    const canvas = new RecordingCanvas();
-    const renderer = createRenderer(canvas);
-
-    renderer.setSpriteImages(images);
-    renderer.render(world);
-
-    const half = (ASSET_MANIFEST['tile-mine-armed'].sizeTiles * CONFIG.tile) / 2;
-    expect(canvas.recording.drawImages).toEqual([
-      { image: images['tile-mine-armed'], x: -half, y: -half, width: half * 2, height: half * 2 },
-    ]);
-  });
-
   it('draws pom and landing-marker art from world state at manifest sizes', () => {
     const world = createWorld(0, 'coop');
     world.players = [];
@@ -1987,7 +1950,6 @@ describe('mortar and lobbed-shot visual cues', () => {
 
     renderer.setSpriteImages({
       'mine-armed': image,
-      'tile-mine-armed': image,
       'mine-unarmed': image,
     });
     renderer.render(world);
