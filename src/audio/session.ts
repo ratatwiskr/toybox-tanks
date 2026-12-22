@@ -67,6 +67,10 @@ export function createAudioSession(playback: Playback) {
         if (ready && !levels.muted && id !== null) playback.effect(id);
       }
     },
+    play(id: SoundId): void {
+      if (disposed || !ready || levels.muted) return;
+      playback.effect(id);
+    },
     reset(): void {
       if (disposed) return;
       playback.stopEffects();

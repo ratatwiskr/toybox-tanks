@@ -63,7 +63,7 @@ describe('bouncy rubber bumper prop', () => {
     expect(shot.bumperBounces).toBe(1);
     expect(world.bounces).toBe(0);
     expect(prop.flash).toBe(CONFIG.bumperFlashTime);
-    expect(events).toContainEqual({ type: 'terrain', kind: 'bounce' });
+    expect(events).toContainEqual({ type: 'terrain', kind: 'bumper' });
   });
 
   it('still reflects zero-bounce Bulwark shells without granting a wall bounce', () => {

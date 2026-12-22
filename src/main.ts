@@ -792,6 +792,7 @@ function loadRoom(index: number, mode: Mode = world.mode, runKind: RunKind = wor
     pauseReason = '';
     setOverlay();
     updateHUD();
+    audio.play('uiLaunch');
   } catch (error) {
     pauseReason = error instanceof Error ? error.message : String(error);
     world = createEmptyWorld(world.mode);
@@ -1522,11 +1523,13 @@ dialog.addEventListener('click', (event) => {
 
   const action = actionButton.dataset.action;
   if (action !== undefined) {
+    audio.play('uiClick');
     act(action, actionButton);
   }
 });
 
 pauseButton.addEventListener('click', () => {
+  audio.play('uiClick');
   togglePause();
   pauseButton.blur();
 });

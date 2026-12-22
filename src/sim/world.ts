@@ -354,7 +354,7 @@ function completeRevive(world: World, dead: Tank, events?: SimulationEvent[]): v
   restoreTank(world, dead);
   world.reviveUsed = true;
   record(world, `Revived · ${dead.id}`);
-  events?.push({ type: 'revive', id: dead.id });
+  events?.push({ type: 'revive', id: dead.id, action: 'complete' });
 }
 
 function waveEndRevive(world: World, events?: SimulationEvent[]): void {
@@ -380,9 +380,15 @@ function updateRevive(world: World, dt: number, events?: SimulationEvent[]): voi
   const { dead, alive } = candidate;
   const dist = Math.hypot(alive.x - dead.x, alive.y - dead.y);
   if (dist <= CONFIG.reviveRange) {
-    dead.reviveProgress = Math.min(CONFIG.reviveHold, dead.reviveProgress + dt);
-    if (dead.reviveProgress >= CONFIG.reviveHold) {
+    const before = dead.reviveProgress;
+    const after = Math.min(CONFIG.reviveHold, before + dt);
+    dead.reviveProgress = after;
+    if (after >= CONFIG.reviveHold) {
       completeRevive(world, dead, events);
+    } else if (
+      Math.floor(after / CONFIG.reviveTickInterval) > Math.floor(before / CONFIG.reviveTickInterval)
+    ) {
+      events?.push({ type: 'revive', id: dead.id, action: 'tick' });
     }
   }
   // leaving range pauses progress (no reset)
@@ -403,6 +409,9 @@ function updateMortarGesture(
   }
 
   if (cancel) {
+    if (player.fireHeld !== null) {
+      events?.push({ type: 'arc', action: 'canceled', faction: player.faction });
+    }
     player.fireHeld = null;
     player.firePrev = fire;
     return;
@@ -412,6 +421,7 @@ function updateMortarGesture(
     // Press edge starts gesture only when cooldown is ready.
     if (fire && !player.firePrev && player.cooldown <= 1e-8) {
       player.fireHeld = 0;
+      events?.push({ type: 'arc', action: 'charging', faction: player.faction });
     }
     // else ignore: held-through-start, held-through-cooldown, or no press.
   } else {

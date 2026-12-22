@@ -1,4 +1,4 @@
-# Initial audio pass — issue 16
+# Audio — issue 16 and issue 104
 
 ## Assets and replacement
 
@@ -12,32 +12,72 @@ Stable sound IDs are mapped centrally. To replace a clip, replace its asset or
 change its import. To add a sound, extend the ID union, asset mapping/list and
 semantic mapping, then test the authoritative trigger. No generic event bus.
 
-| Event                                                            | File                         |
-| ---------------------------------------------------------------- | ---------------------------- |
-| Player shot emitted                                              | 15_cannon_fire_player_v1.wav |
-| Sentry shot emitted                                              | 16_cannon_fire_enemy_v1.wav  |
-| Successful wall reflection                                       | 18_wall_bounce_v1.wav        |
-| Cork shell contact, including conservative ambiguous termination | 05_wall_hit_soft.wav         |
-| Non-reflecting permanent-wall shell contact                      | 06_wall_hit_hard.wav         |
-| Nonlethal player damage (unreachable under #83 PR 3 1 HP)        | 08_player_hit_v1.wav         |
-| Player disabled / tank kill                                      | 09_player_disabled.wav       |
-| Nonlethal enemy damage (unreachable under #83 PR 3 1 HP)         | 20_enemy_hit_v1.wav          |
-| Enemy destroyed / tank kill                                      | 21_enemy_destroyed_v1.wav    |
-| Non-final room cleared                                           | room_clear.wav               |
-| Final completion only                                            | game_complete.wav            |
-| Active gameplay music                                            | gameplay.mp3                 |
+| Event                                                     | File                         |
+| --------------------------------------------------------- | ---------------------------- |
+| Player shot emitted                                       | 15_cannon_fire_player_v1.wav |
+| Enemy shot emitted                                        | 16_cannon_fire_enemy_v1.wav  |
+| Wall reflection                                           | wall_ricochet.wav            |
+| Rubber bumper prop reflection                             | bumper_boing.wav             |
+| Bulwark front bumper deflection                           | bulwark_deflect.wav          |
+| Cork shell contact (including ambiguous termination)      | cork_bounce.wav              |
+| Cork destroyed by shell or blast                          | cork_break.wav               |
+| Non-reflecting permanent-wall shell contact               | 06_wall_hit_hard.wav         |
+| Shell-vs-shell collision                                  | 05_wall_hit_soft.wav         |
+| Nonlethal player damage (unreachable under #83 PR 3 1 HP) | 08_player_hit_v1.wav         |
+| Player tank kill                                          | tank_pop_player.wav          |
+| Nonlethal enemy damage (unreachable under #83 PR 3 1 HP)  | 20_enemy_hit_v1.wav          |
+| Enemy tank kill                                           | tank_pop_enemy.wav           |
+| Mine placed                                               | mine_place.wav               |
+| Mine fuse warning tick                                    | mine_arm_tick.wav            |
+| Mine or Mortar arc blast                                  | explosion_big.wav            |
+| Enemy telegraph / lock-on                                 | enemy_telegraph.wav          |
+| Mortar charge start                                       | mortar_charge.wav            |
+| Mortar charge canceled                                    | mortar_cancel.wav            |
+| Mortar or Lobber launch                                   | mortar_launch.wav            |
+| Incoming lob whistle before impact                        | mortar_whistle.wav           |
+| Revive progress tick                                      | revive_tick.wav              |
+| Revive complete (campaign or horde wave revive)           | revive_complete.wav          |
+| Non-final room cleared                                    | room_clear.wav               |
+| Final completion only                                     | game_complete.wav            |
+| Menu/button click and tank-swap click                     | ui_click.wav                 |
+| Room launch clunk                                         | ui_launch.wav                |
+| Active gameplay music                                     | gameplay.mp3                 |
 
-The owner approved the initial mappings and separate copies of the respawn clip
-for happy events. `room_clear.wav` and `game_complete.wav` are intentional,
-independently replaceable temporary cues. The original respawn clip is retained
-but not separately triggered at room start, avoiding a duplicate transition cue.
-Defeat has no dedicated cue: no suitable clip supplied; explicitly deferred with
-owner agreement. The original issue's defeat-sound acceptance item is not met.
-Lethal damage emits one destruction cue rather than stacking hit and destruction.
-Under #83 PR 3 every tank has 1 HP, so `playerHit`/`enemyHit` are unreachable;
-`playerDisabled`/`enemyDestroyed` are the real tank-kill (explosion) cues and
-should be replaced with explosion-boom assets when supplied (see `.tmp/handoffs/sounds.md`).
-No sound plays merely for charging, rejected fire or invulnerable damage.
+Issue 104 moved the supplied clips out of `sfx/new_sounds/` into `sfx/` and
+replaced the old respawn/disable/destroyed/wall-bounce clips. `09_player_disabled.wav`,
+`10_player_respawn.wav`, `18_wall_bounce_v1.wav` and `21_enemy_destroyed_v1.wav`
+were removed. `05_wall_hit_soft.wav` remains as the shell-collision cue only.
+The old `bounce`, `playerDisabled`, `enemyDestroyed` and `playerRespawn` sound
+IDs were renamed to `wallRicochet`, `tankPopPlayer`, `tankPopEnemy` and
+`reviveComplete`.
+
+`room_clear.wav` and `game_complete.wav` remain intentional, independently
+replaceable temporary cues. Defeat has no dedicated cue: no suitable clip was
+supplied; it stays deferred with owner agreement. Lethal damage emits one
+tank-pop cue; area blasts emit `explosion_big.wav` separately. Under #83 PR 3
+every tank has 1 HP, so `playerHit`/`enemyHit` remain unreachable.
+
+No sound plays merely for rejected fire, empty magazines or invulnerable damage.
+Consecutive wall-bounce pitch scaling from issue 104 is not implemented; the
+single `wall_ricochet.wav` clip is played at normal pitch.
+
+## Simulation event contract
+
+`stepWorld` returns fresh structured events for that call; callers consume each
+batch once after every fixed step. Issue 104 added the events needed by the new
+clips without changing combat rules:
+
+- `terrain` now separates `bounce`, `wall`, `bumper`, `cork`, `corkBreak` and
+  `shellCollision`.
+- `enemy-telegraph` fires once when a sentry, roamer, bruiser or lobber starts
+  its wind-up (including a bruiser bank plan).
+- `arc` covers `charging`, `canceled`, `launched`, `whistle` (0.35 s before
+  landing) and `landed` for both player Mortar arcs and enemy Lobber poms.
+- `mine` emits `warning` once when a fuse crosses the warning window.
+- `revive` carries `action: 'tick' | 'complete'`; ticks fire every 0.25 s while
+  reviving, and `wave-revive` maps to the same `reviveComplete` cue.
+- UI cues call the audio session directly and do not go through simulation
+  events.
 
 ## Provenance
 
@@ -59,37 +99,15 @@ never queued for later. Finished voices disconnect; oldest voices are stopped
 when the cap is reached. Asset/playback diagnostics are bounded by distinct key.
 Music loops only during active gameplay, pauses on pause/focus loss, and stops
 on outcomes/menu/errors. Pause stops active effects; resume does not queue cues.
-Room loads/retry/replay stop old voices and restart music. Outcome cues fire from
-committed outcomes, with defeat priority and no final-room double jingle.
-
-`stepWorld` returns fresh structured events for that call; callers consume each
-batch once after every fixed step. No history polling or render-time inference.
-The existing seven-entry textual debug/test-bridge history is unchanged. Direct
-combat helpers accept an optional event collector for focused tests; they do not
-call audio. The test bridge forwards per-step batches through an optional host
-callback without changing its public events() snapshot contract.
+Room loads/retry/replay stop old voices and restart music; the launch clunk is
+played after that reset. Outcome cues fire from committed outcomes, with defeat
+priority and no final-room double jingle. Direct UI cues use the same readiness
+and mute gate as simulation cues.
 
 ## Verification status
 
-Implementation authored remotely against ca6940073b7a946a354efd563c39109aaef89a03.
-No Node, formatter, compiler, lint, unit, browser, release or audible check has
-been run by the author in this environment. Tests are authored, not passes.
-
-Owner feedback on 2026-11-08: the initial local format check passed, then lint
-reported six errors (the temporary helper script, async lifecycle narrowing and
-an async mock without await). Commit f1c1994a54c4fb3106cd85da83ed90f1b8028f9f
-adds the playback/simulation batch with source/test lint fixes and excludes the
-helper script. The owner subsequently reported no remaining local formatting or
-lint fixes. No fresh full verification log, exact locally tested revision or
-audible result was supplied; do not infer those checks passed for this commit.
-This follow-up adds the uploaded application/test-bridge wiring and audio docs.
-
-Required next checks: format changed files; verify:fast; full verify and browser
-suites per docs/verification.md. Verify hosted subpath asset resolution and the
-single HTML through file://, with no required sibling files or external requests.
-Record dist/dist-single size impact against the asset-intake baseline. Perform
-real audible solo/co-op play including overlapping fire, cork, first/second wall
-contacts, lethal/nonlethal hits, pause/focus loss, mute/sliders, room clear,
-completion, defeat, retry and replay. Test failed activation/assets and lifecycle
-races. Browser voice cleanup/cap and production packaging need additional tests;
-current unit tests do not certify audible mixing, hardware, Safari or iOS.
+Issue 104 changes were covered by focused unit tests, `npm run verify:fast`,
+lint, typecheck and format. No audible listening, hardware or browser release
+check has been run for the new clips. Real playtesting of mix balance, whistle
+lead timing, telegraph clarity, UI click/launch levels and overlapping blasts
+remains owner/NOT RUN.

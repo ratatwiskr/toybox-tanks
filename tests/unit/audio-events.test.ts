@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { soundForEvent } from '../../src/audio/events';
 import { CONFIG } from '../../src/config';
-import { advanceShell, damage, shoot } from '../../src/sim/combat';
+import { advanceShell, altWeapon, damage, shoot, updateMines } from '../../src/sim/combat';
+import { updateEnemy } from '../../src/sim/enemies';
+import { KINDS } from '../../src/sim/kinds';
 import { MAPS } from '../../src/sim/maps';
+import { spawnPom, updatePoms } from '../../src/sim/poms';
 import type { Shell, SimulationEvent } from '../../src/sim/types';
 import { createEmptyWorld, createTank, evaluateOutcome, stepWorld } from '../../src/sim/world';
 
@@ -94,8 +97,108 @@ describe('authoritative simulation audio events', () => {
     expect(stepWorld(world, CONFIG.fixedStep)).toEqual([]);
   });
 
-  it('maps a bumper deflection onto the existing bounce sound', () => {
-    expect(soundForEvent({ type: 'bumper', id: 'p1' })).toBe('bounce');
+  it('maps terrain contacts to distinct cues', () => {
+    expect(soundForEvent({ type: 'terrain', kind: 'bounce' })).toBe('wallRicochet');
+    expect(soundForEvent({ type: 'terrain', kind: 'wall' })).toBe('hardImpact');
+    expect(soundForEvent({ type: 'terrain', kind: 'bumper' })).toBe('bumperBoing');
+    expect(soundForEvent({ type: 'terrain', kind: 'cork' })).toBe('corkBounce');
+    expect(soundForEvent({ type: 'terrain', kind: 'corkBreak' })).toBe('corkBreak');
+    expect(soundForEvent({ type: 'terrain', kind: 'shellCollision' })).toBe('softImpact');
+  });
+
+  it('maps a Bulwark deflection onto its own cue', () => {
+    expect(soundForEvent({ type: 'bumper', id: 'p1' })).toBe('bulwarkDeflect');
+  });
+
+  it('emits cork-break when the third hit destroys cork', () => {
+    const world = createEmptyWorld('solo');
+    world.corks = [{ id: 'c1', x: 100, y: 0, w: 40, h: 200, hitsRemaining: 1, destroyed: false }];
+    const events: SimulationEvent[] = [];
+    advanceShell(world, shell(), 100, events);
+    expect(events).toEqual([
+      { type: 'terrain', kind: 'cork' },
+      { type: 'terrain', kind: 'corkBreak' },
+    ]);
+  });
+
+  it('emits mine place, fuse warning and detonation events', () => {
+    const { world, player } = arena();
+    const placed: SimulationEvent[] = [];
+    expect(altWeapon(world, player, placed)).toBe(true);
+    expect(placed).toEqual([{ type: 'mine', action: 'laid', faction: 'player' }]);
+    const mine = world.mines[0];
+    if (mine === undefined) throw new Error('expected mine');
+    mine.state = 'armed';
+    mine.fuseLeft = 0.4;
+    const warning: SimulationEvent[] = [];
+    updateMines(world, 0.1, warning);
+    expect(warning).toContainEqual({ type: 'mine', action: 'warning', faction: 'player' });
+  });
+
+  it('emits an enemy telegraph when a sentry starts charging', () => {
+    const world = createEmptyWorld('solo');
+    const player = createTank('p1', 'player', 300, 300);
+    const enemy = createTank('s0', 'enemy', 400, 300, 'sentry');
+    world.players = [player];
+    world.enemies = [enemy];
+    const events: SimulationEvent[] = [];
+    updateEnemy(world, enemy, CONFIG.fixedStep, events);
+    expect(events).toEqual([{ type: 'enemy-telegraph', id: 's0' }]);
+  });
+
+  it('emits Mortar charging and cancel events', () => {
+    const world = createEmptyWorld('solo');
+    const player = createTank('p1', 'player', 300, 300, null, 'mortar');
+    const enemy = createTank('s0', 'enemy', 800, 800, 'sentry');
+    enemy.cooldown = 999;
+    world.players = [player];
+    world.enemies = [enemy];
+    stepWorld(world, CONFIG.fixedStep, [{ x: 0, y: 0, turn: 0, fire: false }]);
+    const press = stepWorld(world, CONFIG.fixedStep, [{ x: 0, y: 0, turn: 0, fire: true }]);
+    expect(press).toContainEqual({ type: 'arc', action: 'charging', faction: 'player' });
+    const cancel = stepWorld(world, CONFIG.fixedStep, [
+      { x: 0, y: 0, turn: 0, fire: true, cancel: true },
+    ]);
+    expect(cancel).toContainEqual({ type: 'arc', action: 'canceled', faction: 'player' });
+  });
+
+  it('emits lob launch, incoming whistle and landing events', () => {
+    const world = createEmptyWorld('solo');
+    const enemy = createTank('l0', 'enemy', 100, 300, 'lobber');
+    const target = createTank('p1', 'player', 400, 300);
+    world.enemies = [enemy];
+    world.players = [target];
+    const launch: SimulationEvent[] = [];
+    spawnPom(world, enemy, target, launch);
+    expect(launch).toEqual([{ type: 'arc', action: 'launched', faction: 'enemy' }]);
+    const flight: SimulationEvent[] = [];
+    updatePoms(world, KINDS.lobber.flight - 0.3, flight);
+    expect(flight).toContainEqual({ type: 'arc', action: 'whistle', faction: 'enemy' });
+    const landing: SimulationEvent[] = [];
+    updatePoms(world, 0.5, landing);
+    expect(landing).toContainEqual({ type: 'arc', action: 'landed', faction: 'enemy' });
+  });
+
+  it('emits revive progress ticks and one completion event', () => {
+    const world = createEmptyWorld('coop');
+    const p1 = createTank('p1', 'player', 100, 100, null, 'striker');
+    const p2 = createTank('p2', 'player', 130, 100, null, 'striker');
+    const enemy = createTank('s0', 'enemy', 800, 800, 'sentry');
+    enemy.cooldown = 999;
+    p2.alive = false;
+    p2.hp = 0;
+    world.players = [p1, p2];
+    world.enemies = [enemy];
+    const events: SimulationEvent[] = [];
+    const steps = Math.ceil(CONFIG.reviveHold / CONFIG.fixedStep) + 2;
+    for (let i = 0; i < steps; i += 1) {
+      events.push(...stepWorld(world, CONFIG.fixedStep, []));
+    }
+    const revives = events.filter((event) => event.type === 'revive');
+    expect(revives.filter((event) => event.action === 'tick').length).toBeGreaterThan(0);
+    expect(revives.filter((event) => event.action === 'complete')).toEqual([
+      { type: 'revive', id: 'p2', action: 'complete' },
+    ]);
   });
 
   it('commits defeat once when the last player and enemy die together', () => {

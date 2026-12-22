@@ -33,6 +33,7 @@ export const CONFIG = {
   bumperFlashTime: 0.18,
   separationEpsilon: 0.025,
   reviveHold: 1.5,
+  reviveTickInterval: 0.25,
   reviveRange: 36,
   reviveProtection: 0.5,
   reviveChargesPerRoom: 1,

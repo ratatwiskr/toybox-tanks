@@ -16,21 +16,42 @@ function setup(allowed = true) {
 }
 
 describe('audio session', () => {
-  it('maps lethal damage to one destruction cue and defeat to silence', () => {
+  it('maps lethal damage to one tank-pop cue and defeat to silence', () => {
     expect(soundForEvent({ type: 'damage', faction: 'player', destroyed: true })).toBe(
-      'playerDisabled',
+      'tankPopPlayer',
     );
     expect(soundForEvent({ type: 'damage', faction: 'enemy', destroyed: true })).toBe(
-      'enemyDestroyed',
+      'tankPopEnemy',
     );
     expect(soundForEvent({ type: 'outcome', state: 'defeat' })).toBeNull();
     expect(soundForEvent({ type: 'outcome', state: 'completed' })).toBe('gameComplete');
   });
 
-  it('maps area-effect events to silence until they get their own sound', () => {
-    expect(soundForEvent({ type: 'mine', action: 'detonated', faction: 'player' })).toBeNull();
-    expect(soundForEvent({ type: 'arc', action: 'launched', faction: 'player' })).toBeNull();
-    expect(soundForEvent({ type: 'arc', action: 'landed', faction: 'enemy' })).toBeNull();
+  it('maps mine, arc, telegraph and revive events to their cues', () => {
+    expect(soundForEvent({ type: 'mine', action: 'laid', faction: 'player' })).toBe('minePlace');
+    expect(soundForEvent({ type: 'mine', action: 'warning', faction: 'player' })).toBe(
+      'mineArmTick',
+    );
+    expect(soundForEvent({ type: 'mine', action: 'detonated', faction: 'player' })).toBe(
+      'explosionBig',
+    );
+    expect(soundForEvent({ type: 'arc', action: 'charging', faction: 'player' })).toBe(
+      'mortarCharge',
+    );
+    expect(soundForEvent({ type: 'arc', action: 'canceled', faction: 'player' })).toBe(
+      'mortarCancel',
+    );
+    expect(soundForEvent({ type: 'arc', action: 'launched', faction: 'player' })).toBe(
+      'mortarLaunch',
+    );
+    expect(soundForEvent({ type: 'arc', action: 'whistle', faction: 'enemy' })).toBe(
+      'mortarWhistle',
+    );
+    expect(soundForEvent({ type: 'arc', action: 'landed', faction: 'enemy' })).toBe('explosionBig');
+    expect(soundForEvent({ type: 'enemy-telegraph', id: 's0' })).toBe('enemyTelegraph');
+    expect(soundForEvent({ type: 'revive', id: 'p2', action: 'tick' })).toBe('reviveTick');
+    expect(soundForEvent({ type: 'revive', id: 'p2', action: 'complete' })).toBe('reviveComplete');
+    expect(soundForEvent({ type: 'wave-revive', id: 'p2' })).toBe('reviveComplete');
   });
 
   it('drops cues before activation rather than replaying them', async () => {
@@ -95,6 +116,24 @@ describe('audio session', () => {
     expect(playback.music).toHaveBeenLastCalledWith('pause');
     audio.setLevels({ muted: false, music: 0.2, effects: 0.7 });
     expect(playback.music).toHaveBeenLastCalledWith('play');
+  });
+
+  it('plays direct UI cues only after activation and while unmuted', async () => {
+    const { audio, playback } = setup();
+    audio.play('uiClick');
+    expect(playback.effect).not.toHaveBeenCalled();
+    await audio.unlock();
+    audio.play('uiClick');
+    expect(playback.effect.mock.calls).toEqual([['uiClick']]);
+    audio.setLevels({ muted: true, music: 0.2, effects: 0.7 });
+    audio.play('uiLaunch');
+    expect(playback.effect.mock.calls).toEqual([['uiClick']]);
+    audio.setLevels({ muted: false, music: 0.2, effects: 0.7 });
+    audio.play('uiLaunch');
+    expect(playback.effect.mock.calls).toEqual([['uiClick'], ['uiLaunch']]);
+    audio.dispose();
+    audio.play('uiClick');
+    expect(playback.effect.mock.calls).toHaveLength(2);
   });
 
   it('disposes once and does not resurrect a delayed activation', async () => {

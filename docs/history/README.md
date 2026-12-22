@@ -43,3 +43,4 @@ then move its detailed evidence here when the work merges or is superseded.
 | [issue-58-a4-svg-effects-2026-12.md](issue-58-a4-svg-effects-2026-12.md)         | Issue #58 A4: shell/mine/pom/effect SVGs, validator hardening (PR #66).                               |
 | [issue-83-pr4-2026-12.md](issue-83-pr4-2026-12.md)                               | Issue #83 PR 4: Striker/Mortar chassis, shootable mines, Mortar arcs (PR #92).                        |
 | [issue-103-polish-2026-12.md](issue-103-polish-2026-12.md)                       | Issue #103 fixes and improvements: aim budget, mine stock, bumpers, map validation (PR #106).         |
+| [horde-mode-2026-12.md](horde-mode-2026-12.md)                                   | Issue #107 horde mode: arenas, gates, wave director, solid vehicles, wave-end revive (PR #108).       |

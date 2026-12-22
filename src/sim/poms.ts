@@ -7,12 +7,14 @@ import type { Pom, SimulationEvent, Tank, World } from './types';
 // The prototype leads the target's velocity by 60% of the flight time; walls
 // do not stop the lob itself, only the landing blast.
 const POM_LEAD = 0.6;
+// Incoming whistle lead time before landing for co-op readability.
+const WHISTLE_LEAD = 0.35;
 
 function clamp(value: number, lo: number, hi: number): number {
   return Math.max(lo, Math.min(hi, value));
 }
 
-export function spawnPom(world: World, enemy: Tank, target: Tank): Pom {
+export function spawnPom(world: World, enemy: Tank, target: Tank, events?: SimulationEvent[]): Pom {
   const spec = KINDS.lobber;
   const flight = spec.flight;
   let tx = target.x + target.vx * flight * POM_LEAD;
@@ -46,14 +48,13 @@ export function spawnPom(world: World, enemy: Tank, target: Tank): Pom {
   world.poms.push(pom);
   enemy.cooldown = spec.cd * (world.mode === 'coop' ? 0.85 : 1);
   enemy.groundLock = GROUND_LOCK_TIME;
+  events?.push({ type: 'arc', action: 'launched', faction: enemy.faction });
   return pom;
 }
 
 function explode(world: World, pom: Pom, events?: SimulationEvent[]): void {
   const isArc = pom.kind === 'arc';
-  if (isArc) {
-    events?.push({ type: 'arc', action: 'landed', faction: pom.faction });
-  }
+  events?.push({ type: 'arc', action: 'landed', faction: pom.faction });
   explodeBlast(
     world,
     {
@@ -80,12 +81,16 @@ export function updatePoms(world: World, dt: number, events?: SimulationEvent[])
       continue;
     }
 
+    const flightBefore = pom.flight;
     pom.flight = Math.max(0, pom.flight - dt);
     const progress = pom.life > 0 ? 1 - pom.flight / pom.life : 1;
     pom.x = pom.sx + (pom.tx - pom.sx) * progress;
     pom.y = pom.sy + (pom.ty - pom.sy) * progress;
 
     if (pom.flight > 0) {
+      if (flightBefore > WHISTLE_LEAD && pom.flight <= WHISTLE_LEAD) {
+        events?.push({ type: 'arc', action: 'whistle', faction: pom.faction });
+      }
       continue;
     }
 

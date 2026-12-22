@@ -6,16 +6,24 @@ export type EnemyKind = 'sentry' | 'roamer' | 'bruiser' | 'lobber' | 'prankster'
 
 export type SimulationEvent =
   | { readonly type: 'shot'; readonly faction: Faction }
-  | { readonly type: 'terrain'; readonly kind: 'bounce' | 'wall' | 'cork' | 'shellCollision' }
+  | {
+      readonly type: 'terrain';
+      readonly kind: 'bounce' | 'wall' | 'bumper' | 'cork' | 'corkBreak' | 'shellCollision';
+    }
   | { readonly type: 'damage'; readonly faction: Faction; readonly destroyed: boolean }
   | {
       readonly type: 'mine';
       readonly action: 'laid' | 'warning' | 'detonated';
       readonly faction: Faction;
     }
-  | { readonly type: 'arc'; readonly action: 'launched' | 'landed'; readonly faction: Faction }
+  | {
+      readonly type: 'arc';
+      readonly action: 'charging' | 'canceled' | 'launched' | 'whistle' | 'landed';
+      readonly faction: Faction;
+    }
   | { readonly type: 'bumper'; readonly id: string }
-  | { readonly type: 'revive'; readonly id: string }
+  | { readonly type: 'revive'; readonly id: string; readonly action: 'tick' | 'complete' }
+  | { readonly type: 'enemy-telegraph'; readonly id: string }
   | { readonly type: 'outcome'; readonly state: 'cleared' | 'defeat' | 'completed' }
   | { readonly type: 'gate-warning'; readonly wave: number }
   | { readonly type: 'wave-start'; readonly wave: number }

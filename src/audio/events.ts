@@ -3,41 +3,79 @@ import type { SimulationEvent } from '../sim/types';
 export type SoundId =
   | 'playerFire'
   | 'enemyFire'
-  | 'bounce'
+  | 'wallRicochet'
+  | 'bumperBoing'
   | 'softImpact'
   | 'hardImpact'
+  | 'corkBounce'
+  | 'corkBreak'
+  | 'bulwarkDeflect'
   | 'playerHit'
-  | 'playerDisabled'
   | 'enemyHit'
-  | 'enemyDestroyed'
+  | 'tankPopPlayer'
+  | 'tankPopEnemy'
+  | 'explosionBig'
+  | 'enemyTelegraph'
+  | 'minePlace'
+  | 'mineArmTick'
+  | 'mortarCharge'
+  | 'mortarCancel'
+  | 'mortarLaunch'
+  | 'mortarWhistle'
+  | 'reviveTick'
+  | 'reviveComplete'
   | 'roomClear'
   | 'gameComplete'
-  | 'playerRespawn';
+  | 'uiClick'
+  | 'uiLaunch';
+
+type TerrainKind = Extract<SimulationEvent, { type: 'terrain' }>['kind'];
+
+const TERRAIN_SOUNDS: Readonly<Record<TerrainKind, SoundId>> = {
+  bounce: 'wallRicochet',
+  wall: 'hardImpact',
+  bumper: 'bumperBoing',
+  cork: 'corkBounce',
+  corkBreak: 'corkBreak',
+  shellCollision: 'softImpact',
+};
 
 export function soundForEvent(event: SimulationEvent): SoundId | null {
   switch (event.type) {
     case 'shot':
       return event.faction === 'player' ? 'playerFire' : 'enemyFire';
     case 'terrain':
-      return event.kind === 'bounce'
-        ? 'bounce'
-        : event.kind === 'cork' || event.kind === 'shellCollision'
-          ? 'softImpact'
-          : 'hardImpact';
+      return TERRAIN_SOUNDS[event.kind];
     case 'damage':
       return event.faction === 'player'
         ? event.destroyed
-          ? 'playerDisabled'
+          ? 'tankPopPlayer'
           : 'playerHit'
         : event.destroyed
-          ? 'enemyDestroyed'
+          ? 'tankPopEnemy'
           : 'enemyHit';
     case 'bumper':
-      return 'bounce';
+      return 'bulwarkDeflect';
     case 'mine':
+      return event.action === 'laid'
+        ? 'minePlace'
+        : event.action === 'warning'
+          ? 'mineArmTick'
+          : 'explosionBig';
     case 'arc':
+      return event.action === 'charging'
+        ? 'mortarCharge'
+        : event.action === 'canceled'
+          ? 'mortarCancel'
+          : event.action === 'launched'
+            ? 'mortarLaunch'
+            : event.action === 'whistle'
+              ? 'mortarWhistle'
+              : 'explosionBig';
     case 'revive':
-      return null;
+      return event.action === 'tick' ? 'reviveTick' : 'reviveComplete';
+    case 'enemy-telegraph':
+      return 'enemyTelegraph';
     case 'outcome':
       return event.state === 'completed'
         ? 'gameComplete'
@@ -50,6 +88,6 @@ export function soundForEvent(event: SimulationEvent): SoundId | null {
     case 'wave-clear':
       return 'roomClear';
     case 'wave-revive':
-      return 'playerRespawn';
+      return 'reviveComplete';
   }
 }
