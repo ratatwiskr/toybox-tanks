@@ -240,7 +240,9 @@ remain **owner/NOT RUN** by agents and need real hardware or a real device:
   rings, revives, and shells;
 - audible mix balance, whistle lead timing, telegraph clarity, and overlapping
   blasts;
-- deflection/cooldown cadence feel and whether bumper arc or timing needs tuning.
+- deflection/cooldown cadence feel and whether bumper arc or timing needs tuning;
+- Decoy speed, lure priority feel, dodging a fired enemy shell into an ally, and
+  the Tanks layout at compact sizes.
 
 Synthetic gamepads and scripted touch do not substitute for these. Record results
 against the branch and working-tree context rather than a commit SHA (rebase and

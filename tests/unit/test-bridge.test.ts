@@ -171,6 +171,11 @@ describe('test bridge', () => {
     expect(bulwark.players.map((player) => player.chassis)).toEqual(['bulwark', 'bulwark']);
     expect(bulwark.players[0]?.hullAngle).toBeCloseTo(-Math.PI / 2, 9);
     expect(bulwark.players[0]?.bumperCooldown).toBe(0);
+
+    const decoy = bridge.loadScenario('coop', { chassis: ['decoy', 'striker'] });
+    expect(decoy.players.map((player) => player.chassis)).toEqual(['decoy', 'striker']);
+    expect(decoy.players[0]?.ammo).toBe(0);
+    expect(decoy.players[0]?.mines).toBe(0);
   });
 
   it('builds deterministic Bulwark deflect and cooldown scenarios', () => {

@@ -313,7 +313,7 @@ export function updateMines(world: World, dt: number, events?: SimulationEvent[]
 }
 
 export function altWeapon(world: World, player: Tank, events?: SimulationEvent[]): boolean {
-  if (!player.alive) {
+  if (!player.alive || !CHASSIS[player.chassis ?? STRIKER.id].armed) {
     return false;
   }
 
@@ -435,6 +435,11 @@ export function shoot(world: World, tank: Tank, events?: SimulationEvent[]): boo
     return false;
   }
 
+  const playerChassis = tank.faction === 'player' ? CHASSIS[tank.chassis ?? STRIKER.id] : null;
+  if (playerChassis !== null && !playerChassis.armed) {
+    return false;
+  }
+
   if (tank.faction === 'player' && tank.ammo < 1) {
     return false;
   }
@@ -444,7 +449,6 @@ export function shoot(world: World, tank: Tank, events?: SimulationEvent[]): boo
   if (kind !== null && shellFactor <= 0) {
     return false;
   }
-  const playerChassis = tank.faction === 'player' ? CHASSIS[tank.chassis ?? STRIKER.id] : null;
   const speed =
     playerChassis !== null
       ? playerChassis.shellSpeed

@@ -65,6 +65,21 @@ describe('holdFireUiState', () => {
     });
   });
 
+  it('keeps the optional hold-fire setting for Decoy like other non-Mortar chassis', () => {
+    expect(holdFireUiState('decoy', true)).toEqual({
+      checked: true,
+      toggleDisabled: false,
+      distanceHidden: false,
+      distanceDisabled: false,
+    });
+    expect(holdFireUiState('decoy', false)).toEqual({
+      checked: false,
+      toggleDisabled: false,
+      distanceHidden: true,
+      distanceDisabled: true,
+    });
+  });
+
   it('forces hold-fire on and hides the distance row for Mortar', () => {
     expect(holdFireUiState('mortar', true)).toEqual({
       checked: true,

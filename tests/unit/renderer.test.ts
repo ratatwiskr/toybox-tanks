@@ -749,6 +749,36 @@ describe('tank body and turret rendering', () => {
     expect(fillOf(context, BARREL, P1_BLUE).rotation).toBeCloseTo(1.2, 9);
   });
 
+  it('draws a Decoy body procedurally without a turret or aim guide', () => {
+    const world = createWorld(0, 'solo');
+    const tank = createTank('p1', 'player', 300, 300, null, 'decoy');
+    tank.angle = 1.2;
+    tank.aimLineShots = 3;
+    updateBodyHeading(tank, 1, 0);
+    world.players = [tank];
+    world.enemies = [];
+    world.corks = [];
+    world.walls = [{ x: 400, y: 200, w: 40, h: 200 }];
+
+    const context = renderRecorded(world);
+
+    expect(fillOf(context, HULL, P1_BLUE).rotation).toBeCloseTo(Math.PI / 2, 9);
+    expect(
+      context.fills.some(
+        (path) =>
+          path.style === P1_BLUE &&
+          path.rect !== null &&
+          path.rect.x === BARREL.x &&
+          path.rect.y === BARREL.y &&
+          path.rect.width === BARREL.width &&
+          path.rect.height === BARREL.height,
+      ),
+    ).toBe(false);
+    expect(
+      context.strokes.some((stroke) => stroke.style === '#17688980' && stroke.points.length === 2),
+    ).toBe(false);
+  });
+
   it('draws no identification label next to a living player even while the body is turned', () => {
     const world = createWorld(0, 'coop');
     updateBodyHeading(firstPlayer(world), 0, 1);
@@ -1083,6 +1113,27 @@ describe('SVG tank layer rendering', () => {
 
     expect(canvas.recording.drawImages).toEqual([]);
     expect(fillOf(canvas.recording, HULL, P1_BLUE).rotation).toBe(0);
+  });
+
+  it('draws a Decoy with the Striker hull and skips the turret layer', () => {
+    const world = createWorld(0, 'solo');
+    const tank = createTank('p1', 'player', 300, 300, null, 'decoy');
+    tank.angle = 1.2;
+    updateBodyHeading(tank, 1, 0);
+    world.players = [tank];
+    world.enemies = [];
+    const layers = layerSet();
+    const canvas = new RecordingCanvas();
+    const renderer = createRenderer(canvas);
+    renderer.setTankImages({ 'tank-p1': layers });
+
+    renderer.render(world);
+
+    const drawn = canvas.recording.drawImages.map((draw) => draw.image);
+    expect(drawn).toContain(layers.hull);
+    expect(drawn).toContain(layers.key);
+    expect(drawn).not.toContain(layers.turret);
+    expect(imageTransformOf(canvas.recording, layers.hull).rotation).toBeCloseTo(0, 9);
   });
 
   it('selects art for player and enemy tank ids', () => {

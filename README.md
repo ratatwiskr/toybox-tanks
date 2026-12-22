@@ -18,8 +18,8 @@ latest commit. Its `playtest-source.json` records the deployed source revision.
 - Sentries, chasing roamers, bank-shot bruisers, lobbing poms, mine-laying
   pranksters, and horde arenas with border gates.
 - Keyboard controls, optional gamepad input, and a Tanks screen to choose
-  Striker, Mortar, or Bulwark per player (default Striker/Striker; solo uses P1).
-  The `?tanks=striker,bulwark` boot parameter can preselect a loadout.
+  Striker, Mortar, Bulwark, or Decoy per player (default Striker/Striker; solo
+  uses P1). The `?tanks=striker,decoy` boot parameter can preselect a loadout.
 - Striker lays a mine with `G` (P1), `/` (P2), pad X, or the touch button above
   the aim pad; press again to detonate it. One mine is active at a time.
 - Mortar holds fire to charge and extend range, then releases to lob; a short tap
@@ -30,6 +30,10 @@ latest commit. Its `playtest-source.json` records the deployed source revision.
   from any party, then recharges. It keeps the Striker's movement and magazine,
   has no mines, and its own shells never bounce off walls. Arcs, poms, mines,
   and blasts bypass the bumper.
+- Decoy is faster than Striker and has the Striker body without a turret. It
+  cannot aim, fire, or lay mines, and enemy targeting prefers it as a player
+  target. Use it to bait enemy fire into other enemies; existing ally-blocking
+  and friendly-fire rules still apply.
 - Static hosted and self-contained single-HTML releases.
 
 Rules and tuning are in `docs/adr/`, `src/config.ts`, `src/sim/chassis.ts`, and
@@ -51,7 +55,7 @@ https://github.com/ratatwiskr/toybox-tanks-playtest.
 - Solo: Touch P1 uses the left pad to move and the right pad to drag-aim. Lift to
   retain heading without firing; a short tap fires once in the current direction.
   The separate round button above the right pad lays a mine, then detonates it on
-  the next press. Mortar and Bulwark hide that button.
+  the next press. Mortar, Bulwark, and Decoy hide that button.
 - Mixed co-op: enable Touch P1; the first assigned gamepad controls P2.
 - Two-controller co-op: disable Touch P1; the gamepads use the ordinary P1/P2 slots.
 - Gamepads: left stick moves, right stick aims, A/right trigger fires, Start pauses.

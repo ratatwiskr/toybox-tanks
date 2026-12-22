@@ -22,6 +22,13 @@ test('mobile capture metadata and meaningful views are shared with comparison', 
   expect(mortar.options.chassis).toEqual(['mortar', 'striker']);
   expect(imageKinds(mortar)).toEqual(['full', 'arena']);
 
+  const decoy = scenes.find((scene) => scene.id === 'touch-landscape-decoy');
+  if (decoy === undefined) throw new Error('Decoy mobile capture missing');
+  expect(decoy.mobile).toBe('landscape');
+  expect(decoy.scenario).toBe('solo');
+  expect(decoy.options.chassis).toEqual(['decoy', 'striker']);
+  expect(imageKinds(decoy)).toEqual(['full', 'arena']);
+
   expect(scenes.some((scene) => scene.id === 'ui-menu')).toBe(true);
   expect(scenes.some((scene) => scene.id === 'body-wall-slide')).toBe(true);
   expect(scenes.some((scene) => scene.id === 'shell-head-on-contact')).toBe(true);

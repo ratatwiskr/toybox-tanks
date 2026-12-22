@@ -40,6 +40,11 @@ const CARD_INFO: Record<ChassisId, Omit<ChassisCard, 'id'>> = {
     description: 'Front bumper deflects one shell, then recharges. No mines. Shots do not bounce.',
     stats: `No wall bounce · ${mineLabel(CHASSIS.bulwark.mineStock)} · ${String(BULWARK_BUMPER.cooldown)} s bumper`,
   },
+  decoy: {
+    label: 'Decoy',
+    description: 'Fast and unarmed. Enemies aim at it.',
+    stats: 'No weapons · no turret · fastest',
+  },
 };
 
 const CARDS: readonly ChassisCard[] = CHASSIS_ORDER.map((id) => ({ id, ...CARD_INFO[id] }));
@@ -58,8 +63,9 @@ function chassisName(id: ChassisId): string {
 
 function silhouette(id: ChassisId, color: string): string {
   // Tiny inline SVG silhouette; decorative only.
-  const barrel =
-    id === 'mortar'
+  const barrel = !CHASSIS[id].armed
+    ? ''
+    : id === 'mortar'
       ? `<rect x="17" y="5" width="6" height="10" rx="1.5" fill="${color}" stroke="#1f2937" stroke-width="1"/>`
       : `<rect x="18" y="2" width="4" height="13" rx="1" fill="${color}" stroke="#1f2937" stroke-width="1"/>`;
   const shield =

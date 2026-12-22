@@ -19,20 +19,22 @@ describe('tanks select markup', () => {
     expect(html).toContain('data-player="0"');
     expect(html).toContain('data-player="1"');
     expect(html).toContain('role="radiogroup"');
-    expect(html.match(/role="radio"/g)?.length).toBe(6);
+    expect(html.match(/role="radio"/g)?.length).toBe(8);
     expect(card(html, 0, 'striker')).toContain('aria-checked="true"');
     expect(card(html, 0, 'mortar')).toContain('aria-checked="false"');
     expect(card(html, 0, 'bulwark')).toContain('aria-checked="false"');
+    expect(card(html, 0, 'decoy')).toContain('aria-checked="false"');
     expect(card(html, 1, 'mortar')).toContain('aria-checked="true"');
     expect(card(html, 1, 'striker')).toContain('aria-checked="false"');
     expect(card(html, 1, 'bulwark')).toContain('aria-checked="false"');
+    expect(card(html, 1, 'decoy')).toContain('aria-checked="false"');
   });
 
   it('hides P2 row in solo', () => {
     const html = tanksSelectMarkup({ mode: 'solo', loadout: ['mortar', 'striker'] });
     expect(html).toContain('data-player="0"');
     expect(html).not.toContain('data-player="1"');
-    expect(html.match(/role="radio"/g)?.length).toBe(3);
+    expect(html.match(/role="radio"/g)?.length).toBe(4);
   });
 
   it('allows duplicate chassis labels', () => {
@@ -51,6 +53,9 @@ describe('tanks select markup', () => {
     expect(html).toContain('1 wall bounce · 1 mine');
     expect(html).toContain('Lobs over walls · 2 mines');
     expect(html).toContain('No wall bounce · 0 mines · 3.5 s bumper');
+    expect(html).toContain('Decoy');
+    expect(html).toContain('Fast and unarmed. Enemies aim at it.');
+    expect(html).toContain('No weapons · no turret · fastest');
     expect(html).toContain('tank-card__stats');
     expect(html).toContain('data-action="tanks-done">Done</button>');
   });
@@ -81,5 +86,7 @@ describe('tanks select markup', () => {
     expect(tanksLabel(['mortar', 'mortar'], 'coop')).toBe('Loadout: Mortar · Mortar');
     expect(tanksLabel(['bulwark', 'striker'], 'coop')).toBe('Loadout: Bulwark · Striker');
     expect(tanksLabel(['bulwark', 'bulwark'], 'solo')).toBe('Loadout: Bulwark');
+    expect(tanksLabel(['decoy', 'striker'], 'coop')).toBe('Loadout: Decoy · Striker');
+    expect(tanksLabel(['decoy', 'bulwark'], 'solo')).toBe('Loadout: Decoy');
   });
 });

@@ -211,6 +211,7 @@ test('Tanks screen supports keyboard selection and Escape', async ({ page }) => 
   const p1Bulwark = page.locator(
     '[data-action="tank-pick"][data-player="0"][data-chassis="bulwark"]',
   );
+  const p1Decoy = page.locator('[data-action="tank-pick"][data-player="0"][data-chassis="decoy"]');
   const p2Mortar = page.locator(
     '[data-action="tank-pick"][data-player="1"][data-chassis="mortar"]',
   );
@@ -219,6 +220,12 @@ test('Tanks screen supports keyboard selection and Escape', async ({ page }) => 
   await expect(p1Mortar).toHaveAttribute('aria-checked', 'true');
   await expect(p1Mortar).toBeFocused();
   await page.keyboard.press('ArrowRight');
+  await expect(p1Bulwark).toHaveAttribute('aria-checked', 'true');
+  await expect(p1Bulwark).toBeFocused();
+  await page.keyboard.press('ArrowRight');
+  await expect(p1Decoy).toHaveAttribute('aria-checked', 'true');
+  await expect(p1Decoy).toBeFocused();
+  await page.keyboard.press('ArrowLeft');
   await expect(p1Bulwark).toHaveAttribute('aria-checked', 'true');
   await expect(p1Bulwark).toBeFocused();
   await page.keyboard.press('ArrowLeft');
@@ -230,6 +237,25 @@ test('Tanks screen supports keyboard selection and Escape', async ({ page }) => 
   await expect(
     page.getByRole('button', { name: 'Loadout: Mortar · Striker', exact: true }),
   ).toBeFocused();
+});
+
+test('Tanks screen keeps title, cards, and Done visible at compact sizes', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Co-op 2 players', exact: true }).click();
+  await page.getByRole('button', { name: 'Loadout: Striker · Striker', exact: true }).click();
+  const title = page.getByRole('heading', { name: 'Choose tanks', exact: true });
+  const done = page.getByRole('button', { name: 'Done', exact: true });
+  const decoy = page.locator('[data-action="tank-pick"][data-player="1"][data-chassis="decoy"]');
+  for (const size of [
+    { width: 844, height: 390 },
+    { width: 640, height: 360 },
+    { width: 640, height: 300 },
+  ]) {
+    await page.setViewportSize(size);
+    await expect(title).toBeInViewport({ ratio: 1 });
+    await expect(done).toBeInViewport({ ratio: 1 });
+    await expect(decoy).toBeInViewport({ ratio: 1 });
+  }
 });
 
 test('Tanks screen Restart with new tanks applies immediately mid-room', async ({ page }) => {

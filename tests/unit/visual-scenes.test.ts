@@ -220,6 +220,15 @@ describe('curated visual fixtures', () => {
     expect(cooldown.players[0]?.bumperCooldown).toBeCloseTo(BULWARK_BUMPER.cooldown / 2, 9);
   });
 
+  it('stages a Decoy between enemies that aim at it instead of the closer partner', () => {
+    const world = createVisualWorld('decoy-lure');
+
+    expect(world.players.map((player) => player.chassis)).toEqual(['decoy', 'striker']);
+    expect(world.enemies.length).toBeGreaterThanOrEqual(2);
+    expect(world.enemies.every((enemy) => enemy.targetId === 'p1')).toBe(true);
+    expect(world.players[0]?.alive).toBe(true);
+  });
+
   it('shows a real lobber pom in flight with its landing point', () => {
     const world = createVisualWorld('lobber-pom');
     const pom = world.poms[0];

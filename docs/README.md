@@ -50,6 +50,7 @@ records.
 | [0009](adr/0009-bulwark-bumper.md)                   | Bulwark chassis and hull-facing bumper        |
 | [0010](adr/0010-current-state-clarifications.md)     | Status corrections for earlier ADRs           |
 | [0011](adr/0011-bulwark-deflection-clearance.md)     | Bulwark deflection clears the tank circle     |
+| [0012](adr/0012-decoy-chassis-lure.md)               | Decoy chassis and lure targeting              |
 
 ## Look up current facts in the source
 

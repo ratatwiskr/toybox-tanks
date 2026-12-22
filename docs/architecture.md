@@ -45,7 +45,9 @@ restricted properties. See `tsconfig.sim.json` and the ESLint config.
   input adapter owns key state; the simulation owns results. Player chassis come
   from `src/sim/chassis.ts`; tap/hold charge, post-launch ground lock, gesture
   discard, hull heading (`Tank.hullAngle`), and Bulwark bumper cooldown are
-  per-tank sim state, not command fields.
+  per-tank sim state, not command fields. A weaponless chassis (Decoy) drives
+  and updates its hull heading, but ignores turret aim, turn, fire, and alt
+  commands and never creates a shell, mine, or arc.
 - Collision is swept and earliest-hit: shells travel their full distance per step,
   bounce off a permanent wall while their bounce budget allows, and are removed on
   the next contact, an ambiguous corner, or leaving the arena. Fresh shots sweep muzzle travel so they never appear beyond a nearby wall. An alive Bulwark's
@@ -66,7 +68,10 @@ restricted properties. See `tsconfig.sim.json` and the ESLint config.
 - Enemy kinds are deterministic: fixed sentries keep nearest-visible-player
   targeting, roamers chase within vision, bruisers search one-bounce bank paths,
   lobbers arc poms to predicted landing points, and pranksters flee and lay mines.
-  All use bounded turning, telegraphs, and no ambient decisions.
+  All use bounded turning, telegraphs, and no ambient decisions. Enemy player
+  targeting prefers an eligible lure chassis (Decoy) over other players, then
+  nearest as before; existing vision, line-of-sight, bank, ally-blocking, and
+  friendly-fire rules are unchanged, and dead lures do not attract.
 - Feedback is state: spark/poof, shell-cancel, ricochet, and layered explosion
   effects age inside `stepWorld`, and the event log is bounded. Rendering reads
   them; simulation owns them.
@@ -81,7 +86,9 @@ completed`, plus `error` for invalid startup maps. `stepWorld` only advances
 - Each player's dashed aim guide is limited to the configured shot budget per
   room (`Tank.aimLineShots`); a new world or restart resets it, and Mortar charge
   previews still draw. Striker and Mortar have mine slots; mine stock and
-  recharge follow `src/sim/chassis.ts` and `src/sim/kinds.ts`.
+  recharge follow `src/sim/chassis.ts` and `src/sim/kinds.ts`. Decoy has no
+  turret, aim guide, weapons, or mines; enemy targeting prefers an eligible
+  visible Decoy as its player target.
 - Co-op revive is explicit sim state (`World.reviveUsed`,
   `Tank.reviveProgress`) with no command-field or adapter changes. After player
   movement and before enemy/projectile advancement, the sim accumulates a
@@ -121,7 +128,7 @@ completed`, plus `error` for invalid startup maps. `stepWorld` only advances
 | `src/sim/ballistics.ts`                                                                                                      | Bruiser bank solutions plus pure Mortar arc range and landing-point helpers.                                |
 | `src/sim/collision.ts`                                                                                                       | Ray/AABB and ray/circle tests, earliest wall, reflection, tank movement, line of sight.                     |
 | `src/sim/combat.ts`                                                                                                          | Firing, muzzle sweep, shared blast/damage, shells, mines, bounded advancement.                              |
-| `src/sim/enemies.ts`                                                                                                         | Per-kind enemy brains: sentry, roamer, bruiser, lobber, and prankster.                                      |
+| `src/sim/enemies.ts`                                                                                                         | Per-kind enemy brains: sentry, roamer, bruiser, lobber, and prankster; lure-first player targeting.         |
 | `src/sim/horde.ts`                                                                                                           | Horde phases, wave composition/cadence, gate selection, spawn queue/cap, and run stats.                     |
 | `src/sim/poms.ts`                                                                                                            | Lobber pom and player Mortar arc flight, landing, blast, and cork damage.                                   |
 | `src/sim/feedback.ts`                                                                                                        | Bounded event log plus spark/poof, shell-cancel, and layered explosion effects.                             |

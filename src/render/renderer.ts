@@ -158,6 +158,7 @@ function tankArtId(tank: Tank): TankArtId | null {
     if (tank.chassis === 'bulwark') {
       return blue ? 'tank-bulwark-p1' : 'tank-bulwark-p2';
     }
+    // Striker and Decoy share the Striker hull; Decoy skips the turret layer.
     return blue ? 'tank-p1' : 'tank-p2';
   }
   return tank.kind === null ? null : ENEMY_ART_IDS[tank.kind];
@@ -639,13 +640,13 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
       drawArcPreview(world, player);
       return;
     }
-    if (player.aimLineShots <= 0) {
+    const spec = CHASSIS[player.chassis ?? STRIKER.id];
+    if (!spec.armed || player.aimLineShots <= 0) {
       return;
     }
 
     const dx = Math.cos(player.angle);
     const dy = Math.sin(player.angle);
-    const spec = CHASSIS[player.chassis ?? STRIKER.id];
     const hit = firstTerrain(world, player.x, player.y, dx * 350, dy * 350);
     const length = hit === null ? 110 : 350 * hit.t;
 
@@ -685,7 +686,7 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
     tank: Tank,
     world: World,
     hull: CanvasImageSource,
-    turret: CanvasImageSource,
+    turret: CanvasImageSource | null,
     key: CanvasImageSource | null,
     clamps: CanvasImageSource | null,
     headingAngle: number,
@@ -723,10 +724,12 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
     }
     ctx.restore();
 
-    ctx.save();
-    ctx.rotate(tank.angle);
-    ctx.drawImage(turret, -half, -half, size, size);
-    ctx.restore();
+    if (turret !== null) {
+      ctx.save();
+      ctx.rotate(tank.angle);
+      ctx.drawImage(turret, -half, -half, size, size);
+      ctx.restore();
+    }
 
     if (tank.charge > 0) {
       const telegraph = spec === null || spec.tele <= 0 ? CONFIG.enemyTelegraph : spec.tele;
@@ -912,6 +915,7 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
       drawBumper(tank);
     }
 
+    const armed = !isPlayer || CHASSIS[tank.chassis ?? STRIKER.id].armed;
     const artId = tankArtId(tank);
     const layers = artId === null ? undefined : tankImages[artId];
     if (layers !== undefined && layers.turret !== null) {
@@ -919,7 +923,7 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
         tank,
         world,
         layers.hull,
-        layers.turret,
+        armed ? layers.turret : null,
         layers.key,
         layers.clamps ?? null,
         heading,
@@ -1027,49 +1031,51 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
     }
     ctx.restore();
 
-    ctx.save();
-    ctx.rotate(tank.angle);
-    rounded(2, -4.5, 21, 9, 3, dark);
-    rounded(7, -3, 17, 6, 2, main);
-    rounded(20, -5, 5, 10, 2, dark);
-    ctx.fillStyle = '#fff4c4';
-    ctx.fillRect(23, -2, 2, 4);
+    if (armed) {
+      ctx.save();
+      ctx.rotate(tank.angle);
+      rounded(2, -4.5, 21, 9, 3, dark);
+      rounded(7, -3, 17, 6, 2, main);
+      rounded(20, -5, 5, 10, 2, dark);
+      ctx.fillStyle = '#fff4c4';
+      ctx.fillRect(23, -2, 2, 4);
 
-    if (tank.charge > 0) {
-      const telegraph = spec === null || spec.tele <= 0 ? CONFIG.enemyTelegraph : spec.tele;
-      const charge = tank.charge / telegraph;
-      ctx.fillStyle = `rgba(255, 238, 138, ${String(0.35 + charge * 0.65)})`;
+      if (tank.charge > 0) {
+        const telegraph = spec === null || spec.tele <= 0 ? CONFIG.enemyTelegraph : spec.tele;
+        const charge = tank.charge / telegraph;
+        ctx.fillStyle = `rgba(255, 238, 138, ${String(0.35 + charge * 0.65)})`;
+        ctx.beginPath();
+        ctx.arc(25, 0, 5 + charge * 7, 0, 7);
+        ctx.fill();
+        ctx.strokeStyle = '#fff0ad';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(0, 0, 19 + charge * 3, 0, 7);
+        ctx.stroke();
+      }
+
+      ctx.restore();
+
+      ctx.fillStyle = dark;
       ctx.beginPath();
-      ctx.arc(25, 0, 5 + charge * 7, 0, 7);
+      ctx.arc(0, 0, 10, 0, 7);
       ctx.fill();
-      ctx.strokeStyle = '#fff0ad';
-      ctx.lineWidth = 2;
+      ctx.fillStyle = main;
       ctx.beginPath();
-      ctx.arc(0, 0, 19 + charge * 3, 0, 7);
-      ctx.stroke();
+      ctx.arc(0, -1, 8, 0, 7);
+      ctx.fill();
+
+      ctx.save();
+      ctx.rotate(tank.angle);
+      ctx.fillStyle = light;
+      ctx.beginPath();
+      ctx.moveTo(8, 0);
+      ctx.lineTo(2, -3);
+      ctx.lineTo(2, 3);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
     }
-
-    ctx.restore();
-
-    ctx.fillStyle = dark;
-    ctx.beginPath();
-    ctx.arc(0, 0, 10, 0, 7);
-    ctx.fill();
-    ctx.fillStyle = main;
-    ctx.beginPath();
-    ctx.arc(0, -1, 8, 0, 7);
-    ctx.fill();
-
-    ctx.save();
-    ctx.rotate(tank.angle);
-    ctx.fillStyle = light;
-    ctx.beginPath();
-    ctx.moveTo(8, 0);
-    ctx.lineTo(2, -3);
-    ctx.lineTo(2, 3);
-    ctx.closePath();
-    ctx.fill();
-    ctx.restore();
 
     if (!isPlayer && tank.maxHp > 1) {
       const pipWidth = 4;

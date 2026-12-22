@@ -1,15 +1,16 @@
 import { CONFIG } from '../config';
-import { BULWARK_BUMPER, STRIKER } from './chassis';
+import { BULWARK_BUMPER, CHASSIS, CHASSIS_ORDER } from './chassis';
 import { canHit, reflect } from './collision';
 import type { Shell, Tank } from './types';
 
 export const INITIAL_HULL_ANGLE = -Math.PI / 2;
 
-// A fixed step moves a full-speed tank by chassis speed * fixedStep (about
-// 1.5 px). Striker is the fastest chassis, so its speed sets the threshold.
-// Anything below a tenth of that is contact jitter (separation pushes are far
-// smaller) or a fully blocked move, not a deliberate change of direction.
-export const MIN_BODY_TURN_DISTANCE = STRIKER.speed * CONFIG.fixedStep * 0.1;
+// A fixed step moves a full-speed tank by chassis speed * fixedStep. The
+// fastest chassis sets the threshold. Anything below a tenth of that is
+// contact jitter (separation pushes are far smaller) or a fully blocked move,
+// not a deliberate change of direction.
+const FASTEST_CHASSIS_SPEED = Math.max(...CHASSIS_ORDER.map((id) => CHASSIS[id].speed));
+export const MIN_BODY_TURN_DISTANCE = FASTEST_CHASSIS_SPEED * CONFIG.fixedStep * 0.1;
 
 // Hull heading follows the distance actually travelled in one fixed step.
 export function updateHullHeading(tank: Tank, dx: number, dy: number): void {

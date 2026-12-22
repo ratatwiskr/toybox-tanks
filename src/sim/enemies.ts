@@ -1,4 +1,5 @@
 import { CONFIG } from '../config';
+import { CHASSIS } from './chassis';
 import { hasLOS, moveTank } from './collision';
 import { layMine, shoot } from './combat';
 import { HORDE } from './horde';
@@ -15,6 +16,24 @@ export function angleDelta(a: number, b: number): number {
 export function turnToward(a: number, b: number, max: number): number {
   const delta = angleDelta(a, b);
   return a + Math.max(-max, Math.min(max, delta));
+}
+
+function isLure(player: Tank): boolean {
+  return player.chassis !== null && CHASSIS[player.chassis].lure;
+}
+
+// Lure chassis take priority over distance when an enemy picks a player target
+// from its existing eligible set. Without a lure the order is unchanged.
+function targetOrder(enemy: Tank, a: Tank, b: Tank): number {
+  const lureA = isLure(a) ? 1 : 0;
+  const lureB = isLure(b) ? 1 : 0;
+  if (lureA !== lureB) return lureB - lureA;
+  return Math.hypot(a.x - enemy.x, a.y - enemy.y) - Math.hypot(b.x - enemy.x, b.y - enemy.y);
+}
+
+function preferredTargets(players: readonly Tank[]): readonly Tank[] {
+  const lures = players.filter(isLure);
+  return lures.length > 0 ? lures : players;
 }
 
 function allyAvoidance(
@@ -136,9 +155,7 @@ function updateSentry(world: World, enemy: Tank, dt: number, events?: Simulation
   clearGateEntry(world, enemy, dt);
   const visible = world.players
     .filter((player) => player.alive && hasLOS(world, enemy, player))
-    .sort(
-      (a, b) => Math.hypot(a.x - enemy.x, a.y - enemy.y) - Math.hypot(b.x - enemy.x, b.y - enemy.y),
-    );
+    .sort((a, b) => targetOrder(enemy, a, b));
   const target = visible[0];
 
   if (target === undefined) {
@@ -184,9 +201,7 @@ function updateRoamer(world: World, enemy: Tank, dt: number, events?: Simulation
       (player) => player.alive && Math.hypot(player.x - enemy.x, player.y - enemy.y) <= spec.vision,
     )
     .filter((player) => hasLOS(world, enemy, player))
-    .sort(
-      (a, b) => Math.hypot(a.x - enemy.x, a.y - enemy.y) - Math.hypot(b.x - enemy.x, b.y - enemy.y),
-    );
+    .sort((a, b) => targetOrder(enemy, a, b));
   const target = visible[0];
   if (target !== undefined) {
     enemy.ai.mode = 'chase';
@@ -263,9 +278,7 @@ function updateBruiser(world: World, enemy: Tank, dt: number, events?: Simulatio
     .filter(
       (player) => player.alive && Math.hypot(player.x - enemy.x, player.y - enemy.y) <= spec.vision,
     )
-    .sort(
-      (a, b) => Math.hypot(a.x - enemy.x, a.y - enemy.y) - Math.hypot(b.x - enemy.x, b.y - enemy.y),
-    );
+    .sort((a, b) => targetOrder(enemy, a, b));
   const visible = inVision.filter((player) => hasLOS(world, enemy, player));
   const nearest = visible[0] ?? inVision[0];
 
@@ -299,7 +312,7 @@ function updateBruiser(world: World, enemy: Tank, dt: number, events?: Simulatio
     // try to acquire a bank solution when ready
     if (enemy.cooldown <= 0) {
       let bank: ReturnType<typeof solveBank> = null;
-      for (const player of inVision) {
+      for (const player of preferredTargets(inVision)) {
         if (allyBlocksShot(world, enemy, player)) continue;
         const sol = solveBank(world, enemy, player);
         if (sol !== null && (bank === null || sol.score < bank.score)) bank = sol;
@@ -374,9 +387,7 @@ function updateLobber(world: World, enemy: Tank, dt: number, events?: Simulation
     .filter(
       (player) => player.alive && Math.hypot(player.x - enemy.x, player.y - enemy.y) <= spec.vision,
     )
-    .sort(
-      (a, b) => Math.hypot(a.x - enemy.x, a.y - enemy.y) - Math.hypot(b.x - enemy.x, b.y - enemy.y),
-    )[0];
+    .sort((a, b) => targetOrder(enemy, a, b))[0];
 
   if (target === undefined) {
     enemy.charge = 0;
@@ -459,9 +470,7 @@ function updatePrankster(world: World, enemy: Tank, dt: number, events?: Simulat
         Math.hypot(player.x - enemy.x, player.y - enemy.y) <= spec.vision &&
         hasLOS(world, enemy, player),
     )
-    .sort(
-      (a, b) => Math.hypot(a.x - enemy.x, a.y - enemy.y) - Math.hypot(b.x - enemy.x, b.y - enemy.y),
-    )[0];
+    .sort((a, b) => targetOrder(enemy, a, b))[0];
   const seen = target !== undefined;
 
   if (target !== undefined) {

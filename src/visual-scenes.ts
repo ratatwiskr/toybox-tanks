@@ -113,6 +113,11 @@ export const VISUAL_SCENES = [
     purpose: 'An inactive dim bumper arc with its recharge progress ring.',
   },
   {
+    id: 'decoy-lure',
+    purpose:
+      'A turretless Decoy hull between two enemies that aim at it while a closer Striker sits aside.',
+  },
+  {
     id: 'horde-gates',
     purpose:
       'Horde arena gates, mixed wave defenders, floor cork, and a planted teammate for readability.',
@@ -644,6 +649,25 @@ export function createVisualWorld(name: VisualSceneId): World {
       p1.bumperCooldown = BULWARK_BUMPER.cooldown / 2;
       world.players = [p1, createTank('p2', 'player', 760, 450, null, 'striker')];
       world.enemies = [];
+      break;
+    }
+    case 'decoy-lure': {
+      const decoy = createTank('p1', 'player', 340, 270, null, 'decoy');
+      decoy.angle = 0;
+      const partner = createTank('p2', 'player', 230, 200, null, 'striker');
+      partner.angle = Math.PI / 2;
+      const left = createTank('s0', 'enemy', 160, 270, 'sentry');
+      left.angle = 0;
+      left.cooldown = 999;
+      left.charge = CONFIG.enemyTelegraph / 2;
+      left.targetId = 'p1';
+      const right = createTank('r1', 'enemy', 560, 270, 'roamer');
+      right.angle = Math.PI;
+      right.cooldown = 999;
+      right.charge = KINDS.roamer.tele / 2;
+      right.targetId = 'p1';
+      world.players = [decoy, partner];
+      world.enemies = [left, right];
       break;
     }
     case 'lobber-pom':

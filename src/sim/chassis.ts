@@ -1,9 +1,9 @@
 import { CONFIG } from '../config';
 import { GROUND_LOCK_TIME, MINE } from './kinds';
 
-export type ChassisId = 'striker' | 'mortar' | 'bulwark';
+export type ChassisId = 'striker' | 'mortar' | 'bulwark' | 'decoy';
 
-export const CHASSIS_ORDER: readonly ChassisId[] = ['striker', 'mortar', 'bulwark'];
+export const CHASSIS_ORDER: readonly ChassisId[] = ['striker', 'mortar', 'bulwark', 'decoy'];
 
 export interface ChassisSpec {
   readonly id: ChassisId;
@@ -15,6 +15,10 @@ export interface ChassisSpec {
   readonly mineStock: number;
   readonly mineLayCooldown: number;
   readonly wallBounces: 0 | 1;
+  // False for a hull with no turret or weapon of any kind.
+  readonly armed: boolean;
+  // Enemies prefer an eligible visible lure as their player target.
+  readonly lure: boolean;
 }
 
 export const STRIKER: ChassisSpec = {
@@ -27,6 +31,8 @@ export const STRIKER: ChassisSpec = {
   mineStock: 1,
   mineLayCooldown: 0.5,
   wallBounces: 1,
+  armed: true,
+  lure: false,
 };
 
 export const MORTAR: ChassisSpec = {
@@ -39,6 +45,8 @@ export const MORTAR: ChassisSpec = {
   mineStock: 2,
   mineLayCooldown: 0.5,
   wallBounces: 1,
+  armed: true,
+  lure: false,
 };
 
 export const BULWARK: ChassisSpec = {
@@ -51,6 +59,22 @@ export const BULWARK: ChassisSpec = {
   mineStock: 0,
   mineLayCooldown: 0.5,
   wallBounces: 0,
+  armed: true,
+  lure: false,
+};
+
+export const DECOY: ChassisSpec = {
+  id: 'decoy',
+  speed: 165,
+  shellSpeed: 0,
+  firingCooldown: 0,
+  magazineSize: 0,
+  shellRechargeTime: 0,
+  mineStock: 0,
+  mineLayCooldown: 0.5,
+  wallBounces: 0,
+  armed: false,
+  lure: true,
 };
 
 // Front bumper: total arc around the hull heading and recharge after one deflection.
@@ -77,6 +101,7 @@ export const CHASSIS: Record<ChassisId, ChassisSpec> = {
   striker: STRIKER,
   mortar: MORTAR,
   bulwark: BULWARK,
+  decoy: DECOY,
 };
 
 export type PlayerLoadout = readonly [ChassisId, ChassisId];

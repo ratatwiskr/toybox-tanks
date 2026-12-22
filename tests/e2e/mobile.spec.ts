@@ -645,6 +645,24 @@ test('Bulwark hides the mine button and keeps the hold-fire setting', async ({ p
   expect(errors).toEqual([]);
 });
 
+test('Decoy hides the mine button and all weapon readouts', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.goto('/?tanks=decoy,striker');
+  await page.getByRole('button', { name: 'Solo', exact: true }).click();
+  await page.getByRole('button', { name: /Roll out!/ }).click();
+  await expect(page.locator('#altBtn')).toBeHidden();
+  const started = await ticks(page);
+  expect(started.players[0]?.chassis).toBe('decoy');
+  expect(started.players[0]?.ammo).toBe(0);
+  expect(started.players[0]?.mines).toBe(0);
+  await expect(page.locator('#chassis1')).toHaveText('DEC');
+  await expect(page.locator('#pips1')).toBeHidden();
+  await expect(page.locator('#minePips1')).toBeHidden();
+  await expect(page.locator('#cooldown1')).toBeHidden();
+  expect(errors).toEqual([]);
+});
+
 test('Striker keeps the mine button and the hold-fire setting', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Options', exact: true }).click();

@@ -54,6 +54,18 @@ describe('hud model', () => {
     expect(formatHudStatus(player).bumper).toEqual({ ready: false, ratio: 0.5, seconds: 1.75 });
   });
 
+  it('formats Decoy as unarmed with no shell, mine, cooldown, or bumper readouts', () => {
+    const player = createTank('p1', 'player', 100, 100, null, 'decoy');
+    expect(formatHudStatus(player)).toEqual({
+      chassisLabel: 'DEC',
+      shells: null,
+      minePips: [],
+      cooldown: null,
+      bumper: null,
+    });
+    expect(hudAimText(player)).toBe('Unarmed · lures enemy fire');
+  });
+
   it('builds aim tooltips for Striker and Mortar', () => {
     const striker = createTank('p1', 'player', 100, 100, null, 'striker');
     striker.angle = 0;

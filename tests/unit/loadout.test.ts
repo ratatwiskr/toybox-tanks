@@ -14,6 +14,9 @@ describe('parseLoadout', () => {
     expect(parseLoadout('mortar,mortar')).toEqual(['mortar', 'mortar']);
     expect(parseLoadout('bulwark,striker')).toEqual(['bulwark', 'striker']);
     expect(parseLoadout('bulwark,bulwark')).toEqual(['bulwark', 'bulwark']);
+    expect(parseLoadout('decoy,striker')).toEqual(['decoy', 'striker']);
+    expect(parseLoadout('striker,decoy')).toEqual(['striker', 'decoy']);
+    expect(parseLoadout('decoy,decoy')).toEqual(['decoy', 'decoy']);
   });
 
   it('ignores invalid entries and falls back per slot', () => {
@@ -25,6 +28,7 @@ describe('parseLoadout', () => {
   it('accepts a single value for P1 and keeps P2 default', () => {
     expect(parseLoadout('mortar')).toEqual(['mortar', 'striker']);
     expect(parseLoadout('bulwark')).toEqual(['bulwark', 'striker']);
+    expect(parseLoadout('decoy')).toEqual(['decoy', 'striker']);
   });
 
   it('is case-insensitive and trims whitespace', () => {

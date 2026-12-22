@@ -942,7 +942,7 @@ canvas {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  width: min(94vw, 660px);
+  width: min(96vw, 860px);
 }
 .tank-pick-row {
   display: flex;
@@ -955,7 +955,7 @@ canvas {
 }
 .tank-pick-row__cards {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
   flex: 1;
   min-width: 0;
@@ -1037,8 +1037,7 @@ canvas {
     border-radius: 8px;
   }
   .tank-card__icon {
-    width: 26px;
-    height: 21px;
+    display: none;
   }
   .tank-card__name {
     font-size: 0.9em;
@@ -1060,6 +1059,12 @@ canvas {
     min-height: 32px;
     padding: 0.2em 1.4em;
     font-size: 0.9em;
+  }
+}
+/* Very short landscape windows: keep four cards, title, and Done on screen. */
+@media (max-height: 360px) {
+  .tank-card__desc {
+    display: none;
   }
 }
 .level-select__tanks {

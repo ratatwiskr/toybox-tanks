@@ -61,12 +61,15 @@ history. Never infer merge state from a branch name, handoff title, or this file
   chassis definitions, no post-hit invulnerability or active-shell cap, shared
   retry including one survivor, and defeat wins a same-step final trade. Use git
   history and closed issues for A/B comparison.
-- Chassis rules live in `src/sim/chassis.ts` and ADRs 0007/0009 (default loadout
-  and solo player there). Armed mines are shootable by any shell; one mine per
-  tank and remote detonation stay. Mortar lobs only (tap = minimum range, hold
-  extends it), cannot aim or fire while driving, and has a post-launch ground
-  lock. Player arcs share mine blast; Lobber poms keep chip blast. Tap/hold and
-  lock state stay in the sim, not in `Command`.
+- Chassis rules live in `src/sim/chassis.ts` and ADRs 0007/0009/0012 (default
+  loadout and solo player there). Decoy is faster than Striker with no turret or
+  weapons; enemy targeting prefers an eligible visible lure over other players
+  without changing ally-blocking, shell ownership, or friendly fire. Armed
+  mines are shootable by any shell; one mine per tank and remote detonation
+  stay. Mortar lobs only (tap = minimum range, hold extends it), cannot aim or
+  fire while driving, and has a post-launch ground lock. Player arcs share mine
+  blast; Lobber poms keep chip blast. Tap/hold and lock state stay in the sim,
+  not in `Command`.
 - Bruiser keeps one-bounce behavior; its configured HP follows the active
   ruleset. Ordinary shells get one permanent-wall bounce, then the next contact
   removes them; sweep full paths and muzzle travel, resolve earliest impact,

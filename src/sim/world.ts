@@ -636,6 +636,20 @@ export function stepWorld(
     player.vy = (player.y - py) / Math.max(dt, 1e-6);
     player.track += Math.hypot(mx, my) * dt * 12;
 
+    // An unarmed chassis has no turret or weapons: aim, turn, fire, and alt
+    // commands are inert, and no gesture or cooldown state starts.
+    if (!chassis.armed) {
+      player.altPrev = command.alt === true;
+      player.firePrev = command.fire;
+      player.fireHeld = null;
+      if (hordeIntermission) {
+        player.fireBlocked = true;
+      } else if (player.fireBlocked && !command.fire) {
+        player.fireBlocked = false;
+      }
+      return;
+    }
+
     // A Mortar must be stationary to aim or charge. "Driving" is command
     // input, not measured velocity, so the rule stays deterministic.
     const drivingMortar = chassis.id === 'mortar' && Math.hypot(mx, my) > 0;

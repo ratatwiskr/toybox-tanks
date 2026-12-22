@@ -33,6 +33,7 @@ const CHASSIS_SHORT: Record<ChassisId, string> = {
   striker: 'STR',
   mortar: 'MTR',
   bulwark: 'BLW',
+  decoy: 'DEC',
 };
 
 function clamp01(value: number): number {
@@ -42,6 +43,15 @@ function clamp01(value: number): number {
 export function formatHudStatus(player: Tank): HudStatus {
   const chassis = player.chassis ?? STRIKER.id;
   const spec = CHASSIS[chassis];
+  if (!spec.armed) {
+    return {
+      chassisLabel: CHASSIS_SHORT[chassis],
+      shells: null,
+      minePips: [],
+      cooldown: null,
+      bumper: null,
+    };
+  }
   if (chassis === 'mortar') {
     const total = MORTAR_WEAPON.lobCooldown;
     const remaining = Math.max(0, player.cooldown);
@@ -118,6 +128,7 @@ export function hudDisabledStatus(player: Tank, world: World): DisabledHudStatus
 
 export function hudAimText(player: Tank): string {
   if (!player.alive) return 'Repairs on room completion';
+  if (!CHASSIS[player.chassis ?? STRIKER.id].armed) return 'Unarmed · lures enemy fire';
   const status = formatHudStatus(player);
   const dir = `Turret ${directionLabel(player.angle)}`;
   if (status.cooldown !== null) {
