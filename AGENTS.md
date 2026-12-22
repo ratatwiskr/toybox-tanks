@@ -12,36 +12,35 @@ history. Never infer merge state from a branch name, handoff title, or this file
 ## Before editing
 
 - Read this file, nested instructions, `docs/progress.md`,
-  `docs/architecture.md`, `docs/verification.md`, relevant ADRs, and tests.
-  Consult `docs/history/` and immutable references only for past behavior and
-  decisions, not as task queues; never reopen closed or superseded work.
-- Preserve user changes; make the smallest coherent change for the task. One
-  slice per PR when an issue lists slices, in order; otherwise one issue per PR.
-  If a requirement is unclear or differs from the issue, stop and comment.
+  `docs/architecture.md`, `docs/verification.md`, relevant ADRs, and tests. Use
+  `docs/history/` and immutable references only for past behavior and decisions,
+  not task queues; never reopen closed or superseded work.
+- Preserve user changes; make the smallest coherent change. One slice per PR
+  when an issue lists slices, in order; otherwise one issue per PR. If a
+  requirement is unclear or differs from the issue, stop and comment.
 - Commit local checkpoints as you go, at least once after each turn and several
   times during a turn. Use `Refs #<issue>` (never `Fixes`/`Closes` unless asked).
   Do not push, rewrite history, rebase, merge, deploy, or change remotes or
   branch protection.
 - Preserve current behavior unless the active slice changes it; approved roadmap
   decisions do not apply early. Update affected rules and tests in the changing
-  slice or the issue's named cleanup slice. Update `docs/progress.md` with actual
+  slice or the issue's cleanup slice. Update `docs/progress.md` with actual
   evidence except for roadmap #49 work, which uses PR descriptions.
 - Write evergreen docs: update only for durable rules or contracts (no dev logs)
   and never put volatile counts or numbers in guidance or docs (rooms, arenas,
   enemies, scenes, sounds, files, tests, branch/PR/version state, tuning values).
-  Point to the source instead: `src/sim/maps.ts`, `src/sim/chassis.ts`,
-  `src/sim/kinds.ts`, `src/config.ts`, `src/audio/`, `src/test-bridge.ts`,
-  `tests/visual/catalogue-support.ts`, or `package.json`. Frozen `docs/history/`
-  records are exceptions.
+  Point to the source instead (`src/sim/`, `src/audio/`,
+  `tests/visual/catalogue-support.ts`, `src/test-bridge.ts`, `package.json`; more
+  in `docs/README.md`). Frozen `docs/history/` records are exceptions.
 - Use progressive disclosure: lead with current state and the next decision, keep
   sections short, add contents lists where lookup helps, and link instead of
   duplicating. Move valuable history to `docs/history/` and delete superseded
   plans, handoffs, and task notes; git keeps removed files. Keep
   `docs/progress.md` current-state only.
 - `reference/toybox-tanks.original.html` and `reference/toybox-tanks.html` are
-  immutable; never edit, reformat, overwrite, or load them as runtime.
-- Follow ADRs. Do not edit accepted ADRs; record a new decision or correction in
-  a new ADR and link both. Preserve the ADR 0002 cork gameplay contract; ADR 0005
+  immutable; never edit, reformat, overwrite, or load them as runtime. Follow
+  ADRs: do not edit accepted ADRs, record new decisions or corrections in a new
+  ADR and link both. Preserve the ADR 0002 cork gameplay contract; ADR 0005
   supersedes only its procedural presentation choice, and ADR 0010 records status
   corrections for earlier ADRs. Do not start backlog items without assignment.
 
@@ -90,20 +89,19 @@ history. Never infer merge state from a branch name, handoff title, or this file
 
 - Simulation is DOM/Node-free with explicit world state, time, and commands: no
   real-time reads, scheduling, polling, drawing, or global randomness. Reset
-  injected reproducibility with the world; cosmetic render randomness may vary.
-  Fixed steps stay separate from rendering with bounded catch-up; do not promise
-  cross-platform float determinism, but same-runtime inputs must reproduce state.
+  injected randomness with the world; cosmetic render randomness may vary. Fixed
+  steps stay separate from rendering with bounded catch-up; no cross-platform
+  float determinism promise, but same-runtime inputs must reproduce state.
 - Adapters emit commands; rendering only reads state; application code
   orchestrates. No second combat/progression implementation in UI or tests.
 - Maps/config stay data-driven and validated; map size, symbols, borders, spawn
   rules, and horde arenas live in `src/sim/maps.ts`. Cork destruction must affect
   movement, shells, sight, and aim guides consistently. Reject invalid startup
-  maps safely; `npm run maps:check` uses the same validator and exits 1 on errors
-  (see `docs/verification.md`).
+  maps safely; `maps:check` uses the same validator (see `docs/verification.md`).
 - Prefer small modules and plain data/functions. No engine swap, ECS, DI
   framework, networking, plugin system, or speculative infrastructure. Preserve
   hosted and offline single-HTML releases without external resources; keep test
-  bridges out of all production builds, even with `?test=1`.
+  bridges out of production builds, even with `?test=1`.
 
 ## Screenshot coverage and verification
 
@@ -122,7 +120,7 @@ history. Never infer merge state from a branch name, handoff title, or this file
 - `docs/visual-catalogue/current/` is overwriteable development evidence, not an
   approved expectation or aesthetic approval. Compare before replacing it,
   preserve uncommitted owner captures, refresh only when the assignment includes
-  catalogue updates, and never overwrite it to hide differences. Formal review
+  catalogue updates, and never hide differences by overwriting it. Formal review
   and CI visual regression are deferred (ADR 0001). Record scene IDs, commands,
   exits, artifacts, and limits; report blockers instead of claiming appearance
   was inspected. Images do not replace mechanical tests or playtesting.
@@ -135,13 +133,13 @@ history. Never infer merge state from a branch name, handoff title, or this file
 
 ## Escalation and external advice
 
-- For a second opinion or environment blocker, write a handoff in a git-ignored
-  file such as `.tmp/handoffs/<topic>.md`, never under `docs/` or in a commit,
-  and report its path. It does not replace local verification. Include context
-  the model cannot infer: failing command/CI step, exact SHA/branch/working-tree
-  state, tool/browser versions, reproducible commands, exits, observed versus
-  expected values, log paths, ruled-out hypotheses, and the question. No secrets
-  or stale GitHub state. Treat advice as a hypothesis and re-run checks.
+For a second opinion or environment blocker, write a handoff in a git-ignored
+file such as `.tmp/handoffs/<topic>.md`, never under `docs/` or in a commit, and
+report its path. Include failing command/CI step, exact SHA/branch state,
+tool/browser versions, reproducible commands, exits, observed versus expected
+values, log paths, ruled-out hypotheses, and the question. No secrets or stale
+GitHub state. Advice is a hypothesis; re-run checks. It does not replace local
+verification.
 
 ## Environment and permissions
 
@@ -165,9 +163,8 @@ https://api.github.com/repos/ratatwiskr/toybox-tanks/pulls/<n>`, `/issues/<n>`,
   on the exact head SHA. `gh` and tokens are unavailable, so GitHub writes fail;
   never claim a write succeeded.
 - Keep the active PR description in a git-ignored `.tmp/github/pr-<n>.md` file
-  for the owner. When asked for a GitHub update, write proposed text under
-  `.tmp/github/`, report the path, and keep drafts out of commits. Non-tracked
-  handoff/draft files need YAML frontmatter with
+  for the owner; write proposed GitHub updates under `.tmp/github/`, report the
+  path, and keep drafts out of commits. Non-tracked drafts need frontmatter with
   `updated: YYYY-MM-DD HH:MM:SS TZ` and `branch: <current-branch>` (plus PR/issue
   id when relevant).
 
