@@ -25,6 +25,8 @@ body {
   overflow: hidden;
   touch-action: none;
   overscroll-behavior: none;
+  user-select: none;
+  -webkit-user-select: none;
 }
 body {
   background: #dfcbaa;

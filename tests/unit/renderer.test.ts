@@ -749,13 +749,13 @@ describe('tank body and turret rendering', () => {
     expect(fillOf(context, BARREL, P1_BLUE).rotation).toBeCloseTo(1.2, 9);
   });
 
-  it('keeps the player label upright while the body is turned', () => {
-    const world = createWorld(0, 'solo');
+  it('draws no identification label next to a living player even while the body is turned', () => {
+    const world = createWorld(0, 'coop');
     updateBodyHeading(firstPlayer(world), 0, 1);
 
     const context = renderRecorded(world);
 
-    expect(textOf(context, 'P1').rotation).toBe(0);
+    expect(context.texts.some((entry) => entry.text === 'P1' || entry.text === 'P2')).toBe(false);
   });
 
   it('keeps a disabled player on its last heading with an upright OUT label', () => {
@@ -1023,7 +1023,7 @@ describe('SVG tank layer rendering', () => {
     expect(imageTransformOf(canvas.recording, layers.turret).rotation).toBeCloseTo(1.2, 9);
   });
 
-  it('keeps invulnerability, charge and label overlays with SVG art', () => {
+  it('keeps invulnerability and charge overlays with SVG art and no label', () => {
     const world = createWorld(0, 'solo');
     const tank = firstPlayer(world);
     tank.invuln = 1;
@@ -1035,7 +1035,7 @@ describe('SVG tank layer rendering', () => {
 
     renderer.render(world);
 
-    expect(textOf(canvas.recording, 'P1').rotation).toBe(0);
+    expect(canvas.recording.texts.some((entry) => entry.text === 'P1')).toBe(false);
     expect(
       canvas.recording.arcs.some(
         (arc) => arc.style === '#fff9dd' && arc.radius === 21 && arc.lineWidth === 2.5,
@@ -1696,26 +1696,36 @@ describe('sprite and effect art rendering', () => {
 });
 
 describe('enemy kind rendering', () => {
-  const labels = {
-    sentry: 'S',
-    roamer: 'R',
-    bruiser: 'B',
-    lobber: 'L',
-    prankster: 'M',
-  } as const;
-
-  for (const kind of Object.keys(labels) as (keyof typeof labels)[]) {
-    it(`draws a ${kind} with its own color and label`, () => {
+  for (const kind of ['sentry', 'roamer', 'bruiser', 'lobber', 'prankster'] as const) {
+    it(`draws a ${kind} with its own color and no label`, () => {
       const world = createWorld(0, 'coop');
       world.players = [];
       world.enemies = [createTank('e0', 'enemy', 480, 200, kind)];
 
       const context = renderRecorded(world);
 
-      expect(textOf(context, labels[kind]).rotation).toBe(0);
+      expect(context.texts).toEqual([]);
       expect(context.fills.some((path) => path.style === KINDS[kind].color)).toBe(true);
     });
   }
+
+  it('draws no identification labels with SVG art for players or enemies', () => {
+    const world = createWorld(0, 'coop');
+    world.players = [createTank('p1', 'player', 300, 300, null, 'striker')];
+    world.enemies = [createTank('e0', 'enemy', 480, 200, 'sentry')];
+    const layers = {
+      hull: {} as unknown as CanvasImageSource,
+      turret: {} as unknown as CanvasImageSource,
+      key: null,
+    };
+    const canvas = new RecordingCanvas();
+    const renderer = createRenderer(canvas);
+    renderer.setTankImages({ 'tank-p1': layers, 'tank-sentry': layers });
+
+    renderer.render(world);
+
+    expect(canvas.recording.texts).toEqual([]);
+  });
 
   it('omits HP pips for all enemy kinds (PR 3: 1 HP default)', () => {
     for (const kind of ['sentry', 'roamer', 'bruiser', 'lobber', 'prankster'] as const) {

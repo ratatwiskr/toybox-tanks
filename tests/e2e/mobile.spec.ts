@@ -228,6 +228,12 @@ test('portrait stays playable with a dismissible landscape hint', async ({ page 
   await expect(page.locator('#touchControls')).toBeVisible();
   await expect(page.locator('#overlay')).toBeHidden();
   expect(await page.evaluate(() => window.__TOYBOX_TEST__?.snapshot().state)).toBe('playing');
+  const userSelect = await page.evaluate(() => ({
+    rest: getComputedStyle(document.querySelector('.touch-rest-label') ?? document.body).userSelect,
+    alt: getComputedStyle(document.querySelector('#altBtn') ?? document.body).userSelect,
+    hint: getComputedStyle(document.querySelector('#rotateHint') ?? document.body).userSelect,
+  }));
+  expect(userSelect).toEqual({ rest: 'none', alt: 'none', hint: 'none' });
 
   const app = await page.locator('#app').boundingBox();
   const arena = await page.locator('#game').boundingBox();

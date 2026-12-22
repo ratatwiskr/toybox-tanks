@@ -163,10 +163,6 @@ function tankArtId(tank: Tank): TankArtId | null {
   return tank.kind === null ? null : ENEMY_ART_IDS[tank.kind];
 }
 
-function enemyLabel(kind: Tank['kind']): string {
-  return kind === null ? 'S' : (enemyEntryForKind(ENEMY_REGISTRY, kind)?.label ?? 'S');
-}
-
 function enemyLight(kind: Tank['kind']): string {
   return kind === null
     ? '#e4a2b9'
@@ -759,11 +755,6 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
         ctx.fillRect(start + index * (pipWidth + pipGap), -35, pipWidth, 2.5);
       }
     }
-
-    ctx.fillStyle = isPlayer ? '#263d46' : dark;
-    ctx.font = '800 9px system-ui';
-    ctx.textAlign = 'center';
-    ctx.fillText(isPlayer ? tank.id.toUpperCase() : enemyLabel(tank.kind), 0, -23);
   };
 
   const drawReviveRing = (tank: Tank, world: World): void => {
@@ -1091,10 +1082,6 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
       }
     }
 
-    ctx.fillStyle = isPlayer ? '#263d46' : dark;
-    ctx.font = '800 9px system-ui';
-    ctx.textAlign = 'center';
-    ctx.fillText(isPlayer ? tank.id.toUpperCase() : enemyLabel(tank.kind), 0, -23);
     ctx.restore();
   };
 

@@ -6,6 +6,11 @@
   --touch-rest-size: 112px;
   --touch-rest-bottom: 14%;
 }
+.touch-controls,
+.touch-controls * {
+  user-select: none;
+  -webkit-user-select: none;
+}
 .touch-controls[hidden],
 .rotate-hint[hidden] {
   display: none;
@@ -152,6 +157,8 @@
   text-transform: uppercase;
   transform: translateX(-50%);
   pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
 }
 .rotate-hint__dismiss {
   display: inline-grid;
