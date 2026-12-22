@@ -1,6 +1,6 @@
 import { CONFIG } from '../config';
 import { BULWARK_BUMPER, STRIKER } from './chassis';
-import { canHit } from './collision';
+import { canHit, reflect } from './collision';
 import type { Shell, Tank } from './types';
 
 export const INITIAL_HULL_ANGLE = -Math.PI / 2;
@@ -57,4 +57,43 @@ export function canDeflectShell(
   }
   const normal = bumperNormal(tank);
   return shell.vx * normal.x + shell.vy * normal.y < 0;
+}
+
+export interface BumperDeflection {
+  readonly vx: number;
+  readonly vy: number;
+  readonly x: number;
+  readonly y: number;
+  readonly normal: { readonly x: number; readonly y: number };
+}
+
+// A deflected shell must leave the tank's shell-expanded contact circle in
+// the same step, including when the tank moved or was pushed onto the shell.
+// Use the flat plate normal when it sends the shell clear of the circle; for
+// grazing arc contacts where that reflection points back into the circle,
+// reflect across the contact radial normal instead. Place the shell just
+// outside the contact circle along the contact radial direction.
+export function resolveBumperDeflection(
+  shell: Pick<Shell, 'vx' | 'vy'>,
+  tank: Tank,
+  hitX: number,
+  hitY: number,
+): BumperDeflection {
+  const plate = bumperNormal(tank);
+  const dx = hitX - tank.x;
+  const dy = hitY - tank.y;
+  const distance = Math.hypot(dx, dy);
+  const radial = distance < 1e-8 ? plate : { x: dx / distance, y: dy / distance };
+  const flat = reflect(shell.vx, shell.vy, plate.x, plate.y);
+  const flatIsOutward = flat.x * radial.x + flat.y * radial.y >= 0;
+  const normal = flatIsOutward ? plate : radial;
+  const velocity = flatIsOutward ? flat : reflect(shell.vx, shell.vy, radial.x, radial.y);
+  const clearance = tank.r + CONFIG.shellRadius + CONFIG.separationEpsilon;
+  return {
+    vx: velocity.x,
+    vy: velocity.y,
+    x: tank.x + radial.x * clearance,
+    y: tank.y + radial.y * clearance,
+    normal,
+  };
 }

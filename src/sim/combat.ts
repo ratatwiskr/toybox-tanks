@@ -1,7 +1,7 @@
 import { CONFIG } from '../config';
 import { BULWARK_BUMPER, CHASSIS, MORTAR_WEAPON, STRIKER } from './chassis';
 import { arcLandingPoint } from './ballistics';
-import { bumperNormal, canDeflectShell } from './bulwark';
+import { canDeflectShell, resolveBumperDeflection } from './bulwark';
 import { canHit, firstTerrain, rayCircle, reflect } from './collision';
 import type { TerrainHit, WallHit } from './collision';
 import { addDecal, poof, record, spawnExplosion } from './feedback';
@@ -694,16 +694,15 @@ export function advanceShell(
       const hitX = shell.x + dx * tankHitT;
       const hitY = shell.y + dy * tankHitT;
       if (canDeflectShell(shell, hitTank, hitX, hitY, friendlyFireRules)) {
-        const normal = bumperNormal(hitTank);
-        const velocity = reflect(shell.vx, shell.vy, normal.x, normal.y);
-        shell.vx = velocity.x;
-        shell.vy = velocity.y;
+        const deflection = resolveBumperDeflection(shell, hitTank, hitX, hitY);
+        shell.vx = deflection.vx;
+        shell.vy = deflection.vy;
         shell.bounces += 1;
         hitTank.bumperCooldown = BULWARK_BUMPER.cooldown;
-        shell.x = hitX + normal.x * CONFIG.separationEpsilon;
-        shell.y = hitY + normal.y * CONFIG.separationEpsilon;
+        shell.x = deflection.x;
+        shell.y = deflection.y;
         remaining *= 1 - tankHitT;
-        poof(world, hitX, hitY, 'ricochet', Math.atan2(normal.y, normal.x));
+        poof(world, hitX, hitY, 'ricochet', Math.atan2(deflection.normal.y, deflection.normal.x));
         record(world, `Bumper · ${hitTank.id}`);
         events?.push({ type: 'bumper', id: hitTank.id });
         continue;

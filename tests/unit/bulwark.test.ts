@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { CONFIG } from '../../src/config';
+import { resolveBumperDeflection } from '../../src/sim/bulwark';
 import { BULWARK_BUMPER } from '../../src/sim/chassis';
 import { advanceShell, explodeBlast, shoot } from '../../src/sim/combat';
 import { reflect } from '../../src/sim/collision';
@@ -87,6 +88,90 @@ describe('Bulwark bumper deflection', () => {
     );
     // Contact at x=318, plus separation, then the 58 px remaining travel.
     expect(shell.x).toBeCloseTo(318 + CONFIG.separationEpsilon + (100 - 42), 6);
+  });
+
+  it.each([0.1, 0.5, 2])(
+    'deflects a front shell that already overlaps the contact circle by %s px without a same-step hit',
+    (penetration) => {
+      const { world, p1 } = arena();
+      const events: SimulationEvent[] = [];
+      const radius = CONFIG.tankRadius + CONFIG.shellRadius;
+      const shell = makeShell({
+        x: p1.x + radius - penetration,
+        y: p1.y,
+        vx: -CONFIG.shellSpeed,
+        age: 1,
+      });
+
+      advanceShell(world, shell, 100, events);
+
+      expect(p1.alive).toBe(true);
+      expect(p1.hp).toBe(CONFIG.playerHealth);
+      expect(p1.bumperCooldown).toBeCloseTo(BULWARK_BUMPER.cooldown, 9);
+      expect(shell.dead).toBe(false);
+      expect(shell.bounces).toBe(1);
+      expect(shell.vx).toBeCloseTo(CONFIG.shellSpeed, 9);
+      expect(shell.vy).toBeCloseTo(0, 9);
+      expect(events).toEqual([{ type: 'bumper', id: 'p1' }]);
+      expect(Math.hypot(shell.x - p1.x, shell.y - p1.y)).toBeGreaterThanOrEqual(
+        radius + CONFIG.separationEpsilon - 1e-9,
+      );
+      expect(shell.x).toBeCloseTo(p1.x + radius + CONFIG.separationEpsilon + 100, 6);
+    },
+  );
+
+  it('deflects an oblique front shell without a same-step re-hit', () => {
+    const { world, p1 } = arena();
+    const radius = CONFIG.tankRadius + CONFIG.shellRadius;
+    const contactTheta = 0.35;
+    const contactX = p1.x + Math.cos(contactTheta) * radius;
+    const contactY = p1.y + Math.sin(contactTheta) * radius;
+    const incomingAngle = (255 * Math.PI) / 180;
+    const unitX = Math.cos(incomingAngle);
+    const unitY = Math.sin(incomingAngle);
+    const shell = makeShell({
+      x: contactX - unitX * 40,
+      y: contactY - unitY * 40,
+      vx: unitX * CONFIG.shellSpeed,
+      vy: unitY * CONFIG.shellSpeed,
+      age: 1,
+    });
+    const events: SimulationEvent[] = [];
+
+    advanceShell(world, shell, 80, events);
+
+    expect(p1.alive).toBe(true);
+    expect(p1.bumperCooldown).toBeCloseTo(BULWARK_BUMPER.cooldown, 9);
+    expect(shell.bounces).toBe(1);
+    expect(shell.dead).toBe(false);
+    expect(events).toEqual([{ type: 'bumper', id: 'p1' }]);
+    expect(Math.hypot(shell.vx, shell.vy)).toBeCloseTo(CONFIG.shellSpeed, 8);
+    // Outgoing motion must clear the tank circle instead of returning into it.
+    expect(
+      (shell.vx * Math.cos(contactTheta) + shell.vy * Math.sin(contactTheta)) /
+        Math.hypot(shell.vx, shell.vy),
+    ).toBeGreaterThanOrEqual(0);
+    expect(Math.hypot(shell.x - p1.x, shell.y - p1.y)).toBeGreaterThan(radius);
+  });
+
+  it('keeps a moving Bulwark alive when its own movement carries it onto an incoming front shell', () => {
+    const { world, p1 } = arena(0);
+    const radius = CONFIG.tankRadius + CONFIG.shellRadius;
+    world.shells = [makeShell({ x: p1.x + radius + 0.4, y: p1.y, vx: -CONFIG.shellSpeed, age: 1 })];
+
+    const events = stepWorld(world, CONFIG.fixedStep, [{ x: 1, y: 0, turn: 0, fire: false }, IDLE]);
+
+    expect(p1.alive).toBe(true);
+    expect(p1.bumperCooldown).toBeCloseTo(BULWARK_BUMPER.cooldown, 9);
+    expect(events).toContainEqual({ type: 'bumper', id: 'p1' });
+    expect(events.some((event) => event.type === 'damage')).toBe(false);
+    const shell = world.shells[0];
+    if (shell === undefined) {
+      throw new Error('Expected deflected shell to survive the step');
+    }
+    expect(shell.bounces).toBe(1);
+    expect(shell.vx).toBeCloseTo(CONFIG.shellSpeed, 9);
+    expect(Math.hypot(shell.x - p1.x, shell.y - p1.y)).toBeGreaterThan(radius);
   });
 
   it('reflects an oblique front hit across the hull normal and preserves speed and identity', () => {
@@ -607,6 +692,36 @@ describe('Bulwark immunity and contact priority', () => {
     };
 
     expect(run()).toEqual(run());
+  });
+});
+
+describe('Bulwark deflection geometry', () => {
+  it('always sends an eligible front contact away from the tank circle at unchanged speed', () => {
+    const { p1 } = arena();
+    const radius = CONFIG.tankRadius + CONFIG.shellRadius;
+    const speed = CONFIG.shellSpeed;
+    for (let contactDeg = -44; contactDeg <= 44; contactDeg += 4) {
+      const contact = (contactDeg * Math.PI) / 180;
+      const hitX = p1.x + Math.cos(contact) * radius;
+      const hitY = p1.y + Math.sin(contact) * radius;
+      const radial = { x: Math.cos(contact), y: Math.sin(contact) };
+      for (let incomingDeg = 0; incomingDeg < 360; incomingDeg += 4) {
+        const incoming = (incomingDeg * Math.PI) / 180;
+        const vx = Math.cos(incoming) * speed;
+        const vy = Math.sin(incoming) * speed;
+        const normalComponent = vx;
+        const radialComponent = vx * radial.x + vy * radial.y;
+        if (normalComponent >= 0 || radialComponent >= 0) continue;
+
+        const deflection = resolveBumperDeflection({ vx, vy }, p1, hitX, hitY);
+
+        expect(Math.hypot(deflection.vx, deflection.vy)).toBeCloseTo(speed, 8);
+        expect(deflection.vx * radial.x + deflection.vy * radial.y).toBeGreaterThanOrEqual(-1e-9);
+        expect(Math.hypot(deflection.x - p1.x, deflection.y - p1.y)).toBeGreaterThanOrEqual(
+          radius + CONFIG.separationEpsilon - 1e-9,
+        );
+      }
+    }
   });
 });
 

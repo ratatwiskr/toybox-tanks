@@ -48,10 +48,12 @@ restricted properties. See `tsconfig.sim.json` and the ESLint config.
   per-tank sim state, not command fields.
 - Collision is swept and earliest-hit: shells travel their full distance per step,
   bounce off a permanent wall while their bounce budget allows, and are removed on
-  the next contact, an ambiguous corner, or leaving the arena. Fresh shots sweep
-  muzzle travel so they never appear beyond a nearby wall. An alive Bulwark's
+  the next contact, an ambiguous corner, or leaving the arena. Fresh shots sweep muzzle travel so they never appear beyond a nearby wall. An alive Bulwark's
   passive hull-front bumper can deflect one eligible direct shell after owner
   grace, preserving ownership and spending the shell's bounce, then cools down.
+  Deflection keeps the flat-plate normal when it clears the tank circle and uses
+  the contact radial normal for grazing or overlapping contacts, placing the
+  shell just outside the contact circle so it cannot re-hit in the same step.
   Arcs, poms, mines, and blasts bypass it. Rubber bumper props reflect shells
   without spending the shell's wall bounce or the world bounce count; consecutive
   bumper hits reset on a wall bounce and are capped to prevent loops, and bumpers
