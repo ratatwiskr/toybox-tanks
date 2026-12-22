@@ -22,9 +22,7 @@ export async function verifyMobileCapture(page: Page, scene: CaptureScene): Prom
   expect(initial.mode).toBe('solo');
   expect(initial.state).toBe('playing');
   expect(initial.ticks).toBe(0);
-  const hidesAlt = initial.players.some(
-    (player) => player.chassis === 'mortar' || player.chassis === 'bulwark',
-  );
+  const hidesAlt = initial.players.some((player) => player.chassis !== 'striker');
 
   if (scene.mobile === 'portrait') {
     await page.setViewportSize(scene.viewport);
