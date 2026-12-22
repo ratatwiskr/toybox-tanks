@@ -5,9 +5,9 @@
   "complete": true,
   "runError": null,
   "source": {
-    "revision": "38aada5b872909e8df1a4a5b8d22f6259685c347",
+    "revision": "4b52a7ce0aa6598ac541fca986a44c31bd869a31",
     "sourceStatus": "",
-    "sourceTreeSha256": "08a2ae3c70ac9afd8f47ed0be45da105a731f76bc804280c89099bfb02acd77b"
+    "sourceTreeSha256": "065a7a6f78b61e8619da16efeb71330f298308a44d420f4a74e4ef68e61c05b5"
   },
   "environment": {
     "os": "linux",
@@ -21,7 +21,7 @@
     "reducedMotion": "reduce",
     "locale": "en-US",
     "timezoneId": "UTC",
-    "baseURL": "http://127.0.0.1:33367",
+    "baseURL": "http://127.0.0.1:39387",
     "headless": "true"
   },
   "comparisonsPerformed": false,
@@ -11533,10 +11533,10 @@
     {
       "scene": {
         "id": "ui-tanks",
-        "purpose": "Tanks loadout screen with all three chassis cards and Bulwark selected for P2.",
+        "purpose": "Tanks loadout screen with all chassis cards and Decoy selected for P2.",
         "scenario": "tanks",
         "options": {
-          "chassis": ["striker", "bulwark"]
+          "chassis": ["striker", "decoy"]
         },
         "viewport": {
           "width": 1440,
@@ -12081,7 +12081,7 @@
           {
             "id": "p2",
             "faction": "player",
-            "chassis": "bulwark",
+            "chassis": "decoy",
             "x": 780,
             "y": 430,
             "spawnX": 780,
@@ -12094,7 +12094,7 @@
             "invuln": 0,
             "cooldown": 0,
             "bumperCooldown": 0,
-            "ammo": 2,
+            "ammo": 0,
             "ammoRecharge": 0,
             "charge": 0,
             "mines": 0,
@@ -12190,19 +12190,684 @@
       "images": [
         {
           "file": "ui-tanks.full.png",
-          "sha256": "319e0d7a0230ce0f211848ea095d557836e0998b8003995df382793802e8db33"
+          "sha256": "a843b2f0e73c2585ed911f26e502e50c0be493026813d309eaa2a723579c8dad"
         }
       ],
       "expectedFiles": ["ui-tanks.full.png"]
     },
     {
       "scene": {
+        "id": "ui-tanks-compact",
+        "purpose": "Compact landscape Tanks loadout screen with title, cards, and Done visible.",
+        "scenario": "tanks",
+        "options": {
+          "chassis": ["striker", "decoy"]
+        },
+        "viewport": {
+          "width": 640,
+          "height": 300
+        },
+        "views": ["full"]
+      },
+      "status": "captured",
+      "error": null,
+      "state": {
+        "room": 0,
+        "mode": "coop",
+        "state": "menu",
+        "time": 0,
+        "ticks": 0,
+        "nextShell": 0,
+        "nextMine": 0,
+        "nextPom": 0,
+        "shots": 0,
+        "bounces": 0,
+        "walls": [
+          {
+            "x": 0,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 40,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 80,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 120,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 160,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 200,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 240,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 280,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 320,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 360,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 400,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 440,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 480,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 520,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 560,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 600,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 640,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 680,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 720,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 760,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 800,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 840,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 880,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 50,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 50,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 90,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 90,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 130,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 280,
+            "y": 130,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 320,
+            "y": 130,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 560,
+            "y": 130,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 600,
+            "y": 130,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 130,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 170,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 280,
+            "y": 170,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 320,
+            "y": 170,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 560,
+            "y": 170,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 600,
+            "y": 170,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 170,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 210,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 210,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 250,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 250,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 290,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 400,
+            "y": 290,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 440,
+            "y": 290,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 480,
+            "y": 290,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 520,
+            "y": 290,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 290,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 330,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 330,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 370,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 370,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 410,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 410,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 450,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 450,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 40,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 80,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 120,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 160,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 200,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 240,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 280,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 320,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 360,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 400,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 440,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 480,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 520,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 560,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 600,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 640,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 680,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 720,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 760,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 800,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 840,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 880,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          }
+        ],
+        "corks": [],
+        "players": [
+          {
+            "id": "p1",
+            "faction": "player",
+            "chassis": "striker",
+            "x": 180,
+            "y": 430,
+            "spawnX": 180,
+            "spawnY": 430,
+            "r": 15,
+            "angle": -1.5707963267948966,
+            "hullAngle": -1.5707963267948966,
+            "hp": 1,
+            "alive": true,
+            "invuln": 0,
+            "cooldown": 0,
+            "bumperCooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
+            "charge": 0,
+            "mines": 1,
+            "fireHeld": null,
+            "targetId": null,
+            "track": 0,
+            "reviveProgress": 0
+          },
+          {
+            "id": "p2",
+            "faction": "player",
+            "chassis": "decoy",
+            "x": 780,
+            "y": 430,
+            "spawnX": 780,
+            "spawnY": 430,
+            "r": 15,
+            "angle": -1.5707963267948966,
+            "hullAngle": -1.5707963267948966,
+            "hp": 1,
+            "alive": true,
+            "invuln": 0,
+            "cooldown": 0,
+            "bumperCooldown": 0,
+            "ammo": 0,
+            "ammoRecharge": 0,
+            "charge": 0,
+            "mines": 0,
+            "fireHeld": null,
+            "targetId": null,
+            "track": 0,
+            "reviveProgress": 0
+          }
+        ],
+        "enemies": [
+          {
+            "id": "s0",
+            "faction": "enemy",
+            "chassis": null,
+            "x": 180,
+            "y": 150,
+            "spawnX": 180,
+            "spawnY": 150,
+            "r": 15,
+            "angle": 1.5707963267948966,
+            "hullAngle": -1.5707963267948966,
+            "hp": 1,
+            "alive": true,
+            "invuln": 0,
+            "cooldown": 1.2,
+            "bumperCooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
+            "charge": 0,
+            "mines": 0,
+            "fireHeld": null,
+            "targetId": null,
+            "track": 0,
+            "reviveProgress": 0
+          },
+          {
+            "id": "s1",
+            "faction": "enemy",
+            "chassis": null,
+            "x": 780,
+            "y": 150,
+            "spawnX": 780,
+            "spawnY": 150,
+            "r": 15,
+            "angle": 1.5707963267948966,
+            "hullAngle": -1.5707963267948966,
+            "hp": 1,
+            "alive": true,
+            "invuln": 0,
+            "cooldown": 1.58,
+            "bumperCooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
+            "charge": 0,
+            "mines": 0,
+            "fireHeld": null,
+            "targetId": null,
+            "track": 0,
+            "reviveProgress": 0
+          }
+        ],
+        "shells": [],
+        "mines": [],
+        "poms": [],
+        "effects": [],
+        "events": ["0.00  Room loaded: First Bounce"],
+        "reviveUsed": false,
+        "runKind": "campaign",
+        "horde": null,
+        "gates": []
+      },
+      "renderContext": {
+        "canvasBounds": {
+          "x": 64,
+          "y": 6,
+          "width": 512,
+          "height": 288
+        },
+        "viewport": {
+          "width": 640,
+          "height": 300
+        },
+        "mobileContext": null,
+        "fullscreenContext": null,
+        "deviceScaleFactor": 1,
+        "maxTouchPoints": 0,
+        "fonts": "loaded",
+        "focusedElement": "",
+        "focusVisible": true,
+        "documentHasFocus": true,
+        "visible": "visible"
+      },
+      "images": [
+        {
+          "file": "ui-tanks-compact.full.png",
+          "sha256": "1798b2915bfc89a67ae7b7ba94b55a409e812488893003c1c52ce3ba8a41397b"
+        }
+      ],
+      "expectedFiles": ["ui-tanks-compact.full.png"]
+    },
+    {
+      "scene": {
         "id": "ui-tanks-solo",
-        "purpose": "Solo Tanks screen with one actual player and Bulwark selected for P1.",
+        "purpose": "Solo Tanks screen with one actual player and Decoy selected for P1.",
         "scenario": "tanks",
         "options": {
           "mode": "solo",
-          "chassis": ["bulwark", "striker"]
+          "chassis": ["decoy", "striker"]
         },
         "viewport": {
           "width": 1440,
@@ -12722,7 +13387,7 @@
           {
             "id": "p1",
             "faction": "player",
-            "chassis": "bulwark",
+            "chassis": "decoy",
             "x": 180,
             "y": 430,
             "spawnX": 180,
@@ -12735,7 +13400,7 @@
             "invuln": 0,
             "cooldown": 0,
             "bumperCooldown": 0,
-            "ammo": 2,
+            "ammo": 0,
             "ammoRecharge": 0,
             "charge": 0,
             "mines": 0,
@@ -12831,7 +13496,7 @@
       "images": [
         {
           "file": "ui-tanks-solo.full.png",
-          "sha256": "6949f369313a05458c3825fbe027ea49a4b952ac394423e7db497f0d7fa7a868"
+          "sha256": "7e814eba49266929432fcb0f6290e7f8fdc77499fd823c5d172e3874f11ecbb9"
         }
       ],
       "expectedFiles": ["ui-tanks-solo.full.png"]
@@ -17460,6 +18125,671 @@
         }
       ],
       "expectedFiles": ["ui-hud-bulwark.full.png"]
+    },
+    {
+      "scene": {
+        "id": "ui-hud-decoy",
+        "purpose": "Decoy HUD: unarmed label, hidden shell/mine/cooldown readouts, and Striker partner.",
+        "scenario": "coop",
+        "options": {
+          "chassis": ["decoy", "striker"]
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 1000
+        },
+        "views": ["full"]
+      },
+      "status": "captured",
+      "error": null,
+      "state": {
+        "room": 0,
+        "mode": "coop",
+        "state": "playing",
+        "time": 0,
+        "ticks": 0,
+        "nextShell": 0,
+        "nextMine": 0,
+        "nextPom": 0,
+        "shots": 0,
+        "bounces": 0,
+        "walls": [
+          {
+            "x": 0,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 40,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 80,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 120,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 160,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 200,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 240,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 280,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 320,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 360,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 400,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 440,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 480,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 520,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 560,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 600,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 640,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 680,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 720,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 760,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 800,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 840,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 880,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 50,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 50,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 90,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 90,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 130,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 280,
+            "y": 130,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 320,
+            "y": 130,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 560,
+            "y": 130,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 600,
+            "y": 130,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 130,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 170,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 280,
+            "y": 170,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 320,
+            "y": 170,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 560,
+            "y": 170,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 600,
+            "y": 170,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 170,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 210,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 210,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 250,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 250,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 290,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 400,
+            "y": 290,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 440,
+            "y": 290,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 480,
+            "y": 290,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 520,
+            "y": 290,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 290,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 330,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 330,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 370,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 370,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 410,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 410,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 450,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 450,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 40,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 80,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 120,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 160,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 200,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 240,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 280,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 320,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 360,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 400,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 440,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 480,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 520,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 560,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 600,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 640,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 680,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 720,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 760,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 800,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 840,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 880,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          }
+        ],
+        "corks": [],
+        "players": [
+          {
+            "id": "p1",
+            "faction": "player",
+            "chassis": "decoy",
+            "x": 180,
+            "y": 430,
+            "spawnX": 180,
+            "spawnY": 430,
+            "r": 15,
+            "angle": -1.5707963267948966,
+            "hullAngle": -1.5707963267948966,
+            "hp": 1,
+            "alive": true,
+            "invuln": 0,
+            "cooldown": 0,
+            "bumperCooldown": 0,
+            "ammo": 0,
+            "ammoRecharge": 0,
+            "charge": 0,
+            "mines": 0,
+            "fireHeld": null,
+            "targetId": null,
+            "track": 0,
+            "reviveProgress": 0
+          },
+          {
+            "id": "p2",
+            "faction": "player",
+            "chassis": "striker",
+            "x": 780,
+            "y": 430,
+            "spawnX": 780,
+            "spawnY": 430,
+            "r": 15,
+            "angle": -1.5707963267948966,
+            "hullAngle": -1.5707963267948966,
+            "hp": 1,
+            "alive": true,
+            "invuln": 0,
+            "cooldown": 0,
+            "bumperCooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
+            "charge": 0,
+            "mines": 1,
+            "fireHeld": null,
+            "targetId": null,
+            "track": 0,
+            "reviveProgress": 0
+          }
+        ],
+        "enemies": [
+          {
+            "id": "s0",
+            "faction": "enemy",
+            "chassis": null,
+            "x": 180,
+            "y": 150,
+            "spawnX": 180,
+            "spawnY": 150,
+            "r": 15,
+            "angle": 1.5707963267948966,
+            "hullAngle": -1.5707963267948966,
+            "hp": 1,
+            "alive": true,
+            "invuln": 0,
+            "cooldown": 1.2,
+            "bumperCooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
+            "charge": 0,
+            "mines": 0,
+            "fireHeld": null,
+            "targetId": null,
+            "track": 0,
+            "reviveProgress": 0
+          },
+          {
+            "id": "s1",
+            "faction": "enemy",
+            "chassis": null,
+            "x": 780,
+            "y": 150,
+            "spawnX": 780,
+            "spawnY": 150,
+            "r": 15,
+            "angle": 1.5707963267948966,
+            "hullAngle": -1.5707963267948966,
+            "hp": 1,
+            "alive": true,
+            "invuln": 0,
+            "cooldown": 1.58,
+            "bumperCooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
+            "charge": 0,
+            "mines": 0,
+            "fireHeld": null,
+            "targetId": null,
+            "track": 0,
+            "reviveProgress": 0
+          }
+        ],
+        "shells": [],
+        "mines": [],
+        "poms": [],
+        "effects": [],
+        "events": ["0.00  Room loaded: First Bounce"],
+        "reviveUsed": false,
+        "runKind": "campaign",
+        "horde": null,
+        "gates": []
+      },
+      "renderContext": {
+        "canvasBounds": {
+          "x": 6,
+          "y": 98.375,
+          "width": 1428,
+          "height": 803.25
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 1000
+        },
+        "mobileContext": null,
+        "fullscreenContext": null,
+        "deviceScaleFactor": 1,
+        "maxTouchPoints": 0,
+        "fonts": "loaded",
+        "focusedElement": "stage",
+        "focusVisible": true,
+        "documentHasFocus": true,
+        "visible": "visible"
+      },
+      "images": [
+        {
+          "file": "ui-hud-decoy.full.png",
+          "sha256": "9bffdae832dbbaa404e650d9ff6a253eda6e511521d7615d8d0a2a88a23331fc"
+        }
+      ],
+      "expectedFiles": ["ui-hud-decoy.full.png"]
     },
     {
       "scene": {
@@ -57593,6 +58923,605 @@
     },
     {
       "scene": {
+        "id": "decoy-lure",
+        "purpose": "Synthetic fixture: A turretless Decoy hull between two enemies that aim at it while a closer Striker sits aside.",
+        "scenario": "coop",
+        "options": {},
+        "fixture": "decoy-lure",
+        "viewport": {
+          "width": 1440,
+          "height": 1000
+        }
+      },
+      "status": "captured",
+      "error": null,
+      "state": {
+        "room": 0,
+        "mode": "coop",
+        "state": "playing",
+        "time": 0,
+        "ticks": 0,
+        "nextShell": 0,
+        "nextMine": 0,
+        "nextPom": 0,
+        "shots": 0,
+        "bounces": 0,
+        "walls": [
+          {
+            "x": 0,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 40,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 80,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 120,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 160,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 200,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 240,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 280,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 320,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 360,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 400,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 440,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 480,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 520,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 560,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 600,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 640,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 680,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 720,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 760,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 800,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 840,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 880,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 50,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 50,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 90,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 90,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 130,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 130,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 170,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 170,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 210,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 210,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 250,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 250,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 290,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 290,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 330,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 330,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 370,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 370,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 410,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 410,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 450,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 450,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 40,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 80,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 120,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 160,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 200,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 240,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 280,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 320,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 360,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 400,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 440,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 480,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 520,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 560,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 600,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 640,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 680,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 720,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 760,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 800,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 840,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 880,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          }
+        ],
+        "corks": [],
+        "players": [
+          {
+            "id": "p1",
+            "faction": "player",
+            "chassis": "decoy",
+            "x": 340,
+            "y": 270,
+            "spawnX": 340,
+            "spawnY": 270,
+            "r": 15,
+            "angle": 0,
+            "hullAngle": -1.5707963267948966,
+            "hp": 1,
+            "alive": true,
+            "invuln": 0,
+            "cooldown": 0,
+            "bumperCooldown": 0,
+            "ammo": 0,
+            "ammoRecharge": 0,
+            "charge": 0,
+            "mines": 0,
+            "fireHeld": null,
+            "targetId": null,
+            "track": 0,
+            "reviveProgress": 0
+          },
+          {
+            "id": "p2",
+            "faction": "player",
+            "chassis": "striker",
+            "x": 230,
+            "y": 200,
+            "spawnX": 230,
+            "spawnY": 200,
+            "r": 15,
+            "angle": 1.5707963267948966,
+            "hullAngle": -1.5707963267948966,
+            "hp": 1,
+            "alive": true,
+            "invuln": 0,
+            "cooldown": 0,
+            "bumperCooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
+            "charge": 0,
+            "mines": 1,
+            "fireHeld": null,
+            "targetId": null,
+            "track": 0,
+            "reviveProgress": 0
+          }
+        ],
+        "enemies": [
+          {
+            "id": "s0",
+            "faction": "enemy",
+            "chassis": null,
+            "x": 160,
+            "y": 270,
+            "spawnX": 160,
+            "spawnY": 270,
+            "r": 15,
+            "angle": 0,
+            "hullAngle": -1.5707963267948966,
+            "hp": 1,
+            "alive": true,
+            "invuln": 0,
+            "cooldown": 999,
+            "bumperCooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
+            "charge": 0.25,
+            "mines": 0,
+            "fireHeld": null,
+            "targetId": "p1",
+            "track": 0,
+            "reviveProgress": 0
+          },
+          {
+            "id": "r1",
+            "faction": "enemy",
+            "chassis": null,
+            "x": 560,
+            "y": 270,
+            "spawnX": 560,
+            "spawnY": 270,
+            "r": 15,
+            "angle": 3.141592653589793,
+            "hullAngle": -1.5707963267948966,
+            "hp": 1,
+            "alive": true,
+            "invuln": 0,
+            "cooldown": 999,
+            "bumperCooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
+            "charge": 0.25,
+            "mines": 0,
+            "fireHeld": null,
+            "targetId": "p1",
+            "track": 0,
+            "reviveProgress": 0
+          }
+        ],
+        "shells": [],
+        "mines": [],
+        "poms": [],
+        "effects": [],
+        "events": ["Synthetic visual fixture: decoy-lure"],
+        "reviveUsed": false,
+        "runKind": "campaign",
+        "horde": null,
+        "gates": []
+      },
+      "renderContext": {
+        "canvasBounds": {
+          "x": 6,
+          "y": 98.375,
+          "width": 1428,
+          "height": 803.25
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 1000
+        },
+        "mobileContext": null,
+        "fullscreenContext": null,
+        "deviceScaleFactor": 1,
+        "maxTouchPoints": 0,
+        "fonts": "loaded",
+        "focusedElement": "stage",
+        "focusVisible": true,
+        "documentHasFocus": true,
+        "visible": "visible"
+      },
+      "images": [
+        {
+          "file": "decoy-lure.full.png",
+          "sha256": "fc56aa7ae5a51a1de5ce6ac9a157d88451057cc5873551413e0444ffcb93bbc9"
+        },
+        {
+          "file": "decoy-lure.arena.png",
+          "sha256": "2fbf1846840cb91ad839954c3f19abb27a6bf5a7a39b784e06bb6cdbab9498cd"
+        },
+        {
+          "file": "decoy-lure.detail.png",
+          "sha256": "5a69f559f5e20b5e10bbf133e849cce09ea4c122505a562f7d54d9329770de41"
+        }
+      ],
+      "expectedFiles": ["decoy-lure.full.png", "decoy-lure.arena.png", "decoy-lure.detail.png"]
+    },
+    {
+      "scene": {
         "id": "horde-gates",
         "purpose": "Synthetic fixture: Horde arena gates, mixed wave defenders, floor cork, and a planted teammate for readability.",
         "scenario": "coop",
@@ -65204,6 +67133,686 @@
         }
       ],
       "expectedFiles": ["touch-landscape-bulwark.full.png", "touch-landscape-bulwark.arena.png"]
+    },
+    {
+      "scene": {
+        "id": "touch-landscape-decoy",
+        "purpose": "Solo Decoy in compact landscape: unarmed hull, HUD, and hidden mine button.",
+        "scenario": "solo",
+        "options": {
+          "mode": "solo",
+          "chassis": ["decoy", "striker"]
+        },
+        "viewport": {
+          "width": 640,
+          "height": 300
+        },
+        "mobile": "landscape",
+        "views": ["full", "arena"]
+      },
+      "status": "captured",
+      "error": null,
+      "state": {
+        "room": 0,
+        "mode": "solo",
+        "state": "playing",
+        "time": 0,
+        "ticks": 0,
+        "nextShell": 0,
+        "nextMine": 0,
+        "nextPom": 0,
+        "shots": 0,
+        "bounces": 0,
+        "walls": [
+          {
+            "x": 0,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 40,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 80,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 120,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 160,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 200,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 240,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 280,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 320,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 360,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 400,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 440,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 480,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 520,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 560,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 600,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 640,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 680,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 720,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 760,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 800,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 840,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 880,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 50,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 50,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 90,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 90,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 130,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 280,
+            "y": 130,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 320,
+            "y": 130,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 560,
+            "y": 130,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 600,
+            "y": 130,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 130,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 170,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 280,
+            "y": 170,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 320,
+            "y": 170,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 560,
+            "y": 170,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 600,
+            "y": 170,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 170,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 210,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 210,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 250,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 250,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 290,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 400,
+            "y": 290,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 440,
+            "y": 290,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 480,
+            "y": 290,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 520,
+            "y": 290,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 290,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 330,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 330,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 370,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 370,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 410,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 410,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 450,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 450,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 40,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 80,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 120,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 160,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 200,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 240,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 280,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 320,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 360,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 400,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 440,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 480,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 520,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 560,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 600,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 640,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 680,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 720,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 760,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 800,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 840,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 880,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          }
+        ],
+        "corks": [],
+        "players": [
+          {
+            "id": "p1",
+            "faction": "player",
+            "chassis": "decoy",
+            "x": 180,
+            "y": 430,
+            "spawnX": 180,
+            "spawnY": 430,
+            "r": 15,
+            "angle": -1.5707963267948966,
+            "hullAngle": -1.5707963267948966,
+            "hp": 1,
+            "alive": true,
+            "invuln": 0,
+            "cooldown": 0,
+            "bumperCooldown": 0,
+            "ammo": 0,
+            "ammoRecharge": 0,
+            "charge": 0,
+            "mines": 0,
+            "fireHeld": null,
+            "targetId": null,
+            "track": 0,
+            "reviveProgress": 0
+          }
+        ],
+        "enemies": [
+          {
+            "id": "s0",
+            "faction": "enemy",
+            "chassis": null,
+            "x": 180,
+            "y": 150,
+            "spawnX": 180,
+            "spawnY": 150,
+            "r": 15,
+            "angle": 1.5707963267948966,
+            "hullAngle": -1.5707963267948966,
+            "hp": 1,
+            "alive": true,
+            "invuln": 0,
+            "cooldown": 1.2,
+            "bumperCooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
+            "charge": 0,
+            "mines": 0,
+            "fireHeld": null,
+            "targetId": null,
+            "track": 0,
+            "reviveProgress": 0
+          },
+          {
+            "id": "s1",
+            "faction": "enemy",
+            "chassis": null,
+            "x": 780,
+            "y": 150,
+            "spawnX": 780,
+            "spawnY": 150,
+            "r": 15,
+            "angle": 1.5707963267948966,
+            "hullAngle": -1.5707963267948966,
+            "hp": 1,
+            "alive": true,
+            "invuln": 0,
+            "cooldown": 1.58,
+            "bumperCooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
+            "charge": 0,
+            "mines": 0,
+            "fireHeld": null,
+            "targetId": null,
+            "track": 0,
+            "reviveProgress": 0
+          }
+        ],
+        "shells": [],
+        "mines": [],
+        "poms": [],
+        "effects": [],
+        "events": ["0.00  Room loaded: First Bounce"],
+        "reviveUsed": false,
+        "runKind": "campaign",
+        "horde": null,
+        "gates": []
+      },
+      "renderContext": {
+        "canvasBounds": {
+          "x": 64,
+          "y": 6,
+          "width": 512,
+          "height": 288
+        },
+        "viewport": {
+          "width": 640,
+          "height": 300
+        },
+        "mobileContext": {
+          "mobile": "landscape",
+          "gutter": 0,
+          "arena": {
+            "x": 64,
+            "y": 6,
+            "width": 512,
+            "height": 288
+          },
+          "drive": {
+            "x": 0,
+            "y": 0,
+            "width": 320,
+            "height": 300
+          },
+          "aim": {
+            "x": 320,
+            "y": 0,
+            "width": 320,
+            "height": 300
+          },
+          "driveRest": {
+            "x": 12,
+            "y": 146,
+            "width": 112,
+            "height": 112
+          },
+          "aimRest": {
+            "x": 516,
+            "y": 146,
+            "width": 112,
+            "height": 112
+          },
+          "alt": null
+        },
+        "fullscreenContext": null,
+        "deviceScaleFactor": 1,
+        "maxTouchPoints": 2,
+        "fonts": "loaded",
+        "focusedElement": "stage",
+        "focusVisible": true,
+        "documentHasFocus": true,
+        "visible": "visible"
+      },
+      "images": [
+        {
+          "file": "touch-landscape-decoy.full.png",
+          "sha256": "1e09b9b7d95f95de2058d456ba0f0c81e706cca085803951497b709a00d68fce"
+        },
+        {
+          "file": "touch-landscape-decoy.arena.png",
+          "sha256": "57a3f356d776034847ab099bc2310c3d7de31eb2eb23041bef62c7261f8758ea"
+        }
+      ],
+      "expectedFiles": ["touch-landscape-decoy.full.png", "touch-landscape-decoy.arena.png"]
     },
     {
       "scene": {
