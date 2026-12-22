@@ -37,8 +37,9 @@ export function isBumperReady(tank: Tank): boolean {
 
 // A qualifying direct shell is in front of the hull plate, moving into it,
 // still unused (bounces === 0), and allowed to hit this tank by canHit.
-// Requiring an inward normal component also guarantees the flat-plate
-// reflection moves the shell away from the tank circle.
+// An inward plate component does not guarantee that reflecting across the flat
+// plate clears the tank circle for grazing contacts; resolveBumperDeflection
+// picks the normal and placement that keep the shell outside that circle.
 export function canDeflectShell(
   shell: Shell,
   tank: Tank,

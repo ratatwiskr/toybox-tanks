@@ -54,6 +54,8 @@ restricted properties. See `tsconfig.sim.json` and the ESLint config.
   Deflection keeps the flat-plate normal when it clears the tank circle and uses
   the contact radial normal for grazing or overlapping contacts, placing the
   shell just outside the contact circle so it cannot re-hit in the same step.
+  A shell that starts inside shell-expanded terrain reports a conservative
+  ambiguous terrain contact and is removed instead of tunnelling through it.
   Arcs, poms, mines, and blasts bypass it. Rubber bumper props reflect shells
   without spending the shell's wall bounce or the world bounce count; consecutive
   bumper hits reset on a wall bounce and are capped to prevent loops, and bumpers

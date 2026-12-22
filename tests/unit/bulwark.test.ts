@@ -154,6 +154,27 @@ describe('Bulwark bumper deflection', () => {
     expect(Math.hypot(shell.x - p1.x, shell.y - p1.y)).toBeGreaterThan(radius);
   });
 
+  it('stops a deflected shell at a nearby wall instead of placing it inside the wall', () => {
+    const { world, p1 } = arena(-(3 * Math.PI) / 4);
+    p1.x = 95;
+    p1.y = 300;
+    world.walls = [{ x: 0, y: 0, w: 80, h: 540 }];
+    const events: SimulationEvent[] = [];
+    // Overlaps the contact circle by 2.4 px, clear of the expanded wall by 1 px.
+    const shell = makeShell({ x: 84, y: 289, vx: -100, vy: 240, age: 1 });
+
+    advanceShell(world, shell, 20, events);
+
+    expect(p1.alive).toBe(true);
+    expect(p1.bumperCooldown).toBeCloseTo(BULWARK_BUMPER.cooldown, 9);
+    expect(events).toEqual([
+      { type: 'bumper', id: 'p1' },
+      { type: 'terrain', kind: 'wall' },
+    ]);
+    expect(shell.dead).toBe(true);
+    expect(shell.bounces).toBe(1);
+  });
+
   it('keeps a moving Bulwark alive when its own movement carries it onto an incoming front shell', () => {
     const { world, p1 } = arena(0);
     const radius = CONFIG.tankRadius + CONFIG.shellRadius;
@@ -709,9 +730,7 @@ describe('Bulwark deflection geometry', () => {
         const incoming = (incomingDeg * Math.PI) / 180;
         const vx = Math.cos(incoming) * speed;
         const vy = Math.sin(incoming) * speed;
-        const normalComponent = vx;
-        const radialComponent = vx * radial.x + vy * radial.y;
-        if (normalComponent >= 0 || radialComponent >= 0) continue;
+        if (vx >= 0) continue;
 
         const deflection = resolveBumperDeflection({ vx, vy }, p1, hitX, hitY);
 

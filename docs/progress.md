@@ -12,8 +12,8 @@ Live PR, CI and deployment state is authoritative on GitHub.
 
 ## Active work
 
-Local branch `fix/109-bulwark-shield` (not pushed): fix Bulwark front bumper
-failing to catch eligible direct frontal shell hits (issue #109).
+Branch `fix/109-bulwark-shield`: fix Bulwark front bumper failing to catch
+eligible direct frontal shell hits (issue #109).
 
 - Root cause: an eligible front-arc deflection could leave the shell moving back
   into the tank contact circle, or the shell already overlapped the circle when
@@ -29,10 +29,16 @@ failing to catch eligible direct frontal shell hits (issue #109).
 - Tests added in `tests/unit/bulwark.test.ts` reproduced the failure first:
   overlapping front contacts and oblique front contacts produced a bumper event
   followed by same-step damage before the fix.
+- Review follow-up: an overlapping contact near terrain could place the deflected
+  shell inside a wall, and `rayBox` ignored rays that start inside a box, so the
+  shell passed through. `rayBox` now reports a conservative ambiguous contact at
+  the origin; a new test reproduced the wall pass-through first. The deflection
+  geometry property test now also covers outward-radial overlapping contacts,
+  and the stale `canDeflectShell` comment is corrected.
 
 ## Next action
 
-Owner: review the local branch, playtest Bulwark in horde and campaign, and
+Owner: review the branch, playtest Bulwark in horde and campaign, and
 apply GitHub updates if wanted. Rendering behavior did not change, so no new
 screenshot baseline is required.
 
@@ -48,7 +54,8 @@ Local evidence on 2026-12-22 (working tree on `fix/109-bulwark-shield`; Node
 `24.11.0` / npm `12.2.0`):
 
 - Failing tests first: new `tests/unit/bulwark.test.ts` cases failed with the
-  Bulwark disabled after the bumper event.
+  Bulwark disabled after the bumper event, and the wall-clearance case failed
+  with the shell passing into the wall.
 - `npm run verify:fast` — exit 0 (format, lint, typecheck, unit tests).
 - `npm run test:coverage` — exit 0 (simulation coverage thresholds pass).
 - Not run: `maps:check`, browser e2e, visual, release, and browser-matrix

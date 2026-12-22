@@ -20,9 +20,9 @@ export type TerrainHit =
   | (WallHit & { readonly kind: 'cork'; readonly cork: Cork })
   | (WallHit & { readonly kind: 'bumper'; readonly bumper: Bumper });
 
-// Ray against a shell-radius-expanded AABB. Corner ties are deliberately
-// reported as ambiguous so the caller can remove the shell instead of choosing
-// an unstable or repeated reflection axis.
+// Ray against a shell-radius-expanded AABB. Corner ties and origins already
+// inside the expanded box are deliberately reported as ambiguous so the caller
+// can remove the shell instead of choosing an unstable axis or tunnelling.
 export function rayBox(
   x: number,
   y: number,
@@ -35,6 +35,13 @@ export function rayBox(
   const hiX = box.x + box.w + radius;
   const loY = box.y - radius;
   const hiY = box.y + box.h + radius;
+
+  // A ray that starts inside the expanded box has no entry face to resolve.
+  // Report an ambiguous contact at the origin so callers remove the shell
+  // conservatively instead of letting it tunnel through the obstacle.
+  if (x > loX && x < hiX && y > loY && y < hiY) {
+    return { t: 0, nx: 0, ny: 0, ambiguous: true };
+  }
 
   let near = -Infinity;
   let far = Infinity;
