@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { CONFIG } from '../../src/config';
-import { MAPS } from '../../src/sim/maps';
+import { HORDES, MAPS } from '../../src/sim/maps';
 import { createTestBridge } from '../../src/test-bridge';
 import type { TestBridgeHost } from '../../src/test-bridge';
 import type { Command, World } from '../../src/sim/types';
@@ -367,8 +367,8 @@ describe('test bridge', () => {
     expect(defeat.players.every((player) => !player.alive)).toBe(true);
 
     expect(bridge.loadScenario('horde-fighting')).toEqual(fighting);
-    expect(() => bridge.loadScenario('horde', { room: 4 })).toThrow(
-      /Room must be an integer from 0 to 3/,
+    expect(() => bridge.loadScenario('horde', { room: HORDES.length })).toThrow(
+      new RegExp(`Room must be an integer from 0 to ${String(HORDES.length - 1)}`),
     );
   });
 

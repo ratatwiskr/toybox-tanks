@@ -48,8 +48,8 @@ function fixture(overrides: Partial<HordeMapData>): HordeMapData {
 describe('horde maps', () => {
   it('validates every authored horde arena without enemy symbols', () => {
     const checks = validateHordes(HORDES);
-    expect(checks).toHaveLength(4);
-    expect(HORDES.length).toBeGreaterThanOrEqual(4);
+    expect(checks).toHaveLength(14);
+    expect(HORDES.length).toBe(14);
     checks.forEach((check, index) => {
       expect(check.ok, check.errors.join('; ')).toBe(true);
       expect(check.rows).toHaveLength(MAP_INTERIOR_ROWS);

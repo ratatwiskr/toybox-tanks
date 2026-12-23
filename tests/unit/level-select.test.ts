@@ -78,7 +78,7 @@ describe('level select markup', () => {
     const html = markup({ mode: 'solo', selectedRoom: 4 });
 
     expect(html).toContain('1 PLAYER');
-    expect(html).toContain('Mission 05: Cork Keep');
+    expect(html).toContain(`Mission 05: ${MAPS[4]?.name ?? ''}`);
     expect(html.match(/aria-pressed="true"/g)).toHaveLength(1);
     expect(html).toContain('data-room="4" aria-pressed="true"');
 

@@ -264,26 +264,32 @@ export function captureScenes(): CaptureScene[] {
       fullscreen: true,
       views: ['full'],
     },
-    ...HORDES.map((arena, room) => ({
-      id: `horde-${arena.name
+    ...HORDES.flatMap((arena, room) => {
+      const slug = arena.name
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-|-$/g, '')}-start`,
-      purpose: `${arena.name}: horde arena initialization with gates and idle players.`,
-      scenario: 'horde' as const,
-      options: { room, mode: 'coop' as const },
-      viewport,
-    })),
-    ...MAPS.map((map, room) => ({
-      id: `campaign-${map.name
+        .replace(/^-|-$/g, '');
+      return (['coop', 'solo'] as const).map((mode) => ({
+        id: `horde-${slug}-${mode === 'coop' ? '' : 'solo-'}start`,
+        purpose: `${arena.name}: real ${mode} horde arena initialization with gates and idle players.`,
+        scenario: 'horde' as const,
+        options: { room, mode },
+        viewport,
+      }));
+    }),
+    ...MAPS.flatMap((map, room) => {
+      const slug = map.name
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-|-$/g, '')}-start`,
-      purpose: `${map.name}: real co-op room initialization, zero ticks and intact terrain.`,
-      scenario: 'room' as const,
-      options: { room, mode: 'coop' as const },
-      viewport,
-    })),
+        .replace(/^-|-$/g, '');
+      return (['coop', 'solo'] as const).map((mode) => ({
+        id: `campaign-${slug}-${mode === 'coop' ? '' : 'solo-'}start`,
+        purpose: `${map.name}: real ${mode} room initialization, zero ticks and intact terrain.`,
+        scenario: 'room' as const,
+        options: { room, mode },
+        viewport,
+      }));
+    }),
     ...VISUAL_SCENES.map((fixture) => ({
       id: fixture.id,
       purpose: `Synthetic fixture: ${fixture.purpose}`,

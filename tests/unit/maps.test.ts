@@ -351,21 +351,46 @@ describe('campaign maps', () => {
     expect(enemyCounts(roomNamed('Prank Alley').grid)).toEqual({ solo: 3, coop: 4 });
   });
 
-  it('appends the shared-revive teaching room after the existing campaign', () => {
-    expect(MAPS.at(-2)?.name).toBe('Prank Alley');
-    const room = MAPS.at(-1);
-    if (room === undefined) throw new Error('Missing final map');
-    expect(room.name).toBe('Second Chance');
-
+  it('keeps the shared-revive teaching room with a co-op reinforcement', () => {
+    const room = roomNamed('Second Chance');
     const counts = enemyCounts(room.grid);
     expect(counts.coop).toBe(counts.solo + 1);
     expect(room.expectedEnemies).toBe(counts.coop);
+    expect(room.hint).toContain('revive');
 
     const checked = validateMap(room);
     expect(checked.ok, checked.errors.join('; ')).toBe(true);
     expect(checked.initiallyReachable).toBe(true);
-    expect(checked.rows[9]).toContain('1');
-    expect(checked.rows[9]).toContain('2');
+    expect(checked.rows.join('')).toContain('1');
+    expect(checked.rows.join('')).toContain('2');
+  });
+
+  it('ships a full 50-room campaign ordered by pressure with solo-friendly threats', () => {
+    expect(MAPS.length).toBe(50);
+    const weight: Record<string, number> = { S: 1, R: 1.2, B: 1.5, L: 1.4, M: 1.3 };
+    const pressure = (grid: string): number => {
+      let score = 0;
+      for (const cell of grid) {
+        const upper = cell.toUpperCase();
+        const value = weight[upper];
+        if (value !== undefined) {
+          score += value * (cell === upper ? 1 : 0.35);
+        } else if (cell === '#' || cell === 'C' || cell === 'O') {
+          score += 0.03;
+        }
+      }
+      return score;
+    };
+    const scores = MAPS.map((map) => pressure(map.grid));
+    expect(scores.every((score, index) => index === 0 || score >= (scores[index - 1] ?? 0))).toBe(
+      true,
+    );
+    for (const map of MAPS) {
+      expect(map.grid.includes('S'), `${map.name} needs a sentry for a solo Decoy`).toBe(true);
+    }
+    for (const map of MAPS.slice(1)) {
+      expect(/[srblm]/.test(map.grid), `${map.name} needs a co-op-only enemy`).toBe(true);
+    }
   });
 
   it('validates every authored interior', () => {

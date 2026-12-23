@@ -181,16 +181,22 @@ test.describe('Toybox Tanks smoke', () => {
     await expect(page.getByRole('button', { name: /Roll out!/ })).toBeVisible();
     await expect(page.locator('#hud')).toHaveAttribute('data-mode', 'solo');
 
-    await page.getByRole('button', { name: 'Stage 05: Cork Keep' }).click();
+    const targetIndex = MAPS.findIndex((map) => map.name === 'Cork Keep');
+    const stage = String(targetIndex + 1).padStart(2, '0');
+    await page.getByRole('button', { name: `Stage ${stage}: Cork Keep` }).click();
     await expect(page.locator('#roomName')).toHaveText('Cork Keep');
-    await expect(page.locator('#roomInfo')).toContainText(`Stage 5 / ${String(MAPS.length)}`);
+    await expect(page.locator('#roomInfo')).toContainText(
+      `Stage ${String(targetIndex + 1)} / ${String(MAPS.length)}`,
+    );
 
     await page.getByRole('button', { name: /Roll out!/ }).click();
     await expect(page.locator('#overlay')).toBeHidden();
     await expect(page.locator('#hudP2')).toBeHidden();
     await expect(page.locator('#hud')).toHaveAttribute('data-mode', 'solo');
     await expect(page.locator('#roomName')).toHaveText('Cork Keep');
-    await expect(page.locator('#roomInfo')).toContainText(`Room 5 / ${String(MAPS.length)}`);
+    await expect(page.locator('#roomInfo')).toContainText(
+      `Room ${String(targetIndex + 1)} / ${String(MAPS.length)}`,
+    );
     await expect(page.locator('#roomEnemies')).toContainText(/enemies? left/);
 
     expect(errors, errors.join('\n')).toEqual([]);
