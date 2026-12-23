@@ -217,12 +217,14 @@ test('secondary touch button lays a mine and detonates it on the next press', as
 test('portrait stays playable with a dismissible landscape hint', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
+  await page.setViewportSize({ width: 440, height: 900 });
   await page.goto('/');
+  const hint = page.locator('#rotateHint');
+  await expect(hint).toBeHidden();
   await page.getByRole('button', { name: 'Solo', exact: true }).click();
+  await expect(hint).toBeHidden();
   await page.getByRole('button', { name: /Roll out!/ }).click();
   await ticks(page);
-  await page.setViewportSize({ width: 440, height: 900 });
-  const hint = page.locator('#rotateHint');
   await expect(hint).toBeVisible();
   await expect(hint).toContainText('Best in landscape');
   await expect(page.locator('#touchControls')).toBeVisible();
@@ -278,6 +280,7 @@ test('portrait stays playable with a dismissible landscape hint', async ({ page 
   await page.reload();
   await page.waitForFunction(() => window.__TOYBOX_TEST__ !== undefined);
   await page.setViewportSize({ width: 440, height: 900 });
+  await expect(page.locator('#rotateHint')).toBeHidden();
   await page.getByRole('button', { name: 'Solo', exact: true }).click();
   await page.getByRole('button', { name: /Roll out!/ }).click();
   await ticks(page);

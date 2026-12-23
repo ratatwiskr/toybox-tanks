@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
-import type { ScenarioName } from '../../src/test-bridge';
+import type { ScenarioName, ScenarioOptions } from '../../src/test-bridge';
 
 const desktopViewports = [
   { width: 1920, height: 1080 },
@@ -17,26 +17,39 @@ const touchViewports = [
 ];
 
 const states = [
-  { name: 'title', scenario: 'menu' },
-  { name: 'levels', scenario: 'level-select' },
-  { name: 'tanks', scenario: 'tanks' },
-  { name: 'options', scenario: 'options' },
-  { name: 'pause', scenario: 'paused' },
-  { name: 'cleared', scenario: 'cleared' },
-  { name: 'defeat', scenario: 'defeat' },
-  { name: 'horde-defeat', scenario: 'horde-defeat' },
-  { name: 'completed', scenario: 'completed' },
-  { name: 'error', scenario: 'error' },
-] as const satisfies readonly { name: string; scenario: ScenarioName }[];
+  { name: 'title', scenario: 'menu', options: {} },
+  { name: 'levels', scenario: 'level-select', options: {} },
+  { name: 'horde-levels', scenario: 'level-select', options: { mode: 'coop', runKind: 'horde' } },
+  { name: 'tanks', scenario: 'tanks', options: {} },
+  { name: 'tanks-restart-confirm', scenario: 'tanks-restart-confirm', options: {} },
+  { name: 'options', scenario: 'options', options: {} },
+  { name: 'pause', scenario: 'paused', options: {} },
+  { name: 'cleared', scenario: 'cleared', options: {} },
+  { name: 'defeat', scenario: 'defeat', options: {} },
+  { name: 'horde-defeat', scenario: 'horde-defeat', options: {} },
+  { name: 'completed', scenario: 'completed', options: {} },
+  { name: 'error', scenario: 'error', options: {} },
+] as const satisfies readonly {
+  name: string;
+  scenario: ScenarioName;
+  options: ScenarioOptions;
+}[];
 
-async function showState(page: Page, scenario: ScenarioName): Promise<void> {
-  await page.evaluate((name) => {
-    const bridge = window.__TOYBOX_TEST__;
-    if (bridge === undefined) {
-      throw new Error('Test bridge missing');
-    }
-    bridge.loadScenario(name);
-  }, scenario);
+async function showState(
+  page: Page,
+  scenario: ScenarioName,
+  options: ScenarioOptions = {},
+): Promise<void> {
+  await page.evaluate(
+    ({ name, settings }) => {
+      const bridge = window.__TOYBOX_TEST__;
+      if (bridge === undefined) {
+        throw new Error('Test bridge missing');
+      }
+      bridge.loadScenario(name, settings);
+    },
+    { name: scenario, settings: options },
+  );
   await expect(page.locator('#overlay')).toBeVisible();
   await expect(page.locator('#dialog')).toBeVisible();
   await settle(page);
@@ -98,7 +111,7 @@ for (const viewport of desktopViewports) {
         await page.setViewportSize(viewport);
         await page.goto('/');
         await page.waitForFunction(() => window.__TOYBOX_TEST__ !== undefined);
-        await showState(page, state.scenario);
+        await showState(page, state.scenario, state.options);
         await expectNoScroll(page);
       });
     }
@@ -120,7 +133,7 @@ for (const viewport of touchViewports) {
         await page.goto('/');
         await page.waitForFunction(() => window.__TOYBOX_TEST__ !== undefined);
         await expect(page.locator('#app')).toHaveClass(/compact/);
-        await showState(page, state.scenario);
+        await showState(page, state.scenario, state.options);
         await expectNoScroll(page);
       });
     }

@@ -180,6 +180,11 @@ test.describe('Toybox Tanks smoke', () => {
     await expect(page.locator('#dialog')).toHaveClass(/level-select/);
     await expect(page.getByRole('button', { name: /Roll out!/ })).toBeVisible();
     await expect(page.locator('#hud')).toHaveAttribute('data-mode', 'solo');
+    const silhouetteFill = await page
+      .locator('.level-select__tanks-icons .chassis-icon rect')
+      .first()
+      .evaluate((element) => getComputedStyle(element).fill);
+    expect(silhouetteFill).toBe('rgb(74, 144, 217)');
 
     const targetIndex = MAPS.findIndex((map) => map.name === 'Cork Keep');
     const stage = String(targetIndex + 1).padStart(2, '0');
@@ -377,6 +382,50 @@ test.describe('Toybox Tanks smoke', () => {
     await expect(page.locator('#overlay')).toBeHidden();
     await expect(page.locator('#roomName')).toHaveText('The Courtyard');
     await expect(page.locator('#roomInfo')).toContainText(`Room 2 / ${String(MAPS.length)}`);
+
+    expect(errors, errors.join('\n')).toEqual([]);
+  });
+
+  test('Tab focus on the level list scrolls the focused row into view', async ({ page }) => {
+    const errors = collectErrors(page);
+
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Solo', exact: true }).click();
+    await expect(page.locator('#dialog')).toHaveClass(/level-select/);
+    const visibleRows = await page.evaluate(() => {
+      const list = document.querySelector('#levelList');
+      if (list === null) throw new Error('Level list missing');
+      const listRect = list.getBoundingClientRect();
+      return [...list.querySelectorAll<HTMLElement>('.lrow')].filter((row) => {
+        const rect = row.getBoundingClientRect();
+        return rect.top >= listRect.top - 1 && rect.bottom <= listRect.bottom + 1;
+      }).length;
+    });
+    expect(visibleRows).toBeGreaterThan(0);
+    await page.locator('.lrow--selected').focus();
+    expect(await page.locator('#levelList').evaluate((el) => el.scrollTop)).toBe(0);
+
+    for (let index = 0; index < visibleRows; index += 1) {
+      await page.keyboard.press('Tab');
+    }
+
+    const focused = await page.evaluate(() => {
+      const list = document.querySelector('#levelList');
+      const active = document.activeElement;
+      if (list === null || !(active instanceof HTMLElement)) {
+        throw new Error('Missing focused level row');
+      }
+      const listRect = list.getBoundingClientRect();
+      const rect = active.getBoundingClientRect();
+      return {
+        room: active.dataset.room ?? '',
+        inView: rect.top >= listRect.top - 1 && rect.bottom <= listRect.bottom + 1,
+        scrollTop: list.scrollTop,
+      };
+    });
+    expect(focused.room).toBe(String(visibleRows));
+    expect(focused.inView).toBe(true);
+    expect(focused.scrollTop).toBeGreaterThan(0);
 
     expect(errors, errors.join('\n')).toEqual([]);
   });

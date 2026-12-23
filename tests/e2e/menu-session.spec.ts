@@ -275,6 +275,14 @@ test('Tanks screen Restart with new tanks confirms before restarting mid-room', 
   ).toBeVisible();
   await expect(page.getByRole('button', { name: 'Cancel', exact: true })).toBeFocused();
   expect(await snapshot(page)).toEqual(paused);
+  await page.getByRole('button', { name: 'Cancel', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Choose tanks', exact: true })).toBeVisible();
+  await expect(restart).toBeFocused();
+  expect(await snapshot(page)).toEqual(paused);
+  await restart.click();
+  await expect(
+    page.getByRole('heading', { name: 'Restart with new tanks?', exact: true }),
+  ).toBeVisible();
   await page.getByRole('button', { name: 'Restart room', exact: true }).click();
   await expect(page.locator('#overlay')).toBeHidden();
   const restarted = await snapshot(page);
