@@ -12,6 +12,14 @@ function card(html: string, player: number, chassis: string): string {
   return m?.[0] ?? '';
 }
 
+function cardBody(html: string, player: number, chassis: string): string {
+  const marker = `data-action="tank-pick" data-player="${String(player)}" data-chassis="${chassis}"`;
+  const start = html.indexOf(marker);
+  if (start < 0) return '';
+  const end = html.indexOf('</button>', start);
+  return html.slice(start, end);
+}
+
 describe('tanks select markup', () => {
   it('renders both player rows in coop with selected radio states', () => {
     const html = tanksSelectMarkup({ mode: 'coop', loadout: ['striker', 'mortar'] });
@@ -43,21 +51,32 @@ describe('tanks select markup', () => {
     expect(card(html, 1, 'mortar')).toContain('aria-checked="true"');
   });
 
-  it('includes descriptions, concise stats, and Done action', () => {
+  it('includes descriptions, concise stats, and Done and Back actions', () => {
     const html = tanksSelectMarkup({ mode: 'coop', loadout: ['striker', 'striker'] });
     expect(html).toContain('Fast direct fire');
     expect(html).toContain('Lobs over walls');
-    expect(html).toContain(
-      'Front bumper deflects one shell, then recharges. No mines. Shots do not bounce.',
-    );
+    expect(html).toContain('Front bumper deflects one shell, then recharges. Shots do not bounce.');
     expect(html).toContain('1 wall bounce · 1 mine');
-    expect(html).toContain('Lobs over walls · 2 mines');
-    expect(html).toContain('No wall bounce · 0 mines · 3.5 s bumper');
+    expect(html).toContain('Lobs over walls · 1.8 s lob');
+    expect(html).toContain('No wall bounce · 3.5 s bumper');
     expect(html).toContain('Decoy');
     expect(html).toContain('Fast and unarmed. Enemies aim at it.');
     expect(html).toContain('No weapons · no turret · fastest');
     expect(html).toContain('tank-card__stats');
+    expect(html).toContain('tanks-select__scroll');
     expect(html).toContain('data-action="tanks-done">Done</button>');
+    expect(html).toContain('data-action="tanks-back">Back</button>');
+    expect(html.indexOf('tanks-select__actions')).toBeGreaterThan(
+      html.indexOf('tanks-select__rows'),
+    );
+  });
+
+  it('mentions mines only on Striker', () => {
+    const html = tanksSelectMarkup({ mode: 'coop', loadout: ['striker', 'striker'] });
+    expect(cardBody(html, 0, 'striker')).toContain('1 mine');
+    for (const chassis of ['mortar', 'bulwark', 'decoy']) {
+      expect(cardBody(html, 0, chassis), chassis).not.toMatch(/mine/i);
+    }
   });
 
   it('switches the primary action when the loadout changes mid-room', () => {

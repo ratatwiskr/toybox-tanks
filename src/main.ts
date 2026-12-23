@@ -279,7 +279,7 @@ function renderHudStatus(index: number, player: Tank | undefined, world: World):
 
   if (player === undefined) {
     setText(chassisEl, '');
-    setText(statusEl, '— SOLO');
+    setText(statusEl, '— Solo');
     pips.hidden = true;
     minePips.hidden = true;
     cooldown.hidden = true;
@@ -459,9 +459,9 @@ interface OverlayContent {
 function optionsContent(): OverlayContent {
   return {
     head: '<h1 id="dialogTitle">Options</h1>',
-    actions: '',
+    actions: button('Back', 'back', true),
     className: 'options-screen',
-    body: `<div class="options-panel"><div class="option-rows" data-options-rows><div class="option-row"><span>Sound</span><button type="button" data-action="sound" class="wood-btn wood-btn-small">Sound on</button></div></div><button type="button" class="wood-btn wood-btn-green option-row option-row--back" data-action="back">Back</button></div>`,
+    body: `<div class="options-panel"><div class="option-rows" data-options-rows><div class="option-row"><span>Sound</span><button type="button" data-action="sound" class="wood-btn wood-btn-small">Sound on</button></div></div></div>`,
   };
 }
 
@@ -552,7 +552,7 @@ function confirmationContent(): OverlayContent {
   }
   if (pending.kind === 'menu') {
     return {
-      head: '<h1 id="dialogTitle">Leave the table?</h1><div id="dialogText" class="sign"></div>',
+      head: '<h1 id="dialogTitle">Leave the table?</h1>',
       text: 'The paused match will be lost.',
       actions: button('Cancel', 'confirm-cancel') + button('Main menu', 'confirm-accept'),
     };
@@ -561,7 +561,7 @@ function confirmationContent(): OverlayContent {
     const mapName =
       mapsForKind(world.runKind)[world.room]?.name ?? fallbackMapName(world.runKind, world.room);
     return {
-      head: '<h1 id="dialogTitle">Restart with new tanks?</h1><div id="dialogText" class="sign"></div>',
+      head: '<h1 id="dialogTitle">Restart with new tanks?</h1>',
       text: `The paused match in ${mapName} will be lost.`,
       actions: button('Cancel', 'confirm-cancel') + button('Restart room', 'confirm-accept'),
     };
@@ -573,7 +573,7 @@ function confirmationContent(): OverlayContent {
     mapsForKind(pending.runKind)[pending.room]?.name ??
     fallbackMapName(pending.runKind, pending.room);
   return {
-    head: `<h1 id="dialogTitle">${sameRoom ? (horde ? 'Restart run?' : 'Restart room?') : horde ? 'Switch arenas?' : 'Switch rooms?'}</h1><div id="dialogText" class="sign"></div>`,
+    head: `<h1 id="dialogTitle">${sameRoom ? (horde ? 'Restart run?' : 'Restart room?') : horde ? 'Switch arenas?' : 'Switch rooms?'}</h1>`,
     text: sameRoom
       ? `The paused match in ${mapName} will be lost.`
       : `The paused match will be lost. Start ${mapName}?`,
@@ -624,7 +624,7 @@ function overlayContent(state: GameState): OverlayContent {
     case 'paused':
       return {
         className: 'pause-screen',
-        head: '<h1 id="dialogTitle">Pause</h1><div id="dialogText" class="sign"></div>',
+        head: '<h1 id="dialogTitle">Pause</h1>',
         text: pauseReason || 'No shells move while paused. Press R for a shared retry.',
         actions:
           button('Resume', 'resume', true) +
@@ -638,7 +638,7 @@ function overlayContent(state: GameState): OverlayContent {
     case 'cleared': {
       const nextMap = MAPS[world.room + 1];
       return {
-        head: '<h1 id="dialogTitle">Room cleared!</h1><div id="dialogText" class="sign"></div>',
+        head: '<h1 id="dialogTitle">Room cleared!</h1>',
         text: `${
           world.mode === 'solo' ? 'Your tank is ready.' : 'Both tanks are ready.'
         } Next up: ${nextMap?.name ?? 'the next room'}`,
@@ -652,7 +652,9 @@ function overlayContent(state: GameState): OverlayContent {
     case 'defeat':
       if (world.runKind === 'horde' && world.horde !== null) {
         return {
-          head: `<h1 id="dialogTitle">Horde run over</h1><div id="dialogText" class="sign horde-summary">${hordeSummaryMarkup(world.horde.stats, { bestWave: hordeSessionBest ?? world.horde.stats.wavesReached, newBest: hordeDefeatNewBest, mode: world.mode, loadout })}</div>`,
+          className: 'horde-summary-screen',
+          head: '<h1 id="dialogTitle">Horde run over</h1>',
+          body: `<div id="dialogText" class="sign horde-summary">${hordeSummaryMarkup(world.horde.stats, { bestWave: hordeSessionBest ?? world.horde.stats.wavesReached, newBest: hordeDefeatNewBest, mode: world.mode, loadout })}</div>`,
           actions:
             button('Retry (R)', 'retry', true) +
             button('Tanks', 'tanks') +
@@ -661,7 +663,7 @@ function overlayContent(state: GameState): OverlayContent {
         };
       }
       return {
-        head: '<h1 id="dialogTitle">A tiny setback</h1><div id="dialogText" class="sign"></div>',
+        head: '<h1 id="dialogTitle">A tiny setback</h1>',
         text: 'One hit and the whole team resets. Press R or Retry.',
         actions:
           button('Retry (R)', 'retry', true) +
@@ -671,7 +673,7 @@ function overlayContent(state: GameState): OverlayContent {
       };
     case 'completed':
       return {
-        head: '<h1 id="dialogTitle">A clean toybox sweep!</h1><div id="dialogText" class="sign"></div>',
+        head: '<h1 id="dialogTitle">A clean toybox sweep!</h1>',
         text: `All ${String(MAPS.length)} rooms cleared. The tabletop belongs to the team.`,
         actions:
           button('Replay all rooms', 'replay', true) +
@@ -680,7 +682,7 @@ function overlayContent(state: GameState): OverlayContent {
       };
     case 'error':
       return {
-        head: '<h1 id="dialogTitle">This map needs a fix</h1><div id="dialogText" class="sign"></div>',
+        head: '<h1 id="dialogTitle">This map needs a fix</h1>',
         text: pauseReason,
         actions: button('Main menu', 'menu', true),
       };
@@ -739,7 +741,10 @@ function setOverlay(): void {
     dialog.innerHTML = content.body ?? '';
   } else {
     const actions = content.actions === '' ? '' : `<div class="buttons">${content.actions}</div>`;
-    dialog.innerHTML = `<div class="head">${content.head}</div>${content.body ?? ''}${actions}`;
+    const textBlock = content.text === undefined ? '' : '<div id="dialogText" class="sign"></div>';
+    const inner = `${textBlock}${content.body ?? ''}`;
+    const scroll = inner === '' ? '' : `<div class="dialog__content">${inner}</div>`;
+    dialog.innerHTML = `<div class="head">${content.head}</div>${scroll}${actions}`;
     if (content.text !== undefined) {
       const dialogText = requireElement('dialogText');
       dialogText.textContent = content.text;
@@ -771,6 +776,7 @@ function setOverlay(): void {
         : (dialog.querySelector('.wood-btn-green') ?? dialog.querySelector('button')));
   if (first instanceof HTMLButtonElement) {
     first.focus({ preventScroll: true });
+    first.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }
 }
 
@@ -1160,13 +1166,9 @@ function stepLevelSelection(delta: number): void {
 }
 
 function menuFocusables(): HTMLElement[] {
-  const scope =
-    dialog.querySelector<HTMLElement>('.buttons') ??
-    dialog.querySelector<HTMLElement>('.options-panel');
-  if (scope === null) {
-    return [];
-  }
-  return [...scope.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled)')];
+  return [
+    ...dialog.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled)'),
+  ].filter((element) => element.getClientRects().length > 0);
 }
 
 function moveMenuFocus(delta: number): void {
@@ -1182,7 +1184,9 @@ function moveMenuFocus(delta: number): void {
         ? 0
         : items.length - 1
       : (current + delta + items.length) % items.length;
-  items[next]?.focus({ preventScroll: true });
+  const target = items[next];
+  target?.focus({ preventScroll: true });
+  target?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 }
 
 function adjustFocusedRange(delta: number): void {
@@ -1203,7 +1207,7 @@ function adjustFocusedRange(delta: number): void {
 function tanksFocusables(): HTMLButtonElement[] {
   return [
     ...dialog.querySelectorAll<HTMLButtonElement>(
-      '[data-action="tank-pick"], [data-action="tanks-done"]',
+      '[data-action="tank-pick"], [data-action="tanks-done"], [data-action="tanks-back"]',
     ),
   ];
 }
@@ -1217,8 +1221,17 @@ function tanksMove(direction: MenuDirection): void {
     const p = el.dataset.player;
     return p === '0' ? 0 : p === '1' ? 1 : 2;
   };
+  const bottomActions = ['tanks-restart', 'tanks-done', 'tanks-back'] as const;
+  const presentBottom = bottomActions.filter((action) =>
+    items.some((item) => item.dataset.action === action),
+  );
   const colOf = (el: HTMLButtonElement): number => {
-    if (el.dataset.action === 'tanks-done') return 0;
+    if (el.dataset.action !== 'tank-pick') {
+      return Math.max(
+        0,
+        presentBottom.indexOf(el.dataset.action as (typeof bottomActions)[number]),
+      );
+    }
     const chassis = el.dataset.chassis;
     if (chassis !== undefined && isChassisId(chassis)) {
       return Math.max(0, CHASSIS_ORDER.indexOf(chassis));
@@ -1242,6 +1255,7 @@ function tanksMove(direction: MenuDirection): void {
     items.find((el) => rowOf(el) === targetRow) ??
     cur;
   target.focus({ preventScroll: true });
+  target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   if ((direction === 'left' || direction === 'right') && target.dataset.action === 'tank-pick') {
     target.click();
   }
@@ -1405,7 +1419,7 @@ function act(action: string, actionButton?: HTMLButtonElement): void {
     openLevelSelect(world.mode, world.runKind);
   } else if (action === 'tanks') {
     openTanks(menuScreen === 'levels' ? 'levels' : 'modes');
-  } else if (action === 'tanks-done') {
+  } else if (action === 'tanks-done' || action === 'tanks-back') {
     closeTanks();
   } else if (action === 'tanks-restart') {
     requestConfirmation({ kind: 'tanks-restart' }, 'tanks', 'tanks-restart');

@@ -788,7 +788,7 @@ describe('tank body and turret rendering', () => {
     expect(context.texts.some((entry) => entry.text === 'P1' || entry.text === 'P2')).toBe(false);
   });
 
-  it('keeps a disabled player on its last heading with an upright OUT label', () => {
+  it('keeps a disabled player on its last heading with an upright Out label', () => {
     const world = createWorld(0, 'solo');
     const tank = firstPlayer(world);
     updateBodyHeading(tank, -1, 0);
@@ -798,7 +798,7 @@ describe('tank body and turret rendering', () => {
     const context = renderRecorded(world);
 
     expect(fillOf(context, WRECK, '#9a8e79').rotation).toBeCloseTo(Math.PI + Math.PI / 2, 9);
-    expect(textOf(context, 'P1 OUT').rotation).toBe(0);
+    expect(textOf(context, 'P1 Out').rotation).toBe(0);
   });
 
   it('draws a partial revive ring on a co-op wreck and none after the charge is spent', () => {
@@ -827,7 +827,7 @@ describe('tank body and turret rendering', () => {
     const spent = renderRecorded(world);
     expect(spent.arcs.some((arc) => arc.radius === CONFIG.reviveRange)).toBe(false);
     expect(spent.arcs.some((arc) => arc.style === '#378ebb' && arc.radius === 26)).toBe(false);
-    expect(textOf(spent, 'P2 OUT').rotation).toBe(0);
+    expect(textOf(spent, 'P2 Out').rotation).toBe(0);
   });
 
   it('draws rubber bumpers with a short squash and flash after impact', () => {
@@ -2259,7 +2259,7 @@ describe('horde gate rendering', () => {
     p2.reviveProgress = CONFIG.reviveHold / 2;
     const hordeContext = renderRecorded(world);
 
-    expect(textOf(hordeContext, 'P2 OUT').rotation).toBe(0);
+    expect(textOf(hordeContext, 'P2 Out').rotation).toBe(0);
     expect(hordeContext.texts.some((entry) => entry.text === 'Returns at wave clear')).toBe(true);
     expect(hordeContext.arcs.some((arc) => arc.radius === 26)).toBe(false);
 

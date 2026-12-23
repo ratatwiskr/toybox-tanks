@@ -153,8 +153,7 @@
   box-shadow: 0 4px 14px #362a2240;
   font-size: 12px;
   font-weight: 800;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  letter-spacing: 0.02em;
   transform: translateX(-50%);
   pointer-events: none;
   user-select: none;
@@ -203,20 +202,22 @@
   padding: 4px 8px;
 }
 .compact .buttons {
-  width: min(92vw, 340px);
+  width: 100%;
   gap: 5px;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-}
-.compact .dialog.pause-screen .buttons {
-  width: min(92vw, 480px);
-  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 .compact .buttons .wood-btn {
   padding: 0.35em 0.6em;
+  font-size: 14px;
 }
-.compact .buttons .wood-btn:last-child:nth-child(odd) {
-  grid-column: 1 / -1;
+.compact .dialog.title-screen .wood-btn {
+  font-size: 13px;
+  padding: 0.2em 0.6em;
+}
+.compact .dialog.title-screen .buttons {
+  gap: 4px;
+}
+.compact .dialog.title-screen .logo {
+  font-size: min(9vw, 8vh, 48px);
 }
 .compact .dialog.options-screen .head,
 .compact .dialog.options-screen .options-panel,

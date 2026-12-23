@@ -2,6 +2,7 @@ import {
   BULWARK_BUMPER,
   CHASSIS,
   CHASSIS_ORDER,
+  MORTAR_WEAPON,
   type ChassisId,
   type PlayerLoadout,
 } from '../sim/chassis';
@@ -35,12 +36,12 @@ const CARD_INFO: Record<ChassisId, Omit<ChassisCard, 'id'>> = {
   mortar: {
     label: 'Mortar',
     description: 'Lobs over walls. Tap or hold to fire.',
-    stats: `Lobs over walls · ${mineLabel(CHASSIS.mortar.mineStock)}`,
+    stats: `Lobs over walls · ${String(MORTAR_WEAPON.lobCooldown)} s lob`,
   },
   bulwark: {
     label: 'Bulwark',
-    description: 'Front bumper deflects one shell, then recharges. No mines. Shots do not bounce.',
-    stats: `No wall bounce · ${mineLabel(CHASSIS.bulwark.mineStock)} · ${String(BULWARK_BUMPER.cooldown)} s bumper`,
+    description: 'Front bumper deflects one shell, then recharges. Shots do not bounce.',
+    stats: `No wall bounce · ${String(BULWARK_BUMPER.cooldown)} s bumper`,
   },
   decoy: {
     label: 'Decoy',
@@ -105,5 +106,5 @@ export function tanksSelectMarkup(options: TanksSelectOptions): string {
     options.helperText === undefined || options.helperText === ''
       ? ''
       : `<p class="tanks-select__helper">${escapeHtml(options.helperText)}</p>`;
-  return `<div class="tanks-select"><div class="tanks-select__head"><h2 id="dialogTitle" class="tanks-select__title">Choose tanks</h2><p class="tanks-select__note">${note}</p></div><div class="tanks-select__rows">${rows}</div>${helper}<div class="tanks-select__actions"><button type="button" class="wood-btn wood-btn-green" data-action="${primary.action}">${escapeHtml(primary.label)}</button>${done}</div></div>`;
+  return `<div class="tanks-select"><div class="tanks-select__head"><h2 id="dialogTitle" class="tanks-select__title">Choose tanks</h2><p class="tanks-select__note">${note}</p></div><div class="tanks-select__scroll"><div class="tanks-select__rows">${rows}</div>${helper}</div><div class="tanks-select__actions"><button type="button" class="wood-btn wood-btn-green" data-action="${primary.action}">${escapeHtml(primary.label)}</button>${done}<button type="button" class="wood-btn" data-action="tanks-back">Back</button></div></div>`;
 }

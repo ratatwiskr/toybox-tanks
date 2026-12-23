@@ -52,10 +52,13 @@ describe('level select markup', () => {
       expect(html).toContain(`data-room="${String(index)}"`);
       expect(html).toContain(map.name);
     }
-    expect(html).toContain('2 PLAYER CO-OP');
+    expect(html).toContain('2 player co-op');
     expect(html).toContain('Room 01: First Bounce');
     expect(html).toContain('data-action="launch"');
     expect(html).not.toContain('data-action="level-page');
+    const footerStart = html.indexOf('level-select__footer');
+    expect(footerStart).toBeGreaterThan(html.indexOf('levelList'));
+    expect(html.slice(footerStart)).toContain('data-action="back-modes"');
   });
 
   it('shows the loadout chip and preview line with chassis silhouettes when supplied', () => {
@@ -95,7 +98,7 @@ describe('level select markup', () => {
   it('marks only the chosen row selected and clamps an out-of-range room', () => {
     const html = markup({ mode: 'solo', selectedRoom: 4 });
 
-    expect(html).toContain('1 PLAYER');
+    expect(html).toContain('1 player');
     expect(html).toContain(`Room 05: ${MAPS[4]?.name ?? ''}`);
     expect(html.match(/aria-pressed="true"/g)).toHaveLength(1);
     expect(html).toContain('data-room="4" aria-pressed="true"');
@@ -210,7 +213,7 @@ describe('level select markup', () => {
       selectedRoom: 1,
     });
     expect(html.match(/data-action="level"/g)).toHaveLength(HORDES.length);
-    expect(html).toContain('HORDE · 2 PLAYER CO-OP');
+    expect(html).toContain('Horde · 2 player co-op');
     expect(html).toContain('Arena 02: Cork Ring');
     expect(html).toContain('Horde co-op');
     expect(html).toContain('2 gates · endless waves');
@@ -224,7 +227,7 @@ describe('level select markup', () => {
       runKind: 'horde',
       mode: 'solo',
     });
-    expect(solo).toContain('HORDE · 1 PLAYER');
+    expect(solo).toContain('Horde · 1 player');
     expect(solo).toContain('Horde solo');
 
     const broken = HORDES.map((arena, index) =>

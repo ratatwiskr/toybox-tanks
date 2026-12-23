@@ -93,7 +93,8 @@ export function captureScenes(): CaptureScene[] {
     },
     {
       id: 'ui-horde-defeat',
-      purpose: 'Horde defeat summary with session best, per-kind kills, and player contributions.',
+      purpose:
+        'Scrollable vertical horde defeat summary with session best, per-kind kills, player contributions, and bottom actions.',
       scenario: 'horde-defeat',
       options: { room: 0, mode: 'coop' },
       viewport,
@@ -117,7 +118,8 @@ export function captureScenes(): CaptureScene[] {
     },
     {
       id: 'ui-options',
-      purpose: 'Options rows from the title menu on a non-touch viewport.',
+      purpose:
+        'Vertical Options rows with a fixed heading, scrollable content, and a bottom Back action on a non-touch viewport.',
       scenario: 'options',
       options: {},
       viewport,
@@ -125,7 +127,8 @@ export function captureScenes(): CaptureScene[] {
     },
     {
       id: 'ui-tanks',
-      purpose: 'Tanks loadout screen with all chassis cards and Decoy selected for P2.',
+      purpose:
+        'Tanks loadout screen with chassis cards, updated stats, and bottom actions with Decoy selected for P2.',
       scenario: 'tanks',
       options: { chassis: ['striker', 'decoy'] },
       viewport,

@@ -989,7 +989,7 @@ describe('horde presentation helpers and audio mapping', () => {
     const dead = coop.players[1];
     if (dead === undefined) throw new Error('Missing P2');
     expect(hudDisabledStatus(dead, coop)).toEqual({
-      label: 'OUT',
+      label: 'Out',
       hint: 'Returns at wave clear',
       progress: null,
     });

@@ -172,8 +172,8 @@ export function levelSelectMarkup(options: LevelSelectOptions): string {
   const selected = selectedRoomFor(options.maps, options.selectedRoom);
   const runKind = options.runKind ?? 'campaign';
   const modeLabel =
-    (runKind === 'horde' ? 'HORDE · ' : '') +
-    (options.mode === 'solo' ? '1 PLAYER' : '2 PLAYER CO-OP');
+    (runKind === 'horde' ? 'Horde · ' : '') +
+    (options.mode === 'solo' ? '1 player' : '2 player co-op');
   const rows = options.maps
     .map((map, index) =>
       rowMarkup(map, index, options.mode, selected, options.checks?.[index], runKind),
@@ -189,5 +189,5 @@ export function levelSelectMarkup(options: LevelSelectOptions): string {
       : `<p class="level-select__helper">${escapeHtml(options.helperText)}</p>`;
 
   const listLabel = runKind === 'horde' ? 'Horde arenas' : 'Campaign rooms';
-  return `<div class="level-select__toolbar"><button type="button" class="wood-btn wood-btn-small level-select__back" data-action="back-modes"><span aria-hidden="true">←</span> Back</button><span class="level-select__mode">${modeLabel}</span>${tanksChip}<span class="level-select__counter" id="levelCounter" aria-live="polite">${String(selected + 1)} / ${String(options.maps.length)}</span></div>${helper}<div class="lbody"><div class="llist" id="levelList" role="group" aria-label="${listLabel}">${rows}</div><div class="lprev" id="levelPreview">${levelPreviewMarkup(options)}</div></div>`;
+  return `<div class="level-select__toolbar"><span class="level-select__mode">${modeLabel}</span>${tanksChip}<span class="level-select__counter" id="levelCounter" aria-live="polite">${String(selected + 1)} / ${String(options.maps.length)}</span></div>${helper}<div class="lbody"><div class="llist" id="levelList" role="group" aria-label="${listLabel}">${rows}</div><div class="lprev" id="levelPreview">${levelPreviewMarkup(options)}</div></div><div class="level-select__footer"><button type="button" class="wood-btn wood-btn-small level-select__back" data-action="back-modes"><span aria-hidden="true">←</span> Back</button></div>`;
 }

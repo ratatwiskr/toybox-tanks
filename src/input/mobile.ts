@@ -508,8 +508,8 @@ export function createMobileControls(host: MobileHost): MobileControls {
 
   addSurface('move', 'Drive zone');
   addSurface('aim', 'Aim and fire zone');
-  addRest('move', 'DRIVE');
-  addRest('aim', 'AIM + FIRE');
+  addRest('move', 'Drive');
+  addRest('aim', 'Aim + Fire');
   layer.append(altButton);
   syncHoldFireVisuals();
 

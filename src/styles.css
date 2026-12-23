@@ -76,7 +76,6 @@ button:focus-visible {
   inset: 0;
   display: grid;
   place-items: center;
-  text-transform: uppercase;
   padding: max(6px, env(safe-area-inset-top, 0px)) max(6px, env(safe-area-inset-right, 0px))
     max(6px, env(safe-area-inset-bottom, 0px)) max(6px, env(safe-area-inset-left, 0px));
   outline: none;
@@ -300,14 +299,15 @@ canvas {
 .dialog {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: stretch;
   justify-content: center;
-  gap: max(8px, 2vh);
+  gap: max(8px, 1.6vh);
+  width: min(94vw, max(360px, 58vh));
   max-width: 100%;
   max-height: 100%;
   overflow: hidden;
   text-align: center;
-  padding: max(10px, 2vh) max(14px, 2.5vw);
+  padding: max(10px, 1.8vh) max(14px, 2.5vw);
   color: #3b2410;
   background: #fff8eaf5;
   border: 2px solid #c5aa7a;
@@ -315,10 +315,27 @@ canvas {
   box-shadow: 0 16px 50px #362a2240;
 }
 .head {
+  flex: none;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: max(6px, 1.6vh);
+  gap: max(6px, 1.4vh);
+  min-width: 0;
+  max-width: 100%;
+}
+.dialog__content {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: max(6px, 1.2vh);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  padding: 2px;
 }
 .dialog h1,
 .dialog h2 {
@@ -350,10 +367,12 @@ canvas {
   border-radius: 0.8em;
   padding: 0.35em 0.8em;
   box-shadow: 0 0.3em 0 #0003;
-  max-width: min(92vw, max(520px, 80vh));
+  width: 100%;
+  max-width: 100%;
   font-weight: 700;
   font-size: var(--fs-sign);
   color: #3b2410;
+  overflow-wrap: anywhere;
 }
 .dialog p {
   margin: 10px 0;
@@ -361,29 +380,46 @@ canvas {
 }
 .dialog .tag {
   font-size: 11px;
-  letter-spacing: 2px;
-  text-transform: uppercase;
+  letter-spacing: 1px;
   color: #8b6d43;
 }
 .buttons {
+  flex: none;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: max(8px, 1.8vh);
-  width: min(94vw, max(360px, 52vh));
+  width: 100%;
   margin: 0;
+  padding: 2px;
 }
 .dialog.title-screen .buttons {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: max(6px, 1.2vh);
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  gap: max(6px, 1.1vh);
+}
+.dialog.pause-screen .buttons {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+.dialog.title-screen .logo {
+  font-size: min(5vw, 9vh, 100px);
+}
+.dialog.horde-summary-screen {
+  width: min(94vw, 680px);
 }
 .dialog.title-screen .buttons .wood-btn {
   min-width: 0;
-  padding-left: 0.4em;
-  padding-right: 0.4em;
-}
-.dialog.title-screen .buttons .wood-btn:last-child:nth-child(odd) {
-  grid-column: 1 / -1;
+  padding: 0.32em 0.8em;
+  font-size: clamp(16px, 2.6vh, 34px);
 }
 [data-action='sound'] {
   display: inline-flex;
@@ -403,26 +439,25 @@ canvas {
 .options-panel {
   display: flex;
   flex-direction: column;
-  gap: max(8px, 1.8vh);
+  gap: max(6px, 1.2vh);
   width: 100%;
   min-width: 0;
 }
 .option-rows {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: max(6px, 1.2vh);
   width: 100%;
+  min-width: 0;
   text-align: left;
-  /* On short screens the options list scrolls so the Back row stays on screen.
-     The cap leaves room for the overlay (16), dialog padding/border (24), the
-     panel gap (8) and the Back row (32) = 80px. */
-  max-height: calc(100vh - 80px);
-  overflow-y: auto;
 }
 .option-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  width: 100%;
+  min-width: 0;
   min-height: var(--rowh);
   padding: 0 0.8em;
   border: 2px solid #c5aa7a;
@@ -433,7 +468,9 @@ canvas {
   font-size: var(--fs-sign);
 }
 .option-row > span {
+  flex: 0 1 auto;
   min-width: 0;
+  overflow-wrap: anywhere;
 }
 .option-row[hidden] {
   display: none;
@@ -447,24 +484,16 @@ canvas {
   text-align: left;
 }
 .option-row input[type='range'] {
-  width: min(30vw, 22vh);
+  flex: 1 1 100px;
+  width: auto;
+  min-width: 0;
+  max-width: 100%;
 }
 .option-row input[type='checkbox'] {
+  flex: none;
   width: max(22px, 2.6vh);
   height: max(22px, 2.6vh);
   accent-color: #8a6232;
-}
-.option-row.wood-btn {
-  width: 100%;
-  min-height: var(--rowh);
-  padding: 0 0.8em;
-  border-width: max(3px, 0.35vh);
-  border-radius: 0.6em;
-  font-size: var(--fs-sign);
-  box-shadow: 0 0.15em 0 #6b3f17;
-}
-.option-row--back {
-  justify-content: center;
 }
 .wood-btn.wood-btn-small {
   min-height: calc(var(--rowh) - 8px);
@@ -474,36 +503,12 @@ canvas {
   font-size: calc(var(--fs-sign) * 0.9);
   box-shadow: 0 2px 0 #6b3f17;
 }
-@media (min-aspect-ratio: 3/2) {
-  .dialog:not(.levels):not(.level-select) {
-    flex-direction: row;
-    gap: 5vw;
-  }
-  .dialog:not(.levels):not(.level-select) .head {
-    flex: 1 1 0;
-    min-width: 0;
-  }
-  .dialog:not(.levels):not(.level-select) .buttons,
-  .dialog:not(.levels):not(.level-select) .options-panel {
-    flex: 1 1 0;
-    max-width: max(360px, 52vh);
-  }
-  /* The two-line logo needs more of the row than the stacked buttons. Wider
-     head space and a viewport-relative cap keep the word rows from wrapping
-     into extra lines when the system UI font is wider (for example DejaVu). */
-  .dialog.title-screen:not(.levels):not(.level-select) .head {
-    flex: 1.7 1 0;
-  }
-  .dialog.title-screen .logo {
-    font-size: min(9vw, 17vh, 190px);
-  }
-}
 @media (max-aspect-ratio: 3/2) {
-  .dialog:not(.levels):not(.level-select) {
+  .dialog:not(.level-select) {
     gap: max(8px, 1.4vh);
     padding: max(8px, 1.4vh) max(14px, 2.5vw);
   }
-  .dialog:not(.levels):not(.level-select) .buttons {
+  .dialog:not(.level-select) .buttons {
     gap: max(8px, 1.2vh);
   }
 }
@@ -511,7 +516,7 @@ canvas {
 @media (max-height: 430px) and (min-aspect-ratio: 3/2) {
   .dialog.pause-screen {
     padding: max(6px, 1vh) 14px;
-    gap: 3vw;
+    gap: max(4px, 1vh);
   }
   .dialog.pause-screen .head {
     gap: max(4px, 1vh);
@@ -524,19 +529,24 @@ canvas {
   }
   .dialog.pause-screen .buttons .wood-btn {
     padding: 0.28em 0.8em;
+    font-size: max(16px, 2.6vh);
   }
   .dialog.title-screen {
     padding: max(6px, 1vh) 14px;
-    gap: 3vw;
+    gap: max(4px, 1vh);
   }
   .dialog.title-screen .head {
     gap: max(4px, 1vh);
+  }
+  .dialog.title-screen .logo {
+    font-size: min(8vw, 9vh, 64px);
   }
   .dialog.title-screen .buttons {
     gap: 4px;
   }
   .dialog.title-screen .buttons .wood-btn {
     padding: 0.22em 0.6em;
+    font-size: max(16px, 2.6vh);
   }
 }
 /* The shared-retry hint adds a pause-sign line; tighten tall portrait dialogs
@@ -544,26 +554,26 @@ canvas {
    two-column title grid can wrap labels like "Co-op 2 players" and "Sound on"
    to two lines in wider system fonts, so tighten its button padding too. */
 @media (max-aspect-ratio: 3/2) and (min-height: 600px) {
-  .dialog:not(.levels):not(.level-select) {
+  .dialog:not(.level-select) {
     padding: max(6px, 0.9vh) max(14px, 2.5vw);
   }
-  .dialog:not(.levels):not(.level-select) .head {
+  .dialog:not(.level-select) .head {
     gap: max(4px, 1vh);
   }
-  .dialog:not(.levels):not(.level-select) .buttons {
+  .dialog:not(.level-select) .buttons {
     gap: max(5px, 0.8vh);
   }
   .dialog.title-screen .buttons .wood-btn {
     padding-top: 0.16em;
     padding-bottom: 0.16em;
-    font-size: max(17px, 2.6vh);
+    font-size: max(16px, 2.6vh);
   }
-  .dialog:not(.levels):not(.level-select) .buttons .wood-btn {
+  .dialog:not(.level-select) .buttons .wood-btn {
     padding-top: 0.24em;
     padding-bottom: 0.24em;
   }
   .dialog.title-screen .logo {
-    font-size: min(8vw, 11vh, 190px);
+    font-size: min(7vw, 10vh, 150px);
   }
 }
 .toast {
@@ -654,10 +664,9 @@ canvas {
   border-radius: 7px;
   background: #8a6232;
   color: #fff8e9;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 850;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  letter-spacing: 0.04em;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.35),
     0 2px 0 #5c3d1b;
@@ -907,8 +916,11 @@ canvas {
 .level-preview__launch {
   flex: none;
   padding: 0.45em 1em;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+}
+.level-select__footer {
+  flex: none;
+  display: flex;
+  justify-content: flex-start;
 }
 .level-preview__empty {
   display: grid;
@@ -1004,12 +1016,40 @@ canvas {
   background: #84cc16;
 }
 
+.dialog.tanks-select-screen {
+  width: min(96vw, 920px);
+  align-items: center;
+}
 .tanks-select {
+  flex: 1 1 auto;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
   align-items: center;
+  width: 100%;
+  min-height: 0;
   color: #3b2410;
+}
+.tanks-select__head {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.tanks-select__scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  padding: 2px;
 }
 .tanks-select__title {
   margin: 0;
@@ -1022,10 +1062,12 @@ canvas {
   text-align: center;
 }
 .tanks-select__rows {
+  flex: none;
   display: flex;
   flex-direction: column;
   gap: 10px;
-  width: min(96vw, 860px);
+  width: 100%;
+  max-width: 860px;
 }
 .tank-pick-row {
   display: flex;
@@ -1084,11 +1126,12 @@ canvas {
   flex: 0 0 auto;
 }
 .tanks-select__actions {
+  flex: none;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 8px;
-  margin-top: 4px;
+  width: 100%;
 }
 @media (max-height: 430px) {
   .tanks-select {
@@ -1168,12 +1211,14 @@ canvas {
 }
 
 .horde-summary {
-  max-width: min(92vw, 680px);
+  width: 100%;
+  max-width: 680px;
+  margin: 0 auto;
   text-align: center;
 }
 .horde-summary__hero {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
   gap: 4px;
 }
 .horde-summary__stat {
@@ -1193,8 +1238,7 @@ canvas {
 .horde-summary__label {
   font-size: 0.72em;
   font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.02em;
 }
 .horde-summary__stat small {
   font-size: 0.68em;
@@ -1210,12 +1254,11 @@ canvas {
   color: #3b2410;
   font-size: 0.62em;
   font-weight: 900;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  letter-spacing: 0.02em;
 }
 .horde-summary__kills {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));
   gap: 3px;
   margin-top: 4px;
 }

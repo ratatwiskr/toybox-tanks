@@ -96,7 +96,7 @@ describe('hud model', () => {
     world.players = [player];
     expect(hudAimText(player)).toBe('Repairs on room completion');
     expect(hudDisabledStatus(player, world)).toEqual({
-      label: 'OUT',
+      label: 'Out',
       hint: 'Repairs on room completion',
       progress: null,
     });
@@ -112,7 +112,7 @@ describe('hud model', () => {
     world.players = [p1, p2];
 
     expect(hudDisabledStatus(p2, world)).toEqual({
-      label: 'OUT · REVIVE',
+      label: 'Out · Revive',
       hint: '50% revived · stay close',
       progress: 0.5,
     });
@@ -120,7 +120,7 @@ describe('hud model', () => {
     world.reviveUsed = true;
     p2.reviveProgress = 0;
     expect(hudDisabledStatus(p2, world)).toEqual({
-      label: 'OUT',
+      label: 'Out',
       hint: 'Revive spent · repairs on room completion',
       progress: null,
     });

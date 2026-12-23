@@ -867,7 +867,7 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
       ctx.fillStyle = '#514e46';
       ctx.font = 'bold 9px system-ui';
       ctx.textAlign = 'center';
-      ctx.fillText(`${tank.id.toUpperCase()} OUT`, 0, 29);
+      ctx.fillText(`${tank.id.toUpperCase()} Out`, 0, 29);
       if (world.runKind === 'horde' && world.mode === 'coop') {
         ctx.fillStyle = '#514e46cc';
         ctx.font = 'bold 7px system-ui';
