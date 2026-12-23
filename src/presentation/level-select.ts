@@ -2,7 +2,7 @@ import { ENEMY_REGISTRY, enemyEntryForSymbol } from '../sim/enemy-registry';
 import type { PlayerLoadout } from '../sim/chassis';
 import { enemyCounts, gateCountForMap, type MapData, type MapValidation } from '../sim/maps';
 import type { Mode, RunKind } from '../sim/types';
-import { chassisSilhouette, PLAYER_COLORS } from './unit-icons';
+import { chassisSilhouette, enemyIconMarkup, PLAYER_COLORS } from './unit-icons';
 
 export type MenuScreen = 'modes' | 'levels' | 'options' | 'confirm' | 'tanks';
 
@@ -28,6 +28,19 @@ function escapeHtml(value: string): string {
 
 function roomNumber(index: number): string {
   return String(index + 1).padStart(2, '0');
+}
+
+/** Fallback label when a map has no authored name. */
+export function fallbackMapName(runKind: RunKind, room: number): string {
+  return `${runKind === 'horde' ? 'Arena' : 'Room'} ${String(room + 1)}`;
+}
+
+function hordeLegendMarkup(): string {
+  const items = ENEMY_REGISTRY.map(
+    (entry) =>
+      `<span class="level-preview__legend-item" data-kind="${entry.kind}">${enemyIconMarkup(entry.kind)}<span>${escapeHtml(entry.name)}</span></span>`,
+  ).join('');
+  return `<div class="level-preview__legend" aria-label="Enemy types">${items}</div>`;
 }
 
 function selectedRoomFor(maps: readonly MapData[], requested: number): number {
@@ -143,6 +156,7 @@ export function levelPreviewMarkup(options: LevelSelectOptions): string {
     ? `<small class="level-preview__loadout">${icons}<span>${escapeHtml(options.tanksLabel)}</span></small>`
     : '';
   const titlePrefix = runKind === 'horde' ? 'Arena' : 'Room';
+  const legend = runKind === 'horde' ? hordeLegendMarkup() : '';
   const kindLine =
     runKind === 'horde'
       ? options.mode === 'solo'
@@ -151,7 +165,7 @@ export function levelPreviewMarkup(options: LevelSelectOptions): string {
       : options.mode === 'solo'
         ? 'Solo practice'
         : 'Two-player co-op';
-  return `<span class="level-preview__frame">${mapPreviewSvg(selectedMap)}</span><div class="level-preview__info"><b id="selectedStageTitle">${titlePrefix} ${roomNumber(selected)}: ${escapeHtml(selectedMap.name)}</b><small>${escapeHtml(selectedMap.hint)}</small><small>${enemyLabel(selectedMap, options.mode, runKind)} · ${kindLine}</small>${loadoutLine}${invalid ? `<span class="level-preview__problem">Map error: ${escapeHtml(reason)}</span>` : ''}</div><button type="button" class="wood-btn wood-btn-green level-preview__launch" data-action="launch"${launchDisabled ? ' disabled' : ''}>${launchText} <span aria-hidden="true">▶</span></button>`;
+  return `<span class="level-preview__frame">${mapPreviewSvg(selectedMap)}</span><div class="level-preview__info"><b id="selectedStageTitle">${titlePrefix} ${roomNumber(selected)}: ${escapeHtml(selectedMap.name)}</b><small>${escapeHtml(selectedMap.hint)}</small><small>${enemyLabel(selectedMap, options.mode, runKind)} · ${kindLine}</small>${legend}${loadoutLine}${invalid ? `<span class="level-preview__problem">Map error: ${escapeHtml(reason)}</span>` : ''}</div><button type="button" class="wood-btn wood-btn-green level-preview__launch" data-action="launch"${launchDisabled ? ' disabled' : ''}>${launchText} <span aria-hidden="true">▶</span></button>`;
 }
 
 export function levelSelectMarkup(options: LevelSelectOptions): string {

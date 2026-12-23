@@ -868,6 +868,26 @@ canvas {
   align-items: center;
   gap: 0.3em;
 }
+.level-preview__legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1px 6px;
+  min-width: 0;
+}
+.level-preview__legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: #4a3014;
+  font-size: calc(var(--fs-sign) * 0.78);
+  font-weight: 750;
+  white-space: nowrap;
+}
+.level-preview__legend-item .enemy-icon {
+  width: 1.25em;
+  height: 1.25em;
+}
 .chassis-icon {
   flex: none;
   width: 1.7em;
@@ -1206,6 +1226,7 @@ canvas {
   min-width: 0;
   padding: 1px 2px;
   border-radius: 0.4em;
+  border-top: 2px solid var(--kind-accent, transparent);
   background: #fff8e9a6;
   font-size: 0.78em;
   line-height: 1.05;
@@ -1261,6 +1282,13 @@ canvas {
   opacity: 0.85;
 }
 @media (max-height: 430px) {
+  .level-preview__legend-item {
+    font-size: calc(var(--fs-sign) * 0.7);
+  }
+  .level-preview__legend-item .enemy-icon {
+    width: 1.05em;
+    height: 1.05em;
+  }
   .horde-summary__stat {
     padding: 0 2px;
   }

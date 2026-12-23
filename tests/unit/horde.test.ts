@@ -6,6 +6,7 @@ import { hudDisabledStatus } from '../../src/presentation/hud-model';
 import {
   hordeHudModel,
   hordeSummaryMarkup,
+  sessionBestTransition,
   waveCompositionMarkup,
 } from '../../src/presentation/horde-hud';
 import { moveTank, separateTanks } from '../../src/sim/collision';
@@ -873,6 +874,106 @@ describe('horde kill attribution', () => {
     expect(horde.stats.playerKills).toEqual([1, 1]);
     expect(horde.destroyed).toBe(2);
   });
+
+  it('credits a real player shell kill through the command and step path', () => {
+    const world = createHordeWorld(0, 'coop');
+    const horde = world.horde;
+    const player = world.players[0];
+    const gate = world.gates[0];
+    if (horde === null || player === undefined || gate === undefined) {
+      throw new Error('Missing horde fixture');
+    }
+    horde.phase = 'spawning';
+    horde.queue = [{ kind: 'roamer', gateId: gate.id, delay: 999 }];
+    horde.activeGates = [gate.id];
+    horde.waveEnemyIds = ['e1'];
+    player.x = 400;
+    player.y = 270;
+    player.angle = 0;
+    const enemy = createTank('e1', 'enemy', 560, 270, 'sentry');
+    enemy.cooldown = 999;
+    world.enemies = [enemy];
+
+    stepUntil(
+      world,
+      () => !enemy.alive,
+      240,
+      () => [FIRE, STAY],
+    );
+
+    expect(enemy.alive).toBe(false);
+    expect(horde.stats.killsByKind.sentry).toBe(1);
+    expect(horde.stats.playerKills).toEqual([1, 0]);
+    expect(horde.stats.enemiesDestroyed).toBe(1);
+  });
+
+  it('credits an enemy shell kill by kind without adding player kills', () => {
+    const world = createHordeWorld(0, 'coop');
+    const horde = world.horde;
+    const gate = world.gates[0];
+    if (horde === null || gate === undefined) throw new Error('Missing horde fixture');
+    horde.phase = 'spawning';
+    horde.queue = [{ kind: 'roamer', gateId: gate.id, delay: 999 }];
+    horde.activeGates = [gate.id];
+    horde.waveEnemyIds = ['e1', 'e2'];
+    const shooter = createTank('e1', 'enemy', 300, 270, 'sentry');
+    const victim = createTank('e2', 'enemy', 500, 270, 'roamer');
+    shooter.cooldown = 999;
+    victim.cooldown = 999;
+    world.enemies = [shooter, victim];
+    world.shells.push({
+      id: 1,
+      owner: 'e1',
+      faction: 'enemy',
+      x: 450,
+      y: 270,
+      vx: CONFIG.shellSpeed,
+      vy: 0,
+      bounces: 0,
+      maxBounces: 1,
+      bumperBounces: 0,
+      age: CONFIG.ownerGrace,
+      dead: false,
+    });
+
+    stepUntil(world, () => !victim.alive, 60);
+
+    expect(victim.alive).toBe(false);
+    expect(horde.stats.killsByKind.roamer).toBe(1);
+    expect(horde.stats.playerKills).toEqual([0, 0]);
+    expect(horde.stats.enemiesDestroyed).toBe(1);
+  });
+
+  it('credits a real mine detonation through the alt command path to its owner', () => {
+    const world = createHordeWorld(0, 'coop');
+    const horde = world.horde;
+    const player = world.players[0];
+    const gate = world.gates[0];
+    if (horde === null || player === undefined || gate === undefined) {
+      throw new Error('Missing horde fixture');
+    }
+    horde.phase = 'spawning';
+    horde.queue = [{ kind: 'roamer', gateId: gate.id, delay: 999 }];
+    horde.activeGates = [gate.id];
+    horde.waveEnemyIds = ['e1'];
+    player.x = 400;
+    player.y = 270;
+    const enemy = createTank('e1', 'enemy', 450, 270, 'sentry');
+    enemy.cooldown = 999;
+    world.enemies = [enemy];
+
+    stepWorld(world, CONFIG.fixedStep, [ALT, STAY]);
+    expect(world.mines).toHaveLength(1);
+    player.x = 300;
+    stepWorld(world, CONFIG.fixedStep, [STAY, STAY]);
+    stepWorld(world, CONFIG.fixedStep, [ALT, STAY]);
+
+    expect(enemy.alive).toBe(false);
+    expect(player.alive).toBe(true);
+    expect(horde.stats.killsByKind.sentry).toBe(1);
+    expect(horde.stats.playerKills).toEqual([1, 0]);
+    expect(horde.stats.enemiesDestroyed).toBe(1);
+  });
 });
 
 describe('horde presentation helpers and audio mapping', () => {
@@ -965,6 +1066,8 @@ describe('horde presentation helpers and audio mapping', () => {
     expect(markup).toContain('Roamer');
     expect(markup).toContain('Prankster');
     expect(markup).toContain('enemy-icon');
+    expect(markup).toContain('--kind-accent:#f87171');
+    expect(markup).toContain('--kind-accent:#a985e8');
     expect(markup).toContain('horde-kill--zero');
     expect(markup).toContain('P1 · Striker');
     expect(markup).toContain('P2 · Mortar');
@@ -981,5 +1084,12 @@ describe('horde presentation helpers and audio mapping', () => {
     expect(solo).not.toContain('New session best');
     expect(solo).toContain('P1 · Striker');
     expect(solo).not.toContain('P2 · Mortar');
+  });
+
+  it('only marks a new session best when an earlier best was beaten', () => {
+    expect(sessionBestTransition(null, 3)).toEqual({ bestWave: 3, newBest: false });
+    expect(sessionBestTransition(3, 4)).toEqual({ bestWave: 4, newBest: true });
+    expect(sessionBestTransition(4, 4)).toEqual({ bestWave: 4, newBest: false });
+    expect(sessionBestTransition(4, 2)).toEqual({ bestWave: 4, newBest: false });
   });
 });

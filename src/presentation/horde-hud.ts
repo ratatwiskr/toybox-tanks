@@ -43,6 +43,22 @@ function enemyName(kind: WaveGroup['kind']): string {
   return enemyEntryForKind(ENEMY_REGISTRY, kind)?.name ?? kind;
 }
 
+export interface SessionBestTransition {
+  readonly bestWave: number;
+  readonly newBest: boolean;
+}
+
+/** Session best is in-memory only; the badge needs a prior best to beat. */
+export function sessionBestTransition(
+  previousBest: number | null,
+  wave: number,
+): SessionBestTransition {
+  return {
+    bestWave: previousBest === null ? wave : Math.max(previousBest, wave),
+    newBest: previousBest !== null && wave > previousBest,
+  };
+}
+
 export function hordeSummaryMarkup(stats: HordeStats, options: HordeSummaryOptions): string {
   const clearedLabel = `waves cleared ${String(stats.wavesCleared)}`;
   const stoppedLabel = stats.enemiesDestroyed === 1 ? 'tank stopped' : 'tanks stopped';
@@ -52,7 +68,7 @@ export function hordeSummaryMarkup(stats: HordeStats, options: HordeSummaryOptio
   const kills = ENEMY_REGISTRY.map((entry) => {
     const count = stats.killsByKind[entry.kind];
     const muted = count === 0 ? ' horde-kill--zero' : '';
-    return `<div class="horde-kill${muted}">${enemyIconMarkup(entry.kind)}<span class="horde-kill__name">${entry.name}</span><span class="horde-kill__count">${String(count)}</span></div>`;
+    return `<div class="horde-kill${muted}" style="--kind-accent:${entry.previewColor}">${enemyIconMarkup(entry.kind)}<span class="horde-kill__name">${entry.name}</span><span class="horde-kill__count">${String(count)}</span></div>`;
   }).join('');
 
   const playerIndexes: readonly (0 | 1)[] = options.mode === 'solo' ? [0] : [0, 1];

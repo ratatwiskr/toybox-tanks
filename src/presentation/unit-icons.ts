@@ -2,7 +2,9 @@ import { CHASSIS, type ChassisId } from '../sim/chassis';
 import type { EnemyKind } from '../sim/types';
 import { rawSvgSource } from '../render/svg-loader';
 
-export const PLAYER_COLORS = ['#4a90d9', '#d97a4a'] as const;
+// P1/P2 accents come from the CSS custom properties in styles.css so the
+// palette has one owner.
+export const PLAYER_COLORS = ['var(--blue)', 'var(--orange)'] as const;
 
 const ENEMY_ICON_IDS: Record<EnemyKind, string> = {
   sentry: 'tank-sentry',
@@ -18,10 +20,12 @@ export function enemyIconMarkup(kind: EnemyKind): string {
   if (source === undefined) {
     return '';
   }
-  return source
-    .replace(/\sid="[^"]*"/g, '')
-    .replace(/<svg\b/, '<svg class="enemy-icon" aria-hidden="true" focusable="false"')
-    .replace(/\s(width|height)="[^"]*"/g, '');
+  return source.replace(/\sid="[^"]*"/g, '').replace(/<svg\b[^>]*>/, (tag) =>
+    tag
+      .replace(/<svg\b/, '<svg class="enemy-icon" aria-hidden="true" focusable="false"')
+      // Keep child geometry width/height; only the root icon is CSS-sized.
+      .replace(/\s(width|height)="[^"]*"/g, ''),
+  );
 }
 
 /** Tiny inline chassis silhouette; decorative only. */

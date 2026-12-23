@@ -1,6 +1,7 @@
 import type { ChassisId } from '../sim/chassis';
 import type { Command, GameState, Mode } from '../sim/types';
 import { retainBackgroundTouchFocus } from './background-touch';
+import { SLIDER_KEYS } from './slider-keys';
 import {
   TOUCH_HOLD_FIRE_ENABLED_DEFAULT,
   TOUCH_HOLD_FIRE_START_DEFAULT,
@@ -42,8 +43,6 @@ interface TouchSettings {
   holdFireStart: number;
   hintDismissed: boolean;
 }
-
-const SLIDER_KEYS = new Set(['ArrowLeft', 'ArrowRight', 'Home', 'End', 'PageUp', 'PageDown']);
 
 function readTouchSettings(): TouchSettings {
   const defaults: TouchSettings = {
@@ -682,6 +681,8 @@ export function createMobileControls(host: MobileHost): MobileControls {
       syncHoldFireMode();
       syncAltMode();
       updateTouchLayout();
+      // Show the hint during play only; on portrait pre-launch menus the fixed
+      // hint overlaps the launch controls.
       rotate.hidden = !(
         state === 'playing' && portraitHintVisible(landscape.matches, toggle.checked, hintDismissed)
       );

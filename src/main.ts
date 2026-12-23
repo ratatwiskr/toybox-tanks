@@ -10,6 +10,7 @@ import { KeyboardAdapter } from './input/keyboard';
 import { createMobileControls, gamepadMode, gamepadSlot, touchHelperText } from './input/mobile';
 import { advanceWorld } from './presentation/body-heading';
 import {
+  fallbackMapName,
   levelPreviewMarkup,
   levelSelectMarkup,
   validRoomOrFirst,
@@ -17,7 +18,7 @@ import {
 } from './presentation/level-select';
 import { tanksLabel, tanksSelectMarkup } from './presentation/tanks-select';
 import { formatHudStatus, hudAimText, hudDisabledStatus } from './presentation/hud-model';
-import { hordeHudModel, hordeSummaryMarkup } from './presentation/horde-hud';
+import { hordeHudModel, hordeSummaryMarkup, sessionBestTransition } from './presentation/horde-hud';
 import { stepRoomSelection, visibleRowCount } from './presentation/level-list';
 import { AssetLoadError } from './render/assets';
 import { FLOOR_WOOD_WARM } from './render/floor-data';
@@ -131,7 +132,7 @@ let menuScreen: MenuScreen = 'modes';
 let selectedMode: Mode = 'coop';
 let selectedRunKind: RunKind = 'campaign';
 let selectedRoom = 0;
-let hordeSessionBest = 0;
+let hordeSessionBest: number | null = null;
 let hordeDefeatNewBest = false;
 let hordeDefeatWorld: World | null = null;
 let levelTriggerAction: string | null = null;
@@ -420,20 +421,30 @@ function button(label: string, action: string, primary = false): string {
   return `<button type="button" data-action="${action}" class="${classes}">${label}</button>`;
 }
 
-function fullscreenActionButton(): string {
+interface FullscreenButtonState {
+  readonly label: string;
+  readonly disabled: boolean;
+}
+
+function fullscreenButtonState(): FullscreenButtonState {
   const active = mobile.fullscreenActive;
   const unavailable = mobile.fullscreenUnavailable;
-  const label = active ? 'Exit Fullscreen' : unavailable ? 'Fullscreen unavailable' : 'Fullscreen';
-  return `<button type="button" id="fullscreenBtn" data-action="fullscreen" class="wood-btn"${!active && unavailable ? ' disabled' : ''}>${label}</button>`;
+  return {
+    label: active ? 'Exit Fullscreen' : unavailable ? 'Fullscreen unavailable' : 'Fullscreen',
+    disabled: !active && unavailable,
+  };
+}
+
+function fullscreenActionButton(): string {
+  const state = fullscreenButtonState();
+  return `<button type="button" id="fullscreenBtn" data-action="fullscreen" class="wood-btn"${state.disabled ? ' disabled' : ''}>${state.label}</button>`;
 }
 
 function syncFullscreenButtons(): void {
-  const active = mobile.fullscreenActive;
-  const unavailable = mobile.fullscreenUnavailable;
-  const label = active ? 'Exit Fullscreen' : unavailable ? 'Fullscreen unavailable' : 'Fullscreen';
+  const state = fullscreenButtonState();
   for (const control of dialog.querySelectorAll<HTMLButtonElement>('[data-action="fullscreen"]')) {
-    control.textContent = label;
-    control.disabled = !active && unavailable;
+    if (control.textContent !== state.label) control.textContent = state.label;
+    if (control.disabled !== state.disabled) control.disabled = state.disabled;
   }
 }
 
@@ -472,7 +483,10 @@ function pausedSameRoom(): boolean {
 
 function recordHordeRunEnd(): void {
   if (world.runKind === 'horde' && world.horde !== null) {
-    hordeSessionBest = Math.max(hordeSessionBest, world.horde.stats.wavesReached);
+    hordeSessionBest = sessionBestTransition(
+      hordeSessionBest,
+      world.horde.stats.wavesReached,
+    ).bestWave;
   }
 }
 
@@ -481,9 +495,9 @@ function recordHordeDefeat(): void {
     return;
   }
   hordeDefeatWorld = world;
-  const wave = world.horde.stats.wavesReached;
-  hordeDefeatNewBest = wave > hordeSessionBest;
-  hordeSessionBest = Math.max(hordeSessionBest, wave);
+  const transition = sessionBestTransition(hordeSessionBest, world.horde.stats.wavesReached);
+  hordeDefeatNewBest = transition.newBest;
+  hordeSessionBest = transition.bestWave;
 }
 
 function launchLabelForSelection(): string {
@@ -545,7 +559,7 @@ function confirmationContent(): OverlayContent {
   }
   if (pending.kind === 'tanks-restart') {
     const mapName =
-      mapsForKind(world.runKind)[world.room]?.name ?? `room ${String(world.room + 1)}`;
+      mapsForKind(world.runKind)[world.room]?.name ?? fallbackMapName(world.runKind, world.room);
     return {
       head: '<h1 id="dialogTitle">Restart with new tanks?</h1><div id="dialogText" class="sign"></div>',
       text: `The paused match in ${mapName} will be lost.`,
@@ -556,7 +570,8 @@ function confirmationContent(): OverlayContent {
     pending.room === world.room && pending.mode === world.mode && pending.runKind === world.runKind;
   const horde = pending.runKind === 'horde';
   const mapName =
-    mapsForKind(pending.runKind)[pending.room]?.name ?? `room ${String(pending.room + 1)}`;
+    mapsForKind(pending.runKind)[pending.room]?.name ??
+    fallbackMapName(pending.runKind, pending.room);
   return {
     head: `<h1 id="dialogTitle">${sameRoom ? (horde ? 'Restart run?' : 'Restart room?') : horde ? 'Switch arenas?' : 'Switch rooms?'}</h1><div id="dialogText" class="sign"></div>`,
     text: sameRoom
@@ -637,7 +652,7 @@ function overlayContent(state: GameState): OverlayContent {
     case 'defeat':
       if (world.runKind === 'horde' && world.horde !== null) {
         return {
-          head: `<h1 id="dialogTitle">Horde run over</h1><div id="dialogText" class="sign horde-summary">${hordeSummaryMarkup(world.horde.stats, { bestWave: hordeSessionBest, newBest: hordeDefeatNewBest, mode: world.mode, loadout })}</div>`,
+          head: `<h1 id="dialogTitle">Horde run over</h1><div id="dialogText" class="sign horde-summary">${hordeSummaryMarkup(world.horde.stats, { bestWave: hordeSessionBest ?? world.horde.stats.wavesReached, newBest: hordeDefeatNewBest, mode: world.mode, loadout })}</div>`,
           actions:
             button('Retry (R)', 'retry', true) +
             button('Tanks', 'tanks') +
@@ -1596,6 +1611,7 @@ dialog.addEventListener('keydown', (event) => {
       : current + 1;
   event.preventDefault();
   items[next]?.focus({ preventScroll: true });
+  items[next]?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 });
 
 pauseButton.addEventListener('click', () => {
@@ -1920,6 +1936,16 @@ if (__TEST_BUILD__) {
     },
     showTanks: () => {
       openTanks('modes');
+    },
+    showTanksRestartConfirm: () => {
+      const first = world.players[0]?.chassis ?? 'striker';
+      const second = world.players[1]?.chassis ?? 'striker';
+      loadout = [first, second === 'mortar' ? 'striker' : 'mortar'];
+      mobile.setPlayerChassis(loadout[0]);
+      requestConfirmation({ kind: 'tanks-restart' }, 'tanks', 'tanks-restart');
+    },
+    primeHordeSessionBest: (best) => {
+      hordeSessionBest = best;
     },
   });
 }

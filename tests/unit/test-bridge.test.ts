@@ -30,6 +30,8 @@ interface Harness {
   levelSelectRunKind(): string | null;
   optionsShown(): boolean;
   tanksShown(): boolean;
+  tanksRestartConfirmShown(): boolean;
+  primedBest(): number | null;
   setCommands(commands: readonly Command[]): void;
 }
 
@@ -43,6 +45,8 @@ function harness(): Harness {
   let levelSelectRunKind: string | null = null;
   let options = false;
   let tanks = false;
+  let tanksRestartConfirm = false;
+  let primedBest: number | null = null;
   let sampled: readonly Command[] = [neutral(), neutral()];
 
   const host: TestBridgeHost = {
@@ -76,6 +80,12 @@ function harness(): Harness {
     showTanks: () => {
       tanks = true;
     },
+    showTanksRestartConfirm: () => {
+      tanksRestartConfirm = true;
+    },
+    primeHordeSessionBest: (best) => {
+      primedBest = best;
+    },
   };
 
   return {
@@ -89,6 +99,8 @@ function harness(): Harness {
     levelSelectRunKind: () => levelSelectRunKind,
     optionsShown: () => options,
     tanksShown: () => tanks,
+    tanksRestartConfirmShown: () => tanksRestartConfirm,
+    primedBest: () => primedBest,
     setCommands: (commands) => {
       sampled = commands;
     },
@@ -155,6 +167,11 @@ describe('test bridge', () => {
     expect(tanks.state).toBe('menu');
     expect(tanks.players.map((player) => player.chassis)).toEqual(['striker', 'mortar']);
     expect(state.tanksShown()).toBe(true);
+
+    const restartConfirm = bridge.loadScenario('tanks-restart-confirm');
+    expect(restartConfirm.state).toBe('paused');
+    expect(restartConfirm.players.map((player) => player.chassis)).toEqual(['striker', 'striker']);
+    expect(state.tanksRestartConfirmShown()).toBe(true);
 
     const charge = bridge.loadScenario('mortar-charge');
     expect(charge.players[0]?.chassis).toBe('mortar');
@@ -365,6 +382,7 @@ describe('test bridge', () => {
     expect(defeat.state).toBe('defeat');
     expect(defeat.horde?.stats.wavesCleared).toBe(3);
     expect(defeat.players.every((player) => !player.alive)).toBe(true);
+    expect(state.primedBest()).toBe(3);
 
     expect(bridge.loadScenario('horde-fighting')).toEqual(fighting);
     expect(() => bridge.loadScenario('horde', { room: HORDES.length })).toThrow(

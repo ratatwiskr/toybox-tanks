@@ -1,3 +1,4 @@
+import { SLIDER_KEYS } from '../input/slider-keys';
 import type { AudioSettings } from './sound-toggle';
 import type { AudioSession } from './session';
 
@@ -15,8 +16,6 @@ interface SliderRow {
 
 // Left/right adjust the value (design rule 4). Up/down stay free for menu focus
 // movement; Home/End/Page keys remain local to the slider.
-const SLIDER_KEYS = new Set(['ArrowLeft', 'ArrowRight', 'Home', 'End', 'PageUp', 'PageDown']);
-
 export function createAudioControls(
   audio: AudioSession,
   settings: AudioSettings,

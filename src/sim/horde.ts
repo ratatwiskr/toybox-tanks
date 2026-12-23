@@ -32,11 +32,11 @@ function clamp(value: number, lo: number, hi: number): number {
   return Math.max(lo, Math.min(hi, value));
 }
 
-export function emptyKillsByKind(): Record<EnemyKind, number> {
+function emptyKillsByKind(): Record<EnemyKind, number> {
   return { sentry: 0, roamer: 0, bruiser: 0, lobber: 0, prankster: 0 };
 }
 
-export function createHordeStats(): HordeState['stats'] {
+function createHordeStats(): HordeState['stats'] {
   return {
     wavesReached: 1,
     wavesCleared: 0,

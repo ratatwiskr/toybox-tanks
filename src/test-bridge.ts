@@ -54,6 +54,7 @@ export type ScenarioName =
   | 'completed'
   | 'error'
   | 'tanks'
+  | 'tanks-restart-confirm'
   | 'mine-chain'
   | 'mortar-charge'
   | 'bulwark-deflect'
@@ -189,6 +190,8 @@ export interface TestBridgeHost {
   showLevelSelect?(mode: Mode, runKind?: RunKind): void;
   showOptions?(): void;
   showTanks?(): void;
+  showTanksRestartConfirm?(): void;
+  primeHordeSessionBest?(best: number): void;
 }
 
 export interface ToyboxTestBridge {
@@ -478,6 +481,12 @@ function scenarioWorld(name: ScenarioName, options: ScenarioOptions): World {
       world.state = 'menu';
       return world;
     }
+    case 'tanks-restart-confirm': {
+      const current: PlayerLoadout = ['striker', 'striker'];
+      const world = createWorld(resolveRoom(options), resolveMode(options), current);
+      world.state = 'paused';
+      return world;
+    }
     case 'mine-chain': {
       const world = createWorld(resolveRoom(options), 'coop', loadout);
       const player = world.players[0];
@@ -652,6 +661,10 @@ export function createTestBridge(host: TestBridgeHost): ToyboxTestBridge {
       }
 
       const world = scenarioWorld(name, options);
+      if (name === 'horde-defeat') {
+        // Seed an earlier session best so the capture shows the new-best badge.
+        host.primeHordeSessionBest?.(3);
+      }
       host.replaceWorld(world);
       if (name === 'level-select') {
         host.showLevelSelect?.(resolveMode(options), resolveRunKind(options));
@@ -659,6 +672,8 @@ export function createTestBridge(host: TestBridgeHost): ToyboxTestBridge {
         host.showOptions?.();
       } else if (name === 'tanks') {
         host.showTanks?.();
+      } else if (name === 'tanks-restart-confirm') {
+        host.showTanksRestartConfirm?.();
       }
       host.takeClock();
       return snapshotWorld(host.getWorld());

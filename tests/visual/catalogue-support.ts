@@ -132,6 +132,15 @@ export function captureScenes(): CaptureScene[] {
       views: ['full'],
     },
     {
+      id: 'ui-tanks-restart-confirm',
+      purpose:
+        'Mid-room Tanks restart confirmation asking whether to discard the paused match for new tanks.',
+      scenario: 'tanks-restart-confirm',
+      options: {},
+      viewport,
+      views: ['full'],
+    },
+    {
       id: 'ui-tanks-compact',
       purpose: 'Compact landscape Tanks loadout screen with title, cards, and Done visible.',
       scenario: 'tanks',

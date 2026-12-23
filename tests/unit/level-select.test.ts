@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  fallbackMapName,
   levelSelectMarkup,
   validRoomOrFirst,
   type LevelSelectOptions,
 } from '../../src/presentation/level-select';
+import { ENEMY_REGISTRY } from '../../src/sim/enemy-registry';
 import {
   enemyCounts,
   HORDES,
@@ -68,8 +70,8 @@ describe('level select markup', () => {
     expect(html).toContain('class="level-select__tanks-icons"');
     expect(html).toContain('class="level-preview__loadout"');
     expect(html.match(/class="chassis-icon"/g)?.length).toBeGreaterThanOrEqual(4);
-    expect(html).toContain('fill="#4a90d9"');
-    expect(html).toContain('fill="#d97a4a"');
+    expect(html).toContain('fill="var(--blue)"');
+    expect(html).toContain('fill="var(--orange)"');
 
     const without = markup();
     expect(without).not.toContain('data-action="tanks"');
@@ -237,6 +239,31 @@ describe('level select markup', () => {
     });
     expect(rowMarkup(invalid, 0)).toContain('disabled');
     expect(invalid).toContain('Map error:');
+  });
+
+  it('shows the enemy legend in horde previews and not in campaign previews', () => {
+    const horde = markup({
+      maps: HORDES,
+      checks: validateHordes(HORDES),
+      runKind: 'horde',
+      selectedRoom: 0,
+    });
+    expect(horde).toContain('class="level-preview__legend"');
+    expect(horde.match(/class="level-preview__legend-item"/g)).toHaveLength(ENEMY_REGISTRY.length);
+    for (const entry of ENEMY_REGISTRY) {
+      expect(horde).toContain(`data-kind="${entry.kind}"`);
+      expect(horde).toContain(entry.name);
+    }
+    expect(horde).toContain('enemy-icon');
+
+    expect(markup()).not.toContain('level-preview__legend');
+  });
+
+  it('names unnamed fallbacks as Room for campaign and Arena for horde', () => {
+    expect(fallbackMapName('campaign', 0)).toBe('Room 1');
+    expect(fallbackMapName('campaign', 4)).toBe('Room 5');
+    expect(fallbackMapName('horde', 0)).toBe('Arena 1');
+    expect(fallbackMapName('horde', 2)).toBe('Arena 3');
   });
 
   it('escapes authored names and hints before inserting them into the markup', () => {
