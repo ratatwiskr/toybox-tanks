@@ -67,8 +67,9 @@ test('captures every catalogue scene once without image comparisons', async ({
   context,
   browser,
 }, testInfo) => {
-  test.setTimeout(300_000);
   const records = pendingRecords();
+  // Every scene opens a fresh page serially; budget per scene so the catalogue can grow.
+  test.setTimeout(Math.max(300_000, records.length * 10_000 + 60_000));
   const source = await sourceProvenance();
   const environment = {
     ...captureEnvironment(browser.version()),
