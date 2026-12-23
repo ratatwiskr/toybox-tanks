@@ -62,6 +62,10 @@ Node `24.11.0` / npm `12.2.0`):
 --enable-unsafe-swiftshader` and a temporary larger capture timeout because
   this sandbox's GPU process crashed at startup; both temporary edits were
   reverted, so the manifest records a dirty source tree.
+- Focused Chromium e2e smoke `solo practice can launch any campaign room @smoke`
+  — exit 0, run with temporary sandbox launch flags `--no-sandbox
+--use-gl=swiftshader --enable-unsafe-swiftshader` in a temporary config (removed
+  after the run).
 - Not run: `test:coverage`, full `test:e2e`, `test:release`, other browser
   projects, and CI.
 

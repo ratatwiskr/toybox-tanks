@@ -183,7 +183,14 @@ test.describe('Toybox Tanks smoke', () => {
 
     const targetIndex = MAPS.findIndex((map) => map.name === 'Cork Keep');
     const stage = String(targetIndex + 1).padStart(2, '0');
-    await page.getByRole('button', { name: `Stage ${stage}: Cork Keep` }).click();
+    const targetRow = page.getByRole('button', { name: `Stage ${stage}: Cork Keep` });
+    const nextRooms = page.getByRole('button', { name: 'Next rooms' });
+    for (let pages = 0; !(await targetRow.isVisible()); pages += 1) {
+      expect(pages, 'paging did not reach the target room').toBeLessThan(MAPS.length);
+      await expect(nextRooms).toBeEnabled();
+      await nextRooms.click();
+    }
+    await targetRow.click();
     await expect(page.locator('#roomName')).toHaveText('Cork Keep');
     await expect(page.locator('#roomInfo')).toContainText(
       `Stage ${String(targetIndex + 1)} / ${String(MAPS.length)}`,
