@@ -4,7 +4,8 @@ This document records how the project is verified, what each command proves, and
 which checks stay manual. Run commands from the repository root. Exact script
 definitions and step order live in `package.json`.
 
-Contents: [Full gate](#full-gate) · [TypeScript and lint](#typescript-and-lint) ·
+Contents: [Full gate](#full-gate) · [Focused self-validation](#focused-self-validation) ·
+[TypeScript and lint](#typescript-and-lint) ·
 [Unit tests and coverage](#unit-tests-and-coverage) · [Map validation](#map-validation) ·
 [Test build and bridge](#test-build-and-bridge) · [Browser suites](#browser-suites) ·
 [Test-writing and guardrail rules](#test-writing-and-guardrail-rules) ·
@@ -22,6 +23,38 @@ npm run verify
 candidate screenshot capture, and release checks. `verify:fast` runs format,
 lint, typecheck, and unit tests; it does not run `maps:check`, coverage, or
 browsers. CI runs the full gate plus `npm run test:browsers`.
+
+For local self-validation, run `verify:fast` plus only the affected browser spec
+or test name. Defer the full e2e and `verify` suites to CI unless the task needs
+full local browser evidence; state clearly which checks were not run.
+
+## Focused self-validation
+
+Use the smallest check at the lowest layer that covers the change. Run browser
+specs sequentially. Do not run the full `test:e2e` suite after every edit; it is
+the CI gate.
+
+| Changed area                              | First local checks                                                                                                                          |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Simulation, presentation, or shared rules | `npm run verify:fast`; use one Vitest file while iterating                                                                                  |
+| Maps or spawn data                        | `npm run maps:check` plus the affected unit tests                                                                                           |
+| Menu state, dialog, or fullscreen sizing  | matching `tests/e2e/menu-layout.spec.ts` test with `-g`, plus the focused fullscreen spec when relevant                                     |
+| Touch layout or input                     | matching test in `tests/e2e/mobile.spec.ts` or `tests/e2e/mobile-layout.spec.ts` with `-g`                                                  |
+| Level-list navigation or reachability     | matching `tests/e2e/smoke.spec.ts` test; run `tests/e2e/level-reachability.spec.ts` only when reachability, scrolling, or map order changes |
+| Release artifact or page bootstrap        | build the affected artifact and run the matching `tests/release/*.spec.ts` file                                                             |
+| Visual change                             | selected read-only comparison in `docs/development-workflow.md`, then inspect actuals and diffs                                             |
+
+Examples:
+
+```sh
+npx playwright test --project=chromium tests/e2e/menu-layout.spec.ts -g "tanks-restart-confirm"
+npx playwright test --project=chromium tests/e2e/mobile.spec.ts -g "portrait stays playable"
+PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/toybox-tanks-playwright" npm run test:e2e:smoke
+```
+
+`test:e2e:smoke` is a quick sanity subset, not a replacement for the affected
+spec. Leave the full `test:e2e`, `test:release`, `verify`, and `test:browsers`
+run to CI unless full local evidence is needed.
 
 ## TypeScript and lint
 
@@ -111,12 +144,13 @@ commands use `TOYBOX_BROWSER_CACHE` when set, otherwise
 `PLAYWRIGHT_BROWSERS_PATH`, otherwise `$HOME/.cache/toybox-tanks-playwright`;
 inside the sandbox launchers they inherit that same dedicated cache.
 
-- `test:e2e` — Chromium against the test-mode Vite dev server. Covers page load,
-  canvas paint, real keyboard co-op through level select, launching campaign
-  rooms, level select from pause, movement read from the debug panel, pause and
-  retry, solo mode, unexpected console/page errors, bridge scenarios and manual
-  ticks, real keyboard sampling during explicit ticks, mobile layout, and the
-  synthetic-gamepad flow.
+- `test:e2e` — full Chromium browser gate against the test-mode Vite dev
+  server; CI runs it. Local work should use focused spec/test selections from
+  Focused self-validation. Covers page load, canvas paint, real keyboard co-op
+  through level select, launching campaign rooms, level select from pause,
+  movement read from the debug panel, pause and retry, solo mode, unexpected
+  console/page errors, bridge scenarios and manual ticks, real keyboard sampling
+  during explicit ticks, mobile layout, and the synthetic-gamepad flow.
 - `test:e2e:smoke` — the `@smoke`-tagged subset for quick iteration; not a
   replacement for the full `test:e2e` gate.
 - `test:visual` — unapproved candidate screenshot capture in
@@ -177,8 +211,14 @@ are not physical controller verification.
 - `test:e2e` runs Chromium only; Firefox/WebKit need an explicit `--project`, and
   `test:browsers` covers only the hosted release spec. Local e2e at default
   parallelism (CI uses one worker) can fail a different timing-sensitive spec
-  each run; reproduce that spec alone, then run the full suite with
-  `--workers=1`. Do not add retries or weaken assertions.
+  each run; reproduce that spec alone. A pass in isolation does not clear a
+  suite failure: reproduce with the same spec order and `--workers=1`. Do not add
+  retries or weaken assertions.
+- Browser tests select app elements with `data-testid` through `getByTestId`.
+  Keep role/name and text queries for accessibility, labels, and focus checks.
+  Do not add CSS class, layout id, or arbitrary `data-*` selectors. Add stable
+  test ids to markup when touching it; migrate existing selectors as those tests
+  change, not in unrelated rewrites.
 - `format:check` covers tracked docs too; run `npx prettier --write <file>` after
   editing markdown.
 

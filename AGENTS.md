@@ -128,13 +128,20 @@ history. Never infer merge state from a branch name, handoff title, or this file
   and CI visual regression are deferred (ADR 0001). Record scene IDs, commands,
   exits, artifacts, and limits; report blockers instead of claiming appearance
   was inspected. Images do not replace mechanical tests or playtesting.
-- Focused tests while iterating; `verify:fast`, `verify`, and `test:browsers` as
-  required by `docs/verification.md`. Run browser suites sequentially; CI is
-  authoritative, not the Git hook. Never claim an unrun, skipped, or blocked
-  check passed; record branch/working-tree context rather than commit SHAs
-  (rebase and squash make SHAs stale), plus environment, commands, exits,
-  artifacts, and limits. Test-writing rules (TDD, banned shortcuts, manual
-  hardware limits, e2e project/worker rules) are in `docs/verification.md`.
+- During iteration, run `verify:fast` and only the affected browser spec or
+  `-g` test name (see Focused self-validation in `docs/verification.md`). Defer
+  the full e2e and `verify` suites to CI unless full local evidence is needed;
+  report checks not run. Run browser suites sequentially; CI is authoritative,
+  not the Git hook. Never claim an unrun, skipped, or blocked check passed;
+  record branch/working-tree context rather than commit SHAs (rebase and squash
+  make SHAs stale), plus environment, commands, exits, artifacts, and limits.
+  Test-writing rules (TDD, banned shortcuts, selector rules, manual hardware
+  limits, e2e project/worker rules) are in `docs/verification.md`.
+- Browser tests select app elements with `data-testid` (`getByTestId`). Do not
+  select app controls by CSS class, layout id, or arbitrary `data-*` hooks.
+  Keep role/name and text queries for accessibility, labels, and focus
+  assertions. Add stable test ids when touching markup or tests; migrate
+  existing selectors as those tests change, not in unrelated rewrites.
 - E2E specs must page windowed lists such as room select until the target row is
   visible before clicking it; a hidden row times out and does not scroll into
   view.

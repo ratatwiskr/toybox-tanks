@@ -44,7 +44,12 @@ one checkout; browser suites should also run sequentially.
 ## Review later changes
 
 1. Run `test:visual:compare`. It finishes with a meaningful exit code and never
-   changes the saved checkpoint. Actuals and diffs are ignored output.
+   changes the saved checkpoint. Actuals and diffs are ignored output. To limit
+   the run to selected scenes, set `TOYBOX_REVIEW_SCENES`:
+   `TOYBOX_REVIEW_SCENES=ui-level-select,ui-tanks npm run test:visual:compare`.
+   The reference-path contract still checks full scene coverage and fails when
+   scenes were added or removed; that is expected, not a reason to refresh the
+   checkpoint.
 2. Run `test:visual:report`, even when comparison failed. Inspect
    expected/actual/diff images, capture errors, and metadata. Stop the report
    with Ctrl+C.
