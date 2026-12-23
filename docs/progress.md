@@ -43,14 +43,21 @@ Branch `feat/121-ux-improvements`: issue #121 UX improvements.
   room per input type, and the smoke subset covers horde launch, native touch,
   synthetic gamepad navigation, and fullscreen fallback in addition to the core
   menu/co-op flows.
+- Playtest follow-up: Tanks stats mention mines only on Striker; UI copy uses
+  normal case instead of forced uppercase; menu dialogs stack vertically with a
+  fixed heading, scrollable content, and bottom actions; Options rows stack one
+  per line without horizontal overflow; the horde summary keeps stats scrollable
+  between the title and fixed bottom buttons; level select, Tanks, and Options
+  keep Back at the bottom; compact buttons use one column.
 
 ## Next action
 
 Owner: review branch `feat/121-ux-improvements`, playtest the new fullscreen,
-scrolling level select, Tanks confirmation, and horde summary flows, compare the
-visual scenes, and apply GitHub updates. After review, extract a fresh screenshot
-baseline with `npm run capture:visual:baseline`; `docs/visual-catalogue/current/`
-still records earlier development evidence, not aesthetic approval.
+scrolling level select, Tanks confirmation, vertical menus, and horde summary
+flows, compare the visual scenes, and apply GitHub updates. After review, extract
+a fresh screenshot baseline with `npm run capture:visual:baseline`;
+`docs/visual-catalogue/current/` still records earlier development evidence, not
+aesthetic approval.
 
 ## Open items
 
@@ -94,6 +101,18 @@ Local evidence on 2026-12-23 (working tree on `feat/121-ux-improvements`; Node
   isolation and after other release specs, and the failure reproduces by running
   `context.spec.ts` before `fullscreen-review-clip.spec.ts` under the sandbox
   launch flags. Not yet diagnosed as environment-specific or product code.
+- Playtest-fix follow-up on 2026-12-23: `npm run verify:fast` — exit 0; Chromium
+  e2e with the temporary sandbox config — `menu-layout.spec.ts` all passed
+  (including normal-case copy, vertical Options scrolling with no horizontal
+  overflow, bottom Back placement, and vertical scrollable horde summary),
+  `menu-session.spec.ts`, `mobile-layout.spec.ts`, and `gamepad.spec.ts` all
+  passed; `smoke.spec.ts`, `input-ownership.spec.ts`, and
+  `level-reachability.spec.ts` passed; `mobile.spec.ts` passed except
+  `aiming below hold-fire threshold does not fire, and Hold to fire can be
+disabled`, which failed once with a timing-sensitive shot count and passed
+  when rerun alone. Temporary screenshots at 1280x720 and compact 844x390 for
+  the title, Options, Tanks, horde summary, and horde level select were viewed
+  and removed; baseline files were not changed.
 - Not run: full visual catalogue comparison via `npm run test:visual:compare`,
   `test:browsers` (Firefox/WebKit), and CI.
 
