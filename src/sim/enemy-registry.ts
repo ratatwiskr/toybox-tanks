@@ -5,7 +5,7 @@ import type { EnemyKind } from './types';
 export interface EnemyRegistryEntry {
   readonly symbol: string;
   readonly kind: EnemyKind;
-  readonly label: string;
+  readonly name: string;
   readonly previewColor: string;
   readonly lightColor: string;
 }
@@ -16,35 +16,35 @@ export const ENEMY_REGISTRY = [
   {
     symbol: 'S',
     kind: 'sentry',
-    label: 'S',
+    name: 'Sentry',
     previewColor: '#f87171',
     lightColor: '#e4a2b9',
   },
   {
     symbol: 'R',
     kind: 'roamer',
-    label: 'R',
+    name: 'Roamer',
     previewColor: '#f0b45b',
     lightColor: '#ffd79a',
   },
   {
     symbol: 'B',
     kind: 'bruiser',
-    label: 'B',
+    name: 'Bruiser',
     previewColor: '#c86b9e',
     lightColor: '#c77fab',
   },
   {
     symbol: 'L',
     kind: 'lobber',
-    label: 'L',
+    name: 'Lobber',
     previewColor: '#59cfc0',
     lightColor: '#9be4da',
   },
   {
     symbol: 'M',
     kind: 'prankster',
-    label: 'M',
+    name: 'Prankster',
     previewColor: '#a985e8',
     lightColor: '#c9aef1',
   },

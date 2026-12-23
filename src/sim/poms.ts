@@ -64,6 +64,7 @@ function explode(world: World, pom: Pom, events?: SimulationEvent[]): void {
       // Arcs match mine cork behavior; enemy poms keep the plain chip radius.
       corkRadius: isArc ? pom.blast * 0.8 : pom.blast,
       faction: pom.faction,
+      ownerId: pom.ownerId,
       source: isArc ? 'arc' : 'pom',
       chainRadius: isArc ? pom.blast : 0,
     },

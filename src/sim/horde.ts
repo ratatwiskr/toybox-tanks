@@ -32,6 +32,24 @@ function clamp(value: number, lo: number, hi: number): number {
   return Math.max(lo, Math.min(hi, value));
 }
 
+export function emptyKillsByKind(): Record<EnemyKind, number> {
+  return { sentry: 0, roamer: 0, bruiser: 0, lobber: 0, prankster: 0 };
+}
+
+export function createHordeStats(): HordeState['stats'] {
+  return {
+    wavesReached: 1,
+    wavesCleared: 0,
+    enemiesDestroyed: 0,
+    playerDowns: 0,
+    waveRevives: 0,
+    time: 0,
+    killsByKind: emptyKillsByKind(),
+    playerKills: [0, 0],
+    downsByPlayer: [0, 0],
+  };
+}
+
 export function createHordeState(): HordeState {
   return {
     phase: 'intermission',
@@ -45,14 +63,7 @@ export function createHordeState(): HordeState {
     alive: 0,
     destroyed: 0,
     spawnWait: 0,
-    stats: {
-      wavesReached: 1,
-      wavesCleared: 0,
-      enemiesDestroyed: 0,
-      playerDowns: 0,
-      waveRevives: 0,
-      time: 0,
-    },
+    stats: createHordeStats(),
   };
 }
 
@@ -310,14 +321,27 @@ export function advanceHordeDirector(
   }
 }
 
-export function recordHordeDamage(world: World, tank: Tank): void {
+export function recordHordeDamage(world: World, tank: Tank, ownerId?: string): void {
   const horde = world.horde;
   if (world.runKind !== 'horde' || horde === null) return;
   if (tank.faction === 'player') {
     horde.stats.playerDowns += 1;
+    const downedIndex = world.players.findIndex((player) => player.id === tank.id);
+    if (downedIndex === 0 || downedIndex === 1) {
+      horde.stats.downsByPlayer[downedIndex] += 1;
+    }
     return;
   }
   horde.stats.enemiesDestroyed += 1;
+  if (tank.kind !== null) {
+    horde.stats.killsByKind[tank.kind] += 1;
+  }
+  if (ownerId !== undefined) {
+    const killerIndex = world.players.findIndex((player) => player.id === ownerId);
+    if (killerIndex === 0 || killerIndex === 1) {
+      horde.stats.playerKills[killerIndex] += 1;
+    }
+  }
   if (horde.waveEnemyIds.includes(tank.id)) {
     horde.destroyed += 1;
     horde.alive = livingWaveEnemies(world);

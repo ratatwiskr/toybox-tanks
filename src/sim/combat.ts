@@ -47,7 +47,12 @@ export function blastCanHurt(
 // PR 3 default: one qualifying hit disables a tank. PR 5 adds revive-only
 // protection: only an active revive `invuln` timer blocks damage. Normal hits
 // never grant invuln.
-export function damage(world: World, tank: Tank, events?: SimulationEvent[]): boolean {
+export function damage(
+  world: World,
+  tank: Tank,
+  events?: SimulationEvent[],
+  source?: { readonly ownerId?: string | undefined },
+): boolean {
   if (!tank.alive || tank.invuln > 0) {
     return false;
   }
@@ -61,7 +66,7 @@ export function damage(world: World, tank: Tank, events?: SimulationEvent[]): bo
   tank.charge = 0;
   tank.fireHeld = null;
   tank.firePrev = true;
-  recordHordeDamage(world, tank);
+  recordHordeDamage(world, tank, source?.ownerId);
   spawnExplosion(world, tank.x, tank.y);
   record(world, `Hit · ${tank.id} · HP 0`);
   record(world, `Disabled · ${tank.id}`);
@@ -183,7 +188,7 @@ export function explodeBlast(world: World, blast: BlastSource, events?: Simulati
     if (blastBlocks(blast.x, blast.y, tank.x, tank.y)) {
       continue;
     }
-    damage(world, tank, events);
+    damage(world, tank, events, { ownerId: blast.ownerId });
   }
 
   for (const cork of world.corks) {
@@ -713,7 +718,7 @@ export function advanceShell(
       }
       shell.x = hitX;
       shell.y = hitY;
-      damage(world, hitTank, events);
+      damage(world, hitTank, events, { ownerId: shell.owner });
       shell.dead = true;
       break;
     }

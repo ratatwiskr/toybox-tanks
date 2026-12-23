@@ -61,6 +61,9 @@ export interface HordeStats {
   playerDowns: number;
   waveRevives: number;
   time: number;
+  killsByKind: Record<EnemyKind, number>;
+  playerKills: [number, number];
+  downsByPlayer: [number, number];
 }
 
 export interface HordeState {

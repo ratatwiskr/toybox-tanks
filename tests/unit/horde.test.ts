@@ -5,11 +5,12 @@ import { CONFIG } from '../../src/config';
 import { hudDisabledStatus } from '../../src/presentation/hud-model';
 import {
   hordeHudModel,
-  hordeSummary,
+  hordeSummaryMarkup,
   waveCompositionMarkup,
 } from '../../src/presentation/horde-hud';
 import { moveTank, separateTanks } from '../../src/sim/collision';
-import { explodeBlast, makeMine } from '../../src/sim/combat';
+import { damage, explodeBlast, makeMine } from '../../src/sim/combat';
+import { updatePoms } from '../../src/sim/poms';
 import {
   advanceHordeDirector,
   gateCountForWave,
@@ -787,6 +788,93 @@ describe('horde damage accounting and terrain interactions', () => {
   });
 });
 
+describe('horde kill attribution', () => {
+  it('credits player kills only from that player attack and counts enemy-only kills by kind', () => {
+    const world = createHordeWorld(0, 'coop');
+    const horde = world.horde;
+    if (horde === null) throw new Error('Missing horde state');
+    horde.phase = 'fighting';
+    horde.queue = [];
+    const enemy = createTank('e1', 'enemy', 760, 120, 'roamer');
+    const ally = createTank('e2', 'enemy', 790, 120, 'sentry');
+    enemy.cooldown = 999;
+    ally.cooldown = 999;
+    world.enemies = [enemy, ally];
+    horde.waveEnemyIds = ['e1', 'e2'];
+
+    damage(world, enemy, undefined, { ownerId: 'p1' });
+    damage(world, ally, undefined, { ownerId: 'e1' });
+
+    expect(horde.stats.enemiesDestroyed).toBe(2);
+    expect(horde.stats.killsByKind.roamer).toBe(1);
+    expect(horde.stats.killsByKind.sentry).toBe(1);
+    expect(horde.stats.playerKills).toEqual([1, 0]);
+
+    const p2 = world.players[1];
+    if (p2 === undefined) throw new Error('Missing P2');
+    damage(world, p2, undefined, { ownerId: 'p1' });
+    expect(horde.stats.playerDowns).toBe(1);
+    expect(horde.stats.downsByPlayer).toEqual([0, 1]);
+    expect(horde.stats.playerKills).toEqual([1, 0]);
+  });
+
+  it('credits mine blast kills to the mine owner and Mortar arc kills to the arc owner', () => {
+    const world = createHordeWorld(0, 'coop');
+    const horde = world.horde;
+    if (horde === null) throw new Error('Missing horde state');
+    horde.phase = 'fighting';
+    horde.queue = [];
+    const enemy = createTank('e1', 'enemy', 760, 120, 'bruiser');
+    enemy.cooldown = 999;
+    world.enemies = [enemy];
+    horde.waveEnemyIds = ['e1'];
+    explodeBlast(
+      world,
+      {
+        x: 760,
+        y: 120,
+        radius: 60,
+        corkRadius: 40,
+        faction: 'player',
+        ownerId: 'p1',
+        source: 'mine',
+        chainRadius: 0,
+      },
+      [],
+    );
+    expect(horde.stats.killsByKind.bruiser).toBe(1);
+    expect(horde.stats.playerKills).toEqual([1, 0]);
+
+    const target = createTank('e2', 'enemy', 760, 120, 'lobber');
+    target.cooldown = 999;
+    world.enemies = [target];
+    horde.waveEnemyIds = ['e2'];
+    world.poms = [
+      {
+        id: 1,
+        kind: 'arc',
+        faction: 'player',
+        ownerId: 'p2',
+        sx: 700,
+        sy: 120,
+        x: 760,
+        y: 120,
+        tx: 760,
+        ty: 120,
+        flight: 0,
+        life: 0.6,
+        blast: 60,
+        dead: false,
+      },
+    ];
+    updatePoms(world, 0.016);
+    expect(target.alive).toBe(false);
+    expect(horde.stats.killsByKind.lobber).toBe(1);
+    expect(horde.stats.playerKills).toEqual([1, 1]);
+    expect(horde.destroyed).toBe(2);
+  });
+});
+
 describe('horde presentation helpers and audio mapping', () => {
   it('maps horde simulation events to sound cues', () => {
     expect(soundForEvent({ type: 'gate-warning', wave: 1 })).toBeNull();
@@ -816,9 +904,10 @@ describe('horde presentation helpers and audio mapping', () => {
     if (horde === null) throw new Error('Missing horde state');
     const intermission = hordeHudModel(world);
     expect(intermission?.banner?.title).toContain('Wave 1');
-    expect(intermission?.banner?.note).toContain('R×3');
+    expect(intermission?.banner?.note).toContain('Roamer ×3');
     expect(intermission?.icons).toContain('wave-icon');
-    expect(intermission?.icons).toContain('title="roamer"');
+    expect(intermission?.icons).toContain('data-kind="roamer"');
+    expect(intermission?.icons).toContain('enemy-icon');
     expect(intermission?.countsText).toContain('0 alive');
     expect(intermission?.queued).toBe(0);
     expect(hordeHudModel(world)?.banner?.progress).toBe(0);
@@ -830,8 +919,8 @@ describe('horde presentation helpers and audio mapping', () => {
     const telegraph = hordeHudModel(world);
     expect(telegraph?.banner?.title).toBe('Wave 3 incoming');
     expect(telegraph?.banner?.note).toContain('incoming');
-    expect(telegraph?.icons).toContain('title="sentry"');
-    expect(telegraph?.icons).toContain('title="bruiser"');
+    expect(telegraph?.icons).toContain('data-kind="sentry"');
+    expect(telegraph?.icons).toContain('data-kind="bruiser"');
 
     horde.phase = 'fighting';
     horde.queue = [{ kind: 'roamer', gateId: 'north', delay: 1 }];
@@ -843,27 +932,54 @@ describe('horde presentation helpers and audio mapping', () => {
     horde.wave = 4;
     horde.intermissionLeft = 1.5;
     expect(hordeHudModel(world)?.banner?.title).toBe('Wave 3 cleared');
-    expect(waveCompositionMarkup(waveComposition(3))).toContain('title="sentry"');
+    expect(waveCompositionMarkup(waveComposition(3))).toContain('data-kind="sentry"');
   });
 
-  it('formats the defeat summary with stats and session best', () => {
-    const text = hordeSummary(
-      {
-        wavesReached: 4,
-        wavesCleared: 3,
-        enemiesDestroyed: 8,
-        playerDowns: 2,
-        waveRevives: 1,
-        time: 65.4,
-      },
-      6,
-    );
-    expect(text).toContain('Reached wave 4');
-    expect(text).toContain('cleared 3');
-    expect(text).toContain('8 tanks stopped');
-    expect(text).toContain('2 downs');
-    expect(text).toContain('1 revive');
-    expect(text).toContain('01:05');
-    expect(text).toContain('Best this session: wave 6');
+  it('builds a structured defeat summary with stats, kills by kind, and player panels', () => {
+    const stats = {
+      wavesReached: 4,
+      wavesCleared: 3,
+      enemiesDestroyed: 8,
+      playerDowns: 2,
+      waveRevives: 1,
+      time: 65.4,
+      killsByKind: { sentry: 1, roamer: 4, bruiser: 1, lobber: 2, prankster: 0 },
+      playerKills: [5, 3] as [number, number],
+      downsByPlayer: [1, 1] as [number, number],
+    };
+    const markup = hordeSummaryMarkup(stats, {
+      bestWave: 4,
+      newBest: true,
+      mode: 'coop',
+      loadout: ['striker', 'mortar'],
+    });
+    expect(markup).toContain('Wave reached');
+    expect(markup).toContain('>4<');
+    expect(markup).toContain('waves cleared 3');
+    expect(markup).toContain('Eliminations');
+    expect(markup).toContain('8');
+    expect(markup).toContain('01:05');
+    expect(markup).toContain('Best this session');
+    expect(markup).toContain('New session best');
+    expect(markup).toContain('Sentry');
+    expect(markup).toContain('Roamer');
+    expect(markup).toContain('Prankster');
+    expect(markup).toContain('enemy-icon');
+    expect(markup).toContain('horde-kill--zero');
+    expect(markup).toContain('P1 · Striker');
+    expect(markup).toContain('P2 · Mortar');
+    expect(markup).toContain('5 kills · 1 down');
+    expect(markup).toContain('3 kills · 1 down');
+    expect(markup).toContain('chassis-icon');
+
+    const solo = hordeSummaryMarkup(stats, {
+      bestWave: 6,
+      newBest: false,
+      mode: 'solo',
+      loadout: ['striker', 'mortar'],
+    });
+    expect(solo).not.toContain('New session best');
+    expect(solo).toContain('P1 · Striker');
+    expect(solo).not.toContain('P2 · Mortar');
   });
 });

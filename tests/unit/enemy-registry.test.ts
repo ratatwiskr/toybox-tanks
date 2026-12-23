@@ -39,7 +39,14 @@ describe('enemy registry', () => {
 
     expect(kinds).toEqual(expected);
     expect(new Set(ENEMY_REGISTRY.map((entry) => entry.symbol)).size).toBe(ENEMY_REGISTRY.length);
-    expect(new Set(ENEMY_REGISTRY.map((entry) => entry.label)).size).toBe(ENEMY_REGISTRY.length);
+    expect(new Set(ENEMY_REGISTRY.map((entry) => entry.name)).size).toBe(ENEMY_REGISTRY.length);
+    expect(ENEMY_REGISTRY.map((entry) => entry.name)).toEqual([
+      'Sentry',
+      'Roamer',
+      'Bruiser',
+      'Lobber',
+      'Prankster',
+    ]);
   });
 
   it('resolves symbols and kinds with the co-op-only case rule', () => {
@@ -59,7 +66,7 @@ describe('enemy registry', () => {
     const fake = {
       symbol: 'X',
       kind: 'sentry',
-      label: 'X',
+      name: 'Test enemy',
       previewColor: '#123456',
       lightColor: '#abcdef',
     } as const;
