@@ -6,8 +6,7 @@ import {
   exitFullscreenCapture,
 } from '../visual/catalogue-fullscreen';
 import { configureMobileCapture, verifyMobileCapture } from '../visual/catalogue-mobile';
-import { captureScene } from '../visual/catalogue-page';
-import { captureScenes, imageKinds, pendingRecords } from '../visual/catalogue-support';
+import { captureScenes } from '../visual/catalogue-support';
 
 async function sampledPlayer(page: Page) {
   return page.evaluate(() => {
@@ -28,29 +27,7 @@ function overlayScene(scene: { readonly scenario: string }): boolean {
   );
 }
 
-function expectedState(scene: { readonly scenario: string }): string {
-  if (scene.scenario === 'paused') return 'paused';
-  return scene.scenario === 'menu' ||
-    scene.scenario === 'level-select' ||
-    scene.scenario === 'options'
-    ? 'menu'
-    : 'playing';
-}
-
 for (const scene of captureScenes().filter((entry) => entry.fullscreen === true)) {
-  test(`real fullscreen capture: ${scene.id}`, async ({ context }) => {
-    const record = pendingRecords().find((entry) => entry.scene.id === scene.id);
-    if (record === undefined) throw new Error('Fullscreen scene missing');
-    const views: string[] = [];
-    await captureScene(context, record, (kind) => {
-      views.push(kind);
-      return Promise.resolve();
-    });
-    expect(views).toEqual(imageKinds(scene));
-    expect(record.state?.state).toBe(expectedState(scene));
-    expect(record.state?.ticks).toBe(0);
-  });
-
   test(`fullscreen exit restores layout and clears held keyboard input: ${scene.id}`, async ({
     page,
   }) => {

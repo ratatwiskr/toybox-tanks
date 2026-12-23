@@ -38,6 +38,11 @@ Branch `feat/121-ux-improvements`: issue #121 UX improvements.
   Tanks, and horde summary, including the Tanks restart confirmation; a selected
   visual comparison was inspected without replacing
   `docs/visual-catalogue/current/`.
+- E2E coverage is trimmed to focused product flows: helper-only mobile/fullscreen
+  catalogue capture tests are removed, campaign reachability checks one scrolled
+  room per input type, and the smoke subset covers horde launch, native touch,
+  synthetic gamepad navigation, and fullscreen fallback in addition to the core
+  menu/co-op flows.
 
 ## Next action
 
@@ -72,6 +77,9 @@ Local evidence on 2026-12-23 (working tree on `feat/121-ux-improvements`; Node
   `tanks-restart-confirm`, and `horde-defeat`, fullscreen flows from title/pause,
   scrollable level select and reachability, Tanks confirmation, mobile hint
   persistence, and the pre-launch touch helper.
+- Focused Chromium e2e for the trimmed smoke, mobile/fullscreen catalogue product
+  flows, level reachability, mobile, synthetic gamepad, and fullscreen fallback
+  specs with the temporary sandbox config — exit 0.
 - Visual comparison of selected changed scenes (`ui-horde-level-select`,
   `ui-horde-defeat`, `ui-tanks`, `ui-tanks-restart-confirm`,
   `ui-level-select-tanks-chip`, `ui-level-select`) with a temporary sandbox copy

@@ -12,7 +12,7 @@
     <main class="app" id="app" tabindex="-1">
       <section class="stage" id="stage" tabindex="0" aria-label="Toybox Tanks game arena.">
         <canvas id="game" aria-label="Top-down toy tank arena"></canvas>
-        <div id="hud" class="hud" data-mode="coop">
+        <div id="hud" class="hud" data-mode="coop" data-testid="hud">
           <div id="hudP1" class="pill p1" data-device="" data-aim="">
             <i class="dot" aria-hidden="true"></i><b>P1</b
             ><span class="chassis" id="chassis1"></span><span class="status" id="status1"></span
@@ -20,9 +20,9 @@
             ><span class="cooldown" id="cooldown1" hidden><i id="cooldownFill1"></i></span>
           </div>
           <div class="pill room">
-            <small id="roomInfo"></small>
-            <b id="roomName"></b>
-            <span class="room-enemies" id="roomEnemies"></span>
+            <small id="roomInfo" data-testid="room-info"></small>
+            <b id="roomName" data-testid="room-name"></b>
+            <span class="room-enemies" id="roomEnemies" data-testid="room-enemies"></span>
             <span class="wave-icons" id="waveIcons" aria-hidden="true"></span>
           </div>
           <div class="hud-actions">
@@ -44,17 +44,18 @@
             </button>
           </div>
         </div>
-        <div id="hordeBanner" class="horde-banner" hidden>
+        <div id="hordeBanner" class="horde-banner" data-testid="horde-banner" hidden>
           <b id="hordeBannerTitle"></b>
           <span id="hordeBannerNote"></span>
           <span class="wave-icons" id="hordeBannerIcons" aria-hidden="true"></span>
           <span class="horde-progress" aria-hidden="true"><i id="hordeProgressFill"></i></span>
         </div>
         <pre id="debug" class="debug" hidden></pre>
-        <div id="overlay" class="overlay">
+        <div id="overlay" class="overlay" data-testid="overlay">
           <div
             class="dialog"
             id="dialog"
+            data-testid="dialog"
             role="dialog"
             aria-modal="true"
             aria-labelledby="dialogTitle"

@@ -32,7 +32,7 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-test('native Chromium touch drives and aims both floating zones, hold-fires, then taps once', async ({
+test('native Chromium touch drives and aims both floating zones, hold-fires, then taps once @smoke', async ({
   page,
 }) => {
   const errors: string[] = [];

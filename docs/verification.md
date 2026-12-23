@@ -151,8 +151,11 @@ inside the sandbox launchers they inherit that same dedicated cache.
   movement read from the debug panel, pause and retry, solo mode, unexpected
   console/page errors, bridge scenarios and manual ticks, real keyboard sampling
   during explicit ticks, mobile layout, and the synthetic-gamepad flow.
-- `test:e2e:smoke` — the `@smoke`-tagged subset for quick iteration; not a
-  replacement for the full `test:e2e` gate.
+- `test:e2e:smoke` — the `@smoke`-tagged subset for quick iteration; it covers
+  page boot, menu focus, keyboard co-op movement and pause/retry, options and
+  sound, solo and horde launch, HUD pips, native touch zones, synthetic gamepad
+  menu navigation, and fullscreen fallback. It is not a replacement for the full
+  `test:e2e` gate.
 - `test:visual` — unapproved candidate screenshot capture in
   `test-results/visual-candidates/`. It does not compare against committed
   snapshots and does not claim aesthetic approval. The development comparison

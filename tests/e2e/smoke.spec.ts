@@ -209,6 +209,28 @@ test.describe('Toybox Tanks smoke', () => {
     expect(errors, errors.join('\n')).toEqual([]);
   });
 
+  test('Horde Solo opens the arena picker and launches an endless run @smoke', async ({ page }) => {
+    const errors = collectErrors(page);
+
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Horde Solo', exact: true }).click();
+    await expect(page.getByTestId('dialog')).toHaveClass(/level-select/);
+    await expect(page.getByTestId('hud')).toHaveAttribute('data-run-kind', 'horde');
+    await expect(page.getByTestId('hud')).toHaveAttribute('data-mode', 'solo');
+    await expect(page.getByTestId('room-info')).toHaveText(/^Arena 1 \/ \d+$/);
+    await expect(page.getByTestId('room-enemies')).toContainText(/gates? · endless waves$/);
+
+    await page.getByRole('button', { name: /Roll out!/ }).click();
+    await expect(page.getByTestId('overlay')).toBeHidden();
+    await expect(page.getByTestId('hud')).toHaveAttribute('data-run-kind', 'horde');
+    await expect(page.getByTestId('hud')).toHaveAttribute('data-mode', 'solo');
+    await expect(page.getByTestId('room-name')).toHaveText(/^Wave \d+$/);
+    await expect(page.getByTestId('room-enemies')).toHaveText(/^\d+ alive · \d+ queued$/);
+    await expect(page.getByTestId('horde-banner')).toBeVisible();
+
+    expect(errors, errors.join('\n')).toEqual([]);
+  });
+
   test('HUD pips follow ready shells for the active player @smoke', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('button', { name: 'Co-op 2 players', exact: true }).click();

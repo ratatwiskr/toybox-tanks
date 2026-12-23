@@ -224,7 +224,9 @@ test.describe('synthetic gamepad adapter', () => {
     await expect(page.locator('#hudP1')).not.toHaveAttribute('data-device', /Pad 1/);
   });
 
-  test('navigates menus, confirms rooms, and backs out with a synthetic pad', async ({ page }) => {
+  test('navigates menus, confirms rooms, and backs out with a synthetic pad @smoke', async ({
+    page,
+  }) => {
     await installSyntheticPad(page);
     await page.goto('/');
     await page.waitForFunction(() => window.__TOYBOX_TEST__ !== undefined);

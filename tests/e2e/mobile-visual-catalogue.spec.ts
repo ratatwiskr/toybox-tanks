@@ -1,24 +1,6 @@
 import { expect, test } from '@playwright/test';
 
 import { CONFIG } from '../../src/config';
-import { captureScene } from '../visual/catalogue-page';
-import { captureScenes, imageKinds, pendingRecords } from '../visual/catalogue-support';
-
-for (const scene of captureScenes().filter((entry) => entry.mobile !== undefined)) {
-  test(`shared mobile capture: ${scene.id}`, async ({ context }) => {
-    const record = pendingRecords().find((entry) => entry.scene.id === scene.id);
-    if (record === undefined) throw new Error('Mobile scene not registered');
-    const views: string[] = [];
-    await captureScene(context, record, (kind) => {
-      views.push(kind);
-      return Promise.resolve();
-    });
-    expect(views).toEqual(imageKinds(scene));
-    expect(record.state?.mode).toBe('solo');
-    expect(record.state?.ticks).toBe(0);
-    expect(record.state?.state).toBe('playing');
-  });
-}
 
 test('portrait stays playable and shows a dismissible landscape hint', async ({ page }) => {
   await page.setViewportSize({ width: 640, height: 300 });

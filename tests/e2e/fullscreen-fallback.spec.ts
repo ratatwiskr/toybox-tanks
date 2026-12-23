@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test('fullscreen button falls back to immersive mode without Element Fullscreen', async ({
+test('fullscreen button falls back to immersive mode without Element Fullscreen @smoke', async ({
   page,
 }) => {
   const pageErrors: string[] = [];
