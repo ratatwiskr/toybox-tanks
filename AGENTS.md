@@ -135,6 +135,9 @@ history. Never infer merge state from a branch name, handoff title, or this file
   (rebase and squash make SHAs stale), plus environment, commands, exits,
   artifacts, and limits. Test-writing rules (TDD, banned shortcuts, manual
   hardware limits, e2e project/worker rules) are in `docs/verification.md`.
+- E2E specs must page windowed lists such as room select until the target row is
+  visible before clicking it; a hidden row times out and does not scroll into
+  view.
 
 ## Handoffs and escalation
 
@@ -158,6 +161,10 @@ suggest cleanup.
   sandbox launchers; browser cache paths, Firefox sandbox blockers,
   scratch/worktree rules, and stuck-process handling are in
   `docs/verification.md#browser-cache-and-sandbox`.
+- When sandbox Chromium crashes its GPU process before launch, run local
+  Playwright checks with a temporary config that adds `--no-sandbox
+--use-gl=swiftshader --enable-unsafe-swiftshader`; remove the config after the
+  run and never commit it or weaken assertions.
 - Auto-stage only related changes. Final reports separate changes, deliberate
   behavior changes, checks run, artifacts, pending work, and limitations.
 
