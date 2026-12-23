@@ -22,8 +22,8 @@ test('every campaign room can be selected and launched by keyboard', async ({ pa
     }
     const selected = page.locator('.lrow--selected');
     await expect(selected).toHaveAttribute('data-room', String(room));
-    await expect(selected).toBeVisible();
-    await expect(selected).toHaveAccessibleName(new RegExp(`^Stage ${stageLabel(room)}:`));
+    await expect(selected).toBeInViewport();
+    await expect(selected).toHaveAccessibleName(new RegExp(`^Room ${stageLabel(room)}:`));
     await expect(page.locator('#levelCounter')).toHaveText(
       `${String(room + 1)} / ${String(MAPS.length)}`,
     );
@@ -56,7 +56,7 @@ test('every campaign room can be selected and launched by keyboard', async ({ pa
 test.describe('touch level select', () => {
   test.use({ hasTouch: true, viewport: { width: 844, height: 390 } });
 
-  test('paging and tap launch reach every room', async ({ page }) => {
+  test('scrolling and tap launch reach every room', async ({ page }) => {
     // 19 real launches; pauses immediately so the solo tank cannot be defeated
     // while the suite is running under full parallel load.
     test.setTimeout(180_000);
@@ -66,53 +66,16 @@ test.describe('touch level select', () => {
     await page.getByRole('button', { name: 'Solo', exact: true }).tap();
     await expect(page.locator('#dialog')).toHaveClass(/level-select/);
 
-    const previous = page.getByRole('button', { name: 'Previous rooms' });
-    const next = page.getByRole('button', { name: 'Next rooms' });
     const counter = page.locator('#levelCounter');
     const selected = page.locator('.lrow--selected');
-    await expect(previous).toBeDisabled();
-    await expect(next).toBeEnabled();
-
-    // Page forward until the last room is visible. Disabled state means the
-    // endpoint is visible, not that it is selected (those can diverge when the
-    // selection is near the end of the window).
-    for (let taps = 0; await next.isEnabled(); taps += 1) {
-      expect(taps, 'next paging did not reach the end').toBeLessThan(MAPS.length);
-      const before = Number(await selected.getAttribute('data-room'));
-      await next.tap();
-      await expect
-        .poll(async () => Number(await selected.getAttribute('data-room')))
-        .toBeGreaterThan(before);
-    }
-    const lastRow = page.getByRole('button', {
-      name: new RegExp(`^Stage ${stageLabel(MAPS.length - 1)}:`),
-    });
-    await expect(lastRow).toBeVisible();
-    await lastRow.tap();
-    await expect(selected).toHaveAttribute('data-room', String(MAPS.length - 1));
-    await expect(counter).toHaveText(`${String(MAPS.length)} / ${String(MAPS.length)}`);
-    await expect(next).toBeDisabled();
-    await expect(previous).toBeEnabled();
-
-    // Page backward until the first room is visible, then select it explicitly.
-    for (let taps = 0; await previous.isEnabled(); taps += 1) {
-      expect(taps, 'previous paging did not reach the start').toBeLessThan(MAPS.length);
-      const before = Number(await selected.getAttribute('data-room'));
-      await previous.tap();
-      await expect
-        .poll(async () => Number(await selected.getAttribute('data-room')))
-        .toBeLessThan(before);
-    }
-    const firstRow = page.getByRole('button', { name: new RegExp(`^Stage ${stageLabel(0)}:`) });
-    await expect(firstRow).toBeVisible();
-    await firstRow.tap();
-    await expect(selected).toHaveAttribute('data-room', '0');
-    await expect(counter).toHaveText(`1 / ${String(MAPS.length)}`);
-    await expect(previous).toBeDisabled();
+    const list = page.locator('#levelList');
+    expect(await list.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
+    await expect(page.getByRole('button', { name: 'Next rooms' })).toHaveCount(0);
 
     for (let room = 0; room < MAPS.length; room += 1) {
-      const row = page.getByRole('button', { name: new RegExp(`^Stage ${stageLabel(room)}:`) });
-      await expect(row).toBeVisible();
+      const row = page.getByRole('button', { name: new RegExp(`^Room ${stageLabel(room)}:`) });
+      await row.scrollIntoViewIfNeeded();
+      await expect(row).toBeInViewport();
       await row.tap();
       await expect(selected).toHaveAttribute('data-room', String(room));
       await expect(counter).toHaveText(`${String(room + 1)} / ${String(MAPS.length)}`);
@@ -143,56 +106,36 @@ test.describe('touch level select', () => {
 test.describe('touch level select (small viewport)', () => {
   test.use({ hasTouch: true, viewport: { width: 667, height: 375 } });
 
-  test('paging keeps endpoint visible and selectable when visibility diverges from selection', async ({
-    page,
-  }) => {
+  test('scrolling reaches the endpoints and selection stays explicit', async ({ page }) => {
     await page.goto('/');
     await page.waitForFunction(() => window.__TOYBOX_TEST__ !== undefined);
 
     await page.getByRole('button', { name: 'Solo', exact: true }).tap();
     await expect(page.locator('#dialog')).toHaveClass(/level-select/);
 
-    const previous = page.getByRole('button', { name: 'Previous rooms' });
-    const next = page.getByRole('button', { name: 'Next rooms' });
     const selected = page.locator('.lrow--selected');
-
-    for (let taps = 0; await next.isEnabled(); taps += 1) {
-      expect(taps, 'next paging did not reach the end').toBeLessThan(MAPS.length);
-      const before = Number(await selected.getAttribute('data-room'));
-      await next.tap();
-      await expect
-        .poll(async () => Number(await selected.getAttribute('data-room')))
-        .toBeGreaterThan(before);
-    }
+    const list = page.locator('#levelList');
+    await expect(selected).toHaveAttribute('data-room', '0');
+    await list.evaluate((el) => {
+      el.scrollTop = el.scrollHeight;
+    });
+    await expect(selected).toHaveAttribute('data-room', '0');
     const lastRoom = MAPS.length - 1;
     const lastRow = page.getByRole('button', {
-      name: new RegExp(`^Stage ${stageLabel(lastRoom)}:`),
+      name: new RegExp(`^Room ${stageLabel(lastRoom)}:`),
     });
-    await expect(lastRow).toBeVisible();
-    // When the last room is visible the pager is disabled, but the selected row
-    // may still be above it; selection must remain an explicit tap.
-    if ((await selected.getAttribute('data-room')) !== String(lastRoom)) {
-      await expect(next).toBeDisabled();
-      await lastRow.tap();
-    }
+    await expect(lastRow).toBeInViewport();
+    await lastRow.tap();
     await expect(selected).toHaveAttribute('data-room', String(lastRoom));
 
-    for (let taps = 0; await previous.isEnabled(); taps += 1) {
-      expect(taps, 'previous paging did not reach the start').toBeLessThan(MAPS.length);
-      const before = Number(await selected.getAttribute('data-room'));
-      await previous.tap();
-      await expect
-        .poll(async () => Number(await selected.getAttribute('data-room')))
-        .toBeLessThan(before);
-    }
-    const firstRow = page.getByRole('button', { name: new RegExp(`^Stage ${stageLabel(0)}:`) });
-    await expect(firstRow).toBeVisible();
+    const firstRow = page.getByRole('button', { name: new RegExp(`^Room ${stageLabel(0)}:`) });
+    await firstRow.scrollIntoViewIfNeeded();
     await firstRow.tap();
     await expect(selected).toHaveAttribute('data-room', '0');
-    await expect(previous).toBeDisabled();
+    await expect(page.locator('#levelCounter')).toHaveText(`1 / ${String(MAPS.length)}`);
   });
 
-  test('options back and room picker pager to rollout are actionable at 667x375', async ({
+  test('options back and room picker row to rollout are actionable at 667x375', async ({
     page,
   }) => {
     await page.goto('/');
@@ -211,17 +154,14 @@ test.describe('touch level select (small viewport)', () => {
     await back.tap();
     await expect(page.locator('#dialogTitle')).toContainText('TOYBOX');
 
-    // Room picker -> pager -> Roll out.
+    // Room picker -> scroll a row into view -> Roll out.
     await page.getByRole('button', { name: 'Solo', exact: true }).tap();
     await expect(page.locator('#dialog')).toHaveClass(/level-select/);
-    const next = page.getByRole('button', { name: 'Next rooms' });
-    await expect(next).toBeVisible();
-    await expect(next).toBeEnabled();
-    const before = Number(await page.locator('.lrow--selected').getAttribute('data-room'));
-    await next.tap();
-    await expect
-      .poll(async () => Number(await page.locator('.lrow--selected').getAttribute('data-room')))
-      .toBeGreaterThan(before);
+    const row = page.getByRole('button', { name: new RegExp(`^Room ${stageLabel(1)}:`) });
+    await row.scrollIntoViewIfNeeded();
+    await expect(row).toBeInViewport();
+    await row.tap();
+    await expect(page.locator('.lrow--selected')).toHaveAttribute('data-room', '1');
 
     const rollOut = page.getByRole('button', { name: /Roll out!/ });
     await expect(rollOut).toBeVisible();

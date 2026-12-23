@@ -78,6 +78,20 @@ describe('tanks select markup', () => {
     });
     expect(changed).toContain('data-action="tanks-restart">Restart with new tanks</button>');
     expect(changed).toContain('data-action="tanks-done">Done</button>');
+    expect(changed).toContain('Restart room to use new tanks.');
+    expect(normal).toContain('Pick for the next room. Changes apply on restart or next launch.');
+  });
+
+  it('renders the co-op helper line when supplied', () => {
+    const html = tanksSelectMarkup({
+      mode: 'coop',
+      loadout: ['striker', 'striker'],
+      helperText: 'P1: Touch · P2: Gamepad 1',
+    });
+    expect(html).toContain('<p class="tanks-select__helper">P1: Touch · P2: Gamepad 1</p>');
+    expect(tanksSelectMarkup({ mode: 'solo', loadout: ['striker', 'striker'] })).not.toContain(
+      'tanks-select__helper',
+    );
   });
 
   it('formats loadout labels for toolbar/preview', () => {

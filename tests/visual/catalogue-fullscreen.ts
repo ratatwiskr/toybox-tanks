@@ -75,6 +75,7 @@ export async function enterFullscreenCapture(page: Page, scene: CaptureScene): P
     );
   }
   await expect(button).toHaveText('Exit Fullscreen');
+  await expect(button).toBeFocused();
   if (scene.mobile !== undefined) {
     await expect(page.locator('#app')).toHaveClass(/compact/);
   } else {

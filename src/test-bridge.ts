@@ -580,6 +580,9 @@ function scenarioWorld(name: ScenarioName, options: ScenarioOptions): World {
         horde.stats.playerDowns = 2;
         horde.stats.waveRevives = 1;
         horde.stats.time = 65.4;
+        horde.stats.killsByKind = { sentry: 1, roamer: 4, bruiser: 1, lobber: 2, prankster: 0 };
+        horde.stats.playerKills = [5, 3];
+        horde.stats.downsByPlayer = [1, 1];
         for (const player of world.players) {
           player.alive = false;
           player.hp = 0;

@@ -2,8 +2,8 @@
   color-scheme: light;
   --ink: #303b41;
   --muted: #6b706c;
-  --blue: #287ba6;
-  --orange: #b66325;
+  --blue: #4a90d9;
+  --orange: #d97a4a;
   --paper: #fff8e9;
   --line: #d7c4a2;
   --w1: #f2c97d;
@@ -173,6 +173,10 @@ button:focus-visible {
   font-size: 0.72em;
   font-weight: 800;
   line-height: 1.1;
+}
+.wave-icon svg.enemy-icon {
+  width: 1.05em;
+  height: 1.05em;
 }
 .wave-icon i {
   width: 0.62em;
@@ -378,6 +382,21 @@ canvas {
   padding-left: 0.4em;
   padding-right: 0.4em;
 }
+.dialog.title-screen .buttons .wood-btn:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+[data-action='sound'] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35em;
+}
+.sound-icon {
+  flex: none;
+  width: 1.15em;
+  height: 1.15em;
+  color: currentColor;
+}
 .buttons .wood-btn {
   width: 100%;
 }
@@ -488,7 +507,7 @@ canvas {
     gap: max(8px, 1.2vh);
   }
 }
-/* Short landscape pause with Exit Fullscreen adds a seventh button row. */
+/* Short landscape pause with Fullscreen adds a seventh button row. */
 @media (max-height: 430px) and (min-aspect-ratio: 3/2) {
   .dialog.pause-screen {
     padding: max(6px, 1vh) 14px;
@@ -506,6 +525,19 @@ canvas {
   .dialog.pause-screen .buttons .wood-btn {
     padding: 0.28em 0.8em;
   }
+  .dialog.title-screen {
+    padding: max(6px, 1vh) 14px;
+    gap: 3vw;
+  }
+  .dialog.title-screen .head {
+    gap: max(4px, 1vh);
+  }
+  .dialog.title-screen .buttons {
+    gap: 4px;
+  }
+  .dialog.title-screen .buttons .wood-btn {
+    padding: 0.22em 0.6em;
+  }
 }
 /* The shared-retry hint adds a pause-sign line; tighten tall portrait dialogs
    so the six pause buttons still fit without scrolling at 1024x768. The
@@ -522,8 +554,16 @@ canvas {
     gap: max(5px, 0.8vh);
   }
   .dialog.title-screen .buttons .wood-btn {
-    padding-top: 0.25em;
-    padding-bottom: 0.25em;
+    padding-top: 0.16em;
+    padding-bottom: 0.16em;
+    font-size: max(17px, 2.6vh);
+  }
+  .dialog:not(.levels):not(.level-select) .buttons .wood-btn {
+    padding-top: 0.24em;
+    padding-bottom: 0.24em;
+  }
+  .dialog.title-screen .logo {
+    font-size: min(8vw, 11vh, 190px);
   }
 }
 .toast {
@@ -622,25 +662,27 @@ canvas {
     inset 0 1px 0 rgba(255, 255, 255, 0.35),
     0 2px 0 #5c3d1b;
 }
-.level-select__pager {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-  margin-left: auto;
-}
 .level-select__counter {
   color: #2b1a0a;
   font-size: var(--fs-sign);
   font-weight: 850;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
+  margin-left: auto;
 }
-.level-select__page {
+.level-select__helper,
+.tanks-select__helper {
   flex: none;
-  min-width: max(34px, 4.4vh);
-  padding: 0.15em 0.4em;
-  line-height: 1;
+  margin: 0;
+  padding: 0 0.2em;
+  color: #3b2410;
+  font-size: calc(var(--fs-sign) * 0.82);
+  font-weight: 700;
+  text-align: left;
+}
+.tanks-select__helper {
+  text-align: center;
+  opacity: 0.9;
 }
 .wood-btn {
   font-weight: 800;
@@ -708,7 +750,12 @@ canvas {
   flex-direction: column;
   gap: 6px;
   min-height: 0;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  padding: 2px 4px 4px 2px;
+  scrollbar-gutter: stable;
 }
 .lrow {
   flex: none;
@@ -815,6 +862,22 @@ canvas {
   font-size: calc(var(--fs-sign) * 0.85);
   font-weight: 650;
   line-height: 1.25;
+}
+.level-preview__loadout {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+}
+.chassis-icon {
+  flex: none;
+  width: 1.7em;
+  height: 1.36em;
+}
+.enemy-icon {
+  flex: none;
+  display: block;
+  width: 2.1em;
+  height: 2.1em;
 }
 .level-preview__problem {
   color: #991b1b;
@@ -1068,6 +1131,160 @@ canvas {
   }
 }
 .level-select__tanks {
-  margin-left: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  margin-left: 4px;
   white-space: nowrap;
+}
+.level-select__tanks-icons {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.05em;
+}
+.level-select__tanks-icons .chassis-icon {
+  width: 1.4em;
+  height: 1.12em;
+}
+
+.horde-summary {
+  max-width: min(92vw, 680px);
+  text-align: center;
+}
+.horde-summary__hero {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+}
+.horde-summary__stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  padding: 2px 4px;
+  border-radius: 0.4em;
+  background: #fff8e9a6;
+  line-height: 1.1;
+}
+.horde-summary__value {
+  font-size: 1.5em;
+  font-weight: 900;
+}
+.horde-summary__label {
+  font-size: 0.72em;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.horde-summary__stat small {
+  font-size: 0.68em;
+  font-weight: 650;
+  opacity: 0.85;
+}
+.horde-summary__badge {
+  display: inline-block;
+  margin-top: 1px;
+  padding: 0 0.4em;
+  border-radius: 999px;
+  background: #facc15;
+  color: #3b2410;
+  font-size: 0.62em;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.horde-summary__kills {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 3px;
+  margin-top: 4px;
+}
+.horde-kill {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  padding: 1px 2px;
+  border-radius: 0.4em;
+  background: #fff8e9a6;
+  font-size: 0.78em;
+  line-height: 1.05;
+}
+.horde-kill .enemy-icon {
+  width: 2.2em;
+  height: 2.2em;
+}
+.horde-kill--zero {
+  opacity: 0.55;
+}
+.horde-kill__name {
+  font-weight: 800;
+  white-space: nowrap;
+}
+.horde-kill__count {
+  font-weight: 900;
+}
+.horde-summary__players {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  margin-top: 4px;
+}
+.horde-player {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 6px;
+  border-radius: 0.4em;
+  background: #fff8e9a6;
+  text-align: left;
+  line-height: 1.1;
+}
+.horde-player--p1 {
+  border-left: 3px solid var(--blue);
+}
+.horde-player--p2 {
+  border-left: 3px solid var(--orange);
+}
+.horde-player .chassis-icon {
+  width: 2em;
+  height: 1.6em;
+}
+.horde-player__body {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.78em;
+}
+.horde-player__body small {
+  font-weight: 650;
+  opacity: 0.85;
+}
+@media (max-height: 430px) {
+  .horde-summary__stat {
+    padding: 0 2px;
+  }
+  .horde-summary__value {
+    font-size: 1.15em;
+  }
+  .horde-summary__badge {
+    font-size: 0.56em;
+  }
+  .horde-summary__kills {
+    margin-top: 2px;
+  }
+  .horde-kill .enemy-icon {
+    width: 1.7em;
+    height: 1.7em;
+  }
+  .horde-kill {
+    font-size: 0.68em;
+  }
+  .horde-summary__players {
+    margin-top: 2px;
+  }
+  .horde-player .chassis-icon {
+    width: 1.5em;
+    height: 1.2em;
+  }
 }

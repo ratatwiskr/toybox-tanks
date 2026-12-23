@@ -1,6 +1,9 @@
 import { HORDE, hordeAliveCount, waveComposition, type WaveGroup } from '../sim/horde';
 import { ENEMY_REGISTRY, enemyEntryForKind } from '../sim/enemy-registry';
-import type { HordeStats, World } from '../sim/types';
+import type { PlayerLoadout } from '../sim/chassis';
+import type { HordeStats, Mode, World } from '../sim/types';
+import { chassisName } from './tanks-select';
+import { chassisSilhouette, enemyIconMarkup, PLAYER_COLORS } from './unit-icons';
 
 export interface HordeBannerModel {
   readonly title: string;
@@ -18,6 +21,13 @@ export interface HordeHudModel {
   readonly banner: HordeBannerModel | null;
 }
 
+export interface HordeSummaryOptions {
+  readonly bestWave: number;
+  readonly newBest: boolean;
+  readonly mode: Mode;
+  readonly loadout: PlayerLoadout;
+}
+
 function clamp01(value: number): number {
   return Math.max(0, Math.min(1, value));
 }
@@ -29,33 +39,45 @@ export function formatHordeTime(seconds: number): string {
   return `${String(minutes).padStart(2, '0')}:${String(rest).padStart(2, '0')}`;
 }
 
-export function hordeSummary(stats: HordeStats, bestWave: number): string {
-  const stopped = `${String(stats.enemiesDestroyed)} ${stats.enemiesDestroyed === 1 ? 'tank' : 'tanks'} stopped`;
-  const downs = `${String(stats.playerDowns)} ${stats.playerDowns === 1 ? 'down' : 'downs'}`;
-  const revives = `${String(stats.waveRevives)} ${stats.waveRevives === 1 ? 'revive' : 'revives'}`;
-  return (
-    `Reached wave ${String(stats.wavesReached)} · cleared ${String(stats.wavesCleared)} · ${stopped} · ${downs} · ${revives} · ${formatHordeTime(stats.time)}\n` +
-    `Best this session: wave ${String(bestWave)}`
-  );
+function enemyName(kind: WaveGroup['kind']): string {
+  return enemyEntryForKind(ENEMY_REGISTRY, kind)?.name ?? kind;
+}
+
+export function hordeSummaryMarkup(stats: HordeStats, options: HordeSummaryOptions): string {
+  const clearedLabel = `waves cleared ${String(stats.wavesCleared)}`;
+  const stoppedLabel = stats.enemiesDestroyed === 1 ? 'tank stopped' : 'tanks stopped';
+  const bestBadge = options.newBest
+    ? '<span class="horde-summary__badge">New session best</span>'
+    : '';
+  const kills = ENEMY_REGISTRY.map((entry) => {
+    const count = stats.killsByKind[entry.kind];
+    const muted = count === 0 ? ' horde-kill--zero' : '';
+    return `<div class="horde-kill${muted}">${enemyIconMarkup(entry.kind)}<span class="horde-kill__name">${entry.name}</span><span class="horde-kill__count">${String(count)}</span></div>`;
+  }).join('');
+
+  const playerIndexes: readonly (0 | 1)[] = options.mode === 'solo' ? [0] : [0, 1];
+  const players = playerIndexes
+    .map((index) => {
+      const chassis = options.loadout[index];
+      const playerKills = stats.playerKills[index];
+      const downs = stats.downsByPlayer[index];
+      return `<div class="horde-player horde-player--p${String(index + 1)}">${chassisSilhouette(chassis, PLAYER_COLORS[index], 'chassis-icon')}<div class="horde-player__body"><b>P${String(index + 1)} · ${chassisName(chassis)}</b><small>${String(playerKills)} ${playerKills === 1 ? 'kill' : 'kills'} · ${String(downs)} ${downs === 1 ? 'down' : 'downs'}</small></div></div>`;
+    })
+    .join('');
+
+  return `<div class="horde-summary__hero"><div class="horde-summary__stat"><span class="horde-summary__value">${String(stats.wavesReached)}</span><span class="horde-summary__label">Wave reached</span><small>${clearedLabel}</small></div><div class="horde-summary__stat"><span class="horde-summary__value">${String(stats.enemiesDestroyed)}</span><span class="horde-summary__label">Eliminations</span><small>${stoppedLabel}</small></div><div class="horde-summary__stat"><span class="horde-summary__value">${formatHordeTime(stats.time)}</span><span class="horde-summary__label">Survival time</span><small>${String(stats.waveRevives)} ${stats.waveRevives === 1 ? 'revive' : 'revives'}</small></div><div class="horde-summary__stat horde-summary__stat--best"><span class="horde-summary__value">${String(options.bestWave)}</span><span class="horde-summary__label">Best this session</span>${bestBadge}</div></div><div class="horde-summary__kills">${kills}</div><div class="horde-summary__players">${players}</div>`;
 }
 
 export function waveCompositionText(groups: readonly WaveGroup[]): string {
-  return groups
-    .map((group) => {
-      const entry = enemyEntryForKind(ENEMY_REGISTRY, group.kind);
-      return `${entry?.label ?? '?'}×${String(group.count)}`;
-    })
-    .join(' · ');
+  return groups.map((group) => `${enemyName(group.kind)} ×${String(group.count)}`).join(' · ');
 }
 
 export function waveCompositionMarkup(groups: readonly WaveGroup[]): string {
   return groups
-    .map((group) => {
-      const entry = enemyEntryForKind(ENEMY_REGISTRY, group.kind);
-      const color = entry?.previewColor ?? '#b86280';
-      const label = entry?.label ?? '?';
-      return `<span class="wave-icon" title="${group.kind}"><i style="background:${color}"></i>${label}${String(group.count)}</span>`;
-    })
+    .map(
+      (group) =>
+        `<span class="wave-icon" data-kind="${group.kind}">${enemyIconMarkup(group.kind)}<span>${String(group.count)}</span></span>`,
+    )
     .join('');
 }
 
@@ -102,7 +124,7 @@ export function hordeHudModel(world: World): HordeHudModel | null {
       icons,
       banner: {
         title: `Wave ${String(wave)} incoming`,
-        note: `${String(seconds)}s · ${String(total)} incoming`,
+        note: `${String(seconds)}s · ${waveCompositionText(currentGroups)} · ${String(total)} incoming`,
         progress,
         icons,
       },

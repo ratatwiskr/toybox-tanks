@@ -66,7 +66,6 @@ const optionsGeometry = (page: Page) =>
   });
 
 async function openOptionsFromMenu(page: Page): Promise<void> {
-  await page.goto(url);
   await page.getByRole('button', { name: 'Options', exact: true }).click();
   await expect(page.locator('#dialogTitle')).toContainText('Options');
 }
@@ -80,6 +79,24 @@ async function openOptionsFromPause(page: Page): Promise<void> {
   await expect(page.locator('#dialogTitle')).toContainText('Pause');
   await page.getByRole('button', { name: 'Options', exact: true }).click();
   await expect(page.locator('#dialogTitle')).toContainText('Options');
+}
+
+async function backToOrigin(page: Page, origin: 'menu' | 'pause'): Promise<void> {
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
+  if (origin === 'menu') {
+    await expect(page.locator('#dialogTitle')).toContainText('TOYBOX');
+  } else {
+    await expect(page.locator('#dialogTitle')).toContainText('Pause');
+  }
+}
+
+async function openOptionsOrigin(page: Page, origin: 'menu' | 'pause'): Promise<void> {
+  await page.goto(url);
+  if (origin === 'menu') {
+    await openOptionsFromMenu(page);
+  } else {
+    await openOptionsFromPause(page);
+  }
 }
 
 async function enterFullscreen(page: Page): Promise<void> {
@@ -97,7 +114,7 @@ test.describe('fullscreen bugfix regressions (Playwright-only)', () => {
   test('review controls stay reachable in native fullscreen (enter/exit twice)', async ({
     page,
   }) => {
-    await openOptionsFromMenu(page);
+    await page.goto(url);
 
     for (const cycle of [1, 2]) {
       await enterFullscreen(page);
@@ -123,59 +140,40 @@ test.describe('fullscreen bugfix regressions (Playwright-only)', () => {
     { width: 1280, height: 800, name: '1280x800' },
     { width: 1920, height: 1080, name: '1920x1080' },
   ]) {
-    test(`options dialog not clipped in fullscreen from menu (${viewport.name})`, async ({
-      page,
-    }) => {
-      await page.setViewportSize({ width: viewport.width, height: viewport.height });
-      await openOptionsFromMenu(page);
-      const before = await optionsGeometry(page);
-      expect(before, 'before geometry missing').not.toBeNull();
+    for (const origin of ['menu', 'pause'] as const) {
+      test(`options dialog not clipped in fullscreen from ${origin} (${viewport.name})`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width: viewport.width, height: viewport.height });
+        await openOptionsOrigin(page, origin);
+        const before = await optionsGeometry(page);
+        expect(before, 'before geometry missing').not.toBeNull();
 
-      await enterFullscreen(page);
-      const during = await optionsGeometry(page);
-      expect(
-        during?.overflowing,
-        `overflowing during fullscreen: ${JSON.stringify(during)}`,
-      ).toEqual([]);
-      expect(
-        during?.scrollOverflow ?? 999,
-        `scrollOverflow during fullscreen: ${JSON.stringify(during)}`,
-      ).toBeLessThanOrEqual(0);
+        await backToOrigin(page, origin);
+        await enterFullscreen(page);
+        await page.getByRole('button', { name: 'Options', exact: true }).click();
+        await expect(page.locator('#dialogTitle')).toContainText('Options');
+        const during = await optionsGeometry(page);
+        expect(
+          during?.overflowing,
+          `overflowing during fullscreen: ${JSON.stringify(during)}`,
+        ).toEqual([]);
+        expect(
+          during?.scrollOverflow ?? 999,
+          `scrollOverflow during fullscreen: ${JSON.stringify(during)}`,
+        ).toBeLessThanOrEqual(0);
 
-      await exitFullscreen(page);
-      const after = await optionsGeometry(page);
-      expect(
-        { w: after?.w, x: after?.x, y: after?.y },
-        `after != before: before=${JSON.stringify(before)} after=${JSON.stringify(after)}`,
-      ).toEqual({ w: before?.w, x: before?.x, y: before?.y });
-    });
-
-    test(`options dialog not clipped in fullscreen from pause (${viewport.name})`, async ({
-      page,
-    }) => {
-      await page.setViewportSize({ width: viewport.width, height: viewport.height });
-      await openOptionsFromPause(page);
-      const before = await optionsGeometry(page);
-      expect(before, 'before geometry missing').not.toBeNull();
-
-      await enterFullscreen(page);
-      const during = await optionsGeometry(page);
-      expect(
-        during?.overflowing,
-        `overflowing during fullscreen: ${JSON.stringify(during)}`,
-      ).toEqual([]);
-      expect(
-        during?.scrollOverflow ?? 999,
-        `scrollOverflow during fullscreen: ${JSON.stringify(during)}`,
-      ).toBeLessThanOrEqual(0);
-
-      await exitFullscreen(page);
-      const after = await optionsGeometry(page);
-      expect(
-        { w: after?.w, x: after?.x, y: after?.y },
-        `after != before: before=${JSON.stringify(before)} after=${JSON.stringify(after)}`,
-      ).toEqual({ w: before?.w, x: before?.x, y: before?.y });
-    });
+        await backToOrigin(page, origin);
+        await exitFullscreen(page);
+        await page.getByRole('button', { name: 'Options', exact: true }).click();
+        await expect(page.locator('#dialogTitle')).toContainText('Options');
+        const after = await optionsGeometry(page);
+        expect(
+          { w: after?.w, x: after?.x, y: after?.y },
+          `after != before: before=${JSON.stringify(before)} after=${JSON.stringify(after)}`,
+        ).toEqual({ w: before?.w, x: before?.x, y: before?.y });
+      });
+    }
   }
 
   test('simulated: requestFullscreen rejection falls back cleanly', async ({ page }) => {
@@ -186,9 +184,9 @@ test.describe('fullscreen bugfix regressions (Playwright-only)', () => {
       (app as HTMLElement & { requestFullscreen: () => Promise<void> }).requestFullscreen = () =>
         Promise.reject(new DOMException('Denied', 'NotAllowedError'));
     });
-    await page.getByRole('button', { name: 'Options', exact: true }).click();
     await page.locator('#fullscreenBtn').click();
     await expect(page.locator('#fullscreenBtn')).toHaveText('Fullscreen unavailable');
+    await expect(page.locator('#fullscreenBtn')).toBeDisabled();
     await expect.poll(async () => fsEl(page)).toBe(null);
     await expect(page.locator('#app')).not.toHaveClass(/immersive/);
     const fullscreenEnabled = await page.evaluate(() => document.fullscreenEnabled);

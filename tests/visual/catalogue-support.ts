@@ -55,7 +55,7 @@ export function captureScenes(): CaptureScene[] {
     {
       id: 'ui-level-select',
       purpose:
-        'Corkboard level select after choosing co-op, with the room window and selected blueprint preview.',
+        'Corkboard level select after choosing co-op, with the scrollable room list and selected blueprint preview.',
       scenario: 'level-select',
       options: { mode: 'coop' },
       viewport,
@@ -93,7 +93,7 @@ export function captureScenes(): CaptureScene[] {
     },
     {
       id: 'ui-horde-defeat',
-      purpose: 'Horde defeat summary with session best and wave statistics.',
+      purpose: 'Horde defeat summary with session best, per-kind kills, and player contributions.',
       scenario: 'horde-defeat',
       options: { room: 0, mode: 'coop' },
       viewport,
@@ -108,7 +108,8 @@ export function captureScenes(): CaptureScene[] {
     },
     {
       id: 'ui-level-select-tanks-chip',
-      purpose: 'Corkboard level select showing the selected Bulwark/Mortar chassis chip.',
+      purpose:
+        'Corkboard level select showing the selected Bulwark/Mortar chassis chip and silhouettes.',
       scenario: 'level-select',
       options: { mode: 'coop', chassis: ['bulwark', 'mortar'] },
       viewport,
@@ -257,8 +258,8 @@ export function captureScenes(): CaptureScene[] {
     {
       id: 'ui-fullscreen',
       purpose:
-        'Native fullscreen shell with the Options dialog, HUD, and fullscreen button inside the viewport.',
-      scenario: 'options',
+        'Native fullscreen shell from the Pause menu with the HUD and the top-most Fullscreen item inside the viewport.',
+      scenario: 'paused',
       options: {},
       viewport: { width: 1280, height: 720 },
       fullscreen: true,

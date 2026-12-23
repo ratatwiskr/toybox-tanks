@@ -13,7 +13,6 @@ test('expanded fallback keeps the arena size and restores the normal layout', as
   });
   await page.setViewportSize({ width: 844, height: 390 });
   await page.goto('/');
-  await page.getByRole('button', { name: 'Options', exact: true }).click();
   const app = page.locator('#app');
   const button = page.locator('#fullscreenBtn');
   const stage = page.locator('#stage');
@@ -22,12 +21,15 @@ test('expanded fallback keeps the arena size and restores the normal layout', as
   if (original === null) throw new Error('Missing arena');
   await button.click();
   await expect(app).toHaveClass(/immersive/);
+  await page.getByRole('button', { name: 'Options', exact: true }).click();
   await expect(page.locator('.options-panel')).toBeVisible();
   await expect(page.locator('header, footer, #status')).toHaveCount(0);
 
-  async function assertGeometry(): Promise<void> {
+  async function assertGeometry(expectFullscreenItem: boolean): Promise<void> {
     await expect(page.locator('.hud')).toBeVisible();
-    await expect(button).toBeVisible();
+    if (expectFullscreenItem) {
+      await expect(button).toBeVisible();
+    }
     await expect
       .poll(() =>
         page.evaluate(() => {
@@ -61,7 +63,7 @@ test('expanded fallback keeps the arena size and restores the normal layout', as
       .toBe(true);
   }
 
-  await assertGeometry();
+  await assertGeometry(false);
   // The touch controls no longer reserve pads beside the arena, so the
   // pseudo-fullscreen fallback must keep the same arena size rather than
   // reclaiming space. Both modes derive the stage from the same --gut value.
@@ -77,11 +79,14 @@ test('expanded fallback keeps the arena size and restores the normal layout', as
     .toBeLessThan(1);
   await page.screenshot({ path: test.info().outputPath('expanded-touch-landscape.png') });
   await page.setViewportSize({ width: 932, height: 430 });
-  await assertGeometry();
+  await assertGeometry(false);
   await page.setViewportSize({ width: 844, height: 390 });
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
+  await expect(page.locator('#dialogTitle')).toContainText('TOYBOX');
+  await expect(page.locator('.options-panel')).toHaveCount(0);
   await button.click();
   await expect(app).not.toHaveClass(/immersive/);
-  await expect(page.locator('.options-panel')).toBeVisible();
+  await expect(page.locator('#dialogTitle')).toContainText('TOYBOX');
   await expect
     .poll(async () => {
       const restored = await stage.boundingBox();
@@ -90,6 +95,8 @@ test('expanded fallback keeps the arena size and restores the normal layout', as
     .toBeLessThan(1);
   await button.click();
   await expect(app).toHaveClass(/immersive/);
-  await assertGeometry();
+  await expect(page.locator('.options-panel')).toHaveCount(0);
+  await expect(page.locator('#dialogTitle')).toContainText('TOYBOX');
+  await assertGeometry(true);
   expect(errors).toEqual([]);
 });

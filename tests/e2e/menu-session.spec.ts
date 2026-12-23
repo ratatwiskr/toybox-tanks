@@ -60,7 +60,7 @@ test('switching rooms from Pause confirms and Cancel keeps the run', async ({ pa
   const paused = await openPausedActiveShot(page);
 
   await page.getByRole('button', { name: 'Choose room', exact: true }).click();
-  await page.getByRole('button', { name: 'Stage 02: The Courtyard' }).click();
+  await page.getByRole('button', { name: 'Room 02: The Courtyard' }).click();
   await page.getByRole('button', { name: /Roll out!/ }).click();
 
   await expect(page.getByRole('heading', { name: 'Switch rooms?', exact: true })).toBeVisible();
@@ -258,7 +258,9 @@ test('Tanks screen keeps title, cards, and Done visible at compact sizes', async
   }
 });
 
-test('Tanks screen Restart with new tanks applies immediately mid-room', async ({ page }) => {
+test('Tanks screen Restart with new tanks confirms before restarting mid-room', async ({
+  page,
+}) => {
   const paused = await openPausedActiveShot(page);
 
   await page.getByRole('button', { name: 'Choose room', exact: true }).click();
@@ -268,6 +270,12 @@ test('Tanks screen Restart with new tanks applies immediately mid-room', async (
   await expect(restart).toBeVisible();
   await expect(page.getByRole('button', { name: 'Done', exact: true })).toBeVisible();
   await restart.click();
+  await expect(
+    page.getByRole('heading', { name: 'Restart with new tanks?', exact: true }),
+  ).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Cancel', exact: true })).toBeFocused();
+  expect(await snapshot(page)).toEqual(paused);
+  await page.getByRole('button', { name: 'Restart room', exact: true }).click();
   await expect(page.locator('#overlay')).toBeHidden();
   const restarted = await snapshot(page);
   expect(restarted.state).toBe('playing');

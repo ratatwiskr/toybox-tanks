@@ -17,8 +17,8 @@ import {
 } from './presentation/level-select';
 import { tanksLabel, tanksSelectMarkup } from './presentation/tanks-select';
 import { formatHudStatus, hudAimText, hudDisabledStatus } from './presentation/hud-model';
-import { hordeHudModel, hordeSummary } from './presentation/horde-hud';
-import { listWindow, stepRoomSelection, wheelSelectionStep } from './presentation/level-list';
+import { hordeHudModel, hordeSummaryMarkup } from './presentation/horde-hud';
+import { stepRoomSelection, visibleRowCount } from './presentation/level-list';
 import { AssetLoadError } from './render/assets';
 import { FLOOR_WOOD_WARM } from './render/floor-data';
 import { prepareFloorImage } from './render/floor';
@@ -132,10 +132,13 @@ let selectedMode: Mode = 'coop';
 let selectedRunKind: RunKind = 'campaign';
 let selectedRoom = 0;
 let hordeSessionBest = 0;
+let hordeDefeatNewBest = false;
+let hordeDefeatWorld: World | null = null;
+let levelTriggerAction: string | null = null;
 let levelWindowRows = 1;
 let levelPreviewKey = '';
 let returnFocusAction: string | null = null;
-let confirmationReturnScreen: 'levels' | 'modes' = 'modes';
+let confirmationReturnScreen: 'levels' | 'modes' | 'tanks' = 'modes';
 let confirmationFocusAction: string | null = null;
 let tanksReturnScreen: 'levels' | 'modes' = 'levels';
 type Confirmation =
@@ -145,7 +148,8 @@ type Confirmation =
       readonly mode: Mode;
       readonly runKind: RunKind;
     }
-  | { readonly kind: 'menu' };
+  | { readonly kind: 'menu' }
+  | { readonly kind: 'tanks-restart' };
 let confirmation: Confirmation | null = null;
 
 const bootParams = new URLSearchParams(window.location.search);
@@ -416,6 +420,23 @@ function button(label: string, action: string, primary = false): string {
   return `<button type="button" data-action="${action}" class="${classes}">${label}</button>`;
 }
 
+function fullscreenActionButton(): string {
+  const active = mobile.fullscreenActive;
+  const unavailable = mobile.fullscreenUnavailable;
+  const label = active ? 'Exit Fullscreen' : unavailable ? 'Fullscreen unavailable' : 'Fullscreen';
+  return `<button type="button" id="fullscreenBtn" data-action="fullscreen" class="wood-btn"${!active && unavailable ? ' disabled' : ''}>${label}</button>`;
+}
+
+function syncFullscreenButtons(): void {
+  const active = mobile.fullscreenActive;
+  const unavailable = mobile.fullscreenUnavailable;
+  const label = active ? 'Exit Fullscreen' : unavailable ? 'Fullscreen unavailable' : 'Fullscreen';
+  for (const control of dialog.querySelectorAll<HTMLButtonElement>('[data-action="fullscreen"]')) {
+    control.textContent = label;
+    control.disabled = !active && unavailable;
+  }
+}
+
 interface OverlayContent {
   readonly head: string;
   readonly text?: string;
@@ -455,6 +476,16 @@ function recordHordeRunEnd(): void {
   }
 }
 
+function recordHordeDefeat(): void {
+  if (world.runKind !== 'horde' || world.horde === null || hordeDefeatWorld === world) {
+    return;
+  }
+  hordeDefeatWorld = world;
+  const wave = world.horde.stats.wavesReached;
+  hordeDefeatNewBest = wave > hordeSessionBest;
+  hordeSessionBest = Math.max(hordeSessionBest, wave);
+}
+
 function launchLabelForSelection(): string {
   return pausedSameRoom() && loadoutChangedFromWorld() ? 'Restart with new tanks' : 'Roll out!';
 }
@@ -474,10 +505,16 @@ function levelSelectContent(): OverlayContent {
       selectedRoom,
       checks: checksForKind(selectedRunKind),
       tanksLabel: tanksLabel(loadout, selectedMode),
+      loadout,
       launchLabel: launchLabelForSelection(),
       runKind: selectedRunKind,
+      helperText: preLaunchHelperText(),
     }),
   };
+}
+
+function preLaunchHelperText(): string {
+  return mobile.touchCapable ? touchHelperText(selectedMode, mobile.enabled) : '';
 }
 
 function tanksContent(): OverlayContent {
@@ -489,6 +526,7 @@ function tanksContent(): OverlayContent {
       mode: selectedMode,
       loadout,
       midRoomChanged: midRoomLoadoutChanged(),
+      helperText: preLaunchHelperText(),
     }),
   };
 }
@@ -503,6 +541,15 @@ function confirmationContent(): OverlayContent {
       head: '<h1 id="dialogTitle">Leave the table?</h1><div id="dialogText" class="sign"></div>',
       text: 'The paused match will be lost.',
       actions: button('Cancel', 'confirm-cancel') + button('Main menu', 'confirm-accept'),
+    };
+  }
+  if (pending.kind === 'tanks-restart') {
+    const mapName =
+      mapsForKind(world.runKind)[world.room]?.name ?? `room ${String(world.room + 1)}`;
+    return {
+      head: '<h1 id="dialogTitle">Restart with new tanks?</h1><div id="dialogText" class="sign"></div>',
+      text: `The paused match in ${mapName} will be lost.`,
+      actions: button('Cancel', 'confirm-cancel') + button('Restart room', 'confirm-accept'),
     };
   }
   const sameRoom =
@@ -555,7 +602,8 @@ function overlayContent(state: GameState): OverlayContent {
           button('Horde Solo', 'horde-solo') +
           button('Horde Co-op', 'horde-coop') +
           button('Options', 'options') +
-          button('Sound', 'sound'),
+          button('Sound', 'sound') +
+          fullscreenActionButton(),
         className: 'title-screen',
       };
     case 'paused':
@@ -569,7 +617,7 @@ function overlayContent(state: GameState): OverlayContent {
           button(world.runKind === 'horde' ? 'Choose arena' : 'Choose room', 'levels') +
           button('Sound', 'sound') +
           button('Options', 'options') +
-          (mobile.fullscreenActive ? button('Exit Fullscreen', 'exit-fullscreen') : '') +
+          fullscreenActionButton() +
           button('Main menu', 'menu'),
       };
     case 'cleared': {
@@ -589,8 +637,7 @@ function overlayContent(state: GameState): OverlayContent {
     case 'defeat':
       if (world.runKind === 'horde' && world.horde !== null) {
         return {
-          head: '<h1 id="dialogTitle">Horde run over</h1><div id="dialogText" class="sign"></div>',
-          text: hordeSummary(world.horde.stats, hordeSessionBest),
+          head: `<h1 id="dialogTitle">Horde run over</h1><div id="dialogText" class="sign horde-summary">${hordeSummaryMarkup(world.horde.stats, { bestWave: hordeSessionBest, newBest: hordeDefeatNewBest, mode: world.mode, loadout })}</div>`,
           actions:
             button('Retry (R)', 'retry', true) +
             button('Tanks', 'tanks') +
@@ -629,7 +676,7 @@ function overlayContent(state: GameState): OverlayContent {
 
 function setOverlay(): void {
   if (world.state === 'defeat') {
-    recordHordeRunEnd();
+    recordHordeDefeat();
   }
   audio.setState(world.state);
   mobile.sync(world.mode, world.state);
@@ -645,9 +692,10 @@ function setOverlay(): void {
             : world.state === 'menu'
               ? `menu:${menuScreen}`
               : world.state === 'paused'
-                ? `paused:${mobile.fullscreenActive ? 'fullscreen' : 'windowed'}`
+                ? 'paused'
                 : world.state;
   if (lastShownState === overlayKey) {
+    syncFullscreenButtons();
     return;
   }
 
@@ -671,7 +719,7 @@ function setOverlay(): void {
   if (content.className === 'level-select') {
     dialog.innerHTML = content.body ?? '';
     levelPreviewKey = '';
-    updateLevelWindow();
+    updateLevelWindow(false, true);
   } else if (content.className === 'tanks-select-screen') {
     dialog.innerHTML = content.body ?? '';
   } else {
@@ -683,8 +731,6 @@ function setOverlay(): void {
       if (world.state === 'error') {
         dialogText.style.whiteSpace = 'pre-wrap';
         dialogText.style.textAlign = 'left';
-      } else if (world.runKind === 'horde' && world.state === 'defeat') {
-        dialogText.style.whiteSpace = 'pre-line';
       }
     }
   }
@@ -692,6 +738,7 @@ function setOverlay(): void {
     mountOptions();
   }
   sound.sync();
+  syncFullscreenButtons();
 
   const requestedAction = returnFocusAction ?? (menuScreen === 'confirm' ? 'confirm-cancel' : null);
   const requested =
@@ -750,12 +797,6 @@ function mountOptions(): void {
       rows.append(note);
     }
   }
-  const fullscreenRow = document.createElement('div');
-  fullscreenRow.className = 'option-row';
-  const fullscreenLabel = document.createElement('span');
-  fullscreenLabel.textContent = 'Fullscreen';
-  fullscreenRow.append(fullscreenLabel, mobile.fullscreenButton);
-  rows.append(fullscreenRow);
 }
 
 function openOptions(): void {
@@ -774,6 +815,7 @@ function closeOptions(): void {
     return;
   }
   menuScreen = 'modes';
+  returnFocusAction = 'options';
   lastShownState = '';
   clearInputs();
   setOverlay();
@@ -1018,7 +1060,7 @@ function pickTank(playerIndex: number, chassis: ChassisId): void {
   updateHUD();
 }
 
-function updateLevelWindow(focusSelected = false): void {
+function updateLevelWindow(focusSelected = false, revealSelected = false): void {
   if (menuScreen !== 'levels') {
     return;
   }
@@ -1028,44 +1070,35 @@ function updateLevelWindow(focusSelected = false): void {
   }
 
   const rows = [...list.querySelectorAll<HTMLButtonElement>('.lrow')];
-  for (const row of rows) {
-    row.hidden = false;
-  }
   const firstRow = rows[0];
   const rowHeight = firstRow?.getBoundingClientRect().height ?? 40;
   const gap = Number.parseFloat(getComputedStyle(list).rowGap) || 6;
   const maps = mapsForKind(selectedRunKind);
   const checks = checksForKind(selectedRunKind);
-  const fit = Math.max(1, Math.floor((list.clientHeight + gap) / (rowHeight + gap)));
-  const visible = listWindow(selectedRoom, fit, maps.length);
-  levelWindowRows = visible.rows;
+  levelWindowRows = visibleRowCount(list.clientHeight, rowHeight, gap);
 
+  let selectedRow: HTMLButtonElement | undefined;
   for (const row of rows) {
     const index = Number(row.dataset.room);
-    row.hidden = index < visible.start || index >= visible.start + visible.rows;
     const isSelected = index === selectedRoom;
     row.classList.toggle('lrow--selected', isSelected);
     row.setAttribute('aria-pressed', String(isSelected));
+    if (isSelected) {
+      selectedRow = row;
+    }
   }
 
   const counter = document.getElementById('levelCounter');
   if (counter !== null) {
     counter.textContent = `${String(selectedRoom + 1)} / ${String(maps.length)}`;
   }
-  const pageUp = dialog.querySelector<HTMLButtonElement>('[data-action="level-page-up"]');
-  const pageDown = dialog.querySelector<HTMLButtonElement>('[data-action="level-page-down"]');
-  if (pageUp !== null) {
-    pageUp.disabled = visible.start <= 0;
-  }
-  if (pageDown !== null) {
-    pageDown.disabled = visible.start + visible.rows >= maps.length;
-  }
 
+  const tanksText = tanksLabel(loadout, selectedMode);
   const preview = document.getElementById('levelPreview');
   const launchLabel = launchLabelForSelection();
   const previewKey = `${selectedRunKind}:${String(selectedRoom)}:${selectedMode}:${String(
     checks[selectedRoom]?.ok === false,
-  )}:${launchLabel}`;
+  )}:${launchLabel}:${loadout.join(',')}`;
   if (preview !== null && previewKey !== levelPreviewKey) {
     levelPreviewKey = previewKey;
     preview.innerHTML = levelPreviewMarkup({
@@ -1073,13 +1106,18 @@ function updateLevelWindow(focusSelected = false): void {
       mode: selectedMode,
       selectedRoom,
       checks,
+      tanksLabel: tanksText,
+      loadout,
       launchLabel,
       runKind: selectedRunKind,
     });
   }
 
   if (focusSelected) {
-    rows.find((row) => Number(row.dataset.room) === selectedRoom)?.focus({ preventScroll: true });
+    selectedRow?.focus({ preventScroll: true });
+  }
+  if (revealSelected) {
+    selectedRow?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }
 }
 
@@ -1092,7 +1130,7 @@ function selectLevel(index: number): void {
     return;
   }
   selectedRoom = index;
-  updateLevelWindow(true);
+  updateLevelWindow(true, true);
   updateHUD();
 }
 
@@ -1246,7 +1284,7 @@ function confirmMenu(): void {
 
 function requestConfirmation(
   next: Confirmation,
-  returnScreen: 'levels' | 'modes',
+  returnScreen: 'levels' | 'modes' | 'tanks',
   focusAction: string,
 ): void {
   confirmation = next;
@@ -1286,14 +1324,18 @@ function acceptConfirmation(): void {
     loadRoom(pending.room, pending.mode, pending.runKind);
     return;
   }
+  if (pending.kind === 'tanks-restart') {
+    restartRoom();
+    return;
+  }
   showMenu();
 }
 
 function closeLevelSelect(): void {
   menuScreen = 'modes';
-  // Returning to a live or finished room should land back on the control that
-  // opened the picker; the title keeps its normal first-button focus.
-  returnFocusAction = world.state === 'menu' ? null : 'levels';
+  // Returning to a live or finished room lands back on the control that opened
+  // the picker; on the title it returns to the triggering mode button.
+  returnFocusAction = world.state === 'menu' ? levelTriggerAction : 'levels';
   lastShownState = '';
   clearInputs();
   accumulator = 0;
@@ -1326,34 +1368,36 @@ function launchSelectedLevel(): void {
 
 function act(action: string, actionButton?: HTMLButtonElement): void {
   if (action === 'coop' || action === 'solo') {
+    levelTriggerAction = action;
     openLevelSelect(action, 'campaign');
   } else if (action === 'horde-solo') {
+    levelTriggerAction = action;
     openLevelSelect('solo', 'horde');
   } else if (action === 'horde-coop') {
+    levelTriggerAction = action;
     openLevelSelect('coop', 'horde');
   } else if (action === 'level') {
     selectLevel(Number(actionButton?.dataset.room));
     dialog
       .querySelector<HTMLButtonElement>('[data-action="launch"]')
       ?.focus({ preventScroll: true });
-  } else if (action === 'level-page-up') {
-    stepLevelSelection(-levelWindowRows);
-  } else if (action === 'level-page-down') {
-    stepLevelSelection(levelWindowRows);
   } else if (action === 'launch') {
     launchSelectedLevel();
   } else if (action === 'back-modes') {
     closeLevelSelect();
   } else if (action === 'levels') {
+    levelTriggerAction = 'levels';
     openLevelSelect(world.mode, world.runKind);
   } else if (action === 'tanks') {
     openTanks(menuScreen === 'levels' ? 'levels' : 'modes');
   } else if (action === 'tanks-done') {
     closeTanks();
   } else if (action === 'tanks-restart') {
-    restartRoom();
-  } else if (action === 'exit-fullscreen') {
-    void mobile.toggleFullscreen();
+    requestConfirmation({ kind: 'tanks-restart' }, 'tanks', 'tanks-restart');
+  } else if (action === 'fullscreen') {
+    void mobile.toggleFullscreen().then(() => {
+      syncFullscreenButtons();
+    });
   } else if (action === 'tank-pick') {
     const player = Number(actionButton?.dataset.player);
     const chassis = actionButton?.dataset.chassis;
@@ -1425,7 +1469,7 @@ function updateHUD(): void {
     } else {
       const counts = map === undefined ? { solo: 0, coop: 0 } : enemyCounts(map.grid);
       const enemies = selectedMode === 'solo' ? counts.solo : counts.coop;
-      setText(roomInfo, `Stage ${String(shownRoom + 1)} / ${String(maps.length)}`);
+      setText(roomInfo, `Room ${String(shownRoom + 1)} / ${String(maps.length)}`);
       setText(roomEnemies, `${String(enemies)} ${enemies === 1 ? 'enemy' : 'enemies'}`);
     }
     waveIcons.innerHTML = '';
@@ -1529,6 +1573,29 @@ dialog.addEventListener('click', (event) => {
     audio.play('uiClick');
     act(action, actionButton);
   }
+});
+
+dialog.addEventListener('keydown', (event) => {
+  if (event.key !== 'Tab') {
+    return;
+  }
+  const items = [
+    ...dialog.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled)'),
+  ].filter((element) => element.getClientRects().length > 0);
+  if (items.length === 0) {
+    return;
+  }
+  const active = document.activeElement;
+  const current = active instanceof HTMLElement ? items.indexOf(active) : -1;
+  const next = event.shiftKey
+    ? current <= 0
+      ? items.length - 1
+      : current - 1
+    : current === -1 || current === items.length - 1
+      ? 0
+      : current + 1;
+  event.preventDefault();
+  items[next]?.focus({ preventScroll: true });
 });
 
 pauseButton.addEventListener('click', () => {
@@ -1639,26 +1706,6 @@ const handleResize = (): void => {
 const resizeObserver = new ResizeObserver(handleResize);
 resizeObserver.observe(canvas);
 window.addEventListener('resize', handleResize);
-
-window.addEventListener(
-  'wheel',
-  (event) => {
-    if (menuScreen !== 'levels' || event.ctrlKey) {
-      return;
-    }
-    const target = event.target;
-    if (!(target instanceof Element) || target.closest('#levelList') === null) {
-      return;
-    }
-    const step = wheelSelectionStep(event.deltaY);
-    if (step === 0) {
-      return;
-    }
-    event.preventDefault();
-    stepLevelSelection(step);
-  },
-  { passive: false },
-);
 
 const levelResizeObserver = new ResizeObserver(() => {
   updateLevelWindow();
@@ -1865,6 +1912,7 @@ if (__TEST_BUILD__) {
     clearInput: clearInputs,
     showError,
     showLevelSelect: (mode, runKind) => {
+      levelTriggerAction = null;
       openLevelSelect(mode, runKind);
     },
     showOptions: () => {

@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { createSoundToggle } from '../../src/audio/sound-toggle';
+import { createSoundToggle, soundButtonMarkup } from '../../src/audio/sound-toggle';
 
 interface FakeButton {
-  textContent: string;
+  innerHTML: string;
   attributes: Record<string, string>;
   dataset: { action?: string };
   setAttribute(name: string, value: string): void;
@@ -11,7 +11,7 @@ interface FakeButton {
 
 function button(action = 'sound'): FakeButton {
   return {
-    textContent: '',
+    innerHTML: '',
     attributes: {},
     dataset: { action },
     setAttribute(name: string, value: string) {
@@ -19,6 +19,17 @@ function button(action = 'sound'): FakeButton {
     },
   };
 }
+
+describe('soundButtonMarkup', () => {
+  it('renders a decorative speaker icon before the visible label', () => {
+    const on = soundButtonMarkup(false);
+    expect(on).toContain('class="sound-icon"');
+    expect(on).toContain('aria-hidden="true"');
+    expect(on).toContain('focusable="false"');
+    expect(on).toContain('<span class="sound-label">Sound on</span>');
+    expect(soundButtonMarkup(true)).toContain('<span class="sound-label">Sound off</span>');
+  });
+});
 
 describe('createSoundToggle', () => {
   it('toggles muted, unlocks then applies levels, and syncs all sound buttons', async () => {
@@ -41,10 +52,11 @@ describe('createSoundToggle', () => {
     const toggle = createSoundToggle(audio, settings, root);
     toggle.sync();
 
-    expect(buttons[0]?.textContent).toBe('Sound on');
+    expect(buttons[0]?.innerHTML).toContain('Sound on');
+    expect(buttons[0]?.innerHTML).toContain('sound-icon');
     expect(buttons[0]?.attributes['aria-pressed']).toBe('true');
     expect(buttons[1]?.attributes['aria-pressed']).toBe('true');
-    expect(buttons[2]?.textContent).toBe('');
+    expect(buttons[2]?.innerHTML).toBe('');
 
     await toggle.toggle();
 
@@ -52,14 +64,14 @@ describe('createSoundToggle', () => {
     expect(audio.unlock).toHaveBeenCalledTimes(1);
     expect(audio.setLevels).toHaveBeenCalledWith(settings);
     expect(calls).toEqual(['unlock', 'setLevels']);
-    expect(buttons[0]?.textContent).toBe('Sound off');
+    expect(buttons[0]?.innerHTML).toContain('Sound off');
     expect(buttons[0]?.attributes['aria-pressed']).toBe('false');
-    expect(buttons[1]?.textContent).toBe('Sound off');
+    expect(buttons[1]?.innerHTML).toContain('Sound off');
 
     await toggle.toggle();
 
     expect(settings.muted).toBe(false);
-    expect(buttons[0]?.textContent).toBe('Sound on');
+    expect(buttons[0]?.innerHTML).toContain('Sound on');
     expect(buttons[0]?.attributes['aria-pressed']).toBe('true');
   });
 });

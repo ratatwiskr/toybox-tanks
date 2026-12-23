@@ -24,6 +24,7 @@ const states = [
   { name: 'pause', scenario: 'paused' },
   { name: 'cleared', scenario: 'cleared' },
   { name: 'defeat', scenario: 'defeat' },
+  { name: 'horde-defeat', scenario: 'horde-defeat' },
   { name: 'completed', scenario: 'completed' },
   { name: 'error', scenario: 'error' },
 ] as const satisfies readonly { name: string; scenario: ScenarioName }[];
@@ -185,10 +186,8 @@ for (const viewport of [
       await page.goto('/');
       await page.waitForFunction(() => window.__TOYBOX_TEST__ !== undefined);
       await showState(page, 'paused');
-      await page.getByRole('button', { name: 'Options', exact: true }).click();
       await page.locator('#fullscreenBtn').click();
       await expect(page.locator('#app')).toHaveClass(/immersive/);
-      await page.getByRole('button', { name: 'Back', exact: true }).click();
       await expect(
         page.getByRole('button', { name: 'Exit Fullscreen', exact: true }),
       ).toBeVisible();

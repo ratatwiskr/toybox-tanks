@@ -1,6 +1,8 @@
 import { ENEMY_REGISTRY, enemyEntryForSymbol } from '../sim/enemy-registry';
+import type { PlayerLoadout } from '../sim/chassis';
 import { enemyCounts, gateCountForMap, type MapData, type MapValidation } from '../sim/maps';
 import type { Mode, RunKind } from '../sim/types';
+import { chassisSilhouette, PLAYER_COLORS } from './unit-icons';
 
 export type MenuScreen = 'modes' | 'levels' | 'options' | 'confirm' | 'tanks';
 
@@ -10,8 +12,10 @@ export interface LevelSelectOptions {
   readonly selectedRoom: number;
   readonly checks?: readonly MapValidation[];
   readonly tanksLabel?: string;
+  readonly loadout?: PlayerLoadout;
   readonly launchLabel?: string;
   readonly runKind?: RunKind;
+  readonly helperText?: string;
 }
 
 function escapeHtml(value: string): string {
@@ -42,6 +46,16 @@ export function validRoomOrFirst(checks: readonly MapValidation[], preferred: nu
   }
   const first = checks.findIndex((check) => check.ok);
   return first >= 0 ? first : 0;
+}
+
+function loadoutIcons(loadout: PlayerLoadout | undefined, mode: Mode, className: string): string {
+  if (loadout === undefined) {
+    return '';
+  }
+  const first = chassisSilhouette(loadout[0], PLAYER_COLORS[0], className);
+  return mode === 'solo'
+    ? first
+    : first + chassisSilhouette(loadout[1], PLAYER_COLORS[1], className);
 }
 
 function mapPreviewSvg(map: MapData): string {
@@ -107,7 +121,7 @@ function rowMarkup(
     runKind === 'horde'
       ? `${String(gateCountForMap(map))} ${gateCountForMap(map) === 1 ? 'gate' : 'gates'}`
       : String(enemyCounts(map.grid)[mode]);
-  const prefix = runKind === 'horde' ? 'Arena' : 'Stage';
+  const prefix = runKind === 'horde' ? 'Arena' : 'Room';
   return `<button type="button" class="lrow${isSelected ? ' lrow--selected' : ''}${invalid ? ' lrow--invalid' : ''}" data-action="level" data-room="${String(index)}" aria-pressed="${String(isSelected)}"${invalid ? ' disabled aria-disabled="true"' : ''} aria-label="${prefix} ${stage}: ${escapeHtml(map.name)}, ${enemies}${invalid ? ` (unavailable: ${escapeHtml(reason)})` : ''}"><span class="lrow__number" aria-hidden="true">${stage}</span><span class="lrow__name">${escapeHtml(map.name)}</span><span class="lrow__enemies" aria-hidden="true">${badge}</span></button>`;
 }
 
@@ -124,8 +138,11 @@ export function levelPreviewMarkup(options: LevelSelectOptions): string {
   const invalid = selectedCheck !== undefined && !selectedCheck.ok;
   const reason = invalid ? (selectedCheck.errors[0] ?? 'Invalid map.') : '';
   const launchDisabled = selectedCheck?.ok === false;
-  const loadoutLine = options.tanksLabel ? `<small>${escapeHtml(options.tanksLabel)}</small>` : '';
-  const titlePrefix = runKind === 'horde' ? 'Arena' : 'Mission';
+  const icons = loadoutIcons(options.loadout, options.mode, 'chassis-icon');
+  const loadoutLine = options.tanksLabel
+    ? `<small class="level-preview__loadout">${icons}<span>${escapeHtml(options.tanksLabel)}</span></small>`
+    : '';
+  const titlePrefix = runKind === 'horde' ? 'Arena' : 'Room';
   const kindLine =
     runKind === 'horde'
       ? options.mode === 'solo'
@@ -148,10 +165,15 @@ export function levelSelectMarkup(options: LevelSelectOptions): string {
       rowMarkup(map, index, options.mode, selected, options.checks?.[index], runKind),
     )
     .join('');
+  const icons = loadoutIcons(options.loadout, options.mode, 'chassis-icon');
   const tanksChip = options.tanksLabel
-    ? `<button type="button" class="wood-btn wood-btn-small level-select__tanks" data-action="tanks">${escapeHtml(options.tanksLabel)} <span class="level-select__tanks-caret" aria-hidden="true">▾</span></button>`
+    ? `<button type="button" class="wood-btn wood-btn-small level-select__tanks" data-action="tanks"><span class="level-select__tanks-icons">${icons}</span>${escapeHtml(options.tanksLabel)} <span class="level-select__tanks-caret" aria-hidden="true">▾</span></button>`
     : '';
+  const helper =
+    options.helperText === undefined || options.helperText === ''
+      ? ''
+      : `<p class="level-select__helper">${escapeHtml(options.helperText)}</p>`;
 
   const listLabel = runKind === 'horde' ? 'Horde arenas' : 'Campaign rooms';
-  return `<div class="level-select__toolbar"><button type="button" class="wood-btn wood-btn-small level-select__back" data-action="back-modes"><span aria-hidden="true">←</span> Back</button><span class="level-select__mode">${modeLabel}</span>${tanksChip}<div class="level-select__pager"><button type="button" class="wood-btn wood-btn-small level-select__page" data-action="level-page-up" aria-label="Previous rooms">▲</button><span class="level-select__counter" id="levelCounter" aria-live="polite">${String(selected + 1)} / ${String(options.maps.length)}</span><button type="button" class="wood-btn wood-btn-small level-select__page" data-action="level-page-down" aria-label="Next rooms">▼</button></div></div><div class="lbody"><div class="llist" id="levelList" role="group" aria-label="${listLabel}">${rows}</div><div class="lprev" id="levelPreview">${levelPreviewMarkup(options)}</div></div>`;
+  return `<div class="level-select__toolbar"><button type="button" class="wood-btn wood-btn-small level-select__back" data-action="back-modes"><span aria-hidden="true">←</span> Back</button><span class="level-select__mode">${modeLabel}</span>${tanksChip}<span class="level-select__counter" id="levelCounter" aria-live="polite">${String(selected + 1)} / ${String(options.maps.length)}</span></div>${helper}<div class="lbody"><div class="llist" id="levelList" role="group" aria-label="${listLabel}">${rows}</div><div class="lprev" id="levelPreview">${levelPreviewMarkup(options)}</div></div>`;
 }

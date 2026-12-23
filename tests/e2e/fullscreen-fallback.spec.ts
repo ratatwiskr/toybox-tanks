@@ -17,8 +17,6 @@ test('fullscreen button falls back to immersive mode without Element Fullscreen'
   });
 
   await page.goto('/');
-  await page.getByRole('button', { name: 'Options', exact: true }).click();
-
   const app = page.locator('#app');
   const fullscreen = page.locator('#fullscreenBtn');
   const canvas = page.locator('#game');
@@ -45,7 +43,7 @@ test('fullscreen button falls back to immersive mode without Element Fullscreen'
   expect(pageErrors).toEqual([]);
 });
 
-test('pause menu Exit Fullscreen exits immersive fullscreen', async ({ page }) => {
+test('pause menu fullscreen item exits immersive fullscreen', async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(document, 'fullscreenEnabled', { configurable: true, value: false });
     delete (HTMLElement.prototype as unknown as Record<string, unknown>).requestFullscreen;
@@ -55,14 +53,14 @@ test('pause menu Exit Fullscreen exits immersive fullscreen', async ({ page }) =
   await page.getByRole('button', { name: /Roll out!/ }).click();
   await expect(page.locator('#overlay')).toBeHidden();
   await page.keyboard.press('Escape');
-  await page.getByRole('button', { name: 'Options', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Pause', exact: true })).toBeVisible();
   await page.locator('#fullscreenBtn').click();
   await expect(page.locator('#app')).toHaveClass(/immersive/);
-  await page.getByRole('button', { name: 'Back', exact: true }).click();
   const exit = page.getByRole('button', { name: 'Exit Fullscreen', exact: true });
   await expect(exit).toBeVisible();
+  await expect(exit).toBeFocused();
   await exit.click();
   await expect(page.locator('#app')).not.toHaveClass(/immersive/);
-  await expect(page.getByRole('button', { name: 'Exit Fullscreen', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Fullscreen', exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Pause', exact: true })).toBeVisible();
 });

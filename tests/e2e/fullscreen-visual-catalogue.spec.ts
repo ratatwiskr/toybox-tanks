@@ -19,10 +19,22 @@ async function sampledPlayer(page: Page) {
   });
 }
 
-function menuScene(scene: { readonly scenario: string }): boolean {
+function overlayScene(scene: { readonly scenario: string }): boolean {
   return (
-    scene.scenario === 'menu' || scene.scenario === 'level-select' || scene.scenario === 'options'
+    scene.scenario === 'menu' ||
+    scene.scenario === 'level-select' ||
+    scene.scenario === 'options' ||
+    scene.scenario === 'paused'
   );
+}
+
+function expectedState(scene: { readonly scenario: string }): string {
+  if (scene.scenario === 'paused') return 'paused';
+  return scene.scenario === 'menu' ||
+    scene.scenario === 'level-select' ||
+    scene.scenario === 'options'
+    ? 'menu'
+    : 'playing';
 }
 
 for (const scene of captureScenes().filter((entry) => entry.fullscreen === true)) {
@@ -35,7 +47,7 @@ for (const scene of captureScenes().filter((entry) => entry.fullscreen === true)
       return Promise.resolve();
     });
     expect(views).toEqual(imageKinds(scene));
-    expect(record.state?.state).toBe(menuScene(scene) ? 'menu' : 'playing');
+    expect(record.state?.state).toBe(expectedState(scene));
     expect(record.state?.ticks).toBe(0);
   });
 
@@ -58,7 +70,7 @@ for (const scene of captureScenes().filter((entry) => entry.fullscreen === true)
     await verifyMobileCapture(page, scene);
     const windowed = await page.locator('#game').boundingBox();
     if (windowed === null) throw new Error('Windowed arena missing');
-    if (menuScene(scene)) {
+    if (overlayScene(scene)) {
       await expect(page.locator('#overlay')).toBeVisible();
       await expect(page.locator('#fullscreenBtn')).toBeVisible();
       await enterFullscreenCapture(page, scene);

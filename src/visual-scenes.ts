@@ -192,6 +192,9 @@ function createHordeGatesFixture(): World {
     playerDowns: 0,
     waveRevives: 0,
     time: 48.2,
+    killsByKind: { sentry: 2, roamer: 5, bruiser: 2, lobber: 1, prankster: 1 },
+    playerKills: [7, 4],
+    downsByPlayer: [0, 0],
   };
   const p1 = createTank('p1', 'player', 250, 420);
   p1.angle = -Math.PI / 2;

@@ -40,12 +40,16 @@ const TOUCH_SETTINGS_KEY = 'toybox-tanks.touch';
 interface TouchSettings {
   holdFire: boolean;
   holdFireStart: number;
+  hintDismissed: boolean;
 }
+
+const SLIDER_KEYS = new Set(['ArrowLeft', 'ArrowRight', 'Home', 'End', 'PageUp', 'PageDown']);
 
 function readTouchSettings(): TouchSettings {
   const defaults: TouchSettings = {
     holdFire: TOUCH_HOLD_FIRE_ENABLED_DEFAULT,
     holdFireStart: TOUCH_HOLD_FIRE_START_DEFAULT,
+    hintDismissed: false,
   };
   try {
     const raw = localStorage.getItem(TOUCH_SETTINGS_KEY);
@@ -59,7 +63,9 @@ function readTouchSettings(): TouchSettings {
             Math.max(TOUCH_HOLD_FIRE_START_MIN, parsed.holdFireStart),
           )
         : defaults.holdFireStart;
-    return { holdFire, holdFireStart };
+    const hintDismissed =
+      typeof parsed.hintDismissed === 'boolean' ? parsed.hintDismissed : defaults.hintDismissed;
+    return { holdFire, holdFireStart, hintDismissed };
   } catch {
     return defaults;
   }
@@ -147,10 +153,10 @@ export interface MobileControls {
   readonly compact: boolean;
   readonly touchCapable: boolean;
   readonly fullscreenActive: boolean;
+  readonly fullscreenUnavailable: boolean;
   readonly touchInput: HTMLInputElement;
   readonly holdFireInput: HTMLInputElement;
   readonly holdFireDistanceRow: HTMLElement;
-  readonly fullscreenButton: HTMLButtonElement;
   readonly altButton: HTMLButtonElement;
   activeStickCount(): number;
   clear(): void;
@@ -191,11 +197,11 @@ export function createMobileControls(host: MobileHost): MobileControls {
   const holdFireDistanceLabel = document.createElement('span');
   holdFireDistanceLabel.textContent = 'Hold-fire distance';
   holdFireDistanceRow.append(holdFireDistanceLabel, holdFireDistance);
-  const fullscreen = document.createElement('button');
-  fullscreen.type = 'button';
-  fullscreen.id = 'fullscreenBtn';
-  fullscreen.className = 'wood-btn wood-btn-small';
-  fullscreen.textContent = 'Fullscreen';
+  holdFireDistance.addEventListener('keydown', (event) => {
+    if (SLIDER_KEYS.has(event.key)) {
+      event.stopPropagation();
+    }
+  });
 
   const layer = document.createElement('div');
   layer.id = 'touchControls';
@@ -222,7 +228,7 @@ export function createMobileControls(host: MobileHost): MobileControls {
   let active = false;
   let fullscreenFailed = false;
   let immersive = false;
-  let hintDismissed = false;
+  let hintDismissed = touchSettings.hintDismissed;
   let playerChassis: ChassisId = 'striker';
   const surfaces: Surface[] = [];
   const altButton = document.createElement('button');
@@ -246,6 +252,8 @@ export function createMobileControls(host: MobileHost): MobileControls {
     host.onUiClick();
     host.focusGame();
     hintDismissed = true;
+    touchSettings.hintDismissed = true;
+    writeTouchSettings(touchSettings);
     rotate.hidden = true;
   });
 
@@ -597,17 +605,9 @@ export function createMobileControls(host: MobileHost): MobileControls {
       immersive = !immersive;
     }
 
-    fullscreen.title = fullscreenFailed
-      ? 'Fullscreen unavailable; play in the browser viewport.'
-      : '';
     updateTouchLayout();
     host.onGeometryChange();
   }
-
-  fullscreen.addEventListener('click', () => {
-    host.onUiClick();
-    void toggleFullscreen();
-  });
 
   function geometryChanged(): void {
     clear();
@@ -643,11 +643,11 @@ export function createMobileControls(host: MobileHost): MobileControls {
     get fullscreenActive() {
       return fullscreenActive();
     },
+    get fullscreenUnavailable() {
+      return fullscreenFailed;
+    },
     get touchInput() {
       return toggle;
-    },
-    get fullscreenButton() {
-      return fullscreen;
     },
     get altButton() {
       return altButton;
@@ -682,13 +682,9 @@ export function createMobileControls(host: MobileHost): MobileControls {
       syncHoldFireMode();
       syncAltMode();
       updateTouchLayout();
-      rotate.hidden = !portraitHintVisible(landscape.matches, toggle.checked, hintDismissed);
-      fullscreen.disabled = false;
-      fullscreen.textContent = fullscreenActive()
-        ? 'Exit Fullscreen'
-        : fullscreenFailed
-          ? 'Fullscreen unavailable'
-          : 'Fullscreen';
+      rotate.hidden = !(
+        state === 'playing' && portraitHintVisible(landscape.matches, toggle.checked, hintDismissed)
+      );
     },
     readCommand(fallback) {
       const command = active ? adapter.readCommand(fallback) : fallback;

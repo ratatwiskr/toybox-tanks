@@ -287,6 +287,13 @@ export function createSvgAssetAdapter(options: SvgLoaderOptions = {}): SvgAssetA
   };
 }
 
+export function rawSvgSource(id: string): string | undefined {
+  const manifest: Readonly<Record<string, AssetDef>> = ASSET_MANIFEST;
+  const definition = manifest[id];
+  const file = definition === undefined ? id : definition.file;
+  return resolveSource(file, RAW_SVG_SOURCES);
+}
+
 export const svgAssets = createSvgAssetAdapter();
 
 export function preloadSvgAssets(ids?: readonly string[]): Promise<SvgLoadReport> {
