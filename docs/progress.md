@@ -35,7 +35,9 @@ Branch `feat/121-ux-improvements`: issue #121 UX improvements.
   are centralized, sound toggles include a speaker icon, and the modal dialog
   traps Tab focus while Options/level-select triggers restore focus.
 - Updated scene fixtures and catalogue definitions for the changed HUD, menus,
-  Tanks, and horde summary; `docs/visual-catalogue/current/` was not replaced here.
+  Tanks, and horde summary, including the Tanks restart confirmation; a selected
+  visual comparison was inspected without replacing
+  `docs/visual-catalogue/current/`.
 
 ## Next action
 
@@ -49,6 +51,8 @@ still records earlier development evidence, not aesthetic approval.
 
 - Full visual comparison/baseline capture and non-Chromium browser suites
   (`test:browsers`) were not run here; see Verification.
+- Release fullscreen review hit-test flake after `context.spec.ts` under sandbox
+  Chromium remains unresolved; see Verification.
 - Physical mobile controls, landscape hint feel, and audible mix still need owner
   hardware checks.
 
@@ -61,17 +65,29 @@ Local evidence on 2026-12-23 (working tree on `feat/121-ux-improvements`; Node
 - `npm run maps:check` — exit 0 (all campaign rooms and horde arenas valid; only
   non-blocking warnings).
 - `npm run test:coverage` — exit 0 (simulation coverage thresholds met).
-- Chromium e2e (`playwright.sandbox.config.ts --project=chromium --workers=1`,
-  with temporary `--no-sandbox --use-gl=swiftshader --enable-unsafe-swiftshader`
-  launch flags, config removed after the run) — all tests passed, including menu
-  layout for `horde-defeat`, fullscreen flows from title/pause, scrollable level
-  select and reachability, Tanks confirmation, mobile hint persistence, and the
-  pre-launch touch helper.
-- Release suites (`npm run build`, `npm run build:single`, `npm run build:context`
-  then Chromium release tests with temporary sandbox launch flags) — all 14
-  tests passed, including fullscreen review regressions and the release journey.
-- Not run: visual candidate capture/compare, `test:browsers` (Firefox/WebKit),
-  and CI.
+- `npm run build`, `npm run build:single`, `npm run build:context` — exit 0.
+- Chromium e2e with temporary `--no-sandbox --use-gl=swiftshader
+--enable-unsafe-swiftshader` launch flags (config removed after the run) — all
+  tests passed, including menu layout for `horde-levels`,
+  `tanks-restart-confirm`, and `horde-defeat`, fullscreen flows from title/pause,
+  scrollable level select and reachability, Tanks confirmation, mobile hint
+  persistence, and the pre-launch touch helper.
+- Visual comparison of selected changed scenes (`ui-horde-level-select`,
+  `ui-horde-defeat`, `ui-tanks`, `ui-tanks-restart-confirm`,
+  `ui-level-select-tanks-chip`, `ui-level-select`) with a temporary sandbox copy
+  of the read-only review config — exit non-zero as expected because the saved
+  development checkpoint predates the branch and lacks the new scene; actuals
+  and diffs are under `test-results/visual-review/` and the report is under
+  `playwright-report/visual-review/`. Inspected the horde legend, defeat accents,
+  and Tanks confirmation actuals; baseline files were not changed.
+- Chromium release suites with the temporary sandbox config — all passed except
+  `fullscreen-review-clip.spec.ts` review-toggle reachability after
+  `context.spec.ts` in one worker (`hit #overlay`); the same test passes in
+  isolation and after other release specs, and the failure reproduces by running
+  `context.spec.ts` before `fullscreen-review-clip.spec.ts` under the sandbox
+  launch flags. Not yet diagnosed as environment-specific or product code.
+- Not run: full visual catalogue comparison via `npm run test:visual:compare`,
+  `test:browsers` (Firefox/WebKit), and CI.
 
 ## Environment
 
