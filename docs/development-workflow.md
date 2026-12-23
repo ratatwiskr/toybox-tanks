@@ -68,9 +68,9 @@ mask, retry, or sleep; do not remove it or relax the comparison to compensate.
 
 ## Fullscreen coverage
 
-`ui-fullscreen` captures the real Fullscreen API path through the Options dialog's
-`#fullscreenBtn`; it does not substitute CSS-only fullscreen, viewport resizing,
-or windowed captures.
+`ui-fullscreen` captures the real Fullscreen API path through the `#fullscreenBtn`
+item in the top-most title or pause menu; it does not substitute CSS-only
+fullscreen, viewport resizing, or windowed captures.
 
 Headless Chromium may deny the browser-level fullscreen request. In that case,
 `capture:visual:baseline` exits with code 2 and a `FULLSCREEN_UNSUPPORTED`
