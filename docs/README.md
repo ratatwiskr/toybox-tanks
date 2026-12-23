@@ -54,15 +54,15 @@ records.
 
 ## Look up current facts in the source
 
-| Need                                         | Authoritative source                                   |
-| -------------------------------------------- | ------------------------------------------------------ |
-| Rooms, horde arenas, map symbols, validation | `src/sim/maps.ts`, `npm run maps:check`                |
-| Player chassis, tuning, loadout, locks       | `src/sim/chassis.ts`, `src/sim/bulwark.ts`             |
-| Enemy kinds and tuning                       | `src/sim/kinds.ts`, `src/sim/enemy-registry.ts`        |
-| Gameplay constants                           | `src/config.ts`                                        |
-| Screenshot scenes and view kinds             | `tests/visual/catalogue-support.ts`                    |
-| Audio assets and event mapping               | `src/audio/assets.ts`, `src/audio/events.ts`           |
-| Test-bridge scenarios and API                | `src/test-bridge.ts`                                   |
-| Scripts and verification order               | `package.json`                                         |
-| Render asset data                            | `src/render/asset-manifest.ts`, `src/render/assets.ts` |
-| Support matrix and checks                    | `docs/verification.md`                                 |
+| Need                                         | Authoritative source                                           |
+| -------------------------------------------- | -------------------------------------------------------------- |
+| Rooms, horde arenas, map symbols, validation | `src/sim/maps.ts`, `src/sim/map-data.ts`, `npm run maps:check` |
+| Player chassis, tuning, loadout, locks       | `src/sim/chassis.ts`, `src/sim/bulwark.ts`                     |
+| Enemy kinds and tuning                       | `src/sim/kinds.ts`, `src/sim/enemy-registry.ts`                |
+| Gameplay constants                           | `src/config.ts`                                                |
+| Screenshot scenes and view kinds             | `tests/visual/catalogue-support.ts`                            |
+| Audio assets and event mapping               | `src/audio/assets.ts`, `src/audio/events.ts`                   |
+| Test-bridge scenarios and API                | `src/test-bridge.ts`                                           |
+| Scripts and verification order               | `package.json`                                                 |
+| Render asset data                            | `src/render/asset-manifest.ts`, `src/render/assets.ts`         |
+| Support matrix and checks                    | `docs/verification.md`                                         |
