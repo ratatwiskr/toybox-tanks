@@ -17,6 +17,7 @@ import {
   type MenuScreen,
 } from './presentation/level-select';
 import { tanksLabel, tanksSelectMarkup } from './presentation/tanks-select';
+import { defeatReviewMarkup } from './presentation/defeat-review';
 import { formatHudStatus, hudAimText, hudDisabledStatus } from './presentation/hud-model';
 import { hordeHudModel, hordeSummaryMarkup, sessionBestTransition } from './presentation/horde-hud';
 import { stepRoomSelection, visibleRowCount } from './presentation/level-list';
@@ -91,6 +92,7 @@ const stage = requireElement('stage');
 const canvas = requireCanvas('game');
 const overlay = requireElement('overlay');
 const dialog = requireElement('dialog');
+const defeatReview = requireElement('defeatReview');
 const pauseButton = requireElement('pauseBtn');
 const debugOutput = requireElement('debug');
 const toastElement = requireElement('toast');
@@ -135,6 +137,8 @@ let selectedRoom = 0;
 let hordeSessionBest: number | null = null;
 let hordeDefeatNewBest = false;
 let hordeDefeatWorld: World | null = null;
+let defeatReviewWorld: World | null = null;
+let defeatReviewActive = false;
 let levelTriggerAction: string | null = null;
 let levelWindowRows = 1;
 let levelPreviewKey = '';
@@ -500,6 +504,22 @@ function recordHordeDefeat(): void {
   hordeSessionBest = transition.bestWave;
 }
 
+function inDefeatReview(): boolean {
+  return defeatReviewActive && world.state === 'defeat' && menuScreen === 'modes';
+}
+
+function openDefeatDetails(): void {
+  if (world.state !== 'defeat' || !defeatReviewActive) {
+    return;
+  }
+  defeatReviewActive = false;
+  lastShownState = '';
+  clearInputs();
+  accumulator = 0;
+  setOverlay();
+  updateHUD();
+}
+
 function launchLabelForSelection(): string {
   return pausedSameRoom() && loadoutChangedFromWorld() ? 'Restart with new tanks' : 'Roll out!';
 }
@@ -694,9 +714,16 @@ function overlayContent(state: GameState): OverlayContent {
 function setOverlay(): void {
   if (world.state === 'defeat') {
     recordHordeDefeat();
+    if (defeatReviewWorld !== world) {
+      defeatReviewWorld = world;
+      defeatReviewActive = true;
+    }
+  } else {
+    defeatReviewActive = false;
   }
   audio.setState(world.state);
   mobile.sync(world.mode, world.state);
+  const reviewShown = inDefeatReview();
   const overlayKey =
     menuScreen === 'confirm'
       ? `confirm:${confirmation?.kind ?? 'none'}`
@@ -706,11 +733,13 @@ function setOverlay(): void {
           ? `tanks:${selectedMode}:${loadout.join(',')}`
           : menuScreen === 'options'
             ? 'options'
-            : world.state === 'menu'
-              ? `menu:${menuScreen}`
-              : world.state === 'paused'
-                ? 'paused'
-                : world.state;
+            : reviewShown
+              ? `defeat-review:${world.runKind}`
+              : world.state === 'menu'
+                ? `menu:${menuScreen}`
+                : world.state === 'paused'
+                  ? 'paused'
+                  : world.state;
   if (lastShownState === overlayKey) {
     syncFullscreenButtons();
     return;
@@ -719,7 +748,8 @@ function setOverlay(): void {
   lastShownState = overlayKey;
   clearInputs();
   accumulator = 0;
-  overlay.hidden = world.state === 'playing';
+  overlay.hidden = world.state === 'playing' || reviewShown;
+  defeatReview.hidden = !reviewShown;
   if (__REVIEW_BUILD__) {
     reviewPanel?.recordEvent('state', `${overlayKey} room=${String(world.room + 1)}`);
     reviewPanel?.setPauseReason(pauseReason);
@@ -727,6 +757,21 @@ function setOverlay(): void {
 
   if (world.state === 'playing') {
     focusGame();
+    return;
+  }
+
+  if (reviewShown) {
+    defeatReview.innerHTML = defeatReviewMarkup({
+      runKind: world.runKind,
+      mode: world.mode,
+      stats: world.runKind === 'horde' ? (world.horde?.stats ?? null) : null,
+      newBest: world.runKind === 'horde' && hordeDefeatNewBest,
+    });
+    const first = defeatReview.querySelector<HTMLButtonElement>('.wood-btn-green, button');
+    if (first !== null) {
+      first.focus({ preventScroll: true });
+      first.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    }
     return;
   }
 
@@ -951,6 +996,8 @@ function togglePause(): void {
     closeTanks();
   } else if (menuScreen === 'levels') {
     closeLevelSelect();
+  } else if (inDefeatReview()) {
+    openDefeatDetails();
   } else if (world.state === 'playing') {
     pauseGame();
   } else if (world.state === 'paused') {
@@ -1165,9 +1212,13 @@ function stepLevelSelection(delta: number): void {
   }
 }
 
+function menuSurface(): HTMLElement {
+  return inDefeatReview() ? defeatReview : dialog;
+}
+
 function menuFocusables(): HTMLElement[] {
   return [
-    ...dialog.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled)'),
+    ...menuSurface().querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled)'),
   ].filter((element) => element.getClientRects().length > 0);
 }
 
@@ -1265,6 +1316,14 @@ function menuDirection(direction: MenuDirection): void {
   if (world.state === 'playing') {
     return;
   }
+  if (inDefeatReview()) {
+    if (direction === 'up' || direction === 'left') {
+      moveMenuFocus(-1);
+    } else {
+      moveMenuFocus(1);
+    }
+    return;
+  }
   if (menuScreen === 'levels') {
     if (direction === 'up') {
       stepLevelSelection(-1);
@@ -1303,12 +1362,13 @@ function confirmMenu(): void {
     }
     return;
   }
+  const surface = menuSurface();
   const active = document.activeElement;
-  if (active instanceof HTMLElement && dialog.contains(active)) {
+  if (active instanceof HTMLElement && surface.contains(active)) {
     active.click();
     return;
   }
-  dialog.querySelector<HTMLButtonElement>('.wood-btn-green, button')?.click();
+  surface.querySelector<HTMLButtonElement>('.wood-btn-green, button')?.click();
 }
 
 function requestConfirmation(
@@ -1454,6 +1514,8 @@ function act(action: string, actionButton?: HTMLButtonElement): void {
     });
   } else if (action === 'resume') {
     resumeGame();
+  } else if (action === 'defeat-details') {
+    openDefeatDetails();
   } else if (action === 'retry') {
     restartRoom();
   } else if (action === 'next' && world.state === 'cleared') {
@@ -1586,7 +1648,7 @@ window.addEventListener('pagehide', (event) => {
   }
 });
 
-dialog.addEventListener('click', (event) => {
+function onActionClick(event: MouseEvent): void {
   const target = event.target;
   if (!(target instanceof Element)) {
     return;
@@ -1602,14 +1664,17 @@ dialog.addEventListener('click', (event) => {
     audio.play('uiClick');
     act(action, actionButton);
   }
-});
+}
 
-dialog.addEventListener('keydown', (event) => {
+dialog.addEventListener('click', onActionClick);
+defeatReview.addEventListener('click', onActionClick);
+
+function containTabFocus(container: HTMLElement, event: KeyboardEvent): void {
   if (event.key !== 'Tab') {
     return;
   }
   const items = [
-    ...dialog.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled)'),
+    ...container.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled)'),
   ].filter((element) => element.getClientRects().length > 0);
   if (items.length === 0) {
     return;
@@ -1626,6 +1691,13 @@ dialog.addEventListener('keydown', (event) => {
   event.preventDefault();
   items[next]?.focus({ preventScroll: true });
   items[next]?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+}
+
+dialog.addEventListener('keydown', (event) => {
+  containTabFocus(dialog, event);
+});
+defeatReview.addEventListener('keydown', (event) => {
+  containTabFocus(defeatReview, event);
 });
 
 pauseButton.addEventListener('click', () => {
@@ -1716,6 +1788,18 @@ window.addEventListener('keydown', (event) => {
               ? 'left'
               : 'right';
       menuDirection(dir);
+    }
+    return;
+  }
+  if (inDefeatReview()) {
+    if (
+      event.code === 'ArrowUp' ||
+      event.code === 'ArrowDown' ||
+      event.code === 'ArrowLeft' ||
+      event.code === 'ArrowRight'
+    ) {
+      event.preventDefault();
+      moveMenuFocus(event.code === 'ArrowUp' || event.code === 'ArrowLeft' ? -1 : 1);
     }
     return;
   }
@@ -1957,6 +2041,9 @@ if (__TEST_BUILD__) {
       loadout = [first, second === 'mortar' ? 'striker' : 'mortar'];
       mobile.setPlayerChassis(loadout[0]);
       requestConfirmation({ kind: 'tanks-restart' }, 'tanks', 'tanks-restart');
+    },
+    showDefeatDetails: () => {
+      openDefeatDetails();
     },
     primeHordeSessionBest: (best) => {
       hordeSessionBest = best;

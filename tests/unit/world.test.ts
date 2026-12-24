@@ -289,6 +289,54 @@ describe('simulation', () => {
     expect(world.shells).toHaveLength(0);
   });
 
+  it('freezes the final defeat state across later steps for review', () => {
+    const world = createWorld(0, 'coop');
+    const failingPlayer = world.players[1];
+    if (failingPlayer === undefined) {
+      throw new Error('Player missing');
+    }
+    failingPlayer.alive = false;
+    failingPlayer.hp = 0;
+    for (const player of world.players) {
+      player.alive = false;
+      player.hp = 0;
+    }
+    world.effects.push({ x: 300, y: 300, type: 'explosion', age: 0.12, life: 0.38, seed: 1.5 });
+    evaluateOutcome(world);
+    const before = JSON.stringify({
+      time: world.time,
+      state: world.state,
+      players: world.players.map((player) => ({
+        x: player.x,
+        y: player.y,
+        angle: player.angle,
+        alive: player.alive,
+      })),
+      enemies: world.enemies.map((enemy) => ({ x: enemy.x, y: enemy.y, angle: enemy.angle })),
+      effects: world.effects,
+    });
+
+    for (let tick = 0; tick < 30; tick += 1) {
+      expect(stepWorld(world, CONFIG.fixedStep, [])).toEqual([]);
+    }
+
+    expect(world.state).toBe('defeat');
+    expect(
+      JSON.stringify({
+        time: world.time,
+        state: world.state,
+        players: world.players.map((player) => ({
+          x: player.x,
+          y: player.y,
+          angle: player.angle,
+          alive: player.alive,
+        })),
+        enemies: world.enemies.map((enemy) => ({ x: enemy.x, y: enemy.y, angle: enemy.angle })),
+        effects: world.effects,
+      }),
+    ).toBe(before);
+  });
+
   it('lets one survivor clear and removes every combat shell', () => {
     const world = createWorld(0, 'coop');
     const survivor = world.players[0];

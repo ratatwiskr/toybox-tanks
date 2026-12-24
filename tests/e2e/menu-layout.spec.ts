@@ -17,28 +17,40 @@ const touchViewports = [
 ];
 
 const states = [
-  { name: 'title', scenario: 'menu', options: {} },
-  { name: 'levels', scenario: 'level-select', options: {} },
-  { name: 'horde-levels', scenario: 'level-select', options: { mode: 'coop', runKind: 'horde' } },
-  { name: 'tanks', scenario: 'tanks', options: {} },
-  { name: 'tanks-restart-confirm', scenario: 'tanks-restart-confirm', options: {} },
-  { name: 'options', scenario: 'options', options: {} },
-  { name: 'pause', scenario: 'paused', options: {} },
-  { name: 'cleared', scenario: 'cleared', options: {} },
-  { name: 'defeat', scenario: 'defeat', options: {} },
-  { name: 'horde-defeat', scenario: 'horde-defeat', options: {} },
-  { name: 'completed', scenario: 'completed', options: {} },
-  { name: 'error', scenario: 'error', options: {} },
+  { name: 'title', scenario: 'menu', options: {}, surface: 'dialog' },
+  { name: 'levels', scenario: 'level-select', options: {}, surface: 'dialog' },
+  {
+    name: 'horde-levels',
+    scenario: 'level-select',
+    options: { mode: 'coop', runKind: 'horde' },
+    surface: 'dialog',
+  },
+  { name: 'tanks', scenario: 'tanks', options: {}, surface: 'dialog' },
+  {
+    name: 'tanks-restart-confirm',
+    scenario: 'tanks-restart-confirm',
+    options: {},
+    surface: 'dialog',
+  },
+  { name: 'options', scenario: 'options', options: {}, surface: 'dialog' },
+  { name: 'pause', scenario: 'paused', options: {}, surface: 'dialog' },
+  { name: 'cleared', scenario: 'cleared', options: {}, surface: 'dialog' },
+  { name: 'defeat', scenario: 'defeat', options: {}, surface: 'review' },
+  { name: 'horde-defeat', scenario: 'horde-defeat', options: {}, surface: 'review' },
+  { name: 'completed', scenario: 'completed', options: {}, surface: 'dialog' },
+  { name: 'error', scenario: 'error', options: {}, surface: 'dialog' },
 ] as const satisfies readonly {
   name: string;
   scenario: ScenarioName;
   options: ScenarioOptions;
+  surface: 'dialog' | 'review';
 }[];
 
 async function showState(
   page: Page,
   scenario: ScenarioName,
   options: ScenarioOptions = {},
+  surface: 'dialog' | 'review' = 'dialog',
 ): Promise<void> {
   await page.evaluate(
     ({ name, settings }) => {
@@ -50,8 +62,19 @@ async function showState(
     },
     { name: scenario, settings: options },
   );
-  await expect(page.locator('#overlay')).toBeVisible();
-  await expect(page.locator('#dialog')).toBeVisible();
+  if (scenario === 'defeat' || scenario === 'horde-defeat') {
+    await expect(page.getByTestId('defeat-review')).toBeVisible();
+    if (surface === 'dialog') {
+      await page.getByTestId('defeat-details').click();
+    }
+  }
+  if (surface === 'review') {
+    await expect(page.getByTestId('defeat-review')).toBeVisible();
+    await expect(page.locator('#overlay')).toBeHidden();
+  } else {
+    await expect(page.locator('#overlay')).toBeVisible();
+    await expect(page.locator('#dialog')).toBeVisible();
+  }
   await settle(page);
 }
 
@@ -71,16 +94,18 @@ async function settle(page: Page): Promise<void> {
 async function expectNoScroll(page: Page): Promise<void> {
   const layout = await page.evaluate(() => {
     const scroll = document.scrollingElement;
-    const dialogs = [...document.querySelectorAll<HTMLElement>('.dialog')].map((dialog) => {
-      const rect = dialog.getBoundingClientRect();
-      return {
-        scrollHeight: dialog.scrollHeight,
-        clientHeight: dialog.clientHeight,
-        scrollWidth: dialog.scrollWidth,
-        clientWidth: dialog.clientWidth,
-        rect: { top: rect.top, right: rect.right, bottom: rect.bottom, left: rect.left },
-      };
-    });
+    const dialogs = [...document.querySelectorAll<HTMLElement>('.dialog, #defeatReview')]
+      .filter((dialog) => dialog.getClientRects().length > 0)
+      .map((dialog) => {
+        const rect = dialog.getBoundingClientRect();
+        return {
+          scrollHeight: dialog.scrollHeight,
+          clientHeight: dialog.clientHeight,
+          scrollWidth: dialog.scrollWidth,
+          clientWidth: dialog.clientWidth,
+          rect: { top: rect.top, right: rect.right, bottom: rect.bottom, left: rect.left },
+        };
+      });
     const scrollers = [
       ...document.querySelectorAll<HTMLElement>(
         '.dialog .dialog__content, .dialog .buttons, .dialog .tanks-select__scroll, .dialog .llist',
@@ -131,7 +156,7 @@ for (const viewport of desktopViewports) {
         await page.setViewportSize(viewport);
         await page.goto('/');
         await page.waitForFunction(() => window.__TOYBOX_TEST__ !== undefined);
-        await showState(page, state.scenario, state.options);
+        await showState(page, state.scenario, state.options, state.surface);
         await expectNoScroll(page);
       });
     }
@@ -153,7 +178,7 @@ for (const viewport of touchViewports) {
         await page.goto('/');
         await page.waitForFunction(() => window.__TOYBOX_TEST__ !== undefined);
         await expect(page.locator('#app')).toHaveClass(/compact/);
-        await showState(page, state.scenario, state.options);
+        await showState(page, state.scenario, state.options, state.surface);
         await expectNoScroll(page);
       });
     }
@@ -298,13 +323,20 @@ test('Back sits at the bottom of the options, room picker, and Tanks pages', asy
   expect(metrics.bottom).toBeLessThanOrEqual(metrics.viewportHeight);
 });
 
-test('horde summary stacks title, scrollable stats, and bottom buttons vertically', async ({
-  page,
-}) => {
+test('horde defeat review shows core stats before opening the summary', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto('/');
   await page.waitForFunction(() => window.__TOYBOX_TEST__ !== undefined);
-  await showState(page, 'horde-defeat');
+  await showState(page, 'horde-defeat', {}, 'review');
+  const review = page.getByTestId('defeat-review');
+  await expect(review).toContainText('Horde run over');
+  await expect(review).toContainText('Wave 4 reached · 8 eliminations · 01:05');
+  await expect(review).toContainText('New session best');
+  await expect(page.getByRole('button', { name: 'Retry (R)', exact: true })).toBeFocused();
+  await page.getByTestId('defeat-details').click();
+  await expect(page.locator('#overlay')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Horde run over', exact: true })).toBeVisible();
+  await settle(page);
   const layout = await page.evaluate(() => {
     const dialog = document.querySelector<HTMLElement>('#dialog');
     const title = document.querySelector<HTMLElement>('#dialogTitle');
@@ -367,6 +399,61 @@ test('horde summary stacks title, scrollable stats, and bottom buttons verticall
   expect(narrow.contentScrollHeight).toBeGreaterThan(narrow.contentClientHeight);
   expect(narrow.contentScrollWidth).toBeLessThanOrEqual(narrow.contentClientWidth);
   expect(narrow.dialogScrollHeight).toBeLessThanOrEqual(narrow.dialogClientHeight);
+});
+
+test('defeat review freezes the arena and opens options only on request', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto('/');
+  await page.waitForFunction(() => window.__TOYBOX_TEST__ !== undefined);
+  await showState(page, 'defeat', {}, 'review');
+  const review = page.getByTestId('defeat-review');
+  await expect(page.locator('#overlay')).toBeHidden();
+  await expect(page.locator('#game')).toBeVisible();
+  await expect(review).toContainText('A tiny setback');
+  await expect(review).toContainText('Both tanks are disabled.');
+  await expect(review).toContainText('Field frozen for review.');
+  await expect(page.getByRole('button', { name: 'Retry (R)', exact: true })).toBeFocused();
+
+  const geometry = await page.evaluate(() => {
+    const stage = document.querySelector<HTMLElement>('#stage');
+    const panel = document.querySelector<HTMLElement>('#defeatReview');
+    if (stage === null || panel === null) throw new Error('Defeat review layout missing');
+    const stageRect = stage.getBoundingClientRect();
+    const panelRect = panel.getBoundingClientRect();
+    return {
+      stageHeight: stageRect.height,
+      panelHeight: panelRect.height,
+      panelBottom: panelRect.bottom,
+      stageBottom: stageRect.bottom,
+    };
+  });
+  expect(geometry.panelHeight).toBeLessThan(geometry.stageHeight / 2);
+  expect(geometry.panelBottom).toBeLessThanOrEqual(geometry.stageBottom + 1);
+
+  const frozen = await page.evaluate(() => window.__TOYBOX_TEST__?.snapshot());
+  await page.waitForTimeout(150);
+  expect(await page.evaluate(() => window.__TOYBOX_TEST__?.snapshot())).toEqual(frozen);
+
+  await page.getByTestId('defeat-details').click();
+  await expect(page.locator('#overlay')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'A tiny setback', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Tanks', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Choose room', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Menu', exact: true })).toBeVisible();
+});
+
+test('Retry from the defeat review restarts the frozen room', async ({ page }) => {
+  await page.goto('/');
+  await page.waitForFunction(() => window.__TOYBOX_TEST__ !== undefined);
+  await showState(page, 'defeat', {}, 'review');
+  await expect(page.getByRole('button', { name: 'Retry (R)', exact: true })).toBeFocused();
+  await page.keyboard.press('r');
+  await expect(page.getByTestId('defeat-review')).toBeHidden();
+  await expect(page.locator('#overlay')).toBeHidden();
+  const restarted = await page.evaluate(() => window.__TOYBOX_TEST__?.snapshot());
+  expect(restarted?.state).toBe('playing');
+  expect(restarted?.ticks).toBe(0);
+  expect(restarted?.room).toBe(0);
 });
 
 for (const viewport of [

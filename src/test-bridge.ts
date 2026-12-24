@@ -70,6 +70,7 @@ export interface ScenarioOptions {
   readonly mode?: Mode;
   readonly runKind?: RunKind;
   readonly chassis?: PlayerLoadout | string;
+  readonly defeatDetails?: boolean;
 }
 
 export interface AdvanceOptions {
@@ -191,6 +192,7 @@ export interface TestBridgeHost {
   showOptions?(): void;
   showTanks?(): void;
   showTanksRestartConfirm?(): void;
+  showDefeatDetails?(): void;
   primeHordeSessionBest?(best: number): void;
 }
 
@@ -674,6 +676,9 @@ export function createTestBridge(host: TestBridgeHost): ToyboxTestBridge {
         host.showTanks?.();
       } else if (name === 'tanks-restart-confirm') {
         host.showTanksRestartConfirm?.();
+      }
+      if (options.defeatDetails === true) {
+        host.showDefeatDetails?.();
       }
       host.takeClock();
       return snapshotWorld(host.getWorld());

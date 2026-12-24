@@ -96,8 +96,17 @@ export function captureScenes(): CaptureScene[] {
       purpose:
         'Scrollable vertical horde defeat summary with session best, per-kind kills, player contributions, and bottom actions.',
       scenario: 'horde-defeat',
+      options: { room: 0, mode: 'coop', defeatDetails: true },
+      viewport,
+    },
+    {
+      id: 'ui-horde-defeat-review',
+      purpose:
+        'Frozen horde arena with the defeat review panel showing core run stats before opening the summary.',
+      scenario: 'horde-defeat',
       options: { room: 0, mode: 'coop' },
       viewport,
+      views: ['full', 'arena'],
     },
     {
       id: 'ui-horde-hud-compact',
@@ -262,10 +271,27 @@ export function captureScenes(): CaptureScene[] {
     },
     {
       id: 'ui-defeat-tanks',
-      purpose: 'Defeat state with mixed chassis and disabled tank visibility.',
+      purpose:
+        'Defeat review state with mixed chassis and disabled tanks visible behind the frozen-field panel.',
       scenario: 'defeat',
       options: { chassis: ['mortar', 'striker'] },
       viewport,
+    },
+    {
+      id: 'ui-defeat-details',
+      purpose: 'Defeat details dialog opened on request after reviewing the frozen arena.',
+      scenario: 'defeat',
+      options: { defeatDetails: true },
+      viewport,
+      views: ['full'],
+    },
+    {
+      id: 'ui-defeat-review-compact',
+      purpose: 'Compact landscape defeat review panel over the visible frozen arena.',
+      scenario: 'defeat',
+      options: { chassis: ['mortar', 'striker'] },
+      viewport: { width: 844, height: 390 },
+      views: ['full'],
     },
     {
       id: 'ui-fullscreen',

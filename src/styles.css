@@ -239,6 +239,105 @@ button:focus-visible {
     height: 3px;
   }
 }
+.defeat-review {
+  position: absolute;
+  left: 50%;
+  bottom: max(10px, 2.2cqh);
+  z-index: 8;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45em 0.9em;
+  width: max-content;
+  max-width: min(92%, 760px);
+  padding: 0.5em 0.8em;
+  color: #3b2410;
+  background: #fff8eaf0;
+  border: 2px solid #9d713c;
+  border-radius: 16px;
+  box-shadow:
+    0 4px 0 #7c5427,
+    0 10px 24px #362a2240;
+  font-size: max(11px, 2.2cqh);
+  line-height: 1.2;
+  text-align: center;
+  transform: translateX(-50%);
+}
+.defeat-review[hidden] {
+  display: none;
+}
+.defeat-review__info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  flex: 1 1 220px;
+  min-width: 0;
+}
+.defeat-review__info h2 {
+  margin: 0;
+  font-size: 1.4em;
+  line-height: 1.05;
+}
+.defeat-review__summary {
+  margin: 0;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+.defeat-review__hint {
+  margin: 0;
+  font-size: 0.86em;
+  font-weight: 650;
+  color: #5a4a32;
+  overflow-wrap: anywhere;
+}
+.defeat-review__badge {
+  display: inline-block;
+  margin-left: 0.35em;
+  padding: 0 0.4em;
+  border-radius: 999px;
+  background: #facc15;
+  color: #3b2410;
+  font-size: 0.85em;
+  font-weight: 900;
+}
+.defeat-review__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  flex: none;
+}
+.defeat-review .wood-btn {
+  font-size: max(13px, 2.1cqh);
+  padding: 0.35em 0.9em;
+  border-width: 2px;
+  border-radius: 10px;
+}
+@container (max-height: 320px) {
+  .defeat-review__hint {
+    display: none;
+  }
+}
+@media (max-height: 430px) {
+  .defeat-review {
+    bottom: 6px;
+    padding: 4px 8px;
+    gap: 4px 8px;
+    font-size: 10px;
+  }
+  .defeat-review__info {
+    flex-basis: 180px;
+  }
+  .defeat-review__info h2 {
+    font-size: 12px;
+  }
+  .defeat-review .wood-btn {
+    font-size: 12px;
+    padding: 0.3em 0.7em;
+  }
+}
 .hud-actions {
   display: flex;
   align-items: flex-start;

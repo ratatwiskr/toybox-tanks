@@ -31,6 +31,7 @@ interface Harness {
   optionsShown(): boolean;
   tanksShown(): boolean;
   tanksRestartConfirmShown(): boolean;
+  defeatDetailsShown(): boolean;
   primedBest(): number | null;
   setCommands(commands: readonly Command[]): void;
 }
@@ -46,6 +47,7 @@ function harness(): Harness {
   let options = false;
   let tanks = false;
   let tanksRestartConfirm = false;
+  let defeatDetails = false;
   let primedBest: number | null = null;
   let sampled: readonly Command[] = [neutral(), neutral()];
 
@@ -83,6 +85,9 @@ function harness(): Harness {
     showTanksRestartConfirm: () => {
       tanksRestartConfirm = true;
     },
+    showDefeatDetails: () => {
+      defeatDetails = true;
+    },
     primeHordeSessionBest: (best) => {
       primedBest = best;
     },
@@ -100,6 +105,7 @@ function harness(): Harness {
     optionsShown: () => options,
     tanksShown: () => tanks,
     tanksRestartConfirmShown: () => tanksRestartConfirm,
+    defeatDetailsShown: () => defeatDetails,
     primedBest: () => primedBest,
     setCommands: (commands) => {
       sampled = commands;
@@ -263,6 +269,9 @@ describe('test bridge', () => {
 
     expect(bridge.loadScenario('cleared').state).toBe('cleared');
     expect(bridge.loadScenario('defeat').state).toBe('defeat');
+    expect(state.defeatDetailsShown()).toBe(false);
+    expect(bridge.loadScenario('defeat', { defeatDetails: true }).state).toBe('defeat');
+    expect(state.defeatDetailsShown()).toBe(true);
     expect(bridge.loadScenario('completed').state).toBe('completed');
 
     const error = bridge.loadScenario('error');
