@@ -1,13 +1,13 @@
 import { CONFIG } from '../config';
 import { CHASSIS } from './chassis';
-import { hasLOS, moveTank } from './collision';
+import { firstTerrain, hasLOS, moveTank } from './collision';
 import { layMine, shoot } from './combat';
 import { HORDE } from './horde';
-import { KINDS } from './kinds';
+import { KINDS, MINE } from './kinds';
 import { solveBank } from './ballistics';
 import { cellOf, fleePath, planPatrol, pathTo } from './nav';
 import { spawnPom } from './poms';
-import type { Point, SimulationEvent, Tank, World } from './types';
+import type { Mine, Point, SimulationEvent, Tank, World } from './types';
 
 export function angleDelta(a: number, b: number): number {
   return Math.atan2(Math.sin(b - a), Math.cos(b - a));
@@ -459,10 +459,107 @@ function updateLobber(world: World, enemy: Tank, dt: number, events?: Simulation
   }
 }
 
+function nearestOwnMine(world: World, enemy: Tank): Mine | null {
+  let nearest: Mine | null = null;
+  let best = Infinity;
+  for (const mine of world.mines) {
+    if (mine.dead || mine.ownerId !== enemy.id) continue;
+    const distance = Math.hypot(mine.x - enemy.x, mine.y - enemy.y);
+    if (distance < best) {
+      best = distance;
+      nearest = mine;
+    }
+  }
+  return nearest;
+}
+
+function mineEscapeDirection(
+  world: World,
+  enemy: Tank,
+  mine: Mine,
+  reach: number,
+): { x: number; y: number } {
+  let awayX = enemy.x - mine.x;
+  let awayY = enemy.y - mine.y;
+  const distance = Math.hypot(awayX, awayY);
+  if (distance > 1e-6) {
+    awayX /= distance;
+    awayY /= distance;
+  } else {
+    awayX = Math.cos(enemy.heading);
+    awayY = Math.sin(enemy.heading);
+  }
+  const base = Math.atan2(awayY, awayX);
+  for (const offset of [0, Math.PI / 4, -Math.PI / 4, Math.PI / 2, -Math.PI / 2]) {
+    const angle = base + offset;
+    const ux = Math.cos(angle);
+    const uy = Math.sin(angle);
+    if (firstTerrain(world, enemy.x, enemy.y, ux * reach, uy * reach, enemy.r) === null) {
+      return { x: ux, y: uy };
+    }
+  }
+  return { x: awayX, y: awayY };
+}
+
+function escapeOwnMine(world: World, enemy: Tank, dt: number): void {
+  const mine = nearestOwnMine(world, enemy);
+  if (mine === null) return;
+  const speed = KINDS.prankster.speed * 1.4;
+  const direction = mineEscapeDirection(world, enemy, mine, speed * MINE.armEnemy);
+  const px = enemy.x;
+  const py = enemy.y;
+  moveTank(world, enemy, direction.x * speed * dt, direction.y * speed * dt);
+  enemy.vx = (enemy.x - px) / Math.max(dt, 1e-6);
+  enemy.vy = (enemy.y - py) / Math.max(dt, 1e-6);
+  enemy.heading = Math.atan2(direction.y, direction.x);
+  enemy.track += Math.hypot(enemy.x - px, enemy.y - py) * 0.08;
+}
+
+function ownMineBlocksCell(world: World, enemy: Tank, cell: Point): boolean {
+  const clearance = enemy.r + MINE.r;
+  const minX = cell.x * CONFIG.tile;
+  const minY = CONFIG.gridY + cell.y * CONFIG.tile;
+  const maxX = minX + CONFIG.tile;
+  const maxY = minY + CONFIG.tile;
+  for (const mine of world.mines) {
+    if (mine.dead || mine.ownerId !== enemy.id) continue;
+    const qx = Math.max(minX, Math.min(mine.x, maxX));
+    const qy = Math.max(minY, Math.min(mine.y, maxY));
+    if (Math.hypot(mine.x - qx, mine.y - qy) < clearance) return true;
+  }
+  return false;
+}
+
+function stripUnsafeMineWaypoints(world: World, enemy: Tank, path: Point[]): Point[] {
+  const clearance = enemy.r + MINE.r;
+  let index = 0;
+  while (index < path.length) {
+    const point = path[index];
+    if (point === undefined) break;
+    const nearMine = world.mines.some(
+      (mine) =>
+        !mine.dead &&
+        mine.ownerId === enemy.id &&
+        Math.hypot(point.x - mine.x, point.y - mine.y) < clearance,
+    );
+    if (!nearMine) break;
+    index += 1;
+  }
+  return path.slice(index);
+}
+
 function updatePrankster(world: World, enemy: Tank, dt: number, events?: SimulationEvent[]): void {
   const spec = KINDS.prankster;
   enemy.mineCooldown = Math.max(0, enemy.mineCooldown - dt);
 
+  if (enemy.ai.mineEscape > 0) {
+    enemy.ai.mineEscape = Math.max(0, enemy.ai.mineEscape - dt);
+    escapeOwnMine(world, enemy, dt);
+    enemy.angle = enemy.heading;
+    return;
+  }
+
+  const ownMineBlocked = (cell: Point): boolean => ownMineBlocksCell(world, enemy, cell);
   const target = world.players
     .filter(
       (player) =>
@@ -478,7 +575,11 @@ function updatePrankster(world: World, enemy: Tank, dt: number, events?: Simulat
     enemy.ai.last = { x: target.x, y: target.y };
     enemy.targetId = target.id;
     if (enemy.ai.path.length === 0) {
-      enemy.ai.path = fleePath(world, enemy, target);
+      enemy.ai.path = stripUnsafeMineWaypoints(
+        world,
+        enemy,
+        fleePath(world, enemy, target, ownMineBlocked),
+      );
     }
   } else {
     enemy.charge = 0;
@@ -494,7 +595,11 @@ function updatePrankster(world: World, enemy: Tank, dt: number, events?: Simulat
   } else if (enemy.ai.wait > 0) {
     enemy.ai.wait -= dt;
   } else {
-    enemy.ai.path = planPatrol(world, enemy);
+    enemy.ai.path = stripUnsafeMineWaypoints(
+      world,
+      enemy,
+      planPatrol(world, enemy, ownMineBlocked),
+    );
     enemy.ai.wait = 0.5;
   }
 
@@ -509,9 +614,19 @@ function updatePrankster(world: World, enemy: Tank, dt: number, events?: Simulat
     ) &&
     world.mines.every((mine) => mine.dead || Math.hypot(mine.x - enemy.x, mine.y - enemy.y) > 55)
   ) {
-    const mine = layMine(world, enemy, enemy.x, enemy.y, { fuseLeft: null, armLeft: 0.4 }, events);
+    const mine = layMine(
+      world,
+      enemy,
+      enemy.x,
+      enemy.y,
+      { fuseLeft: null, armLeft: MINE.armEnemy },
+      events,
+    );
     if (mine !== null) {
       enemy.mineCooldown = seen ? spec.mineCdSeen : spec.mineCd;
+      enemy.ai.mineEscape = MINE.armEnemy;
+      enemy.ai.path = [];
+      enemy.ai.wait = 0;
     }
   }
 }

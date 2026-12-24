@@ -51,6 +51,7 @@ records.
 | [0010](adr/0010-current-state-clarifications.md)     | Status corrections for earlier ADRs           |
 | [0011](adr/0011-bulwark-deflection-clearance.md)     | Bulwark deflection clears the tank circle     |
 | [0012](adr/0012-decoy-chassis-lure.md)               | Decoy chassis and lure targeting              |
+| [0013](adr/0013-any-vehicle-triggers-mines.md)       | Any vehicle triggers mines; Prankster clears  |
 
 ## Look up current facts in the source
 

@@ -48,3 +48,4 @@ deleted; git history keeps them (`git log --all -- <path>`).
 | [issue-103-polish-2026-12.md](issue-103-polish-2026-12.md)                       | Issue #103 fixes and improvements: aim budget, mine stock, bumpers, map validation (PR #106).                          |
 | [horde-mode-2026-12.md](horde-mode-2026-12.md)                                   | Issue #107 horde mode: arenas, gates, wave director, solid vehicles, wave-end revive (PR #108).                        |
 | [ux-improvements-2026-12.md](ux-improvements-2026-12.md)                         | Issue #121 UX improvements: fullscreen menu item, scrolling level select, Tanks confirmation, horde summary (PR #123). |
+| [defeat-review-2026-12.md](defeat-review-2026-12.md)                             | Issue #120 defeat review panel on the frozen field (branch `feat/120-defeat-review`).                                  |

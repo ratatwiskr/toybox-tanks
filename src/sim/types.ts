@@ -136,6 +136,7 @@ export interface EnemyAi {
   plan: BankPlan | null;
   srch: number | null;
   stuck: number;
+  mineEscape: number;
 }
 
 export interface Command {

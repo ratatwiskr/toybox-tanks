@@ -52,8 +52,9 @@ history. Never infer merge state from a branch name, handoff title, or this file
   logical coordinates with aspect/DPR handling, and a letterboxed arena that
   never reveals extra area on wide screens.
 - All shells and blasts hurt every living tank, including the shooter after owner
-  grace and allies. Living vehicles are solid in every mode: they block and push
-  apart without collision damage. Sentries clear horde gates, moving enemies steer
+  grace and allies. Armed mines trigger on proximity to any living tank regardless
+  of faction, including the owner and allies. Living vehicles are solid in every
+  mode: they block and push apart without collision damage. Sentries clear horde gates, moving enemies steer
   around allies, and direct enemy fire waits while an ally blocks the shot line.
   Two shells that touch mid-air are both removed, any faction.
 - Default ruleset is the one-hit ruleset (ADR 0006): every tank dies in one hit,

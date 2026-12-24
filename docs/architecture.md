@@ -68,7 +68,9 @@ restricted properties. See `tsconfig.sim.json` and the ESLint config.
 - Enemy kinds are deterministic: fixed sentries keep nearest-visible-player
   targeting, roamers chase within vision, bruisers search one-bounce bank paths,
   lobbers arc poms to predicted landing points, and pranksters flee and lay mines.
-  All use bounded turning, telegraphs, and no ambient decisions. Enemy player
+  Pranksters retreat after laying and keep their patrol and flee paths clear of
+  their own live mines. All use bounded turning, telegraphs, and no ambient
+  decisions. Enemy player
   targeting prefers an eligible lure chassis (Decoy) over other players, then
   nearest as before; existing vision, line-of-sight, bank, ally-blocking, and
   friendly-fire rules are unchanged, and dead lures do not attract.
@@ -88,9 +90,10 @@ completed`, plus `error` for invalid startup maps. `stepWorld` only advances
 - Each player's dashed aim guide is limited to the configured shot budget per
   room (`Tank.aimLineShots`); a new world or restart resets it, and Mortar charge
   previews still draw. Striker and Mortar have mine slots; mine stock and
-  recharge follow `src/sim/chassis.ts` and `src/sim/kinds.ts`. Decoy has no
-  turret, aim guide, weapons, or mines; enemy targeting prefers an eligible
-  visible Decoy as its player target.
+  recharge follow `src/sim/chassis.ts` and `src/sim/kinds.ts`. An armed mine
+  triggers on proximity to any living vehicle regardless of faction; arming
+  mines stay inert. Decoy has no turret, aim guide, weapons, or mines; enemy
+  targeting prefers an eligible visible Decoy as its player target.
 - Co-op revive is explicit sim state (`World.reviveUsed`,
   `Tank.reviveProgress`) with no command-field or adapter changes. After player
   movement and before enemy/projectile advancement, the sim accumulates a

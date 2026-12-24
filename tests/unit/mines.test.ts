@@ -254,6 +254,114 @@ describe('mine timing and rules (D4-D7)', () => {
     expect(c.fuseLeft).toBe(9); // LOS blocked by wall
   });
 
+  it('an allied enemy triggers an armed enemy mine', () => {
+    const world = createEmptyWorld('coop');
+    world.players = [createTank('p1', 'player', 500, 500)];
+    const ally = createTank('s0', 'enemy', 150, 200, 'sentry');
+    const farAlly = createTank('s1', 'enemy', 400, 400, 'sentry');
+    world.enemies = [ally, farAlly];
+    world.mines.push(
+      armedMine({ ownerId: 's0', x: 140, y: 200, faction: 'enemy', fuseLeft: null }),
+    );
+
+    updateMines(world, 1 / 60);
+
+    expect(world.mines.find((m) => m.id === 1)?.dead).toBe(true);
+    expect(ally.alive).toBe(false);
+    expect(farAlly.alive).toBe(true);
+  });
+
+  it('a player teammate triggers an armed player mine', () => {
+    const world = createEmptyWorld('coop');
+    const owner = createTank('p1', 'player', 500, 500);
+    const teammate = createTank('p2', 'player', 150, 200);
+    world.players = [owner, teammate];
+    world.enemies = [createTank('s0', 'enemy', 800, 800, 'sentry')];
+    world.mines.push(armedMine({ ownerId: 'p1', x: 140, y: 200, faction: 'player' }));
+
+    updateMines(world, 1 / 60);
+
+    expect(world.mines.find((m) => m.id === 1)?.dead).toBe(true);
+    expect(teammate.alive).toBe(false);
+    expect(owner.alive).toBe(true);
+  });
+
+  it('a player owner triggers its own armed mine by proximity', () => {
+    const world = createEmptyWorld('coop');
+    const owner = createTank('p1', 'player', 150, 200);
+    world.players = [owner];
+    world.enemies = [createTank('s0', 'enemy', 800, 800, 'sentry')];
+    world.mines.push(armedMine({ ownerId: 'p1', x: 140, y: 200, faction: 'player' }));
+
+    updateMines(world, 1 / 60);
+
+    expect(world.mines.find((m) => m.id === 1)?.dead).toBe(true);
+    expect(owner.alive).toBe(false);
+  });
+
+  it('arming mines stay inert to same-faction proximity until they arm', () => {
+    const world = createEmptyWorld('coop');
+    world.players = [createTank('p1', 'player', 500, 500)];
+    const ally = createTank('s0', 'enemy', 150, 200, 'sentry');
+    world.enemies = [ally];
+    world.mines.push(
+      armedMine({
+        ownerId: 's0',
+        x: 140,
+        y: 200,
+        faction: 'enemy',
+        state: 'arming',
+        armLeft: 0.1,
+        fuseLeft: null,
+      }),
+    );
+
+    updateMines(world, 0.05);
+    expect(world.mines.find((m) => m.id === 1)?.dead).toBe(false);
+    expect(world.mines.find((m) => m.id === 1)?.state).toBe('arming');
+    expect(ally.alive).toBe(true);
+
+    updateMines(world, 0.06);
+    expect(world.mines.find((m) => m.id === 1)?.state).toBe('detonated');
+    expect(world.mines.find((m) => m.id === 1)?.dead).toBe(true);
+    expect(ally.alive).toBe(false);
+  });
+
+  it('dead wrecks do not trigger an armed mine', () => {
+    const world = createEmptyWorld('coop');
+    const wreck = createTank('p1', 'player', 150, 200);
+    wreck.alive = false;
+    wreck.hp = 0;
+    world.players = [wreck];
+    world.enemies = [createTank('s0', 'enemy', 800, 800, 'sentry')];
+    world.mines.push(armedMine({ ownerId: 'p1', x: 140, y: 200, faction: 'player' }));
+
+    updateMines(world, 1 / 60);
+
+    expect(world.mines.find((m) => m.id === 1)?.dead).toBe(false);
+  });
+
+  it('a moving planter clears the trigger radius before the mine arms', () => {
+    const world = createEmptyWorld('coop');
+    const player = createTank('p1', 'player', 300, 300);
+    const enemy = createTank('s0', 'enemy', 800, 800, 'sentry');
+    enemy.cooldown = 999;
+    world.players = [player];
+    world.enemies = [enemy];
+    expect(altWeapon(world, player)).toBe(true);
+    const mine = world.mines[0];
+    if (mine === undefined) throw new Error('expected mine');
+
+    const steps = Math.ceil(0.5 / CONFIG.fixedStep);
+    for (let tick = 0; tick < steps; tick += 1) {
+      stepWorld(world, CONFIG.fixedStep, [{ x: 1, y: 0, turn: 0, fire: false }]);
+    }
+
+    expect(mine.dead).toBe(false);
+    expect(mine.state).toBe('armed');
+    expect(player.alive).toBe(true);
+  });
+
   it('armed mine can be shot by enemy shell (D4) and shell is consumed', () => {
     const world = createEmptyWorld('coop');
     world.players = [createTank('p1', 'player', 900, 900)];

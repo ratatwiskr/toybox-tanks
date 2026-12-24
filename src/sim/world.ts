@@ -121,6 +121,7 @@ export function createTank(
       plan: null,
       srch: null,
       stuck: 0,
+      mineEscape: 0,
     },
   };
 }

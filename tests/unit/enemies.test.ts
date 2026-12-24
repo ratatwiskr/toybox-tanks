@@ -5,7 +5,7 @@ import { solveBank } from '../../src/sim/ballistics';
 import { hasLOS } from '../../src/sim/collision';
 import { layMine } from '../../src/sim/combat';
 import { updateEnemy } from '../../src/sim/enemies';
-import { KINDS } from '../../src/sim/kinds';
+import { KINDS, MINE } from '../../src/sim/kinds';
 import { createEmptyWorld, createTank, stepWorld } from '../../src/sim/world';
 
 function stepEnemy(
@@ -467,6 +467,32 @@ describe('prankster behaviour', () => {
 
     expect(minesLaid(79)).toBe(0);
     expect(minesLaid(81)).toBe(1);
+  });
+
+  it.each([
+    ['patrol', 800, 800],
+    ['flee', 400, 300],
+  ] as const)('clears its own mine after laying while in %s mode', (_label, playerX, playerY) => {
+    const world = createEmptyWorld('coop');
+    const enemy = createTank('m0', 'enemy', 200, 300, 'prankster');
+    enemy.mineCooldown = 0;
+    const player = createTank('p1', 'player', playerX, playerY);
+    world.enemies = [enemy];
+    world.players = [player];
+    const command = { x: 0, y: 0, turn: 0, fire: false };
+
+    for (let tick = 0; tick < 120; tick += 1) {
+      stepWorld(world, CONFIG.fixedStep, [command]);
+    }
+
+    expect(enemy.alive).toBe(true);
+    const mine = world.mines.find((candidate) => candidate.ownerId === enemy.id);
+    expect(mine).toBeDefined();
+    if (mine === undefined) return;
+    expect(mine.state).toBe('armed');
+    expect(Math.hypot(enemy.x - mine.x, enemy.y - mine.y)).toBeGreaterThanOrEqual(
+      enemy.r + MINE.r - 2,
+    );
   });
 
   it('flees from a seen player without carrying a gun', () => {

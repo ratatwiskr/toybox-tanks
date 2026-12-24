@@ -92,7 +92,7 @@ export function firstWall(
   y: number,
   dx: number,
   dy: number,
-  radius = CONFIG.shellRadius,
+  radius: number = CONFIG.shellRadius,
 ): WallHit | null {
   let best: WallHit | null = null;
 
@@ -126,7 +126,7 @@ export function firstTerrain(
   y: number,
   dx: number,
   dy: number,
-  radius = CONFIG.shellRadius,
+  radius: number = CONFIG.shellRadius,
 ): TerrainHit | null {
   const wall = firstWall(world, x, y, dx, dy, radius);
   let best: TerrainHit | null = wall === null ? null : { ...wall, kind: 'wall' };

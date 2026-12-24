@@ -16,8 +16,10 @@ import type { Faction, Mine, Shell, SimulationEvent, Tank, World } from './types
 //   ownerGrace (self-bank). Before ownerGrace it is inert to the shooter only.
 // - Enemy direct shell (sentry/roamer/bruiser): hurts players and other enemies after
 //   ownerGrace; hurts shooter after ownerGrace. Friendly fire is globally on.
-// - Mine blast (player/prankster): hurts every living tank except none; blocked by
-//   solid walls/cork line-of-sight. Mines do not use ownerGrace.
+// - Mine proximity trigger: any living tank regardless of faction triggers an armed
+//   mine on contact, including its owner and allies; arming mines are inert.
+// - Mine blast (player/prankster): hurts every living tank; blocked by solid
+//   walls/cork line-of-sight. Mines do not use ownerGrace.
 // - Player Mortar arc: mine-level radius/cork/chain blast (all factions, LOS-blocked, no grace).
 // - Enemy Lobber pom: smaller r46 chip blast with the same faction/LOS rules.
 // - Direct shells cancel any other direct shell on contact, regardless of faction.
@@ -306,7 +308,7 @@ export function updateMines(world: World, dt: number, events?: SimulationEvent[]
     }
 
     for (const tank of [...world.players, ...world.enemies]) {
-      if (!tank.alive || tank.faction === mine.faction) {
+      if (!tank.alive) {
         continue;
       }
       if (Math.hypot(tank.x - mine.x, tank.y - mine.y) < tank.r + MINE.r - 2) {

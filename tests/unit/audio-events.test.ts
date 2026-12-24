@@ -130,6 +130,9 @@ describe('authoritative simulation audio events', () => {
     if (mine === undefined) throw new Error('expected mine');
     mine.state = 'armed';
     mine.fuseLeft = 0.4;
+    // Move the planter clear so proximity does not detonate the mine on this tick.
+    player.x = 600;
+    player.y = 300;
     const warning: SimulationEvent[] = [];
     updateMines(world, 0.1, warning);
     expect(warning).toContainEqual({ type: 'mine', action: 'warning', faction: 'player' });
