@@ -82,7 +82,9 @@ restricted properties. See `tsconfig.sim.json` and the ESLint config.
 completed`, plus `error` for invalid startup maps. `stepWorld` only advances
   while `playing`.
 - Outcomes commit once. A same-tick defeat takes precedence over victory, and
-  committing an outcome clears combat shells.
+  committing an outcome clears combat shells. After defeat, the arena stays
+  frozen and visible behind a compact review panel; the full defeat dialog or
+  horde summary opens only on explicit request.
 - Each player's dashed aim guide is limited to the configured shot budget per
   room (`Tank.aimLineShots`); a new world or restart resets it, and Mortar charge
   previews still draw. Striker and Mortar have mine slots; mine stock and
@@ -149,9 +151,10 @@ completed`, plus `error` for invalid startup maps. `stepWorld` only advances
 | `src/presentation/body-heading.ts`                                                                                           | Presentation-only body heading tracking.                                                                                                 |
 | `src/presentation/hud-model.ts`                                                                                              | Pure HUD state for chassis-specific shell/mine/cooldown and dead/revive readouts.                                                        |
 | `src/presentation/horde-hud.ts`                                                                                              | Pure horde HUD/banner models, named wave composition icons, and structured defeat summary markup.                                        |
+| `src/presentation/defeat-review.ts`                                                                                          | Pure defeat review model and markup for the frozen-field panel.                                                                          |
 | `src/presentation/tanks-select.ts`                                                                                           | Pure Tanks-screen markup and chassis selection.                                                                                          |
 | `src/test-bridge.ts`                                                                                                         | Test-build-only scenarios, bounded manual ticks, copied snapshots, events, rendering.                                                    |
-| `src/main.ts`                                                                                                                | Menus, overlays, HUD, pause/retry, RAF loop, fixed-step accumulator, input composition.                                                  |
+| `src/main.ts`                                                                                                                | Menus, overlays, HUD, defeat review surface, pause/retry, RAF loop, fixed-step accumulator, input composition.                           |
 
 ## Guardrails
 

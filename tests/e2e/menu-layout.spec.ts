@@ -437,9 +437,12 @@ test('defeat review freezes the arena and opens options only on request', async 
   await page.getByTestId('defeat-details').click();
   await expect(page.locator('#overlay')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'A tiny setback', exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Tanks', exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Choose room', exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Menu', exact: true })).toBeVisible();
+  const detailsDialog = page.getByTestId('dialog');
+  await expect(detailsDialog.getByRole('button', { name: 'Tanks', exact: true })).toBeVisible();
+  await expect(
+    detailsDialog.getByRole('button', { name: 'Choose room', exact: true }),
+  ).toBeVisible();
+  await expect(detailsDialog.getByRole('button', { name: 'Menu', exact: true })).toBeVisible();
 });
 
 test('Retry from the defeat review restarts the frozen room', async ({ page }) => {
