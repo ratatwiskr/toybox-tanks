@@ -5,9 +5,31 @@ import { createAudioControls } from './audio/controls';
 import { createAudioSession } from './audio/session';
 import { createSoundToggle, type AudioSettings } from './audio/sound-toggle';
 import { CONFIG } from './config';
+import {
+  cycleDevice,
+  cycleMovementScheme,
+  isActionName,
+  keyboardHint,
+  loadControlProfiles,
+  profileFor,
+  removeActionBinding,
+  resetAllControls,
+  resetPlayerControls,
+  saveControlProfiles,
+  setActionBinding,
+  setProfileDeadzone,
+  setProfileTriggerThreshold,
+  withProfileField,
+  type ControlProfiles,
+  type InputBinding,
+  type PlayerIndex,
+} from './input/bindings';
 import { GamepadAdapter, type GamepadSource, type MenuDirection } from './input/gamepad';
 import { KeyboardAdapter } from './input/keyboard';
 import { createMobileControls, gamepadMode, gamepadSlot, touchHelperText } from './input/mobile';
+import { applyMovementScheme } from './input/routing';
+import { SLIDER_KEYS } from './input/slider-keys';
+import { controlsPanelMarkup, type CaptureState } from './presentation/controls-panel';
 import { advanceWorld } from './presentation/body-heading';
 import {
   fallbackMapName,
@@ -121,6 +143,12 @@ const sound = createSoundToggle(audio, settings, dialog);
 const renderer = createRenderer(canvas);
 const keyboard = new KeyboardAdapter();
 const gamepads = new GamepadAdapter();
+let controlProfiles: ControlProfiles = loadControlProfiles();
+keyboard.setProfiles(controlProfiles);
+gamepads.setProfiles(controlProfiles);
+let controlsPlayer: PlayerIndex = 0;
+let pendingCapture: CaptureState | null = null;
+let returnFocusTestId: string | null = null;
 const gamepadSource: GamepadSource = {
   getGamepads: () => (typeof navigator.getGamepads === 'function' ? navigator.getGamepads() : []),
 };
@@ -358,6 +386,13 @@ function clearInputs(): void {
   discardGestures(world);
 }
 
+function applyControlProfiles(next: ControlProfiles): void {
+  controlProfiles = next;
+  saveControlProfiles(next);
+  keyboard.setProfiles(next);
+  gamepads.setProfiles(next);
+}
+
 function pollGamepads(): void {
   const previous = gamepads.assigned.map((pad) => `${String(pad.index)}:${pad.id}`);
   const startRequest = { pending: false };
@@ -375,6 +410,10 @@ function pollGamepads(): void {
     onMenuBack: () => {
       menuBack();
     },
+    isCapturing: () => pendingCapture !== null && pendingCapture.device === 'gamepad',
+    onCapture: (binding) => {
+      finishCapture(binding);
+    },
   });
   const next = gamepads.assigned.map((pad) => `${String(pad.index)}:${pad.id}`);
   const changed =
@@ -391,10 +430,13 @@ function pollGamepads(): void {
 }
 
 function readCommand(index: number): Command {
+  const player: PlayerIndex = index === 0 ? 0 : 1;
+  const profile = profileFor(controlProfiles, player);
   const fallback = keyboard.readCommand(index);
-  const slot = gamepadSlot(index, world.mode, mobile.enabled);
-  const command = slot === null ? fallback : gamepads.readCommand(slot, fallback);
-  return index === 0 && mobile.enabled ? mobile.readCommand(command) : command;
+  const slot = gamepadSlot(index, world.mode, mobile.enabled, controlProfiles.swapPads);
+  const command = slot === null ? fallback : gamepads.readCommand(slot, fallback, profile);
+  const withTouch = index === 0 && mobile.enabled ? mobile.readCommand(command) : command;
+  return applyMovementScheme(withTouch, profile.movementScheme);
 }
 
 const LOGO_COLORS = ['#ef4444', '#f59e0b', '#22c55e', '#3b82f6', '#a855f7'] as const;
@@ -414,9 +456,11 @@ function toyboxLogoHTML(): string {
 }
 
 function tipSignHTML(): string {
+  const p1 = keyboardHint(profileFor(controlProfiles, 0)).replaceAll(' · ', ' + ');
+  const p2 = keyboardHint(profileFor(controlProfiles, 1)).replaceAll(' · ', ' + ');
   const text = mobile.enabled
     ? 'Left thumb drive · Right thumb aim + fire'
-    : 'Gamepad or keyboard: P1 WASD + Q/E + F · P2 Arrows + , . + Enter';
+    : `Gamepad or keyboard: P1 ${p1} · P2 ${p2}`;
   return `<div class="sign">${text}</div>`;
 }
 
@@ -466,6 +510,19 @@ function optionsContent(): OverlayContent {
     actions: button('Back', 'back', true),
     className: 'options-screen',
     body: `<div class="options-panel"><div class="option-rows" data-options-rows><div class="option-row"><span>Sound</span><button type="button" data-action="sound" class="wood-btn wood-btn-small">Sound on</button></div></div></div>`,
+  };
+}
+
+function controlsContent(): OverlayContent {
+  return {
+    head: '<h1 id="dialogTitle">Controls</h1>',
+    actions: button('Back', 'controls-back', true),
+    className: 'controls-screen',
+    body: controlsPanelMarkup({
+      profiles: controlProfiles,
+      player: controlsPlayer,
+      capture: pendingCapture,
+    }),
   };
 }
 
@@ -627,6 +684,9 @@ function overlayContent(state: GameState): OverlayContent {
   if (menuScreen === 'options') {
     return optionsContent();
   }
+  if (menuScreen === 'controls') {
+    return controlsContent();
+  }
   switch (state) {
     case 'menu':
       return {
@@ -733,13 +793,15 @@ function setOverlay(): void {
           ? `tanks:${selectedMode}:${loadout.join(',')}`
           : menuScreen === 'options'
             ? 'options'
-            : reviewShown
-              ? `defeat-review:${world.runKind}`
-              : world.state === 'menu'
-                ? `menu:${menuScreen}`
-                : world.state === 'paused'
-                  ? 'paused'
-                  : world.state;
+            : menuScreen === 'controls'
+              ? 'controls'
+              : reviewShown
+                ? `defeat-review:${world.runKind}`
+                : world.state === 'menu'
+                  ? `menu:${menuScreen}`
+                  : world.state === 'paused'
+                    ? 'paused'
+                    : world.state;
   if (lastShownState === overlayKey) {
     syncFullscreenButtons();
     return;
@@ -802,15 +864,22 @@ function setOverlay(): void {
   if (menuScreen === 'options') {
     mountOptions();
   }
+  if (menuScreen === 'controls') {
+    mountControls();
+  }
   sound.sync();
   syncFullscreenButtons();
 
   const requestedAction = returnFocusAction ?? (menuScreen === 'confirm' ? 'confirm-cancel' : null);
+  const requestedTestId = returnFocusTestId;
   const requested =
-    requestedAction === null
-      ? null
-      : dialog.querySelector<HTMLButtonElement>(`[data-action="${requestedAction}"]`);
+    requestedAction !== null
+      ? dialog.querySelector<HTMLButtonElement>(`[data-action="${requestedAction}"]`)
+      : requestedTestId === null
+        ? null
+        : dialog.querySelector<HTMLButtonElement>(`[data-testid="${requestedTestId}"]`);
   returnFocusAction = null;
+  returnFocusTestId = null;
   const first =
     requested ??
     (menuScreen === 'levels'
@@ -818,7 +887,10 @@ function setOverlay(): void {
       : menuScreen === 'tanks'
         ? (dialog.querySelector<HTMLButtonElement>('.tank-card--selected') ??
           dialog.querySelector<HTMLButtonElement>('button'))
-        : (dialog.querySelector('.wood-btn-green') ?? dialog.querySelector('button')));
+        : menuScreen === 'controls'
+          ? (dialog.querySelector<HTMLButtonElement>('.controls-tab--active') ??
+            dialog.querySelector<HTMLButtonElement>('button'))
+          : (dialog.querySelector('.wood-btn-green') ?? dialog.querySelector('button')));
   if (first instanceof HTMLButtonElement) {
     first.focus({ preventScroll: true });
     first.scrollIntoView({ block: 'nearest', inline: 'nearest' });
@@ -863,6 +935,91 @@ function mountOptions(): void {
       rows.append(note);
     }
   }
+  const controlsRow = document.createElement('div');
+  controlsRow.className = 'option-row';
+  const controlsLabel = document.createElement('span');
+  controlsLabel.textContent = 'Controls';
+  const controlsButton = document.createElement('button');
+  controlsButton.type = 'button';
+  controlsButton.className = 'wood-btn wood-btn-small';
+  controlsButton.dataset.action = 'controls';
+  controlsButton.dataset.testid = 'controls-open';
+  controlsButton.textContent = 'Customize controls';
+  controlsRow.append(controlsLabel, controlsButton);
+  rows.append(controlsRow);
+}
+
+function mountControls(): void {
+  for (const input of dialog.querySelectorAll<HTMLInputElement>('input[type="range"]')) {
+    input.addEventListener('keydown', (event) => {
+      if (SLIDER_KEYS.has(event.key)) {
+        event.stopPropagation();
+      }
+    });
+  }
+}
+
+function captureTestId(capture: CaptureState): string {
+  return capture.index === null
+    ? `add-${String(capture.player)}-${capture.action}-${capture.device}`
+    : `binding-${String(capture.player)}-${capture.action}-${String(capture.index)}`;
+}
+
+function refreshControlsUi(focusTestId: string | null = null): void {
+  if (menuScreen !== 'controls') {
+    return;
+  }
+  returnFocusTestId = focusTestId;
+  lastShownState = '';
+  setOverlay();
+  updateHUD();
+}
+
+function startCapture(next: CaptureState): void {
+  pendingCapture = next;
+  clearInputs();
+  refreshControlsUi(captureTestId(next));
+}
+
+function finishCapture(binding: InputBinding | null): void {
+  const capture = pendingCapture;
+  if (capture === null) {
+    return;
+  }
+  pendingCapture = null;
+  if (binding !== null) {
+    applyControlProfiles(
+      setActionBinding(controlProfiles, capture.player, capture.action, binding, capture.index),
+    );
+  }
+  clearInputs();
+  refreshControlsUi(captureTestId(capture));
+}
+
+function openControls(): void {
+  if (world.state !== 'menu' && world.state !== 'paused') {
+    return;
+  }
+  menuScreen = 'controls';
+  controlsPlayer = 0;
+  pendingCapture = null;
+  lastShownState = '';
+  clearInputs();
+  setOverlay();
+  updateHUD();
+}
+
+function closeControls(): void {
+  if (menuScreen !== 'controls') {
+    return;
+  }
+  pendingCapture = null;
+  menuScreen = 'options';
+  returnFocusAction = 'controls';
+  lastShownState = '';
+  clearInputs();
+  setOverlay();
+  updateHUD();
 }
 
 function openOptions(): void {
@@ -990,6 +1147,8 @@ function resumeGame(): void {
 function togglePause(): void {
   if (menuScreen === 'confirm') {
     cancelConfirmation();
+  } else if (menuScreen === 'controls') {
+    closeControls();
   } else if (menuScreen === 'options') {
     closeOptions();
   } else if (menuScreen === 'tanks') {
@@ -1010,6 +1169,10 @@ function togglePause(): void {
 function menuBack(): void {
   if (menuScreen === 'confirm') {
     cancelConfirmation();
+    return;
+  }
+  if (menuScreen === 'controls') {
+    closeControls();
     return;
   }
   if (menuScreen === 'options') {
@@ -1039,6 +1202,10 @@ function menuBack(): void {
 }
 
 function handleEscape(): void {
+  if (pendingCapture !== null) {
+    finishCapture(null);
+    return;
+  }
   if (world.state === 'playing') {
     pauseGame();
     return;
@@ -1504,6 +1671,63 @@ function act(action: string, actionButton?: HTMLButtonElement): void {
     cancelConfirmation();
   } else if (action === 'confirm-accept') {
     acceptConfirmation();
+  } else if (action === 'controls') {
+    openControls();
+  } else if (action === 'controls-back') {
+    closeControls();
+  } else if (action === 'controls-player') {
+    controlsPlayer = actionButton?.dataset.player === '1' ? 1 : 0;
+    pendingCapture = null;
+    clearInputs();
+    refreshControlsUi(`controls-p${String(controlsPlayer + 1)}`);
+  } else if (action === 'controls-scheme') {
+    applyControlProfiles(
+      withProfileField(controlProfiles, controlsPlayer, (profile) => ({
+        ...profile,
+        movementScheme: cycleMovementScheme(profile.movementScheme),
+      })),
+    );
+    clearInputs();
+    refreshControlsUi('controls-scheme');
+  } else if (action === 'controls-device') {
+    applyControlProfiles(
+      withProfileField(controlProfiles, controlsPlayer, (profile) => ({
+        ...profile,
+        device: cycleDevice(profile.device),
+      })),
+    );
+    clearInputs();
+    refreshControlsUi('controls-device');
+  } else if (action === 'controls-capture' || action === 'controls-add') {
+    const actionName = actionButton?.dataset.actionName;
+    if (actionName !== undefined && isActionName(actionName)) {
+      const player: PlayerIndex = actionButton?.dataset.player === '1' ? 1 : 0;
+      const device = actionButton?.dataset.device === 'gamepad' ? 'gamepad' : 'keyboard';
+      const rawIndex = actionButton?.dataset.index;
+      const index = action === 'controls-add' || rawIndex === undefined ? null : Number(rawIndex);
+      startCapture({ player, action: actionName, index, device });
+    }
+  } else if (action === 'controls-remove') {
+    const actionName = actionButton?.dataset.actionName;
+    const player: PlayerIndex = actionButton?.dataset.player === '1' ? 1 : 0;
+    const index = Number(actionButton?.dataset.index);
+    if (actionName !== undefined && isActionName(actionName) && Number.isInteger(index)) {
+      applyControlProfiles(removeActionBinding(controlProfiles, player, actionName, index));
+      clearInputs();
+      refreshControlsUi(`add-${String(player)}-${actionName}-keyboard`);
+    }
+  } else if (action === 'controls-reset') {
+    const which = actionButton?.dataset.player;
+    pendingCapture = null;
+    if (which === 'all') {
+      applyControlProfiles(resetAllControls());
+    } else {
+      applyControlProfiles(resetPlayerControls(controlProfiles, which === '1' ? 1 : 0));
+    }
+    clearInputs();
+    refreshControlsUi(
+      which === 'all' ? 'controls-reset-all' : `controls-reset-p${which === '1' ? '2' : '1'}`,
+    );
   } else if (action === 'options') {
     openOptions();
   } else if (action === 'back') {
@@ -1603,15 +1827,15 @@ function updateHUD(): void {
     }
     if (pill.hidden) pill.hidden = false;
 
-    const keyboardHint = index === 0 ? 'WASD · Q/E · F' : 'Arrows · ,/. · Enter';
-    const slot = gamepadSlot(index, world.mode, mobile.enabled);
+    const keyText = keyboardHint(profileFor(controlProfiles, index === 0 ? 0 : 1));
+    const slot = gamepadSlot(index, world.mode, mobile.enabled, controlProfiles.swapPads);
     const pad = slot === null ? undefined : gamepads.assigned[slot];
     const deviceText =
       index === 0 && mobile.enabled
         ? 'Touch P1 + keyboard'
         : pad === undefined
-          ? `${keyboardHint} · keyboard · no gamepad`
-          : `${keyboardHint} + Pad ${String(pad.index + 1)}`;
+          ? `${keyText} · keyboard · no gamepad`
+          : `${keyText} + Pad ${String(pad.index + 1)}`;
     setAttr(pill, 'data-device', deviceText);
     setAttr(pill, 'title', pad?.id ?? 'Keyboard');
     renderHudStatus(index, player, world);
@@ -1668,6 +1892,62 @@ function onActionClick(event: MouseEvent): void {
 
 dialog.addEventListener('click', onActionClick);
 defeatReview.addEventListener('click', onActionClick);
+
+dialog.addEventListener('input', (event) => {
+  const target = event.target;
+  if (!(target instanceof HTMLInputElement)) {
+    return;
+  }
+  if (target.dataset.controlsDeadzone !== undefined) {
+    const player: PlayerIndex = target.dataset.controlsDeadzone === '1' ? 1 : 0;
+    clearInputs();
+    applyControlProfiles(setProfileDeadzone(controlProfiles, player, target.valueAsNumber));
+  } else if (target.dataset.controlsTrigger !== undefined) {
+    const player: PlayerIndex = target.dataset.controlsTrigger === '1' ? 1 : 0;
+    clearInputs();
+    applyControlProfiles(setProfileTriggerThreshold(controlProfiles, player, target.valueAsNumber));
+  }
+});
+
+dialog.addEventListener('change', (event) => {
+  const target = event.target;
+  if (target instanceof HTMLInputElement && target.dataset.controlsSwap !== undefined) {
+    clearInputs();
+    applyControlProfiles({ ...controlProfiles, swapPads: target.checked });
+    refreshControlsUi('controls-swap');
+  }
+});
+
+window.addEventListener(
+  'keydown',
+  (event) => {
+    if (pendingCapture === null || pendingCapture.device !== 'keyboard') {
+      return;
+    }
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if (event.repeat) {
+      return;
+    }
+    if (event.code === 'Escape') {
+      finishCapture(null);
+      return;
+    }
+    finishCapture({ kind: 'key', code: event.code });
+  },
+  true,
+);
+window.addEventListener(
+  'keyup',
+  (event) => {
+    if (pendingCapture === null || pendingCapture.device !== 'keyboard') {
+      return;
+    }
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  },
+  true,
+);
 
 function containTabFocus(container: HTMLElement, event: KeyboardEvent): void {
   if (event.key !== 'Tab') {
@@ -2031,6 +2311,9 @@ if (__TEST_BUILD__) {
     },
     showOptions: () => {
       openOptions();
+    },
+    showControls: () => {
+      openControls();
     },
     showTanks: () => {
       openTanks('modes');

@@ -139,6 +139,11 @@ export interface EnemyAi {
   mineEscape: number;
 }
 
+export interface TankDrive {
+  readonly throttle: number;
+  readonly steer: number;
+}
+
 export interface Command {
   readonly x: number;
   readonly y: number;
@@ -147,6 +152,9 @@ export interface Command {
   readonly aim?: number;
   readonly alt?: boolean;
   readonly cancel?: boolean;
+  // Explicit tank-scheme intent; when present the sim owns hull motion and
+  // couples the turret's hull-relative angle. Absent keeps directional play.
+  readonly drive?: TankDrive;
 }
 
 export interface Tank {

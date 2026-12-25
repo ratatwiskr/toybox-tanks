@@ -37,21 +37,22 @@ Frozen records in `docs/history/` are exceptions.
 ADRs record decisions. Do not rewrite accepted ADRs; add a new ADR and link both
 records.
 
-| ADR                                                  | Topic                                         |
-| ---------------------------------------------------- | --------------------------------------------- |
-| [0001](adr/0001-visual-gate-pending.md)              | Visual regression gate stays pending          |
-| [0002](adr/0002-destructible-cork.md)                | Destructible cork and its gameplay contract   |
-| [0003](adr/0003-shell-shell-collision.md)            | Shell-shell collision neutralizes both shells |
-| [0004](adr/0004-asset-integration-approach.md)       | Asset integration approach                    |
-| [0005](adr/0005-svg-art-for-walls-and-cork.md)       | SVG wall and cork artwork                     |
-| [0006](adr/0006-one-hit-default-ruleset.md)          | One-hit default ruleset                       |
-| [0007](adr/0007-chassis-shootable-mines-and-arcs.md) | Chassis, shootable mines, and Mortar arcs     |
-| [0008](adr/0008-shared-revive.md)                    | Shared revive                                 |
-| [0009](adr/0009-bulwark-bumper.md)                   | Bulwark chassis and hull-facing bumper        |
-| [0010](adr/0010-current-state-clarifications.md)     | Status corrections for earlier ADRs           |
-| [0011](adr/0011-bulwark-deflection-clearance.md)     | Bulwark deflection clears the tank circle     |
-| [0012](adr/0012-decoy-chassis-lure.md)               | Decoy chassis and lure targeting              |
-| [0013](adr/0013-any-vehicle-triggers-mines.md)       | Any vehicle triggers mines; Prankster clears  |
+| ADR                                                  | Topic                                          |
+| ---------------------------------------------------- | ---------------------------------------------- |
+| [0001](adr/0001-visual-gate-pending.md)              | Visual regression gate stays pending           |
+| [0002](adr/0002-destructible-cork.md)                | Destructible cork and its gameplay contract    |
+| [0003](adr/0003-shell-shell-collision.md)            | Shell-shell collision neutralizes both shells  |
+| [0004](adr/0004-asset-integration-approach.md)       | Asset integration approach                     |
+| [0005](adr/0005-svg-art-for-walls-and-cork.md)       | SVG wall and cork artwork                      |
+| [0006](adr/0006-one-hit-default-ruleset.md)          | One-hit default ruleset                        |
+| [0007](adr/0007-chassis-shootable-mines-and-arcs.md) | Chassis, shootable mines, and Mortar arcs      |
+| [0008](adr/0008-shared-revive.md)                    | Shared revive                                  |
+| [0009](adr/0009-bulwark-bumper.md)                   | Bulwark chassis and hull-facing bumper         |
+| [0010](adr/0010-current-state-clarifications.md)     | Status corrections for earlier ADRs            |
+| [0011](adr/0011-bulwark-deflection-clearance.md)     | Bulwark deflection clears the tank circle      |
+| [0012](adr/0012-decoy-chassis-lure.md)               | Decoy chassis and lure targeting               |
+| [0013](adr/0013-any-vehicle-triggers-mines.md)       | Any vehicle triggers mines; Prankster clears   |
+| [0014](adr/0014-customizable-controls.md)            | Customizable controls and tank movement scheme |
 
 ## Look up current facts in the source
 

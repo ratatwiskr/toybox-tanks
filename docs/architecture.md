@@ -41,11 +41,18 @@ restricted properties. See `tsconfig.sim.json` and the ESLint config.
   seconds. Simulation code must not read wall-clock time, schedule callbacks, or
   poll devices.
 - Input is explicit: each player receives a `Command` describing movement, turret
-  turn, aim, fire, secondary-weapon, and optional charged-shot cancel intent. The
-  input adapter owns key state; the simulation owns results. Player chassis come
-  from `src/sim/chassis.ts`; tap/hold charge, post-launch ground lock, gesture
-  discard, hull heading (`Tank.hullAngle`), and Bulwark bumper cooldown are
-  per-tank sim state, not command fields. A weaponless chassis (Decoy) drives
+  turn, aim, fire, secondary-weapon, optional charged-shot cancel, and optional
+  tank-drive (`{ throttle, steer }`) intent. The input adapter owns key state;
+  the simulation owns results. Player chassis come from `src/sim/chassis.ts`;
+  tap/hold charge, post-launch ground lock, gesture discard, hull heading
+  (`Tank.hullAngle`), and Bulwark bumper cooldown are per-tank sim state, not
+  command fields. When `Command.drive` is present, the sim steers the hull at
+  `CONFIG.hullTurnSpeed`, keeps the turret's hull-relative offset by taking the
+  hull delta, and moves along the hull; without it directional movement is
+  unchanged. Per-player control profiles (`src/input/bindings.ts`) own keyboard
+  and gamepad bindings, device mode, movement scheme, deadzone, trigger
+  threshold, conflict queries, and versioned local storage; adapters read the
+  active profiles and emit the same `Command`. A weaponless chassis (Decoy) drives
   and updates its hull heading, but ignores turret aim, turn, fire, and alt
   commands and never creates a shell, mine, or arc.
 - Collision is swept and earliest-hit: shells travel their full distance per step,
@@ -144,8 +151,11 @@ completed`, plus `error` for invalid startup maps. `stepWorld` only advances
 | `src/render/renderer.ts`                                                                                                     | DPR-aware Canvas rendering, aim/first-bounce guide, effects; read-only canvas surface.                                                   |
 | `src/render/assets.ts`, `asset-manifest.ts`, `asset-data.ts`, `svg-loader.ts`, `floor.ts`, `floor-data.ts`, `canvas-size.ts` | Bundled asset validation, SVG decode/cache, floor pattern, fallbacks, and canvas sizing.                                                 |
 | `src/audio/assets.ts`, `events.ts`, `session.ts`, `browser.ts`, `silent.ts`, `controls.ts`, `sound-toggle.ts`                | Audio asset mapping, event-to-sound mapping, optional session, controls, and silent build mode.                                          |
-| `src/input/keyboard.ts`                                                                                                      | Key sets, held-key state, focus/overlay guards, command sampling.                                                                        |
-| `src/input/gamepad.ts`                                                                                                       | Pad assignment, deadzones, stick/keyboard precedence, fire, Start, menu navigation.                                                      |
+| `src/input/bindings.ts`                                                                                                      | Versioned per-player control profiles, defaults, validation, storage, conflicts, labels, and reset helpers.                              |
+| `src/input/routing.ts`                                                                                                       | Gamepad slot assignment with touch-P1 and pad-swap rules, and movement-scheme projection.                                                |
+| `src/input/keyboard.ts`                                                                                                      | Profile-driven key bindings, held-key state, focus/overlay guards, command sampling.                                                     |
+| `src/input/gamepad.ts`                                                                                                       | Pad assignment, profile-driven buttons/sticks, deadzones, stick/keyboard precedence, capture edges, Start, menu navigation.              |
+| `src/presentation/controls-panel.ts`                                                                                         | Controls screen markup: player tabs, binding slots, conflict summary, sliders, swap, resets.                                             |
 | `src/input/touch.ts`                                                                                                         | Touch move/aim gestures, tap-to-fire, configurable hold-fire, and edge-triggered secondary-button state.                                 |
 | `src/input/mobile.ts`                                                                                                        | Compact touch layout, secondary button, fullscreen toggle, play-only dismissible portrait hint, and hold-fire options.                   |
 | `src/presentation/level-select.ts`                                                                                           | Pure level-select row, scrollable-list, preview markup (including the horde enemy legend), and blueprint-preview SVG generation.         |

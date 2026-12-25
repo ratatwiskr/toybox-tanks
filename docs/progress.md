@@ -12,63 +12,73 @@ Live PR, CI and deployment state is authoritative on GitHub.
 
 ## Active work
 
-Branch `fix/124-any-vehicle-triggers-mines` (based on `main` after #128 merged
-the #120 defeat review): issue #124 "Bug: any vehicle triggers mines".
+Branch `feat/122-customize-controls` (based on `main` after #129 merged the #124
+mine-trigger fix): issue #122 "Customize controls" (ADR 0014).
 
-- Armed mines now trigger on proximity to any living tank regardless of faction,
-  including the planter, teammates, and allied enemies; arming mines stay inert
-  and dead wrecks do not trigger. The contact-matrix comment, architecture
-  contract, and `AGENTS.md` invariant were updated (ADR 0013).
-- Prankster clears its own mine after laying: it retreats away for the arming
-  duration, then keeps patrol and flee paths clear of its own live mines. No
-  broad mine-avoidance AI was added; allied mines can still trigger it.
-- Unit coverage adds same-faction proximity, arming inertness, dead-wreck
-  immunity, moving planter clearance, and Prankster self-preservation. Fixtures
-  that stood a tank on its own mine moved clear (`audio-events`, `mortar`).
-- The merged #120 defeat review work is archived in
-  `docs/history/defeat-review-2026-12.md`; earlier issue #121 evidence is in
-  `docs/history/ux-improvements-2026-12.md`.
+- Per-player control profiles in `src/input/bindings.ts`: keyboard/gamepad action
+  bindings with multiple bindings per action, bindable keyboard Mortar cancel,
+  device mode, movement scheme, per-player deadzone and trigger threshold, pad
+  swap, conflict queries, versioned `localStorage` persistence with defensive
+  fallback, and Reset P1/P2/All.
+- Keyboard and gamepad adapters read active profiles and capture bindings through
+  the existing listeners and single poll loop. Gamepad capture suppresses
+  pause/menu edges and re-arms neutral on exit.
+- Controls screen (`src/presentation/controls-panel.ts`) opens from Options with
+  P1/P2 tabs, binding slots/add/remove, conflict badges, sliders, pad swap,
+  scheme/device toggles, and resets. HUD/title keyboard hints derive from active
+  profiles.
+- Tank movement scheme uses optional `Command.drive`; the sim rotates the hull,
+  carries the hull delta into the turret for a stable hull-relative offset,
+  applies turret aim/turn on top, and keeps directional movement unchanged.
+  Mortar driving restrictions, Decoy steering, and Bulwark hull facing follow.
+- Unit coverage in `tests/unit/controls.test.ts`; focused browser coverage in
+  `tests/e2e/controls.spec.ts`; visual scene `ui-controls` registered in
+  `tests/visual/catalogue-support.ts`.
 
 ## Next action
 
-Owner: review branch `fix/124-any-vehicle-triggers-mines`, playtest mine
-self/ally triggers and Prankster behaviour, and apply GitHub/PR updates. After
-review of the merged #120 visual changes, extract a fresh screenshot baseline
-with `npm run capture:visual:baseline`; this #124 change is simulation-only and
-adds no visual change or scene.
+Owner: review branch `feat/122-customize-controls`, playtest keyboard/gamepad
+rebinding, tank scheme, and touch-P1 mixed co-op, and apply GitHub/PR updates.
+Because this is a visual change, extract a fresh screenshot baseline with
+`npm run capture:visual:baseline` after comparing and reviewing `ui-controls`
+and the Options/title changes.
 
 ## Open items
 
 - Full visual comparison/baseline capture and non-Chromium browser suites
   (`test:browsers`) were not run here; see Verification.
+- Physical gamepad rebinding, trigger thresholds, disconnect/reconnect, pad swap,
+  and shared-keyboard rollover remain manual hardware checks.
 - Existing release fullscreen review hit-test flake after `context.spec.ts`
   under sandbox Chromium remains unresolved (see history); not retested here.
-- Physical mobile controls, landscape hint feel, audible mix, and the #120
-  defeat review panel on real touch hardware still need owner checks.
 - Multi-Prankster rooms can still lose a Prankster to another Prankster's mine
-  under full friendly fire; single-Prankster campaign probes survived without
-  self-detonation.
+  under full friendly fire (see history).
+- Old `.tmp/` logs, handoffs, and `.tmp/github/` drafts are still piled up and
+  can be cleaned up.
 
 ## Verification
 
-Local evidence on 2026-12-24 (working tree on
-`fix/124-any-vehicle-triggers-mines`; workspace Node `24.11.0` / npm `12.2.0`):
+Local evidence on 2026-12-24 (working tree on `feat/122-customize-controls`;
+workspace Node `24.11.0` / npm `12.2.0`):
 
-- `npx vitest run tests/unit/mines.test.ts` — new same-faction proximity tests
-  failed before the production change as expected, then passed after the change.
-- Temporary Prankster probe (removed after measuring) showed self-detonation on
-  the first laid mine at the arming tick in patrol and flee setups; after the
-  movement fix, single-Prankster campaign-room probes survived without
-  self-detonation (multi-Prankster deaths came from allied mines).
 - `npm run verify:fast` — exit 0 (format, lint, typecheck, all unit tests).
 - `npm run test:coverage` — exit 0 (simulation coverage thresholds met).
+- `npx vitest run tests/unit/controls.test.ts` — exit 0 (profile defaults,
+  corrupt storage fallback, conflicts, resets, routing, keyboard/gamepad capture
+  and rebinding, gamepad neutral guard, tank-scheme sim).
+- Chromium browser checks with a temporary sandbox-flags config (removed after
+  the run): `tests/e2e/controls.spec.ts` — exit 0; `tests/e2e/gamepad.spec.ts`
+  — exit 0; `tests/e2e/input-ownership.spec.ts` — exit 0; focused
+  `tests/e2e/menu-layout.spec.ts` (options/controls layout, Back placement,
+  normal-case, options rows) — exit 0; focused `tests/e2e/smoke.spec.ts`
+  (options/sound and keyboard focus wrap) — exit 0.
 - Not run: full `test:e2e`, `test:release`, `test:browsers`, `verify`,
-  `maps:check` (no map changes), and browser specs (no UI change).
+  `maps:check` (no map changes), full visual comparison/baseline capture, and
+  non-Chromium browser suites.
 
 ## Environment
 
 Sandbox has Node `24.11.0` / npm `12.2.0` (not the Volta pins in `package.json`).
 `PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/toybox-tanks-playwright"` with Chromium
 revision `1248`/headless shell `156.0.8078.4`. See `docs/verification.md` and
-`AGENTS.md` for the durable procedure and guardrails. Old `.tmp/` logs and
-handoffs are still piled up and can be cleaned up.
+`AGENTS.md` for the durable procedure and guardrails.

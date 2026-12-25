@@ -1,15 +1,12 @@
 import type { Command } from '../sim/types';
-
-type KeySet = {
-  readonly left: string;
-  readonly right: string;
-  readonly up: string;
-  readonly down: string;
-  readonly ccw: string;
-  readonly cw: string;
-  readonly fire: string;
-  readonly alt: string;
-};
+import {
+  ACTION_NAMES,
+  SYSTEM_KEYS,
+  defaultControlProfiles,
+  profileFor,
+  type ControlProfiles,
+  type PlayerControlProfile,
+} from './bindings';
 
 export interface KeyboardCallbacks {
   isFocused(): boolean;
@@ -19,60 +16,66 @@ export interface KeyboardCallbacks {
   onDebug(): void;
 }
 
-const KEYSETS: readonly KeySet[] = [
-  {
-    left: 'KeyA',
-    right: 'KeyD',
-    up: 'KeyW',
-    down: 'KeyS',
-    ccw: 'KeyQ',
-    cw: 'KeyE',
-    fire: 'KeyF',
-    alt: 'KeyG',
-  },
-  {
-    left: 'ArrowLeft',
-    right: 'ArrowRight',
-    up: 'ArrowUp',
-    down: 'ArrowDown',
-    ccw: 'Comma',
-    cw: 'Period',
-    fire: 'Enter',
-    alt: 'Slash',
-  },
-];
-
-const CONTROL_KEYS = new Set<string>([
-  ...KEYSETS.flatMap((keys) => Object.values(keys)),
-  'Escape',
-  'KeyR',
-  'Backquote',
-]);
-
 function isButtonTarget(event: KeyboardEvent): boolean {
   return event.target instanceof HTMLElement && event.target.tagName === 'BUTTON';
 }
 
+function actionHeld(
+  profile: PlayerControlProfile,
+  action: (typeof ACTION_NAMES)[number],
+  held: ReadonlySet<string>,
+): boolean {
+  return profile.actions[action].some(
+    (binding) => binding.kind === 'key' && held.has(binding.code),
+  );
+}
+
 export class KeyboardAdapter {
   readonly held = new Set<string>();
+  private profiles: ControlProfiles = defaultControlProfiles();
+
+  setProfiles(profiles: ControlProfiles): void {
+    this.profiles = profiles;
+  }
 
   clear(): void {
     this.held.clear();
   }
 
+  private activeControlKeys(): ReadonlySet<string> {
+    const keys = new Set<string>(SYSTEM_KEYS);
+    for (const profile of [this.profiles.p1, this.profiles.p2]) {
+      for (const action of ACTION_NAMES) {
+        for (const binding of profile.actions[action]) {
+          if (binding.kind === 'key') keys.add(binding.code);
+        }
+      }
+    }
+    return keys;
+  }
+
   readCommand(index: number): Command {
-    const keys = KEYSETS[index];
-    if (keys === undefined) {
+    if (index !== 0 && index !== 1) {
+      return { x: 0, y: 0, turn: 0, fire: false };
+    }
+    const profile = profileFor(this.profiles, index === 0 ? 0 : 1);
+    if (profile.device === 'gamepad') {
       return { x: 0, y: 0, turn: 0, fire: false };
     }
 
-    return {
-      x: Number(this.held.has(keys.right)) - Number(this.held.has(keys.left)),
-      y: Number(this.held.has(keys.down)) - Number(this.held.has(keys.up)),
-      turn: Number(this.held.has(keys.cw)) - Number(this.held.has(keys.ccw)),
-      fire: this.held.has(keys.fire),
-      alt: this.held.has(keys.alt),
-    };
+    const held = this.held;
+    const active = (action: (typeof ACTION_NAMES)[number]): boolean =>
+      actionHeld(profile, action, held);
+
+    const x = Number(active('right')) - Number(active('left'));
+    const y = Number(active('down')) - Number(active('up'));
+    const turn = Number(active('turretCW')) - Number(active('turretCCW'));
+    const fire = active('fire');
+    const alt = active('alt');
+    const cancel = active('cancel');
+
+    const command: Command = { x, y, turn, fire, alt };
+    return cancel ? { ...command, cancel: true } : command;
   }
 
   heldCount(): number {
@@ -81,7 +84,8 @@ export class KeyboardAdapter {
 
   attach(callbacks: KeyboardCallbacks): () => void {
     const onKeyDown = (event: KeyboardEvent): void => {
-      if (!callbacks.isFocused() || !CONTROL_KEYS.has(event.code)) {
+      const controlKeys = this.activeControlKeys();
+      if (!callbacks.isFocused() || !controlKeys.has(event.code)) {
         return;
       }
 
@@ -122,7 +126,7 @@ export class KeyboardAdapter {
 
       if (
         callbacks.isFocused() &&
-        CONTROL_KEYS.has(event.code) &&
+        this.activeControlKeys().has(event.code) &&
         !(isButtonTarget(event) && event.code === 'Enter')
       ) {
         event.preventDefault();

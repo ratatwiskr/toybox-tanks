@@ -315,6 +315,11 @@ export function reviveCandidate(
   return null;
 }
 
+function clampDrive(value: number): number {
+  if (!Number.isFinite(value)) return 0;
+  return Math.max(-1, Math.min(1, value));
+}
+
 export function discardGestures(world: World): void {
   for (const player of world.players) {
     player.fireHeld = null;
@@ -621,18 +626,30 @@ export function stepWorld(
 
     let mx = command.x;
     let my = command.y;
-    const length = Math.hypot(mx, my);
-
-    if (length > 1) {
-      mx /= length;
-      my /= length;
-    }
-
     const chassis = CHASSIS[player.chassis ?? STRIKER.id];
     const px = player.x;
     const py = player.y;
-    moveTank(world, player, mx * chassis.speed * dt, my * chassis.speed * dt);
-    updateHullHeading(player, player.x - px, player.y - py);
+
+    if (command.drive !== undefined) {
+      // Tank scheme: throttle follows the hull, steering turns the hull, and
+      // the turret keeps its hull-relative offset by taking the hull delta.
+      const throttle = clampDrive(command.drive.throttle);
+      const steer = clampDrive(command.drive.steer);
+      const hullDelta = steer * CONFIG.hullTurnSpeed * dt;
+      player.hullAngle += hullDelta;
+      player.angle += hullDelta;
+      mx = Math.cos(player.hullAngle) * throttle;
+      my = Math.sin(player.hullAngle) * throttle;
+      moveTank(world, player, mx * chassis.speed * dt, my * chassis.speed * dt);
+    } else {
+      const length = Math.hypot(mx, my);
+      if (length > 1) {
+        mx /= length;
+        my /= length;
+      }
+      moveTank(world, player, mx * chassis.speed * dt, my * chassis.speed * dt);
+      updateHullHeading(player, player.x - px, player.y - py);
+    }
     player.vx = (player.x - px) / Math.max(dt, 1e-6);
     player.vy = (player.y - py) / Math.max(dt, 1e-6);
     player.track += Math.hypot(mx, my) * dt * 12;

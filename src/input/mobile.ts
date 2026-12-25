@@ -78,13 +78,7 @@ function writeTouchSettings(settings: TouchSettings): void {
   }
 }
 
-export function gamepadMode(mode: Mode, touchP1: boolean): Mode {
-  return mode === 'coop' && touchP1 ? 'solo' : mode;
-}
-
-export function gamepadSlot(index: number, mode: Mode, touchP1: boolean): number | null {
-  return mode === 'coop' && touchP1 ? (index === 0 ? null : index - 1) : index;
-}
+export { gamepadMode, gamepadSlot } from './routing';
 
 export function thumbTransform(dx: number, dy: number, radius: number): string {
   const length = Math.hypot(dx, dy);

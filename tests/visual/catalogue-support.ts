@@ -135,6 +135,15 @@ export function captureScenes(): CaptureScene[] {
       views: ['full'],
     },
     {
+      id: 'ui-controls',
+      purpose:
+        'Customize controls screen with P1/P2 tabs, binding slots, conflict summary, and reset actions.',
+      scenario: 'controls',
+      options: {},
+      viewport,
+      views: ['full'],
+    },
+    {
       id: 'ui-tanks',
       purpose:
         'Tanks loadout screen with chassis cards, updated stats, and bottom actions with Decoy selected for P2.',

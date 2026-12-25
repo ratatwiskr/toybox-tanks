@@ -274,10 +274,13 @@ state that reminder in the final report and PR description.
 Automated suites cover simulation, DOM/UI, and browser smoke only. These checks
 remain **owner/NOT RUN** by agents and need real hardware or a real device:
 
-- physical gamepads in co-op, including Start and secondary-button timing;
+- physical gamepads in co-op, including Start and secondary-button timing,
+  rebinding capture, trigger thresholds, neutral re-arm after closing the
+  controls screen, disconnect/reconnect, and P1↔P2 pad swap;
 - phone/tablet touch feel for Mortar hold-to-range, hidden mine buttons, and
   Bulwark hull-facing bumper control;
-- shared-keyboard rollover with both players;
+- shared-keyboard rollover with both players, including remapped keys and
+  keyboard Mortar cancel;
 - real Safari/iOS behavior (automated WebKit is not a device check);
 - legibility in live rooms of overlapping arc markers, blast rings, cooldown
   rings, revives, and shells;

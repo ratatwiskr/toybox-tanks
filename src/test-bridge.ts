@@ -41,6 +41,7 @@ export type ScenarioName =
   | 'menu'
   | 'level-select'
   | 'options'
+  | 'controls'
   | 'coop'
   | 'solo'
   | 'room'
@@ -190,6 +191,7 @@ export interface TestBridgeHost {
   showError(message: string): void;
   showLevelSelect?(mode: Mode, runKind?: RunKind): void;
   showOptions?(): void;
+  showControls?(): void;
   showTanks?(): void;
   showTanksRestartConfirm?(): void;
   showDefeatDetails?(): void;
@@ -382,7 +384,8 @@ function scenarioWorld(name: ScenarioName, options: ScenarioOptions): World {
       world.state = 'menu';
       return world;
     }
-    case 'options': {
+    case 'options':
+    case 'controls': {
       const world = createWorld(0, 'coop', loadout);
       world.state = 'menu';
       return world;
@@ -627,7 +630,7 @@ function normalizeCommand(command: Command | undefined): Command {
     return neutralCommand();
   }
 
-  const { x, y, turn, fire, aim, alt, cancel } = command;
+  const { x, y, turn, fire, aim, alt, cancel, drive } = command;
   if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(turn)) {
     throw new Error('Command values must be finite numbers.');
   }
@@ -641,6 +644,9 @@ function normalizeCommand(command: Command | undefined): Command {
   ) {
     throw new Error('Command fire/alt/cancel must be booleans.');
   }
+  if (drive !== undefined && (!Number.isFinite(drive.throttle) || !Number.isFinite(drive.steer))) {
+    throw new Error('Command drive values must be finite numbers.');
+  }
 
   return {
     x,
@@ -650,6 +656,7 @@ function normalizeCommand(command: Command | undefined): Command {
     ...(aim === undefined ? {} : { aim }),
     ...(alt === undefined ? {} : { alt }),
     ...(cancel === undefined ? {} : { cancel }),
+    ...(drive === undefined ? {} : { drive: { throttle: drive.throttle, steer: drive.steer } }),
   };
 }
 
@@ -672,6 +679,8 @@ export function createTestBridge(host: TestBridgeHost): ToyboxTestBridge {
         host.showLevelSelect?.(resolveMode(options), resolveRunKind(options));
       } else if (name === 'options') {
         host.showOptions?.();
+      } else if (name === 'controls') {
+        host.showControls?.();
       } else if (name === 'tanks') {
         host.showTanks?.();
       } else if (name === 'tanks-restart-confirm') {

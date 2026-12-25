@@ -4,7 +4,7 @@ import { enemyCounts, gateCountForMap, type MapData, type MapValidation } from '
 import type { Mode, RunKind } from '../sim/types';
 import { chassisSilhouette, enemyIconMarkup, PLAYER_COLORS } from './unit-icons';
 
-export type MenuScreen = 'modes' | 'levels' | 'options' | 'confirm' | 'tanks';
+export type MenuScreen = 'modes' | 'levels' | 'options' | 'controls' | 'confirm' | 'tanks';
 
 export interface LevelSelectOptions {
   readonly maps: readonly MapData[];

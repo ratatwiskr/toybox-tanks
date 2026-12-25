@@ -574,6 +574,106 @@ canvas {
 .option-row[hidden] {
   display: none;
 }
+.dialog.controls-screen {
+  width: min(94vw, 720px);
+}
+.controls-panel {
+  display: flex;
+  flex-direction: column;
+  gap: max(6px, 1.2vh);
+  width: 100%;
+  min-width: 0;
+  text-align: left;
+}
+.controls-tabs {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+.controls-tab--active {
+  outline: 3px solid #167aad;
+  outline-offset: 2px;
+}
+.controls-summary,
+.controls-capture-note {
+  margin: 0;
+  padding: 0 0.4em;
+  color: #3b2410;
+  font-size: calc(var(--fs-sign) * 0.82);
+  font-weight: 750;
+  overflow-wrap: anywhere;
+}
+.controls-summary--conflict,
+.controls-capture-note {
+  color: #991b1b;
+}
+.controls-group,
+.controls-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+}
+.controls-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+  width: 100%;
+  min-width: 0;
+  padding: 4px 0.7em;
+  border: 2px solid #c5aa7a;
+  border-radius: 0.6em;
+  background: #fff3d6;
+  color: #3b2410;
+  font-weight: 800;
+  font-size: calc(var(--fs-sign) * 0.9);
+}
+.controls-label {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.controls-slots {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.controls-slot {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+}
+.controls-slot--conflict .controls-bind {
+  outline: 2px solid #dc2626;
+}
+.controls-bind--capturing {
+  outline: 3px solid #167aad;
+}
+.controls-remove {
+  padding: 0 6px;
+  min-height: 28px;
+  border-width: 2px;
+  border-radius: 6px;
+  box-shadow: 0 1px 0 #6b3f17;
+  font-size: 0.85em;
+}
+.controls-resets {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+.dialog.controls-screen .option-row {
+  padding: 0 0.7em;
+  min-height: max(34px, 4.6vh);
+  font-size: calc(var(--fs-sign) * 0.9);
+}
 .option-note {
   margin: 0;
   padding: 0 0.4em;

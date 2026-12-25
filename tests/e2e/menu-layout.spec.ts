@@ -33,6 +33,7 @@ const states = [
     surface: 'dialog',
   },
   { name: 'options', scenario: 'options', options: {}, surface: 'dialog' },
+  { name: 'controls', scenario: 'controls', options: {}, surface: 'dialog' },
   { name: 'pause', scenario: 'paused', options: {}, surface: 'dialog' },
   { name: 'cleared', scenario: 'cleared', options: {}, surface: 'dialog' },
   { name: 'defeat', scenario: 'defeat', options: {}, surface: 'review' },

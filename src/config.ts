@@ -14,6 +14,7 @@ export const CONFIG = {
   maxSteps: 16,
   playerSpeed: 125,
   turretRotationSpeed: 2.8,
+  hullTurnSpeed: 2.4,
   shellSpeed: 260,
   firingCooldown: 0.35,
   magazineSize: 2,
