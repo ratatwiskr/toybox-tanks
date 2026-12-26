@@ -43,16 +43,15 @@ import { defeatReviewMarkup } from './presentation/defeat-review';
 import { formatHudStatus, hudAimText, hudDisabledStatus } from './presentation/hud-model';
 import { hordeHudModel, hordeSummaryMarkup, sessionBestTransition } from './presentation/horde-hud';
 import { stepRoomSelection, visibleRowCount } from './presentation/level-list';
-import { AssetLoadError } from './render/assets';
-import { FLOOR_WOOD_WARM } from './render/floor-data';
-import { prepareFloorImage } from './render/floor';
+import { createRenderer } from './render/renderer';
 import {
-  createRenderer,
-  type CorkImages,
-  type SpriteImages,
-  type TankImages,
-} from './render/renderer';
-import { isSplitSvgLayers, preloadSvgAssets, svgAssets } from './render/svg-loader';
+  getActiveThemeId,
+  getTheme,
+  getThemes,
+  setActiveThemeId,
+  startingTheme,
+} from './render/themes';
+import { prepareThemeArtwork, ThemeLoadError, type PreparedTheme } from './render/theme-runtime';
 import {
   enemyCounts,
   gateCountForMap,
@@ -170,6 +169,8 @@ let defeatReviewActive = false;
 let levelTriggerAction: string | null = null;
 let levelWindowRows = 1;
 let levelPreviewKey = '';
+let selectedThemeId = getActiveThemeId();
+let errorTitle = 'This map needs a fix';
 let returnFocusAction: string | null = null;
 let confirmationReturnScreen: 'levels' | 'modes' | 'tanks' = 'modes';
 let confirmationFocusAction: string | null = null;
@@ -509,7 +510,7 @@ function optionsContent(): OverlayContent {
     head: '<h1 id="dialogTitle">Options</h1>',
     actions: button('Back', 'back', true),
     className: 'options-screen',
-    body: `<div class="options-panel"><div class="option-rows" data-options-rows><div class="option-row"><span>Sound</span><button type="button" data-action="sound" class="wood-btn wood-btn-small">Sound on</button></div></div></div>`,
+    body: `<div class="options-panel"><div class="option-rows" data-options-rows><div class="option-row"><span>Sound</span><button type="button" data-action="sound" class="wood-btn wood-btn-small">Sound on</button></div><div class="option-row"><span>Style</span><button type="button" data-action="style" data-testid="style-toggle" class="wood-btn wood-btn-small">Default</button></div></div></div>`,
   };
 }
 
@@ -762,7 +763,7 @@ function overlayContent(state: GameState): OverlayContent {
       };
     case 'error':
       return {
-        head: '<h1 id="dialogTitle">This map needs a fix</h1>',
+        head: `<h1 id="dialogTitle">${errorTitle}</h1>`,
         text: pauseReason,
         actions: button('Main menu', 'menu', true),
       };
@@ -902,8 +903,9 @@ function mountOptions(): void {
   if (rows === null) {
     return;
   }
-  // The static sound row lives in the markup above; append only the mounted
-  // control rows. setOverlay resets dialog HTML whenever Options is opened.
+  // The static sound and style rows live in the markup above; append only the
+  // mounted control rows. setOverlay resets dialog HTML when Options opens.
+  updateStyleButton();
   rows.append(audioControls.musicRow, audioControls.effectsRow);
   if (mobile.touchCapable) {
     const row = document.createElement('label');
@@ -1103,9 +1105,10 @@ function replaceWorld(next: World): void {
   updateHUD();
 }
 
-function showError(message: string): void {
+function showError(message: string, title = 'This map needs a fix'): void {
   recordHordeRunEnd();
   audio.reset();
+  errorTitle = title;
   pauseReason = message;
   selectedRunKind = 'campaign';
   world = createEmptyWorld(world.mode);
@@ -1671,6 +1674,8 @@ function act(action: string, actionButton?: HTMLButtonElement): void {
     cancelConfirmation();
   } else if (action === 'confirm-accept') {
     acceptConfirmation();
+  } else if (action === 'style') {
+    cycleTheme();
   } else if (action === 'controls') {
     openControls();
   } else if (action === 'controls-back') {
@@ -2177,109 +2182,105 @@ function showAssetWarning(message: string): void {
   if (__REVIEW_BUILD__) reviewPanel?.recordEvent('asset-warning', message);
 }
 
-async function preloadFloorArtwork(): Promise<void> {
+const themeCache = new Map<string, Promise<PreparedTheme>>();
+let themeRequest = 0;
+
+function prepareThemeForId(id: string): Promise<PreparedTheme> {
+  const cached = themeCache.get(id);
+  if (cached !== undefined) {
+    return cached;
+  }
+  const job = prepareThemeArtwork(getTheme(id));
+  themeCache.set(id, job);
+  void job.catch(() => {
+    if (themeCache.get(id) === job) {
+      themeCache.delete(id);
+    }
+  });
+  return job;
+}
+
+function updateStyleButton(label = getTheme(selectedThemeId).label): void {
+  const button = dialog.querySelector<HTMLButtonElement>('[data-testid="style-toggle"]');
+  if (button !== null) {
+    button.textContent = label;
+  }
+}
+
+function refreshThemeDependentUi(): void {
+  levelPreviewKey = '';
+  waveIcons.innerHTML = '';
+  hordeBannerIcons.innerHTML = '';
+  if (menuScreen === 'levels') {
+    updateLevelWindow(false, true);
+  }
+  updateHUD();
+}
+
+function applyPreparedTheme(theme: PreparedTheme): void {
+  if (!renderer.setFloorPattern(theme.floorImage)) {
+    throw new ThemeLoadError(
+      `Could not apply style "${theme.label}" (${theme.id}): floor pattern unavailable.`,
+    );
+  }
+  renderer.setWallImage(theme.wallImage);
+  renderer.setCorkImages(theme.corkImages);
+  renderer.setTankImages(theme.tankImages);
+  renderer.setSpriteImages(theme.spriteImages);
+  setActiveThemeId(theme.id);
+  refreshThemeDependentUi();
+  renderer.render(world, debugEnabled);
+}
+
+async function switchTheme(id: string): Promise<void> {
+  const request = (themeRequest += 1);
+  const target = getTheme(id);
+  selectedThemeId = id;
+  updateStyleButton(target.label);
   try {
-    const image = await prepareFloorImage(FLOOR_WOOD_WARM);
-    if (!renderer.setFloorPattern(image)) {
-      throw new AssetLoadError(
-        'canvas-unavailable',
-        FLOOR_WOOD_WARM.id,
-        'Could not create the floor pattern',
-      );
+    const prepared = await prepareThemeForId(id);
+    if (request !== themeRequest) {
+      return;
     }
+    applyPreparedTheme(prepared);
+    selectedThemeId = prepared.id;
+    updateStyleButton(prepared.label);
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    showAssetWarning(`Floor artwork unavailable — using the simple floor. ${message}`);
+    if (request !== themeRequest) {
+      return;
+    }
+    selectedThemeId = getActiveThemeId();
+    updateStyleButton(getTheme(getActiveThemeId()).label);
+    throw error;
   }
 }
 
-async function preloadSvgArtwork(): Promise<void> {
-  const corkIds = ['cork-3', 'cork-2', 'cork-1'] as const;
-  const tankIds = [
-    'tank-p1',
-    'tank-p2',
-    'tank-mortar-p1',
-    'tank-mortar-p2',
-    'tank-bulwark-p1',
-    'tank-bulwark-p2',
-    'tank-sentry',
-    'tank-roamer',
-    'tank-bruiser',
-    'tank-lobber',
-    'tank-prankster',
-  ] as const;
-  const spriteIds = [
-    'prop-bumper',
-    'prop-horde-gate',
-    'mine-armed',
-    'mine-unarmed',
-    'pom',
-    'pom-marker',
-    'shell-player',
-    'shell-enemy',
-    'shell-p2',
-    'shell-mortar-p1',
-    'shell-mortar-p2',
-    'fx-spark',
-    'fx-poof',
-    'fx-explosion',
-    'fx-explosion-flash',
-    'fx-explosion-debris',
-    'fx-explosion-smoke',
-    'fx-shell-cancel',
-    'fx-muzzle-flash',
-    'fx-ricochet',
-    'fx-pickup-glow',
-    'decal-scorch',
-    'decal-cork-crumbs',
-  ] as const;
-  const report = await preloadSvgAssets(['wall', ...corkIds, ...tankIds, ...spriteIds]);
-  if (report.warning !== null) {
-    showAssetWarning(report.warning);
+function cycleTheme(): void {
+  const themes = getThemes();
+  const index = themes.findIndex((theme) => theme.id === selectedThemeId);
+  const next = themes[(index + 1) % themes.length] ?? themes[0];
+  if (next === undefined) {
+    return;
   }
-
-  const wall = svgAssets.get('wall');
-  if (wall !== null && !isSplitSvgLayers(wall)) {
-    renderer.setWallImage(wall.full);
-  }
-
-  const corkImages: CorkImages = {};
-  for (const id of corkIds) {
-    const layers = svgAssets.get(id);
-    if (layers !== null && !isSplitSvgLayers(layers)) {
-      corkImages[id] = layers.full;
-    }
-  }
-  renderer.setCorkImages(corkImages);
-
-  const tankImages: TankImages = {};
-  for (const id of tankIds) {
-    const layers = svgAssets.get(id);
-    if (layers !== null && isSplitSvgLayers(layers) && layers.turret !== null) {
-      tankImages[id] = {
-        hull: layers.hull,
-        turret: layers.turret,
-        key: layers.key,
-        clamps: layers.clamps,
-      };
-    }
-  }
-  renderer.setTankImages(tankImages);
-
-  const spriteImages: SpriteImages = {};
-  for (const id of spriteIds) {
-    const layers = svgAssets.get(id);
-    if (layers !== null && !isSplitSvgLayers(layers)) {
-      spriteImages[id] = layers.full;
-    }
-  }
-  renderer.setSpriteImages(spriteImages);
+  void switchTheme(next.id).catch((error: unknown) => {
+    showAssetWarning(error instanceof Error ? error.message : String(error));
+  });
 }
 
-// Preload before the first frame so captures and gameplay never race the decode.
-// A failure keeps the procedural artwork and shows the reason in the toast.
-await preloadFloorArtwork();
-await preloadSvgArtwork();
+// Prepare the starting style before the first frame so captures and gameplay
+// never race the decode. A failure stops boot with a readable error screen.
+let bootError: string | null = null;
+try {
+  const initialTheme = startingTheme();
+  const prepared = await prepareThemeForId(initialTheme.id);
+  applyPreparedTheme(prepared);
+  selectedThemeId = prepared.id;
+} catch (error) {
+  bootError = error instanceof Error ? error.message : String(error);
+}
+if (bootError !== null) {
+  showError(bootError, 'Artwork could not start');
+}
 
 if (__TEST_BUILD__) {
   installTestBridge({
@@ -2305,6 +2306,9 @@ if (__TEST_BUILD__) {
     },
     clearInput: clearInputs,
     showError,
+    setTheme: async (id) => {
+      await switchTheme(id);
+    },
     showLevelSelect: (mode, runKind) => {
       levelTriggerAction = null;
       openLevelSelect(mode, runKind);
@@ -2339,4 +2343,6 @@ reviewPanel?.refreshLayout();
 setOverlay();
 updateHUD();
 renderer.render(world);
-requestAnimationFrame(frame);
+if (bootError === null) {
+  requestAnimationFrame(frame);
+}

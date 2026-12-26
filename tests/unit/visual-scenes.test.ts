@@ -18,7 +18,11 @@ describe('curated visual fixtures', () => {
       const second = createVisualWorld(scene.id);
       expect(second).toEqual(first);
       expect(second).not.toBe(first);
-      expect(first.players).toHaveLength(2);
+      if (scene.id === 'svg-atlas') {
+        expect(first.players.length).toBeGreaterThanOrEqual(2);
+      } else {
+        expect(first.players).toHaveLength(2);
+      }
       // Motion fixtures deliberately advance fixed ticks; static scenes stay at time zero.
       if (!MOTION_SCENES.some((motion) => motion.id === scene.id)) {
         expect(first.time).toBe(0);
@@ -26,6 +30,35 @@ describe('curated visual fixtures', () => {
     }
     expect(JSON.stringify(MAPS)).toBe(maps);
     expect(createWorld(0, 'coop').events).not.toContain('Synthetic visual fixture');
+  });
+
+  it('stages every SVG asset on the dummy svg-atlas map', () => {
+    const world = createVisualWorld('svg-atlas');
+
+    expect(world.players.map((player) => player.chassis)).toEqual([
+      'striker',
+      'striker',
+      'mortar',
+      'mortar',
+      'bulwark',
+      'bulwark',
+    ]);
+    expect(world.enemies.map((enemy) => enemy.kind)).toEqual([
+      'sentry',
+      'roamer',
+      'bruiser',
+      'lobber',
+      'prankster',
+    ]);
+    expect(world.corks.map((cell) => cell.hitsRemaining)).toEqual([3, 2, 1]);
+    expect(world.bumpers).toHaveLength(1);
+    expect(world.mines.map((mine) => mine.state)).toEqual(['arming', 'armed']);
+    expect(world.gates.length).toBeGreaterThan(0);
+    expect(world.poms.map((pom) => pom.kind)).toEqual(['arc', 'arc', 'pom']);
+    expect(world.effects).toHaveLength(9);
+    expect(world.decals).toHaveLength(2);
+    expect(world.shells).toHaveLength(3);
+    expect(world.horde?.phase).toBe('gate-telegraph');
   });
 
   it('covers all cork stages and reverses iteration without moving cells', () => {

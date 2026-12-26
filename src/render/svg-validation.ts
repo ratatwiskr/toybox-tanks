@@ -1,0 +1,154 @@
+const SCRIPT_ELEMENT = /<script\b/i;
+const FOREIGN_OBJECT = /<foreignObject\b/i;
+const HREF_ATTRIBUTE = /(?:\s|^)(?:xlink:)?href\s*=\s*(?:(["'])(.*?)\1|([^\s>"']+))/gis;
+const CSS_URL = /url\(\s*(?:(["'])(.*?)\1|([^\s)"']+))\s*\)/gis;
+const CSS_IMPORT = /@import\b/i;
+const EVENT_HANDLER_ATTRIBUTE = /\son[a-z]+\s*=/i;
+const SVG_ROOT = /<svg\b[^>]*>/i;
+const SVG_TAG = /<(\/?)([a-zA-Z][\w:.-]*)([^>]*)>/g;
+const ATTRIBUTE = /([:\w-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g;
+
+function isAllowedReference(value: string): boolean {
+  return value.trimStart().startsWith('#');
+}
+
+/** Returns string-level problems that would make an SVG unsafe to decode. */
+export function validateSvg(src: string): string[] {
+  const issues: string[] = [];
+
+  if (src.trim() === '') {
+    issues.push('svg source must not be empty');
+  }
+  if (SCRIPT_ELEMENT.test(src)) {
+    issues.push('script elements are not allowed');
+  }
+  if (FOREIGN_OBJECT.test(src)) {
+    issues.push('foreignObject elements are not allowed');
+  }
+  for (const match of src.matchAll(HREF_ATTRIBUTE)) {
+    const value = match[2] ?? match[3] ?? '';
+    if (!isAllowedReference(value)) {
+      issues.push(`external href is not allowed: ${value}`);
+    }
+  }
+  for (const match of src.matchAll(CSS_URL)) {
+    const value = match[2] ?? match[3] ?? '';
+    if (!isAllowedReference(value)) {
+      issues.push(`external url reference is not allowed: ${value}`);
+    }
+  }
+  if (CSS_IMPORT.test(src)) {
+    issues.push('css @import is not allowed');
+  }
+  if (EVENT_HANDLER_ATTRIBUTE.test(src)) {
+    issues.push('event handler attributes are not allowed');
+  }
+
+  return issues;
+}
+
+export function rootSvgTag(src: string): string | null {
+  return SVG_ROOT.exec(src)?.[0] ?? null;
+}
+
+function attributesOf(tag: string): ReadonlyMap<string, string> {
+  const attributes = new Map<string, string>();
+  for (const match of tag.matchAll(ATTRIBUTE)) {
+    const name = (match[1] ?? '').toLowerCase();
+    if (name !== '') {
+      attributes.set(name, match[2] ?? match[3] ?? '');
+    }
+  }
+  return attributes;
+}
+
+export type SvgViewBox = {
+  readonly raw: string;
+  readonly values: readonly number[];
+};
+
+/** Reads the opening `<svg>` tag's `viewBox` attribute. */
+export function svgViewBox(src: string): SvgViewBox | null {
+  const tag = rootSvgTag(src);
+  if (tag === null) {
+    return null;
+  }
+  const raw = attributesOf(tag).get('viewbox');
+  if (raw === undefined) {
+    return null;
+  }
+  const parts = raw
+    .trim()
+    .split(/[\s,]+/)
+    .filter((part) => part !== '');
+  const values = parts.map((part) => Number(part));
+  if (values.length !== 4 || values.some((value) => !Number.isFinite(value))) {
+    return null;
+  }
+  return { raw: raw.trim(), values };
+}
+
+export type SvgLayerElement = {
+  readonly tag: string;
+  readonly id: string | null;
+};
+
+/**
+ * Lists direct child elements of the root `<svg>` with their `id` attributes.
+ * Tank layers are only split from direct children, so this is the same shape
+ * the browser splitter sees without needing a DOM parser at build time.
+ */
+export function directChildElements(src: string): SvgLayerElement[] {
+  const root = SVG_ROOT.exec(src);
+  if (root === null) {
+    return [];
+  }
+  const start = root.index + root[0].length;
+  const body = src
+    .slice(start)
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/<\?[\s\S]*?\?>/g, '');
+  const children: SvgLayerElement[] = [];
+  let depth = 1;
+
+  for (const match of body.matchAll(SVG_TAG)) {
+    const closing = match[1] === '/';
+    const tag = (match[2] ?? '').toLowerCase();
+    const tail = match[3] ?? '';
+    if (closing) {
+      depth -= 1;
+      if (depth <= 0) {
+        break;
+      }
+      continue;
+    }
+    const selfClosing = /\/\s*$/.test(tail);
+    if (depth === 1) {
+      children.push({ tag, id: attributesOf(tail).get('id') ?? null });
+    }
+    if (!selfClosing) {
+      depth += 1;
+    }
+  }
+
+  return children;
+}
+
+export function hasDirectLayer(src: string, id: string): boolean {
+  return directChildElements(src).some((child) => child.tag === 'g' && child.id === id);
+}
+
+/** Sets the opening SVG tag's width and height to a square pixel size. */
+export function sizeSvgRoot(src: string, size: number): string {
+  const root = SVG_ROOT.exec(src);
+  if (root === null) {
+    return src;
+  }
+  const tag = root[0];
+  const stripped = tag.replace(/\s(?:width|height)\s*=\s*(?:"[^"]*"|'[^']*')/gi, '');
+  const sized = stripped.replace(/\s*\/?>$/, (end) => {
+    const closing = end.includes('/') ? '/>' : '>';
+    return ` width="${String(size)}" height="${String(size)}"${closing}`;
+  });
+  return `${src.slice(0, root.index)}${sized}${src.slice(root.index + tag.length)}`;
+}

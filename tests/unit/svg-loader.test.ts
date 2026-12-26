@@ -322,7 +322,7 @@ describe('svg loader', () => {
     expect(adapter.get('wall')).toBe(first);
   });
 
-  it('returns a fallback report for a missing SVG file instead of throwing', async () => {
+  it('returns a failure report for a missing SVG file instead of throwing', async () => {
     let decodeCalls = 0;
     const adapter = createSvgAssetAdapter({
       sources: {},
@@ -338,7 +338,7 @@ describe('svg loader', () => {
     expect(report.loaded).toEqual([]);
     expect(report.failed).toHaveLength(1);
     expect(report.failed[0]).toMatchObject({ code: 'missing-source', assetId: 'wall' });
-    expect(report.warning).toBe('Artwork unavailable for wall — procedural drawing will be used.');
+    expect(report.warning).toBe('Artwork unavailable for wall.');
     expect(decodeCalls).toBe(0);
     expect(adapter.get('wall')).toBeNull();
   });
@@ -358,9 +358,7 @@ describe('svg loader', () => {
     expect(report.loaded).toEqual([]);
     expect(report.failed.map((error) => error.assetId).sort()).toEqual(['missing', 'wall']);
     expect(report.failed.every((error) => error instanceof Error)).toBe(true);
-    expect(report.warning).toBe(
-      'Artwork unavailable for wall, missing — procedural drawing will be used.',
-    );
+    expect(report.warning).toBe('Artwork unavailable for wall, missing.');
     expect(adapter.get('wall')).toBeNull();
   });
 

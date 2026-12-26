@@ -1,6 +1,6 @@
 import { CHASSIS, type ChassisId } from '../sim/chassis';
 import type { EnemyKind } from '../sim/types';
-import { rawSvgSource } from '../render/svg-loader';
+import { rawSvgSource } from '../render/themes';
 
 // P1/P2 accents come from the CSS custom properties in styles.css so the
 // palette has one owner.
@@ -14,13 +14,42 @@ const ENEMY_ICON_IDS: Record<EnemyKind, string> = {
   prankster: 'tank-prankster',
 };
 
-/** Inline enemy vehicle SVG without DOM ids so repeated icons stay unique. */
+let iconSequence = 0;
+
+/**
+ * Gives each inline icon its own id scope so gradients and `<use>` references
+ * in themed SVGs keep working when the same icon appears more than once.
+ */
+export function scopeSvgIds(source: string): string {
+  const ids = new Set<string>();
+  for (const match of source.matchAll(/\bid="([^"]+)"/g)) {
+    const id = match[1];
+    if (id !== undefined) {
+      ids.add(id);
+    }
+  }
+  if (ids.size === 0) {
+    return source;
+  }
+  iconSequence += 1;
+  const prefix = `icon-${String(iconSequence)}-`;
+  let scoped = source.replace(/\bid="([^"]+)"/g, (_match, id: string) => `id="${prefix}${id}"`);
+  for (const id of ids) {
+    scoped = scoped
+      .split(`url(#${id})`)
+      .join(`url(#${prefix}${id})`)
+      .replaceAll(`href="#${id}"`, `href="#${prefix}${id}"`);
+  }
+  return scoped;
+}
+
+/** Inline enemy vehicle SVG scoped so repeated icons stay unique. */
 export function enemyIconMarkup(kind: EnemyKind): string {
   const source = rawSvgSource(ENEMY_ICON_IDS[kind]);
   if (source === undefined) {
     return '';
   }
-  return source.replace(/\sid="[^"]*"/g, '').replace(/<svg\b[^>]*>/, (tag) =>
+  return scopeSvgIds(source).replace(/<svg\b[^>]*>/, (tag) =>
     tag
       .replace(/<svg\b/, '<svg class="enemy-icon" aria-hidden="true" focusable="false"')
       // Keep child geometry width/height; only the root icon is CSS-sized.

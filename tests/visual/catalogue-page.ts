@@ -33,6 +33,7 @@ export async function captureScene(
     await page.evaluate(async (entry) => {
       const bridge = window.__TOYBOX_TEST__;
       if (bridge === undefined) throw new Error('Test bridge missing');
+      await bridge.setTheme(entry.theme ?? 'default');
       if (entry.fixture === undefined) {
         bridge.loadScenario(entry.scenario, entry.options);
       } else {

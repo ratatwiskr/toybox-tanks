@@ -2,18 +2,12 @@
 
 import { ASSET_MANIFEST, type AssetDef } from './asset-manifest';
 import { AssetLoadError, decodeSvgImage } from './assets';
+import { RAW_SVG_SOURCES, SVG_DIR, type SvgSourceMap } from './svg-sources';
+import { validateSvg } from './svg-validation';
 
-const SVG_DIR = '/src/assets/svg/';
+export { validateSvg } from './svg-validation';
+export type { SvgSourceMap } from './svg-sources';
 
-// Eager raw imports keep every checked-in SVG inside the hosted and single-file
-// bundles; there is no runtime fetch and no external resource.
-const RAW_SVG_SOURCES = import.meta.glob<string>('/src/assets/svg/**/*.svg', {
-  query: '?raw',
-  import: 'default',
-  eager: true,
-});
-
-export type SvgSourceMap = Readonly<Record<string, string>>;
 export type SvgDecoder = (source: string) => Promise<CanvasImageSource>;
 
 export type SplitSvgLayers = {
@@ -47,52 +41,6 @@ export type SvgAssetAdapter = {
   preload(ids?: readonly string[]): Promise<SvgLoadReport>;
   reset(): void;
 };
-
-const SCRIPT_ELEMENT = /<script\b/i;
-const FOREIGN_OBJECT = /<foreignObject\b/i;
-const HREF_ATTRIBUTE = /(?:\s|^)(?:xlink:)?href\s*=\s*(?:(["'])(.*?)\1|([^\s>"']+))/gis;
-const CSS_URL = /url\(\s*(?:(["'])(.*?)\1|([^\s)"']+))\s*\)/gis;
-const CSS_IMPORT = /@import\b/i;
-const EVENT_HANDLER_ATTRIBUTE = /\son[a-z]+\s*=/i;
-
-function isAllowedReference(value: string): boolean {
-  return value.trimStart().startsWith('#');
-}
-
-/** Returns string-level problems that would make an SVG unsafe to decode. */
-export function validateSvg(src: string): string[] {
-  const issues: string[] = [];
-
-  if (src.trim() === '') {
-    issues.push('svg source must not be empty');
-  }
-  if (SCRIPT_ELEMENT.test(src)) {
-    issues.push('script elements are not allowed');
-  }
-  if (FOREIGN_OBJECT.test(src)) {
-    issues.push('foreignObject elements are not allowed');
-  }
-  for (const match of src.matchAll(HREF_ATTRIBUTE)) {
-    const value = match[2] ?? match[3] ?? '';
-    if (!isAllowedReference(value)) {
-      issues.push(`external href is not allowed: ${value}`);
-    }
-  }
-  for (const match of src.matchAll(CSS_URL)) {
-    const value = match[2] ?? match[3] ?? '';
-    if (!isAllowedReference(value)) {
-      issues.push(`external url reference is not allowed: ${value}`);
-    }
-  }
-  if (CSS_IMPORT.test(src)) {
-    issues.push('css @import is not allowed');
-  }
-  if (EVENT_HANDLER_ATTRIBUTE.test(src)) {
-    issues.push('event handler attributes are not allowed');
-  }
-
-  return issues;
-}
 
 function directLayer(root: Element, id: string): Element | null {
   for (const child of Array.from(root.children)) {
@@ -162,7 +110,7 @@ export function buildSvgFailureWarning(failed: readonly AssetLoadError[]): strin
     return null;
   }
   const ids = [...new Set(failed.map((error) => error.assetId))];
-  return `Artwork unavailable for ${ids.join(', ')} — procedural drawing will be used.`;
+  return `Artwork unavailable for ${ids.join(', ')}.`;
 }
 
 function resolveSource(file: string, sources: SvgSourceMap): string | undefined {
@@ -287,15 +235,4 @@ export function createSvgAssetAdapter(options: SvgLoaderOptions = {}): SvgAssetA
   };
 }
 
-export function rawSvgSource(id: string): string | undefined {
-  const manifest: Readonly<Record<string, AssetDef>> = ASSET_MANIFEST;
-  const definition = manifest[id];
-  const file = definition === undefined ? id : definition.file;
-  return resolveSource(file, RAW_SVG_SOURCES);
-}
-
 export const svgAssets = createSvgAssetAdapter();
-
-export function preloadSvgAssets(ids?: readonly string[]): Promise<SvgLoadReport> {
-  return svgAssets.preload(ids);
-}

@@ -296,6 +296,9 @@ test.describe('Toybox Tanks smoke', () => {
     await expect(
       page.locator('.options-panel').getByRole('button', { name: 'Sound on', exact: true }),
     ).toBeFocused();
+    const style = page.getByTestId('style-toggle');
+    await page.keyboard.press('ArrowDown');
+    await expect(style).toBeFocused();
     const optionMusic = page
       .locator('.options-panel')
       .getByRole('slider', { name: 'Music volume', exact: true });
@@ -308,6 +311,8 @@ test.describe('Toybox Tanks smoke', () => {
     await expect(optionEffects).toBeFocused();
     await page.keyboard.press('ArrowUp');
     await expect(optionMusic).toBeFocused();
+    await page.keyboard.press('ArrowUp');
+    await expect(style).toBeFocused();
     await page.keyboard.press('Escape');
     await expect(page.locator('#dialogTitle')).toContainText('TOYBOX');
     await expect(options).toBeFocused();

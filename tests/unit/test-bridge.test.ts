@@ -33,6 +33,7 @@ interface Harness {
   tanksRestartConfirmShown(): boolean;
   defeatDetailsShown(): boolean;
   primedBest(): number | null;
+  theme(): string;
   setCommands(commands: readonly Command[]): void;
 }
 
@@ -49,6 +50,7 @@ function harness(): Harness {
   let tanksRestartConfirm = false;
   let defeatDetails = false;
   let primedBest: number | null = null;
+  let theme = 'default';
   let sampled: readonly Command[] = [neutral(), neutral()];
 
   const host: TestBridgeHost = {
@@ -71,6 +73,10 @@ function harness(): Harness {
       errorMessage = message;
       world = createEmptyWorld('coop');
       world.state = 'error';
+    },
+    setTheme: (id) => {
+      theme = id;
+      return Promise.resolve();
     },
     showLevelSelect: (mode, runKind) => {
       levelSelectMode = mode;
@@ -107,6 +113,7 @@ function harness(): Harness {
     tanksRestartConfirmShown: () => tanksRestartConfirm,
     defeatDetailsShown: () => defeatDetails,
     primedBest: () => primedBest,
+    theme: () => theme,
     setCommands: (commands) => {
       sampled = commands;
     },
@@ -163,6 +170,19 @@ describe('test bridge', () => {
     expect(options.state).toBe('menu');
     expect(options.players).toHaveLength(2);
     expect(state.optionsShown()).toBe(true);
+  });
+
+  it('switches style through the host and rejects unsupported hosts', async () => {
+    const state = harness();
+    const bridge = createTestBridge(state.host);
+    bridge.loadScenario('options');
+
+    const snapshot = await bridge.setTheme('example');
+    expect(state.theme()).toBe('example');
+    expect(snapshot.state).toBe('menu');
+
+    delete state.host.setTheme;
+    await expect(bridge.setTheme('default')).rejects.toThrow('not available');
   });
 
   it('loads chassis-aware scenarios for the loadout UI and new weapon states', () => {

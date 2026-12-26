@@ -1,6 +1,9 @@
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
+  define: {
+    __STARTING_THEME__: JSON.stringify('default'),
+  },
   test: {
     environment: 'node',
     include: ['tests/unit/**/*.test.ts', 'tests/architecture/**/*.test.ts'],
