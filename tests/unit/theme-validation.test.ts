@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { ASSET_MANIFEST } from '../../src/render/asset-manifest';
 import {
   DEFAULT_THEME_ID,
+  themeLabelForId,
   validateThemeSet,
   type ThemeFolderEntry,
 } from '../../src/render/theme-validation';
@@ -14,7 +15,7 @@ const WALL_SVG =
 const TANK_SVG =
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128"/><g id="turret"><circle cx="64" cy="64" r="20"/></g></svg>';
 const FLOOR_SVG =
-  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64"/></svg>';
+  '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><rect width="64" height="64"/></svg>';
 
 const DEFAULTS: Readonly<Record<string, string>> = {
   'wall.svg': WALL_SVG,
@@ -22,16 +23,8 @@ const DEFAULTS: Readonly<Record<string, string>> = {
   'floor.svg': FLOOR_SVG,
 };
 
-function themeJson(value: unknown): string {
-  return JSON.stringify(value);
-}
-
-function folder(
-  name: string,
-  json: string | null,
-  svgs: Record<string, string> = {},
-): ThemeFolderEntry {
-  return { folder: name, json, svgs };
+function folder(name: string, svgs: Record<string, string> = {}): ThemeFolderEntry {
+  return { folder: name, svgs };
 }
 
 function validate(entries: readonly ThemeFolderEntry[]) {
@@ -39,9 +32,15 @@ function validate(entries: readonly ThemeFolderEntry[]) {
 }
 
 describe('theme validation', () => {
-  it('accepts overrides and leaves omitted artwork to the default theme', () => {
+  it('derives a display label from the folder id', () => {
+    expect(themeLabelForId('example')).toBe('Example');
+    expect(themeLabelForId('my-theme')).toBe('My Theme');
+    expect(themeLabelForId('p1-tank')).toBe('P1 Tank');
+  });
+
+  it('accepts overrides, derives id and label, and leaves omitted art to default', () => {
     const result = validate([
-      folder('my-theme', themeJson({ version: 1, id: 'my-theme', label: 'My Theme' }), {
+      folder('my-theme', {
         'wall.svg': WALL_SVG,
         'tank-p1.svg': TANK_SVG,
       }),
@@ -54,178 +53,117 @@ describe('theme validation', () => {
       label: 'My Theme',
       sources: { 'wall.svg': WALL_SVG, 'tank-p1.svg': TANK_SVG },
       floor: null,
-      colors: {},
     });
   });
 
-  it('accepts optional floor artwork with any square viewBox and tileSize', () => {
-    const result = validate([
-      folder(
-        'floor-theme',
-        themeJson({
-          version: 1,
-          id: 'floor-theme',
-          label: 'Floor Theme',
-          floor: { file: 'svg/floor.svg', tileSize: 96 },
-          colors: { player1: '#378ebb', player2: '#ed9c40' },
-        }),
-        { 'floor.svg': FLOOR_SVG },
-      ),
-    ]);
+  it('accepts optional floor art with a square viewBox and tile size from its width and height', () => {
+    const floor =
+      '<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 32 32"><rect width="32" height="32"/></svg>';
+    const result = validate([folder('floor-theme', { 'floor.svg': floor })]);
 
     expect(result.errors).toEqual([]);
-    expect(result.themes[0]?.floor).toEqual({ tileSize: 96, source: FLOOR_SVG });
-    expect(result.themes[0]?.colors).toEqual({ player1: '#378ebb', player2: '#ed9c40' });
+    expect(result.themes[0]?.floor).toEqual({ tileSize: 96, source: floor });
   });
 
   it('allows tank art without hull, key, or clamps layers', () => {
-    const result = validate([
-      folder('lean', themeJson({ version: 1, id: 'lean', label: 'Lean' }), {
-        'tank-p1.svg': TANK_SVG,
-      }),
-    ]);
+    const result = validate([folder('lean', { 'tank-p1.svg': TANK_SVG })]);
     expect(result.errors).toEqual([]);
   });
 
-  it('reports malformed theme.json and metadata errors', () => {
-    expect(validate([folder('broken', '{')]).errors.join('\n')).toContain('invalid JSON');
-    expect(validate([folder('empty', null)]).errors.join('\n')).toContain('missing theme.json');
-    expect(validate([folder('not-object', '[]')]).errors.join('\n')).toContain('JSON object');
-    expect(
-      validate([
-        folder('Bad_Folder', themeJson({ version: 1, id: 'Bad_Folder', label: 'Bad' })),
-      ]).errors.join('\n'),
-    ).toContain('folder name');
-    expect(
-      validate([folder('v2', themeJson({ version: 2, id: 'v2', label: 'V2' }))]).errors.join('\n'),
-    ).toContain('"version" must be 1');
-    expect(
-      validate([
-        folder(DEFAULT_THEME_ID, themeJson({ version: 1, id: 'default', label: 'X' })),
-      ]).errors.join('\n'),
-    ).toContain('not "default"');
-    expect(
-      validate([
-        folder('mismatch', themeJson({ version: 1, id: 'other', label: 'X' })),
-      ]).errors.join('\n'),
-    ).toContain('must equal the folder name');
-    expect(
-      validate([folder('blank', themeJson({ version: 1, id: 'blank', label: ' ' }))]).errors.join(
-        '\n',
-      ),
-    ).toContain('"label" must be a non-empty string');
-    expect(
-      validate([
-        folder('extra', themeJson({ version: 1, id: 'extra', label: 'X', surprise: true })),
-      ]).errors.join('\n'),
-    ).toContain('unknown field "surprise"');
+  it('reports folder-name and empty-folder errors', () => {
+    const badName = validate([folder('Bad_Folder', { 'wall.svg': WALL_SVG })]).errors.join('\n');
+    expect(badName).toContain('folder name');
+
+    const defaultName = validate([folder(DEFAULT_THEME_ID, { 'wall.svg': WALL_SVG })]).errors.join(
+      '\n',
+    );
+    expect(defaultName).toContain('must not be "default"');
+
+    const empty = validate([folder('empty')]).errors.join('\n');
+    expect(empty).toContain('no SVG files found');
+
+    const duplicate = validate([
+      folder('same', { 'wall.svg': WALL_SVG }),
+      folder('same', { 'tank-p1.svg': TANK_SVG }),
+    ]).errors.join('\n');
+    expect(duplicate).toContain('duplicate theme id "same"');
   });
 
   it('reports SVG filename, safety, viewBox, and tank-layer errors', () => {
-    const unknownFile = validate([
-      folder('files', themeJson({ version: 1, id: 'files', label: 'Files' }), {
-        'mystery.svg': WALL_SVG,
-      }),
-    ]);
+    const unknownFile = validate([folder('files', { 'mystery.svg': WALL_SVG })]);
     expect(unknownFile.errors.join('\n')).toContain('filename matches no default asset');
 
     const unsafe = validate([
-      folder('unsafe', themeJson({ version: 1, id: 'unsafe', label: 'Unsafe' }), {
-        'wall.svg': '<svg viewBox="0 0 128 128"><script/></svg>',
-      }),
+      folder('unsafe', { 'wall.svg': '<svg viewBox="0 0 128 128"><script/></svg>' }),
     ]);
     expect(unsafe.errors.join('\n')).toContain('script elements are not allowed');
 
     const mismatch = validate([
-      folder('box', themeJson({ version: 1, id: 'box', label: 'Box' }), {
+      folder('box', {
         'wall.svg': '<svg viewBox="0 0 64 64"><rect width="64" height="64"/></svg>',
       }),
     ]);
     expect(mismatch.errors.join('\n')).toContain('viewBox differs from the default');
 
-    const noTurret = validate([
-      folder('notank', themeJson({ version: 1, id: 'notank', label: 'No tank' }), {
-        'tank-p1.svg': WALL_SVG,
-      }),
-    ]);
+    const noTurret = validate([folder('notank', { 'tank-p1.svg': WALL_SVG })]);
     expect(noTurret.errors.join('\n')).toContain('direct child <g id="turret">');
 
     const nestedTurret = validate([
-      folder('nested', themeJson({ version: 1, id: 'nested', label: 'Nested' }), {
+      folder('nested', {
         'tank-p1.svg': '<svg viewBox="0 0 128 128"><g id="outer"><g id="turret"/></g></svg>',
       }),
     ]);
     expect(nestedTurret.errors.join('\n')).toContain('direct child <g id="turret">');
   });
 
-  it('reports floor and colour contract errors', () => {
-    const floorSpecs: readonly unknown[] = [
-      null,
-      {},
-      { file: 'svg/other.svg', tileSize: 64 },
-      { file: 'svg/floor.svg', tileSize: 0 },
-      { file: 'svg/floor.svg', tileSize: 64, extra: true },
-    ];
-    for (const floor of floorSpecs) {
-      const result = validate([
-        folder('floors', themeJson({ version: 1, id: 'floors', label: 'Floors', floor }), {
-          'floor.svg': FLOOR_SVG,
-        }),
-      ]);
-      expect(result.errors.length, JSON.stringify(floor)).toBeGreaterThan(0);
-    }
-
-    const declaredWithoutFile = validate([
-      folder(
-        'missing-floor',
-        themeJson({
-          version: 1,
-          id: 'missing-floor',
-          label: 'Missing floor',
-          floor: { file: 'svg/floor.svg', tileSize: 64 },
-        }),
-      ),
-    ]);
-    expect(declaredWithoutFile.errors.join('\n')).toContain('svg/floor.svg is missing');
-
-    const fileWithoutDeclaration = validate([
-      folder('stray-floor', themeJson({ version: 1, id: 'stray-floor', label: 'Stray' }), {
-        'floor.svg': FLOOR_SVG,
+  it('reports floor viewBox and root-size contract errors', () => {
+    const noViewBox = validate([
+      folder('no-viewbox', {
+        'floor.svg': '<svg width="64" height="64"><rect width="64" height="64"/></svg>',
       }),
     ]);
-    expect(fileWithoutDeclaration.errors.join('\n')).toContain('no "floor" entry');
+    expect(noViewBox.errors.join('\n')).toContain('floor SVG needs a viewBox');
 
-    const badFloorSvg = validate([
-      folder(
-        'bad-floor',
-        themeJson({
-          version: 1,
-          id: 'bad-floor',
-          label: 'Bad floor',
-          floor: { file: 'svg/floor.svg', tileSize: 64 },
-        }),
-        {
-          'floor.svg': '<svg viewBox="0 0 64 32"><rect width="64" height="32"/></svg>',
-        },
-      ),
+    const nonSquare = validate([
+      folder('non-square', {
+        'floor.svg':
+          '<svg width="64" height="64" viewBox="0 0 64 32"><rect width="64" height="32"/></svg>',
+      }),
     ]);
-    expect(badFloorSvg.errors.join('\n')).toContain('floor SVG viewBox must be square');
+    expect(nonSquare.errors.join('\n')).toContain('floor SVG viewBox must be square');
 
-    const colors = validate([
-      folder(
-        'colors',
-        themeJson({
-          version: 1,
-          id: 'colors',
-          label: 'Colors',
-          colors: { player1: 'blue', other: '#ffffff', player2: '#abc' },
-        }),
-      ),
+    const noSize = validate([
+      folder('no-size', {
+        'floor.svg': '<svg viewBox="0 0 64 64"><rect width="64" height="64"/></svg>',
+      }),
     ]);
-    const colorErrors = colors.errors.join('\n');
-    expect(colorErrors).toContain('unknown colour key "other"');
-    expect(colorErrors).toContain('colour "player1" must be written as #rrggbb');
-    expect(colorErrors).toContain('colour "player2" must be written as #rrggbb');
+    expect(noSize.errors.join('\n')).toContain('positive numeric width and height');
+
+    const badSize = validate([
+      folder('bad-size', {
+        'floor.svg':
+          '<svg width="64px" height="64px" viewBox="0 0 64 64"><rect width="64" height="64"/></svg>',
+      }),
+    ]);
+    expect(badSize.errors.join('\n')).toContain('positive numeric width and height');
+
+    const unequalSize = validate([
+      folder('unequal-size', {
+        'floor.svg':
+          '<svg width="64" height="32" viewBox="0 0 64 64"><rect width="64" height="64"/></svg>',
+      }),
+    ]);
+    expect(unequalSize.errors.join('\n')).toContain('floor SVG width and height must be equal');
+
+    const zeroViewBox = validate([
+      folder('zero-viewbox', {
+        'floor.svg':
+          '<svg width="64" height="64" viewBox="0 0 0 64"><rect width="64" height="64"/></svg>',
+      }),
+    ]);
+    expect(zeroViewBox.errors.join('\n')).toContain(
+      'floor SVG viewBox width and height must be positive',
+    );
   });
 
   it('keeps the checked-in example theme valid against the default art', () => {
@@ -239,7 +177,6 @@ describe('theme validation', () => {
     const entries: ThemeFolderEntry[] = [
       {
         folder: 'example',
-        json: read('../../content/themes/example/theme.json'),
         svgs: {
           'tank-p1.svg': read('../../content/themes/example/svg/tank-p1.svg'),
           'wall.svg': read('../../content/themes/example/svg/wall.svg'),

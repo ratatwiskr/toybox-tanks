@@ -32,7 +32,6 @@ function readThemeEntries(): ThemeFolderEntry[] {
     .map((entry) => {
       const folder = entry.name;
       const root = join(THEMES_DIR, folder);
-      const jsonPath = join(root, 'theme.json');
       const svgDir = join(root, 'svg');
       const svgs: Record<string, string> = {};
       if (existsSync(svgDir) && statSync(svgDir).isDirectory()) {
@@ -42,11 +41,7 @@ function readThemeEntries(): ThemeFolderEntry[] {
           }
         }
       }
-      return {
-        folder,
-        json: existsSync(jsonPath) ? readFileSync(jsonPath, 'utf8') : null,
-        svgs,
-      };
+      return { folder, svgs };
     })
     .sort((left, right) => left.folder.localeCompare(right.folder));
 }

@@ -3,47 +3,47 @@
 Themes change artwork only. They never change simulation values, collision,
 weapon tuning, map data, or input rules.
 
-Every theme folder is embedded in every build (hosted and single-file), so
-switching works offline with no network request.
+Theme discovery uses files, not a metadata file. Every theme folder is embedded
+in every build (hosted and single-file), so switching works offline with no
+network request.
 
 ## Add a theme
 
-Create a folder under `content/themes/` whose name is the theme `id`:
+Create a folder under `content/themes/` whose name is the theme id:
 
 ```text
 content/themes/<id>/
-  theme.json
-  README.md
-  svg/<same filenames as src/assets/svg>
+  README.md            (optional)
+  svg/<filename>.svg   (one or more overrides)
 ```
 
-`theme.json`:
+- There is no `theme.json` and no manifest. Do not add one.
+- The folder name is the id. It must use lowercase letters, digits, and hyphens,
+  and it must not be `default`.
+- The Options **Style** row shows a label derived from the id. Split the id at
+  hyphens and capitalize the first letter of each word: `example` becomes
+  `Example`, and `toy-paint` becomes `Toy Paint`.
+- The folder must contain an `svg/` folder with at least one `.svg` file
+  directly inside it. Only files directly under `svg/` are read; nested folders
+  are ignored.
+- SVG files override the built-in art by filename. Anything not supplied comes
+  from the built-in `default` theme.
+- `floor.svg` is the only filename that is not a built-in asset filename. Add
+  `svg/floor.svg` to replace the floor tile. Its root `width` and `height` must
+  be equal positive numbers; they set the tile repeat size. Its `viewBox` must
+  be a positive square. Example:
 
-```json
-{
-  "version": 1,
-  "id": "my-theme",
-  "label": "My Theme",
-  "floor": { "file": "svg/floor.svg", "tileSize": 512 },
-  "colors": { "player1": "#378ebb" }
-}
-```
+  ```xml
+  <svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 48 48">
+    <rect width="48" height="48" fill="#d9cbb3"/>
+  </svg>
+  ```
 
-- `version` must be `1`.
-- `id` must use lowercase letters, digits, and hyphens. It must equal the folder
-  name and must not be `default`.
-- `label` is the name shown in the Options **Style** row.
-- `floor` is optional. When present, `svg/floor.svg` must exist, `file` is
-  always `svg/floor.svg`, and `tileSize` is the repeat size in logical pixels.
-  The floor SVG may have any positive square `viewBox`; the image is sized to
-  `tileSize`.
-- `colors` is optional and reserved for slice 3. It is format-checked now
-  (known keys `player1` and `player2`, values written as `#rrggbb`) and ignored
-  at runtime until theme colours are implemented.
-- Unknown fields fail the build.
+  Omit `svg/floor.svg` to use the default floor. There is no colour metadata in
+  theme files; theme colours are not implemented yet.
 
-SVG files override the built-in art by filename. Anything not supplied comes
-from the built-in `default` theme.
+The checked-in `content/themes/example/` folder shows the full setup with a
+README and two SVG overrides.
 
 ## Build setting
 
@@ -68,25 +68,25 @@ Required for every SVG:
   no event-handler attributes. Local `#fragment` references are allowed.
 - The filename must match a built-in asset filename. `floor.svg` is the only
   extra filename.
-- The root `viewBox` must match the built-in asset with the same filename.
-  This keeps the artwork aligned to the same tile, center, and rotation origin.
-  For `floor.svg`, any positive square `viewBox` is allowed.
+- The root `viewBox` must match the built-in asset with the same filename. This
+  keeps the artwork aligned to the same tile, center, and rotation origin. For
+  `floor.svg`, any positive square `viewBox` is allowed.
 
 Tank art only additionally needs:
 
 - A direct child `<g id="turret">` layer. It rotates separately for independent
   aim. Put it directly under `<svg>`, not inside another group.
 - `#hull`, `#windup-key`, and `#clamps` are not required. All content that is
-  not `#turret`, `#windup-key`, or `#clamps` becomes the hull. `#windup-key`
-  and `#clamps` are optional animated overlays; omit them if the theme does
-  not use them.
+  not `#turret`, `#windup-key`, or `#clamps` becomes the hull. `#windup-key` and
+  `#clamps` are optional animated overlays; omit them if the theme does not use
+  them.
 - `<defs>` is copied into every split layer, so gradients and filters still
   resolve. Give every id a unique name within the file. Inline menu/HUD icons
   are id-scoped automatically.
 
-Other assets (walls, cork, shells, props, effects, decals) are drawn as one
-image at their built-in size and rotation, so any shapes, gradients, nested
-groups, or `<style>` inside the safety rules are allowed.
+Other assets (walls, cork, shells, props, effects, decals) are drawn as one image
+at their built-in size and rotation, so any shapes, gradients, nested groups, or
+`<style>` inside the safety rules are allowed.
 
 ## Runtime behavior
 
@@ -96,5 +96,3 @@ groups, or `<style>` inside the safety rules are allowed.
   warning toast. If the starting theme cannot load, boot stops with a readable
   error.
 - The Style choice lasts for the page session and is not saved.
-- `content/themes/example/` is a small working example that overrides one tank
-  and the wall.

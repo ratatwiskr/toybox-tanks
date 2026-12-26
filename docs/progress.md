@@ -15,17 +15,20 @@ Live PR, CI and deployment state is authoritative on GitHub.
 Branch `feat/134-switchable-themes` (based on `main`): issue #134 "Switchable
 themes", slices 1 and 2 combined into one local branch for a PR.
 
-- Theme folders under `content/themes/<id>/` with `theme.json`, README, and
-  optional SVG overrides by built-in filename; omitted files inherit `default`.
-  `content/themes/example` overrides the P1 Striker tank and wall SVGs.
+- Themes are discovered from files under `content/themes/<id>/svg/*.svg` with
+  no `theme.json` or manifest (ADR 0016). The folder name is the id, the Style
+  label is derived from it, and omitted SVGs inherit `default`.
+  `content/themes/example` overrides the P1 Striker tank and wall SVGs and
+  documents the discovery and SVG rules in its README.
 - Eager hosted and single-file theme/SVG loading, shared validation in
   `src/render/theme-validation.ts` (also run from `vite.config.ts`), and
   `VITE_STARTING_THEME` with unset = `default` and unknown ids failing the build.
   Invalid themes fail validation with named errors.
-- Floor artwork extracted to `src/assets/svg/floor.svg`; theme floors accept any
-  positive square `viewBox` plus `tileSize`, and the SVG root is sized before
-  decode. Procedural artwork fallbacks were removed from the renderer; overlays,
-  rings, guides, pips, wrecks, and debug geometry stay canvas-drawn.
+- Floor artwork extracted to `src/assets/svg/floor.svg`. An optional theme
+  `svg/floor.svg` accepts any positive square `viewBox`; equal positive root
+  `width` and `height` set its repeat size. The root is sized before decode.
+  Procedural artwork fallbacks were removed from the renderer; overlays, rings,
+  guides, pips, wrecks, and debug geometry stay canvas-drawn.
 - Options now has a **Style** row (`data-testid="style-toggle"`) cycling
   `Default` and theme labels. Switching prepares the whole theme first, applies
   atomically, keeps the old theme on failure with a warning toast, restores the
@@ -77,13 +80,16 @@ workspace Node `24.11.0` / npm `12.2.0`):
 - `VITE_STARTING_THEME=example npm run build:single` — exit 0; a temporary
   Chromium check (removed after the run) confirmed boot shows `Example` in the
   Options Style row and can switch to `Default`.
-- `npm run build:single` — exit 0; `dist-single/index.html` size before/after is
-  recorded in `.tmp/github/issue-134.md`.
+- `npm run build` — exit 0.
+- `npm run build:single` — exit 0; `dist-single/index.html` is 6,164,709 bytes.
+  The before/after size and full check list are in `.tmp/github/issue-134.md`.
 - Focused Chromium checks with temporary sandbox-flags configs (removed after
   the runs): `tests/e2e/themes.spec.ts` — exit 0; focused `tests/e2e/smoke.spec.ts`
   options/sound tests — exit 0; focused `tests/e2e/menu-layout.spec.ts` options
   rows/Back tests — exit 0; `tests/release/single.spec.ts` including `file://`
-  style switch — exit 0.
+  style switch — exit 0. `tests/e2e/themes.spec.ts` and
+  `tests/release/single.spec.ts` were rerun after switching to file-discovered
+  themes — exit 0.
 - Not run: full `test:e2e`, `test:release`, `test:browsers`, `verify`,
   `maps:check` (no map changes), visual capture/comparison, non-Chromium
   browsers.

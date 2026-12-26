@@ -4,6 +4,7 @@ import {
   directChildElements,
   hasDirectLayer,
   sizeSvgRoot,
+  svgRootDimensions,
   svgViewBox,
 } from '../../src/render/svg-validation';
 
@@ -25,6 +26,17 @@ describe('svg geometry helpers', () => {
     expect(svgViewBox('<svg viewBox="0 0 128"></svg>')).toBeNull();
     expect(svgViewBox('<svg viewBox="0 0 nope 128"></svg>')).toBeNull();
     expect(svgViewBox('<svg></svg>')).toBeNull();
+  });
+
+  it('reads positive concrete root width and height values', () => {
+    expect(svgRootDimensions(DIRECT_TURRET)).toEqual({ width: 128, height: 128 });
+    expect(svgRootDimensions('<svg width="96" height="48" viewBox="0 0 48 48"/>')).toEqual({
+      width: 96,
+      height: 48,
+    });
+    expect(svgRootDimensions('<svg viewBox="0 0 128 128"/>')).toBeNull();
+    expect(svgRootDimensions('<svg width="64px" height="64"/>')).toBeNull();
+    expect(svgRootDimensions('<svg width="0" height="64"/>')).toBeNull();
   });
 
   it('requires the turret layer to be a direct child group', () => {

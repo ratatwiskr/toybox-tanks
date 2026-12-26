@@ -67,6 +67,34 @@ export type SvgViewBox = {
   readonly values: readonly number[];
 };
 
+export type SvgRootDimensions = {
+  readonly width: number;
+  readonly height: number;
+};
+
+/** Reads the opening `<svg>` tag's positive numeric width and height. */
+export function svgRootDimensions(src: string): SvgRootDimensions | null {
+  const tag = rootSvgTag(src);
+  if (tag === null) {
+    return null;
+  }
+  const attributes = attributesOf(tag);
+  const positive = (name: 'width' | 'height'): number | null => {
+    const raw = attributes.get(name);
+    if (raw === undefined) {
+      return null;
+    }
+    const value = Number(raw.trim());
+    return Number.isFinite(value) && value > 0 ? value : null;
+  };
+  const width = positive('width');
+  const height = positive('height');
+  if (width === null || height === null) {
+    return null;
+  }
+  return { width, height };
+}
+
 /** Reads the opening `<svg>` tag's `viewBox` attribute. */
 export function svgViewBox(src: string): SvgViewBox | null {
   const tag = rootSvgTag(src);

@@ -8,8 +8,8 @@ import {
   SVG_DIR,
   type SvgSourceMap,
 } from './svg-sources';
+import { svgRootDimensions } from './svg-validation';
 import {
-  DEFAULT_FLOOR_TILE_SIZE,
   DEFAULT_THEME_ID,
   FLOOR_FILE,
   validateThemeSet,
@@ -17,11 +17,6 @@ import {
   type ThemeFolderEntry,
 } from './theme-validation';
 
-const THEME_JSON_SOURCES = import.meta.glob<string>('/content/themes/*/theme.json', {
-  query: '?raw',
-  import: 'default',
-  eager: true,
-});
 const THEME_SVG_SOURCES = import.meta.glob<string>('/content/themes/*/svg/*.svg', {
   query: '?raw',
   import: 'default',
@@ -33,36 +28,26 @@ const DEFAULT_THEME: ThemeDefinition = {
   label: 'Default',
   sources: {},
   floor: null,
-  colors: {},
 };
 
 function themeEntries(): ThemeFolderEntry[] {
-  const folders = new Map<string, { json: string | null; svgs: Record<string, string> }>();
-  const ensure = (folder: string): { json: string | null; svgs: Record<string, string> } => {
-    const existing = folders.get(folder);
-    if (existing !== undefined) {
-      return existing;
-    }
-    const created = { json: null, svgs: {} };
-    folders.set(folder, created);
-    return created;
-  };
-
-  for (const [path, raw] of Object.entries(THEME_JSON_SOURCES)) {
-    const match = /^\/content\/themes\/([^/]+)\/theme\.json$/.exec(path);
-    if (match?.[1] !== undefined) {
-      ensure(match[1]).json = raw;
-    }
-  }
+  const folders = new Map<string, Record<string, string>>();
   for (const [path, raw] of Object.entries(THEME_SVG_SOURCES)) {
     const match = /^\/content\/themes\/([^/]+)\/svg\/([^/]+)$/.exec(path);
-    if (match?.[1] !== undefined && match[2] !== undefined) {
-      ensure(match[1]).svgs[match[2]] = raw;
+    if (match?.[1] === undefined || match[2] === undefined) {
+      continue;
     }
+    const folder = match[1];
+    let svgs = folders.get(folder);
+    if (svgs === undefined) {
+      svgs = {};
+      folders.set(folder, svgs);
+    }
+    svgs[match[2]] = raw;
   }
 
   return [...folders.entries()]
-    .map(([folder, entry]) => ({ folder, json: entry.json, svgs: entry.svgs }))
+    .map(([folder, svgs]) => ({ folder, svgs }))
     .sort((left, right) => left.folder.localeCompare(right.folder));
 }
 
@@ -138,5 +123,9 @@ export function floorArtworkForTheme(theme: ThemeDefinition): {
   if (source === undefined) {
     throw new Error('The default floor.svg is missing.');
   }
-  return { source, tileSize: DEFAULT_FLOOR_TILE_SIZE };
+  const dimensions = svgRootDimensions(source);
+  if (dimensions === null || dimensions.width !== dimensions.height) {
+    throw new Error('The default floor.svg needs equal positive width and height.');
+  }
+  return { source, tileSize: dimensions.width };
 }

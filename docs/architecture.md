@@ -128,22 +128,26 @@ completed`, plus `error` for invalid startup maps. `stepWorld` only advances
 
 ## Themes
 
-- `content/themes/<id>/` holds theme metadata and optional SVG overrides keyed
-  by built-in asset filename; omitted files come from the built-in `default`
-  theme. Theme folders are eagerly bundled and validated by
-  `src/render/theme-validation.ts` in both Vite config and the runtime registry.
+- `content/themes/<id>/svg/*.svg` holds SVG overrides keyed by built-in asset
+  filename; omitted files come from the built-in `default` theme. There is no
+  `theme.json` or manifest: the folder name is the id, the Style label is derived
+  from the id, and a theme folder needs an `svg/` folder with files. Theme
+  folders are eagerly bundled and validated by `src/render/theme-validation.ts`
+  in both Vite config and the runtime registry.
 - `VITE_STARTING_THEME` selects the starting theme at build time. Runtime theme
   preparation (`src/render/theme-runtime.ts`) loads and decodes every theme asset
   before the renderer applies the theme synchronously. Failed switches keep the
   old theme; a failed starting theme stops boot with a readable error.
-- The floor tile lives at `src/assets/svg/floor.svg`. A theme floor may use any
-  positive square `viewBox` and a `tileSize`; the SVG root is sized before
+- The floor tile lives at `src/assets/svg/floor.svg`. A theme may override it
+  with `svg/floor.svg`, which may use any positive square `viewBox`; equal
+  positive root `width` and `height` set the repeat `tileSize`. The default
+  floor derives its tile size the same way, and the SVG root is sized before
   decode. The renderer has no procedural artwork fallbacks: missing art draws no
   artwork while overlays and guides stay canvas-drawn.
 - Tank SVGs need a direct child `<g id="turret">` layer; optional `#hull`,
   `#windup-key`, and `#clamps` layers are not required. Other manifest assets
   keep the default `viewBox` and may use any internal shapes, groups, gradients,
-  or styles allowed by SVG validation. See ADR 0015.
+  or styles allowed by SVG validation. See ADR 0015 and ADR 0016.
 
 ## Modules
 
