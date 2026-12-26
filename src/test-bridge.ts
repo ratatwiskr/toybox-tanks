@@ -190,7 +190,7 @@ export interface TestBridgeHost {
   clearInput(): void;
   showError(message: string): void;
   setTheme?(id: string): Promise<void>;
-  showLevelSelect?(mode: Mode, runKind?: RunKind): void;
+  showLevelSelect?(mode: Mode, runKind?: RunKind, room?: number): void;
   showOptions?(): void;
   showControls?(): void;
   showTanks?(): void;
@@ -678,7 +678,7 @@ export function createTestBridge(host: TestBridgeHost): ToyboxTestBridge {
       }
       host.replaceWorld(world);
       if (name === 'level-select') {
-        host.showLevelSelect?.(resolveMode(options), resolveRunKind(options));
+        host.showLevelSelect?.(resolveMode(options), resolveRunKind(options), options.room);
       } else if (name === 'options') {
         host.showOptions?.();
       } else if (name === 'controls') {

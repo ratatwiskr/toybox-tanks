@@ -87,6 +87,10 @@ function mapPreviewSvg(map: MapData): string {
         cells.push(
           `<rect x="${String(x + 0.08)}" y="${String(y + 0.08)}" width="0.84" height="0.84" rx="0.12" fill="#c59563" stroke="#6b4423" stroke-width="0.07"/>`,
         );
+      } else if (cell === 'O') {
+        cells.push(
+          `<circle cx="${String(x + 0.5)}" cy="${String(y + 0.5)}" r="0.38" fill="#ec4899" stroke="#831843" stroke-width="0.07"/><circle cx="${String(x + 0.5)}" cy="${String(y + 0.5)}" r="0.17" fill="#fde047" stroke="#a16207" stroke-width="0.05"/>`,
+        );
       } else if (cell === '1' || cell === '2') {
         cells.push(
           `<circle cx="${String(x + 0.5)}" cy="${String(y + 0.5)}" r="0.34" fill="#4ade80" stroke="#166534" stroke-width="0.08"/>`,

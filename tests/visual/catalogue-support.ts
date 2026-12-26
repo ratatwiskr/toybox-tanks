@@ -63,6 +63,15 @@ export function captureScenes(): CaptureScene[] {
       views: ['full'],
     },
     {
+      id: 'ui-level-select-bumper-preview',
+      purpose:
+        'Corkboard level select with a bumper-field room selected, showing rubber bumpers in the blueprint preview.',
+      scenario: 'level-select',
+      options: { mode: 'coop', room: MAPS.findIndex((map) => map.name === 'Bumper Pinball') },
+      viewport,
+      views: ['full'],
+    },
+    {
       id: 'ui-horde-level-select',
       purpose: 'Horde arena picker with gate counts and endless-wave labels.',
       scenario: 'level-select',
