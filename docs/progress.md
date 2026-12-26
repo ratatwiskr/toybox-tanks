@@ -36,10 +36,13 @@ compare and review the mortar round scenes (`svg-atlas`, `lobber-pom`,
 
 ## Open items
 
-- Browser/visual checks were not run locally; the new rocket shell art was not
-  inspected in live rooms. Full `test:e2e`, `verify`, `test:release`, and
-  `test:browsers` were not run. CI is authoritative.
-- The development catalogue in `docs/visual-catalogue/current/` was not updated.
+- Development visual comparison could not complete: the saved baseline is stale
+  (it lacks the #126 bumper-preview scene) and its Node environment metadata
+  differs from this workspace. Actual captures show the new shells, but the
+  catalogue in `docs/visual-catalogue/current/` was not updated.
+- Full `test:e2e`, `verify`, `test:release`, and `test:browsers` were not run.
+  CI is authoritative. Owner playtesting should confirm the rocket mortar rounds
+  read clearly in live rooms.
 
 ## Verification
 
@@ -51,8 +54,16 @@ workspace Node `24.11.0` / npm `12.2.0`):
   it.
 - `npx vitest run tests/unit/svg-loader.test.ts` — exit 0.
 - `npm run verify:fast` — exit 0 (format, lint, typecheck, all unit tests).
-- Not run: `maps:check` (no map changes), browser e2e, visual capture/compare,
-  `test:coverage`, `test:release`, `test:browsers`, full `verify`.
+- `PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/toybox-tanks-playwright" TOYBOX_REVIEW_SCENES=svg-atlas,lobber-pom,mortar-arc-in-flight npm run test:visual:compare`
+  — Chromium GPU process crashed before launch (environment blocker). Retried
+  with a temporary config that added `--no-sandbox --use-gl=swiftshader
+--enable-unsafe-swiftshader` (removed after the run): captures succeeded, but
+  comparison exited 1 on the stale baseline and `Capture environment differs:
+node`; the baseline stayed unchanged. Actual images under
+  `test-results/visual-review/` show the blue, amber, and rose rocket shells in
+  those scenes.
+- Not run: `maps:check` (no map changes), browser e2e, `test:coverage`,
+  `test:release`, `test:browsers`, full `verify`.
 
 ## Environment
 
