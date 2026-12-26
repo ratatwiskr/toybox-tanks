@@ -50,7 +50,9 @@ themes", slices 1 and 2 combined into one local branch for a PR.
   are removed; tank SVGs reject `<style>` elements with advice to use
   presentation or style attributes; unknown filenames suggest
   `src/assets/svg/`; inline icons strip single- or double-quoted root sizes;
-  invalid themes are left out of the runtime theme list.
+  invalid themes are left out of the runtime theme list. Compact short-height
+  Options (max-height 430px) tightens row spacing and button sizes so the Style
+  row keeps the dialog inside the arena and viewport.
 - Visual catalogue has an `svg-atlas` dummy map with all bundled SVGs, plus
   example-theme scenes and catalogue `theme` support through `bridge.setTheme`.
   `tests/e2e/themes.spec.ts` covers switching, rapid last-choice-wins, paused
@@ -88,8 +90,12 @@ workspace Node `24.11.0` / npm `12.2.0`):
 - `npm run verify:fast` — exit 0 after the review fixes and theme swap
   refinements (format, lint, typecheck, all unit tests, including theme
   validation/registry, inline icon scoping, tank SVG validation, SVG geometry,
-  floor, renderer, bridge, and visual scene tests). Browser suites were not
-  rerun after those changes.
+  floor, renderer, bridge, and visual scene tests).
+- Focused Chromium checks after the compact Options fix with a temporary
+  sandbox-flags config (removed after the run): full
+  `tests/e2e/immersive-geometry.spec.ts` and `tests/e2e/mobile-layout.spec.ts`,
+  plus `tests/e2e/themes.spec.ts -g "taps the style toggle"` — exit 0. Other
+  browser, visual, and release suites were not rerun after those changes.
 - `VITE_STARTING_THEME=missing npm run build:single` — exit 1 with readable
   `Unknown VITE_STARTING_THEME "missing"` error naming available styles.
 - `VITE_STARTING_THEME=example npm run build:single` — exit 0; a temporary

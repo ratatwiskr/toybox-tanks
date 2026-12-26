@@ -262,6 +262,25 @@
   min-width: 0;
   flex: 0 1 auto;
 }
+@media (max-height: 430px) {
+  .compact .dialog.options-screen {
+    gap: 4px;
+    padding: 6px 10px;
+  }
+  .compact .dialog.options-screen .option-rows {
+    gap: 2px;
+  }
+  .compact .dialog.options-screen .option-row {
+    min-height: 28px;
+  }
+  .compact .dialog.options-screen .option-row .wood-btn.wood-btn-small {
+    min-height: 24px;
+  }
+  .compact .dialog.options-screen .buttons .wood-btn {
+    padding: 0.25em 0.6em;
+    font-size: 13px;
+  }
+}
 .app:fullscreen {
   background: #dfcbaa;
 }
