@@ -26,8 +26,11 @@ content/themes/<id>/
 - The folder must contain an `svg/` folder with at least one `.svg` file
   directly inside it. Only files directly under `svg/` are read; nested folders
   are ignored.
-- SVG files override the built-in art by filename. Anything not supplied comes
-  from the built-in `default` theme.
+- SVG files override the built-in art by filename. Copy filenames from
+  `src/assets/svg/` or look them up in `src/render/asset-manifest.ts`; a few
+  filenames differ from the asset id (P1 Mortar uses `tank-mortar.svg`, and P1
+  Mortar shells use `shell-mortar.svg`). Anything not supplied comes from the
+  built-in `default` theme.
 - `floor.svg` is the only filename that is not a built-in asset filename. Add
   `svg/floor.svg` to replace the floor tile. Its root `width` and `height` must
   be equal positive numbers; they set the tile repeat size. Its `viewBox` must
@@ -83,10 +86,13 @@ Tank art only additionally needs:
 - `<defs>` is copied into every split layer, so gradients and filters still
   resolve. Give every id a unique name within the file. Inline menu/HUD icons
   are id-scoped automatically.
+- Tank SVGs must not contain a `<style>` element. Tank art is also inlined as
+  menu/HUD icons, where stylesheet rules would affect the whole page. Use
+  presentation attributes or `style="..."` attributes instead.
 
 Other assets (walls, cork, shells, props, effects, decals) are drawn as one image
-at their built-in size and rotation, so any shapes, gradients, nested groups, or
-`<style>` inside the safety rules are allowed.
+at their built-in size and rotation and are never inlined, so any shapes,
+gradients, nested groups, or `<style>` inside the safety rules are allowed.
 
 ## Runtime behavior
 

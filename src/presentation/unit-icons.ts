@@ -74,7 +74,7 @@ export function enemyIconMarkup(kind: EnemyKind, scope: string = kind): string {
     tag
       .replace(/<svg\b/, '<svg class="enemy-icon" aria-hidden="true" focusable="false"')
       // Keep child geometry width/height; only the root icon is CSS-sized.
-      .replace(/\s(width|height)="[^"]*"/g, ''),
+      .replace(/\s(width|height)\s*=\s*(?:"[^"]*"|'[^']*')/g, ''),
   );
 }
 

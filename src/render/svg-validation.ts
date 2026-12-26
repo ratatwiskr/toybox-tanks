@@ -5,6 +5,7 @@ const CSS_URL = /url\(\s*(?:(["'])(.*?)\1|([^\s)"']+))\s*\)/gis;
 const CSS_IMPORT = /@import\b/i;
 const EVENT_HANDLER_ATTRIBUTE = /\son[a-z]+\s*=/i;
 const SVG_ROOT = /<svg\b[^>]*>/i;
+const STYLE_ELEMENT = /<style\b/i;
 const SVG_TAG = /<(\/?)([a-zA-Z][\w:.-]*)([^>]*)>/g;
 const ATTRIBUTE = /([:\w-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g;
 
@@ -44,6 +45,20 @@ export function validateSvg(src: string): string[] {
     issues.push('event handler attributes are not allowed');
   }
 
+  return issues;
+}
+
+/**
+ * Safety validation plus tank-only rules. Tank SVGs are split and also inlined
+ * as menu/HUD icons, where a `<style>` sheet would affect the whole page.
+ */
+export function validateTankSvg(src: string): string[] {
+  const issues = validateSvg(src);
+  if (STYLE_ELEMENT.test(src)) {
+    issues.push(
+      'style elements are not allowed in tank SVGs; use presentation attributes or style attributes instead',
+    );
+  }
   return issues;
 }
 

@@ -301,6 +301,23 @@ describe('svg loader', () => {
     );
   });
 
+  it('rejects style elements in tank SVGs with advice', async () => {
+    const styledTank = TANK_SVG.replace('<defs>', '<style>.paint{fill:#fff}</style><defs>');
+    const adapter = createSvgAssetAdapter({
+      sources: { '/src/assets/svg/tank-p1.svg': styledTank },
+      manifest: {
+        'tank-p1': { id: 'tank-p1', file: 'tank-p1.svg', kind: 'tank', sizeTiles: 1 },
+      },
+      decode: () => Promise.resolve({} as unknown as CanvasImageSource),
+    });
+
+    const report = await adapter.preload();
+
+    expect(report.failed).toHaveLength(1);
+    expect(report.failed[0]?.message).toContain('style elements are not allowed in tank SVGs');
+    expect(report.failed[0]?.message).toContain('presentation attributes or style attributes');
+  });
+
   it('decodes a non-tank asset once and reuses the cached result', async () => {
     const image = {} as unknown as CanvasImageSource;
     const decoded: string[] = [];

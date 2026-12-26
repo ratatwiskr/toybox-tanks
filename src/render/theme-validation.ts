@@ -4,6 +4,7 @@ import {
   svgViewBox,
   validateFloorGeometry,
   validateSvg,
+  validateTankSvg,
   type SvgViewBox,
 } from './svg-validation.ts';
 
@@ -82,10 +83,11 @@ function validateAssetSvg(
   defaultSvgs: Readonly<Record<string, string>>,
   errors: string[],
 ): void {
-  for (const issue of validateSvg(source)) {
+  const definition = MANIFEST_BY_FILE.get(file);
+  const issues = definition?.kind === 'tank' ? validateTankSvg(source) : validateSvg(source);
+  for (const issue of issues) {
     errors.push(fileError(folder, file, issue));
   }
-  const definition = MANIFEST_BY_FILE.get(file);
   const themeBox = svgViewBox(source);
   const defaultSource = defaultSvgs[file];
   if (themeBox === null) {
@@ -107,7 +109,13 @@ function validateAssetSvg(
     }
   }
   if (definition?.kind === 'tank' && !hasDirectLayer(source, 'turret')) {
-    errors.push(fileError(folder, file, 'tank SVG needs a direct child <g id="turret"> layer'));
+    errors.push(
+      fileError(
+        folder,
+        file,
+        'tank SVG needs a direct child <g id="turret"> layer directly under <svg>',
+      ),
+    );
   }
 }
 
@@ -150,7 +158,13 @@ function validateSingleTheme(
       continue;
     }
     if (!MANIFEST_BY_FILE.has(file)) {
-      errors.push(fileError(folder, file, 'filename matches no default asset'));
+      errors.push(
+        fileError(
+          folder,
+          file,
+          'filename matches no default asset; use a built-in filename from src/assets/svg/',
+        ),
+      );
       continue;
     }
     validateAssetSvg(folder, file, source, context.defaultSvgs, errors);
@@ -175,8 +189,9 @@ export function validateThemeSet(
   const seenIds = new Set<string>();
 
   for (const entry of entries) {
+    const errorCount = errors.length;
     const theme = validateSingleTheme(entry, context, errors);
-    if (theme === null) {
+    if (theme === null || errors.length > errorCount) {
       continue;
     }
     if (seenIds.has(theme.id)) {

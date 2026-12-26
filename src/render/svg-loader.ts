@@ -3,7 +3,7 @@
 import { ASSET_MANIFEST, type AssetDef } from './asset-manifest';
 import { AssetLoadError, decodeSvgImage } from './assets';
 import { RAW_SVG_SOURCES, SVG_DIR, type SvgSourceMap } from './svg-sources';
-import { validateSvg } from './svg-validation';
+import { validateSvg, validateTankSvg } from './svg-validation';
 
 export { validateSvg } from './svg-validation';
 export type { SvgSourceMap } from './svg-sources';
@@ -156,7 +156,7 @@ export function createSvgAssetAdapter(options: SvgLoaderOptions = {}): SvgAssetA
         );
       }
 
-      const problems = validateSvg(source);
+      const problems = definition.kind === 'tank' ? validateTankSvg(source) : validateSvg(source);
       if (problems.length > 0) {
         throw new AssetLoadError('invalid-asset', id, problems.join('; '));
       }

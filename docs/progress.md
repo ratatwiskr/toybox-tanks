@@ -45,6 +45,12 @@ themes", slices 1 and 2 combined into one local branch for a PR.
   screen; a missing default SVG fails validation; the boot error screen omits
   its inert Main menu action; the unused `svgAssets` export is gone and the SVG
   loader e2e spec uses `createSvgAssetAdapter()`.
+- Theme swap refinements: both theme READMEs point to `src/assets/svg/` and
+  explain the P1 Mortar filenames; unused `fx-confetti.svg` and `fx-jack.svg`
+  are removed; tank SVGs reject `<style>` elements with advice to use
+  presentation or style attributes; unknown filenames suggest
+  `src/assets/svg/`; inline icons strip single- or double-quoted root sizes;
+  invalid themes are left out of the runtime theme list.
 - Visual catalogue has an `svg-atlas` dummy map with all bundled SVGs, plus
   example-theme scenes and catalogue `theme` support through `bridge.setTheme`.
   `tests/e2e/themes.spec.ts` covers switching, rapid last-choice-wins, paused
@@ -79,10 +85,11 @@ row, `svg-atlas`, and example-theme catalogue scenes.
 Local evidence on 2026-12-26 (working tree on `feat/134-switchable-themes`;
 workspace Node `24.11.0` / npm `12.2.0`):
 
-- `npm run verify:fast` — exit 0 after the review fixes (format, lint,
-  typecheck, all unit tests, including theme validation/registry, inline icon
-  scoping, SVG geometry, floor, renderer, bridge, and visual scene tests).
-  Browser suites were not rerun after the review fixes.
+- `npm run verify:fast` — exit 0 after the review fixes and theme swap
+  refinements (format, lint, typecheck, all unit tests, including theme
+  validation/registry, inline icon scoping, tank SVG validation, SVG geometry,
+  floor, renderer, bridge, and visual scene tests). Browser suites were not
+  rerun after those changes.
 - `VITE_STARTING_THEME=missing npm run build:single` — exit 1 with readable
   `Unknown VITE_STARTING_THEME "missing"` error naming available styles.
 - `VITE_STARTING_THEME=example npm run build:single` — exit 0; a temporary

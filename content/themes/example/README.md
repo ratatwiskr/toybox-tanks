@@ -31,8 +31,10 @@ This example contains:
 
 Required for every SVG:
 
-- The filename must match a built-in asset filename. `floor.svg` is the only
-  other allowed filename.
+- The filename must match a built-in asset filename. Copy filenames from
+  `src/assets/svg/`; some differ from asset ids (P1 Mortar is `tank-mortar.svg`,
+  and its shell is `shell-mortar.svg`). `floor.svg` is the only other allowed
+  filename.
 - The root `viewBox` must match the built-in asset with the same filename. This
   keeps the art aligned to the same tile, center, and rotation origin.
 - The file must pass the SVG safety check: no `<script>`, no `<foreignObject>`,
@@ -49,11 +51,15 @@ Tank SVGs only:
   layers are optional animated overlays.
 - `<defs>` is copied into every split layer, so gradients and filters resolve
   in each layer. Give every id a unique name within the file.
+- Tank SVGs must not contain a `<style>` element. Tank art is also inlined as
+  menu/HUD icons, where stylesheet rules would affect the whole page. Use
+  presentation attributes or `style="..."` attributes instead.
 
 Other assets (walls, cork, shells, props, effects, decals):
 
-- They are drawn as one image at the built-in size and rotation. Any shapes,
-  gradients, nested groups, or `<style>` inside the safety rules are allowed.
+- They are drawn as one image at the built-in size and rotation and are never
+  inlined. Any shapes, gradients, nested groups, or `<style>` inside the safety
+  rules are allowed.
 
 Optional floor:
 

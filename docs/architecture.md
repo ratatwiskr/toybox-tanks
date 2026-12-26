@@ -149,9 +149,11 @@ completed`, plus `error` for invalid startup maps. `stepWorld` only advances
   floor loading. The renderer has no procedural artwork fallbacks: missing art draws no
   artwork while overlays and guides stay canvas-drawn.
 - Tank SVGs need a direct child `<g id="turret">` layer; optional `#hull`,
-  `#windup-key`, and `#clamps` layers are not required. Other manifest assets
-  keep the default `viewBox` and may use any internal shapes, groups, gradients,
-  or styles allowed by SVG validation. See ADR 0015 and ADR 0016.
+  `#windup-key`, and `#clamps` layers are not required. Tank SVGs must not
+  contain `<style>` elements because tank art is also inlined as menu/HUD icons;
+  use presentation attributes or `style` attributes instead. Other manifest
+  assets keep the default `viewBox` and may use any internal shapes, groups,
+  gradients, or styles allowed by SVG validation. See ADR 0015 and ADR 0016.
 
 ## Modules
 

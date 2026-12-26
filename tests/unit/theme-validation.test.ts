@@ -92,6 +92,7 @@ describe('theme validation', () => {
   it('reports SVG filename, safety, viewBox, and tank-layer errors', () => {
     const unknownFile = validate([folder('files', { 'mystery.svg': WALL_SVG })]);
     expect(unknownFile.errors.join('\n')).toContain('filename matches no default asset');
+    expect(unknownFile.errors.join('\n')).toContain('src/assets/svg/');
 
     const unsafe = validate([
       folder('unsafe', { 'wall.svg': '<svg viewBox="0 0 128 128"><script/></svg>' }),
@@ -119,6 +120,24 @@ describe('theme validation', () => {
       }),
     ]);
     expect(nestedTurret.errors.join('\n')).toContain('direct child <g id="turret">');
+
+    const styledTank = validate([
+      folder('styled-tank', {
+        'tank-p1.svg':
+          '<svg viewBox="0 0 128 128"><style>.paint{fill:#fff}</style><g id="turret"/></svg>',
+      }),
+    ]);
+    expect(styledTank.errors.join('\n')).toContain('style elements are not allowed in tank SVGs');
+    expect(styledTank.errors.join('\n')).toContain('presentation attributes or style attributes');
+    expect(styledTank.themes).toEqual([]);
+
+    const styledWall = validate([
+      folder('styled-wall', {
+        'wall.svg':
+          '<svg viewBox="0 0 128 128"><style>.paint{fill:#fff}</style><rect class="paint" width="128" height="128"/></svg>',
+      }),
+    ]);
+    expect(styledWall.errors).toEqual([]);
   });
 
   it('reports floor viewBox and root-size contract errors', () => {
