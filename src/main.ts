@@ -1252,14 +1252,13 @@ function toggleDebug(): void {
 function openLevelSelect(mode: Mode, runKind: RunKind = 'campaign', preferredRoom?: number): void {
   const maps = mapsForKind(runKind);
   const current =
-    preferredRoom !== undefined
-      ? preferredRoom
-      : world.runKind === runKind &&
-          Number.isInteger(world.room) &&
-          world.room >= 0 &&
-          world.room < maps.length
-        ? world.room
-        : 0;
+    preferredRoom ??
+    (world.runKind === runKind &&
+    Number.isInteger(world.room) &&
+    world.room >= 0 &&
+    world.room < maps.length
+      ? world.room
+      : 0);
   const room = validRoomOrFirst(checksForKind(runKind), current);
   selectedRunKind = runKind;
   selectedMode = mode;
