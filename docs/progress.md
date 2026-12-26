@@ -1,6 +1,6 @@
 # Toybox Tanks — current progress
 
-Updated: 2026-12-28
+Updated: 2026-12-29
 
 This file records **current state only**. Do not append a new historical section for
 completed work. When work merges or is superseded, leave one line here and move its
@@ -12,108 +12,64 @@ Live PR, CI and deployment state is authoritative on GitHub.
 
 ## Active work
 
-Branch `feat/146-night-workbench-trails` (based on `main`): issue #146 "Theme:
-night workbench including trails".
+Branch `fix/125-mortar-bounce-preview` (rebased on `main`; PR #143): issue #125
+"Bug: Mortar shots don't bounce, don't display reflected preview aim help".
 
-- Added the Night Workbench theme folder (`content/themes/night-workbench/svg/`)
-  with its README. It overrides every built-in SVG, including the floor tile and
-  distinct bounced direct-shell art. The C2PA metadata blocks from the prototype
-  SVGs were stripped to avoid bundle bloat.
-- Added built-in bounced direct-shell assets (`shell-player-bounced.svg`,
-  `shell-p2-bounced.svg`, `shell-enemy-bounced.svg`) with a distinct star-burst
-  bounce cue. `drawShell` selects bounced art from `shell.bounces > 0` and no
-  longer draws the old white ring. Direct-shell and bounce art sizes live in
-  `src/render/asset-manifest.ts`.
-- Added renderer-side shell trails (owner/enemy fire colors, capped history,
-  cleared when off, skipped when shell art is missing, drawn beneath every shell
-  sprite) and dark-floor halo overlays for aim guides, Bruiser telegraphs, and
-  wreck labels.
-- Added presentation-only `VisualOptions` (`shellTrails`, `haloGuides`, both on
-  by default) in `src/render/visual-options.ts`, passed through
-  `Renderer.setVisualOptions` and the test bridge.
-- Options now has `Trails` (`data-testid="trail-toggle"`) and `Guide halos`
-  (`data-testid="halo-toggle"`) rows. Choices are session-only, survive restart
-  and reopen, and do not change paused world state.
-- Tightened short-height compact Options spacing in `src/mobile.css` so the two
-  added rows keep the 844x390 immersive dialog inside the arena and the
-  640x300 Options panel inside the viewport.
-- Catalogue scenes for the Night Workbench theme, shell trails, trail off, and
-  guide halos on/off live in `tests/visual/catalogue-support.ts`; catalogue
-  capture supports `visualOptions` and warm render ticks. The owner refreshed
-  `docs/visual-catalogue/current/` before this follow-up.
-- Docs updated: `docs/architecture.md`, `docs/verification.md`,
-  `content/themes/README.md`. `.prettierignore` ignores `prototypes/` so
-  untracked handoff HTML does not fail `format:check`. The stale prototype
-  implementation plan was removed; git keeps it.
-
-## Decisions taken (owner can override)
-
-- Visual option toggles are global and default on, not theme metadata. Theme
-  folders stay art-only per ADR 0016; theme presets would need a new ADR.
-- Bounce state uses manifest art; rubber bumper prop reflections
-  (`bumperBounces`) do not trigger bounced art because only wall/Bulwark bounces
-  increment `bounces`.
-- Trails are renderer-side cosmetic `WeakMap` state, cleared when the option is
-  turned off; missing shell art draws no trail. All trails draw before shell
-  sprites so a later trail cannot cover an earlier shell.
-- Halo guides change aim guide, telegraph, and wreck-label colors (including the
-  horde return hint alpha) globally when on; turning the toggle off restores the
-  previous colors.
-- The Night Workbench tank SVGs do not include optional `#windup-key` or
-  `#clamps` layers. Prototype artifacts other than the removed plan stay
-  untracked.
-- Theme-owned presentation settings (for example color tokens) are deferred and
-  need a new ADR amending ADR 0016's art-only theme contract.
+- An idle Mortar aim guide draws only the primary dashed line; it no longer draws
+  a reflected segment or reflection marker at permanent walls or rubber bumper
+  props. `src/render/renderer.ts` gates the reflected preview, and
+  `MORTAR.wallBounces` is 0 in `src/sim/chassis.ts`.
+- Mortar charge preview, landing marker, and aim-line budget are unchanged.
+  Striker keeps wall and bumper reflection previews; Bulwark keeps the bumper
+  preview without wall reflection.
+- New visual fixture `mortar-aim-guide` shows idle P1/P2 Mortars aiming at a
+  permanent wall and a rubber bumper. Renderer, chassis, and visual-fixture unit
+  tests cover the gate.
+- `docs/architecture.md` records the reflected-preview contract. Issue #126
+  evidence is in `docs/history/level-preview-bumpers-2026-12.md`.
 
 ## Next action
 
-Owner: push the branch, including the compact Options layout fix, so CI can
-rerun; post the PR body draft from `.tmp/github/pr-147.md`; review the visual
-changes, compare affected catalogue scenes (Options, shells/trails, bounced shells
-in both themes, guide halos on/off, Night Workbench scenes), and extract a fresh
-screenshot baseline with `npm run capture:visual:baseline`.
+Owner: force-push the locally rebased PR #143 branch so CI reruns, then review the
+open PR and apply GitHub updates. This is a visual change: compare and review
+`mortar-aim-guide`, then extract a fresh screenshot baseline with
+`npm run capture:visual:baseline` (the saved checkpoint does not include the new
+scene).
 
 ## Open items
 
-- The owner's catalogue refresh predates the distinct default bounced art, the
-  guide-halos scenes, and the trail draw-order fix. Its `shell-trails` scenes
-  were captured in the defeat state because the fixture had no living tanks;
-  the fixture now keeps a living player and enemy so warm ticks stay in
-  `playing`. Visual comparison and a new catalogue capture were not run in this
-  follow-up.
-- New catalogue scenes and the warm render capture path were typechecked and
-  registered; the full visual capture command was not run.
-- Full `test:e2e`, `verify`, `test:release`, and `test:browsers` were not run.
-  CI is authoritative.
-- Live-room readability of trails, larger shell art against the collision radius,
-  and the bounce cue in both themes need owner playtesting. Physical gamepad and
-  touch hardware checks were not run.
+- The saved development visual baseline was not refreshed because it lacks the
+  new scene; comparison exited 1 only for that expected missing-scene path and
+  the coverage check.
+- Browser e2e, full `verify`, `test:release`, and `test:browsers` were not run.
+  CI is authoritative. Owner playtesting should confirm the idle Mortar guide
+  reads clearly in live rooms.
+- Follow-up issue draft from the #125 decision: clean up unused legacy Mortar
+  fields (`shellSpeed`, `firingCooldown`, `magazineSize`, `shellRechargeTime`).
 
 ## Verification
 
-Local evidence on 2026-12-28 (working tree on `feat/146-night-workbench-trails`;
-workspace Node/npm differ from the Volta pins in `package.json`):
+Local evidence on 2026-12-26 (working tree on
+`fix/125-mortar-bounce-preview`; workspace Node `24.11.0` / npm `12.2.0`):
 
-- `npm run verify:fast` — exit 0 (format, lint, typecheck, unit tests).
-- Focused Chromium smoke tests for both visual-option tests — exit 0 under a
-  temporary config adding
-  `--no-sandbox --use-gl=swiftshader --enable-unsafe-swiftshader`; the temporary
-  config was removed after the run.
-- After the compact Options spacing fix, focused Chromium runs under a temporary
-  sandbox-flags config (removed after the runs):
-  `tests/e2e/immersive-geometry.spec.ts` and `tests/e2e/mobile-layout.spec.ts`
-  (`expanded fallback` and all `floating zones, resting sticks and gutters`
-  cases) — 7 passed; focused `tests/e2e/menu-layout.spec.ts` options/Back tests
-  and `tests/e2e/smoke.spec.ts` options tests — 13 passed.
-- `npm run verify:fast` after the fix — exit 0.
-- Earlier evidence on 2026-12-27 (before this follow-up): `npm run build:single`,
-  `npm run build`, and `VITE_STARTING_THEME=night-workbench npm run build:single`
-  exited 0. Focused Chromium runs under a temporary config that added
-  `--no-sandbox --use-gl=swiftshader --enable-unsafe-swiftshader` (removed after
-  the runs) covered the theme and SVG loader specs, the option toggle rows, and
-  the single-file theme switch.
-- Not run: `maps:check` (no map changes), `test:coverage`, full `test:e2e`,
-  `test:release`, `test:browsers`, full `verify`, visual capture/compare.
+- `npx vitest run tests/unit/renderer.test.ts tests/unit/chassis.test.ts tests/unit/visual-scenes.test.ts`
+  — failed before the fix on the new Mortar wall/bumper preview assertions;
+  passed after the fix (90 tests).
+- `npm run verify:fast` — exit 0 (format, lint, typecheck, all unit tests).
+- `npm run test:coverage` — exit 0; thresholds met.
+- `PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/toybox-tanks-playwright" TOYBOX_REVIEW_SCENES=mortar-aim-guide npm run test:visual:compare`
+  — Chromium GPU process crashed before launch (environment blocker). Retried
+  with a temporary config that added `--no-sandbox --use-gl=swiftshader
+--enable-unsafe-swiftshader` (removed after the run): capture succeeded,
+  comparison exited 1 because `mortar-aim-guide` is absent from the saved
+  baseline (expected until baseline refresh). Actual captures are under
+  `test-results/visual-review/`; they show no reflected bounce segment or marker.
+- Not run: `maps:check` (no map changes), `test:e2e`, `test:release`,
+  `test:browsers`, full `verify`.
+- Local rebase onto `main` on 2026-12-29 resolved `docs/progress.md` and
+  `docs/history/README.md` and updated the new renderer tests to match the halo
+  aim-guide style as well as the legacy plain style. `npm run verify:fast` after
+  the rebase — exit 0 (format, lint, typecheck, unit tests).
 
 ## Environment
 

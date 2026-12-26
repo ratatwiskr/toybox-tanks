@@ -96,8 +96,11 @@ completed`, plus `error` for invalid startup maps. `stepWorld` only advances
   horde summary opens only on explicit request.
 - Each player's dashed aim guide is limited to the configured shot budget per
   room (`Tank.aimLineShots`); a new world or restart resets it, and Mortar charge
-  previews still draw. Striker and Mortar have mine slots; mine stock and
-  recharge follow `src/sim/chassis.ts` and `src/sim/kinds.ts`. An armed mine
+  previews still draw. The dashed guide's reflected bounce preview is shown only
+  for direct-shot chassis that can bounce off a wall or a rubber bumper; Mortar
+  has no direct shell and shows no reflected preview. Striker and Mortar have
+  mine slots; mine stock and recharge follow `src/sim/chassis.ts` and
+  `src/sim/kinds.ts`. An armed mine
   triggers on proximity to any living vehicle regardless of faction; arming
   mines stay inert. Decoy has no turret, aim guide, weapons, or mines; enemy
   targeting prefers an eligible visible Decoy as its player target.
