@@ -1,8 +1,8 @@
 import { ASSET_MANIFEST, type AssetDef } from './asset-manifest.ts';
 import {
   hasDirectLayer,
-  svgRootDimensions,
   svgViewBox,
+  validateFloorGeometry,
   validateSvg,
   type SvgViewBox,
 } from './svg-validation.ts';
@@ -63,51 +63,16 @@ export function themeLabelForId(id: string): string {
     .join(' ');
 }
 
-function validateFloorSvg(folder: string, source: string, errors: string[]): number | null {
-  for (const issue of validateSvg(source)) {
+function validateThemeFloor(
+  folder: string,
+  source: string,
+  errors: string[],
+): { readonly tileSize: number; readonly source: string } | null {
+  const geometry = validateFloorGeometry(source);
+  for (const issue of geometry.issues) {
     errors.push(fileError(folder, FLOOR_FILE, issue));
   }
-  const viewBox = svgViewBox(source);
-  let valid = true;
-  if (viewBox === null) {
-    errors.push(fileError(folder, FLOOR_FILE, 'floor SVG needs a viewBox'));
-    valid = false;
-  } else {
-    const width = viewBox.values[2] ?? 0;
-    const height = viewBox.values[3] ?? 0;
-    if (width <= 0 || height <= 0) {
-      errors.push(
-        fileError(folder, FLOOR_FILE, 'floor SVG viewBox width and height must be positive'),
-      );
-      valid = false;
-    } else if (width !== height) {
-      errors.push(fileError(folder, FLOOR_FILE, 'floor SVG viewBox must be square'));
-      valid = false;
-    }
-  }
-
-  const dimensions = svgRootDimensions(source);
-  if (dimensions === null) {
-    errors.push(
-      fileError(
-        folder,
-        FLOOR_FILE,
-        'floor SVG needs positive numeric width and height attributes (they set the tile size)',
-      ),
-    );
-    return null;
-  }
-  if (dimensions.width !== dimensions.height) {
-    errors.push(
-      fileError(
-        folder,
-        FLOOR_FILE,
-        'floor SVG width and height must be equal (they set the tile size)',
-      ),
-    );
-    return null;
-  }
-  return valid ? dimensions.width : null;
+  return geometry.tileSize === null ? null : { tileSize: geometry.tileSize, source };
 }
 
 function validateAssetSvg(
@@ -125,7 +90,9 @@ function validateAssetSvg(
   const defaultSource = defaultSvgs[file];
   if (themeBox === null) {
     errors.push(fileError(folder, file, 'SVG needs a viewBox'));
-  } else if (defaultSource !== undefined) {
+  } else if (defaultSource === undefined) {
+    errors.push(fileError(folder, file, 'default SVG source is missing'));
+  } else {
     const defaultBox = svgViewBox(defaultSource);
     if (defaultBox === null) {
       errors.push(fileError(folder, file, 'default SVG has no readable viewBox'));
@@ -175,10 +142,10 @@ function validateSingleTheme(
   let floor: { readonly tileSize: number; readonly source: string } | null = null;
   for (const [file, source] of files) {
     if (file === FLOOR_FILE) {
-      const tileSize = validateFloorSvg(folder, source, errors);
+      const themeFloor = validateThemeFloor(folder, source, errors);
       overrides[file] = source;
-      if (tileSize !== null) {
-        floor = { tileSize, source };
+      if (themeFloor !== null) {
+        floor = themeFloor;
       }
       continue;
     }

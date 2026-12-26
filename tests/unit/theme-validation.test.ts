@@ -105,6 +105,11 @@ describe('theme validation', () => {
     ]);
     expect(mismatch.errors.join('\n')).toContain('viewBox differs from the default');
 
+    const missingDefault = validateThemeSet([folder('orphan', { 'wall.svg': WALL_SVG })], {
+      defaultSvgs: {},
+    });
+    expect(missingDefault.errors.join('\n')).toContain('default SVG source is missing');
+
     const noTurret = validate([folder('notank', { 'tank-p1.svg': WALL_SVG })]);
     expect(noTurret.errors.join('\n')).toContain('direct child <g id="turret">');
 

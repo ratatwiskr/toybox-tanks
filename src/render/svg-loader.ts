@@ -234,5 +234,3 @@ export function createSvgAssetAdapter(options: SvgLoaderOptions = {}): SvgAssetA
     },
   };
 }
-
-export const svgAssets = createSvgAssetAdapter();

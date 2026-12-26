@@ -14,16 +14,23 @@ const ENEMY_ICON_IDS: Record<EnemyKind, string> = {
   prankster: 'tank-prankster',
 };
 
-let iconSequence = 0;
+const ID_ATTRIBUTE = /(^|[\s<])id\s*=\s*(["'])([^"']+)\2/g;
+const URL_REFERENCE = /url\(\s*(?:(["'])#([^"']+)\1|#([^\s)"']+))\s*\)/g;
+const HREF_REFERENCE = /((?:^|[\s<])(?:xlink:)?href\s*=\s*)(["'])#([^"']+)\2/g;
+
+function scopePrefix(scope: string): string {
+  const safe = scope.replace(/[^A-Za-z0-9_-]+/g, '-');
+  return `icon-${safe === '' ? 'svg' : safe}-`;
+}
 
 /**
- * Gives each inline icon its own id scope so gradients and `<use>` references
- * in themed SVGs keep working when the same icon appears more than once.
+ * Gives an inline icon a deterministic id scope so gradients and `<use>`
+ * references in themed SVGs stay unique without depending on call order.
  */
-export function scopeSvgIds(source: string): string {
+export function scopeSvgIds(source: string, scope: string): string {
   const ids = new Set<string>();
-  for (const match of source.matchAll(/\bid="([^"]+)"/g)) {
-    const id = match[1];
+  for (const match of source.matchAll(ID_ATTRIBUTE)) {
+    const id = match[3];
     if (id !== undefined) {
       ids.add(id);
     }
@@ -31,25 +38,39 @@ export function scopeSvgIds(source: string): string {
   if (ids.size === 0) {
     return source;
   }
-  iconSequence += 1;
-  const prefix = `icon-${String(iconSequence)}-`;
-  let scoped = source.replace(/\bid="([^"]+)"/g, (_match, id: string) => `id="${prefix}${id}"`);
-  for (const id of ids) {
-    scoped = scoped
-      .split(`url(#${id})`)
-      .join(`url(#${prefix}${id})`)
-      .replaceAll(`href="#${id}"`, `href="#${prefix}${id}"`);
-  }
-  return scoped;
+  const prefix = scopePrefix(scope);
+  const scopedIds = source.replace(
+    ID_ATTRIBUTE,
+    (_match, boundary: string, quote: string, id: string) =>
+      `${boundary}id=${quote}${prefix}${id}${quote}`,
+  );
+  const scopedUrls = scopedIds.replace(
+    URL_REFERENCE,
+    (
+      match,
+      quote: string | undefined,
+      quotedId: string | undefined,
+      plainId: string | undefined,
+    ) => {
+      const id = quotedId ?? plainId;
+      if (id === undefined || !ids.has(id)) {
+        return match;
+      }
+      return quote === undefined ? `url(#${prefix}${id})` : `url(${quote}#${prefix}${id}${quote})`;
+    },
+  );
+  return scopedUrls.replace(HREF_REFERENCE, (match, lead: string, quote: string, id: string) =>
+    ids.has(id) ? `${lead}${quote}#${prefix}${id}${quote}` : match,
+  );
 }
 
-/** Inline enemy vehicle SVG scoped so repeated icons stay unique. */
-export function enemyIconMarkup(kind: EnemyKind): string {
+/** Inline enemy vehicle SVG with a stable id scope for its rendered slot. */
+export function enemyIconMarkup(kind: EnemyKind, scope: string = kind): string {
   const source = rawSvgSource(ENEMY_ICON_IDS[kind]);
   if (source === undefined) {
     return '';
   }
-  return scopeSvgIds(source).replace(/<svg\b[^>]*>/, (tag) =>
+  return scopeSvgIds(source, scope).replace(/<svg\b[^>]*>/, (tag) =>
     tag
       .replace(/<svg\b/, '<svg class="enemy-icon" aria-hidden="true" focusable="false"')
       // Keep child geometry width/height; only the root icon is CSS-sized.

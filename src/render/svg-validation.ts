@@ -116,6 +116,45 @@ export function svgViewBox(src: string): SvgViewBox | null {
   return { raw: raw.trim(), values };
 }
 
+export type FloorGeometry = {
+  readonly issues: readonly string[];
+  readonly tileSize: number | null;
+};
+
+/**
+ * Shared floor tile contract: safe SVG, positive square `viewBox`, and equal
+ * positive root `width`/`height` that set the repeat tile size.
+ */
+export function validateFloorGeometry(src: string): FloorGeometry {
+  const issues = [...validateSvg(src)];
+  const viewBox = svgViewBox(src);
+  if (viewBox === null) {
+    issues.push('floor SVG needs a viewBox');
+  } else {
+    const width = viewBox.values[2] ?? 0;
+    const height = viewBox.values[3] ?? 0;
+    if (width <= 0 || height <= 0) {
+      issues.push('floor SVG viewBox width and height must be positive');
+    } else if (width !== height) {
+      issues.push('floor SVG viewBox must be square');
+    }
+  }
+
+  const dimensions = svgRootDimensions(src);
+  if (dimensions === null) {
+    issues.push(
+      'floor SVG needs positive numeric width and height attributes (they set the tile size)',
+    );
+  } else if (dimensions.width !== dimensions.height) {
+    issues.push('floor SVG width and height must be equal (they set the tile size)');
+  }
+
+  return {
+    issues,
+    tileSize: issues.length === 0 && dimensions !== null ? dimensions.width : null,
+  };
+}
+
 export type SvgLayerElement = {
   readonly tag: string;
   readonly id: string | null;

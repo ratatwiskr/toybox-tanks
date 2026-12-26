@@ -68,7 +68,7 @@ export function hordeSummaryMarkup(stats: HordeStats, options: HordeSummaryOptio
   const kills = ENEMY_REGISTRY.map((entry) => {
     const count = stats.killsByKind[entry.kind];
     const muted = count === 0 ? ' horde-kill--zero' : '';
-    return `<div class="horde-kill${muted}" style="--kind-accent:${entry.previewColor}">${enemyIconMarkup(entry.kind)}<span class="horde-kill__name">${entry.name}</span><span class="horde-kill__count">${String(count)}</span></div>`;
+    return `<div class="horde-kill${muted}" style="--kind-accent:${entry.previewColor}">${enemyIconMarkup(entry.kind, `summary-${entry.kind}`)}<span class="horde-kill__name">${entry.name}</span><span class="horde-kill__count">${String(count)}</span></div>`;
   }).join('');
 
   const playerIndexes: readonly (0 | 1)[] = options.mode === 'solo' ? [0] : [0, 1];
@@ -92,7 +92,7 @@ export function waveCompositionMarkup(groups: readonly WaveGroup[]): string {
   return groups
     .map(
       (group) =>
-        `<span class="wave-icon" data-kind="${group.kind}">${enemyIconMarkup(group.kind)}<span>${String(group.count)}</span></span>`,
+        `<span class="wave-icon" data-kind="${group.kind}">${enemyIconMarkup(group.kind, `wave-${group.kind}`)}<span>${String(group.count)}</span></span>`,
     )
     .join('');
 }

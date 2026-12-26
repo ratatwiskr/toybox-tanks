@@ -8,7 +8,7 @@ import {
   SVG_DIR,
   type SvgSourceMap,
 } from './svg-sources';
-import { svgRootDimensions } from './svg-validation';
+import { validateFloorGeometry } from './svg-validation';
 import {
   DEFAULT_THEME_ID,
   FLOOR_FILE,
@@ -52,8 +52,11 @@ function themeEntries(): ThemeFolderEntry[] {
 }
 
 const validation = validateThemeSet(themeEntries(), { defaultSvgs: defaultSvgSources() });
-if (validation.errors.length > 0) {
-  throw new Error(`Invalid theme configuration:\n- ${validation.errors.join('\n- ')}`);
+const CONFIG_ERRORS: readonly string[] = validation.errors;
+
+/** Validation errors from the eager theme globs; app boot shows them as a readable error. */
+export function themeConfigErrors(): readonly string[] {
+  return CONFIG_ERRORS;
 }
 
 const ALL_THEMES: readonly ThemeDefinition[] = [DEFAULT_THEME, ...validation.themes];
@@ -123,9 +126,9 @@ export function floorArtworkForTheme(theme: ThemeDefinition): {
   if (source === undefined) {
     throw new Error('The default floor.svg is missing.');
   }
-  const dimensions = svgRootDimensions(source);
-  if (dimensions === null || dimensions.width !== dimensions.height) {
-    throw new Error('The default floor.svg needs equal positive width and height.');
+  const geometry = validateFloorGeometry(source);
+  if (geometry.tileSize === null) {
+    throw new Error(`The default floor.svg is invalid:\n- ${geometry.issues.join('\n- ')}`);
   }
-  return { source, tileSize: dimensions.width };
+  return { source, tileSize: geometry.tileSize };
 }

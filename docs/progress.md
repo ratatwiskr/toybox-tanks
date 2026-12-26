@@ -37,7 +37,14 @@ themes", slices 1 and 2 combined into one local branch for a PR.
   A starting theme that cannot load stops boot with a readable error screen.
 - SVG contract from ADR 0015: safety validation stays; manifest assets keep the
   default viewBox; tank SVGs need a direct child `<g id="turret">` layer; `#hull`,
-  `#windup-key`, and `#clamps` are optional; inline icon ids are scoped.
+  `#windup-key`, and `#clamps` are optional; inline icon ids use deterministic
+  caller scopes and rewrite quoted ids, `url()` references, and local `href`s.
+- Review fixes: runtime artwork lists derive from `ASSET_MANIFEST` (cork assets
+  use a `cork` kind and `prop-bumper` is a sprite); floor geometry checks live in
+  `validateFloorGeometry`; runtime theme config errors reach the boot error
+  screen; a missing default SVG fails validation; the boot error screen omits
+  its inert Main menu action; the unused `svgAssets` export is gone and the SVG
+  loader e2e spec uses `createSvgAssetAdapter()`.
 - Visual catalogue has an `svg-atlas` dummy map with all bundled SVGs, plus
   example-theme scenes and catalogue `theme` support through `bridge.setTheme`.
   `tests/e2e/themes.spec.ts` covers switching, rapid last-choice-wins, paused
@@ -72,9 +79,10 @@ row, `svg-atlas`, and example-theme catalogue scenes.
 Local evidence on 2026-12-26 (working tree on `feat/134-switchable-themes`;
 workspace Node `24.11.0` / npm `12.2.0`):
 
-- `npm run verify:fast` — exit 0 (format, lint, typecheck, all unit tests,
-  including new theme validation/registry, SVG geometry, floor, renderer,
-  bridge, and visual scene tests).
+- `npm run verify:fast` — exit 0 after the review fixes (format, lint,
+  typecheck, all unit tests, including theme validation/registry, inline icon
+  scoping, SVG geometry, floor, renderer, bridge, and visual scene tests).
+  Browser suites were not rerun after the review fixes.
 - `VITE_STARTING_THEME=missing npm run build:single` — exit 1 with readable
   `Unknown VITE_STARTING_THEME "missing"` error naming available styles.
 - `VITE_STARTING_THEME=example npm run build:single` — exit 0; a temporary

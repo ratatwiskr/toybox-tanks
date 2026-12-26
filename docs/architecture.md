@@ -133,16 +133,20 @@ completed`, plus `error` for invalid startup maps. `stepWorld` only advances
   `theme.json` or manifest: the folder name is the id, the Style label is derived
   from the id, and a theme folder needs an `svg/` folder with files. Theme
   folders are eagerly bundled and validated by `src/render/theme-validation.ts`
-  in both Vite config and the runtime registry.
+  in both Vite config and the runtime registry; runtime validation errors are
+  shown on the boot error screen instead of crashing module load.
 - `VITE_STARTING_THEME` selects the starting theme at build time. Runtime theme
-  preparation (`src/render/theme-runtime.ts`) loads and decodes every theme asset
-  before the renderer applies the theme synchronously. Failed switches keep the
-  old theme; a failed starting theme stops boot with a readable error.
+  preparation (`src/render/theme-runtime.ts`) derives its tank, cork, sprite, and
+  wall asset lists from the asset manifest and loads and decodes every theme
+  asset before the renderer applies the theme synchronously. Failed switches keep
+  the old theme; a failed starting theme stops boot with a readable error.
 - The floor tile lives at `src/assets/svg/floor.svg`. A theme may override it
   with `svg/floor.svg`, which may use any positive square `viewBox`; equal
   positive root `width` and `height` set the repeat `tileSize`. The default
   floor derives its tile size the same way, and the SVG root is sized before
-  decode. The renderer has no procedural artwork fallbacks: missing art draws no
+  decode. `validateFloorGeometry` in `src/render/svg-validation.ts` owns the
+  shared floor geometry contract for build-time theme validation and runtime
+  floor loading. The renderer has no procedural artwork fallbacks: missing art draws no
   artwork while overlays and guides stay canvas-drawn.
 - Tank SVGs need a direct child `<g id="turret">` layer; optional `#hull`,
   `#windup-key`, and `#clamps` layers are not required. Other manifest assets

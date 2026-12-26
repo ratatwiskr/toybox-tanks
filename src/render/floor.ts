@@ -1,24 +1,12 @@
 import { AssetLoadError, decodeSvgImage } from './assets';
-import { sizeSvgRoot, svgViewBox, validateSvg } from './svg-validation';
+import { sizeSvgRoot, validateFloorGeometry } from './svg-validation';
 
 export type FloorDecoder = (source: string) => Promise<CanvasImageSource>;
 
 export function validateFloorSvg(source: string, tileSize: number): string[] {
-  const issues = validateSvg(source);
+  const issues = [...validateFloorGeometry(source).issues];
   if (!Number.isFinite(tileSize) || tileSize <= 0) {
     issues.push('tileSize must be a positive number');
-  }
-  const viewBox = svgViewBox(source);
-  if (viewBox === null) {
-    issues.push('floor SVG needs a viewBox');
-  } else {
-    const width = viewBox.values[2] ?? 0;
-    const height = viewBox.values[3] ?? 0;
-    if (width <= 0 || height <= 0) {
-      issues.push('floor SVG viewBox width and height must be positive');
-    } else if (width !== height) {
-      issues.push('floor SVG viewBox must be square');
-    }
   }
   return issues;
 }

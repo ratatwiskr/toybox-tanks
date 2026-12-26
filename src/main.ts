@@ -50,6 +50,7 @@ import {
   getThemes,
   setActiveThemeId,
   startingTheme,
+  themeConfigErrors,
 } from './render/themes';
 import { prepareThemeArtwork, ThemeLoadError, type PreparedTheme } from './render/theme-runtime';
 import {
@@ -170,6 +171,7 @@ let levelTriggerAction: string | null = null;
 let levelWindowRows = 1;
 let levelPreviewKey = '';
 let selectedThemeId = getActiveThemeId();
+let bootFailed = false;
 let errorTitle = 'This map needs a fix';
 let returnFocusAction: string | null = null;
 let confirmationReturnScreen: 'levels' | 'modes' | 'tanks' = 'modes';
@@ -765,7 +767,7 @@ function overlayContent(state: GameState): OverlayContent {
       return {
         head: `<h1 id="dialogTitle">${errorTitle}</h1>`,
         text: pauseReason,
-        actions: button('Main menu', 'menu', true),
+        actions: bootFailed ? '' : button('Main menu', 'menu', true),
       };
     case 'playing':
       return { head: '', actions: '' };
@@ -1194,12 +1196,13 @@ function menuBack(): void {
     resumeGame();
     return;
   }
-  if (
-    world.state === 'cleared' ||
-    world.state === 'defeat' ||
-    world.state === 'completed' ||
-    world.state === 'error'
-  ) {
+  if (world.state === 'error') {
+    if (!bootFailed) {
+      showMenu();
+    }
+    return;
+  }
+  if (world.state === 'cleared' || world.state === 'defeat' || world.state === 'completed') {
     showMenu();
   }
 }
@@ -1752,6 +1755,9 @@ function act(action: string, actionButton?: HTMLButtonElement): void {
   } else if (action === 'replay') {
     loadRoom(0);
   } else if (action === 'menu') {
+    if (bootFailed) {
+      return;
+    }
     if (world.state === 'paused') {
       requestConfirmation({ kind: 'menu' }, 'modes', 'menu');
     } else {
@@ -2271,6 +2277,10 @@ function cycleTheme(): void {
 // never race the decode. A failure stops boot with a readable error screen.
 let bootError: string | null = null;
 try {
+  const themeErrors = themeConfigErrors();
+  if (themeErrors.length > 0) {
+    throw new Error(`Invalid theme configuration:\n- ${themeErrors.join('\n- ')}`);
+  }
   const initialTheme = startingTheme();
   const prepared = await prepareThemeForId(initialTheme.id);
   applyPreparedTheme(prepared);
@@ -2279,6 +2289,7 @@ try {
   bootError = error instanceof Error ? error.message : String(error);
 }
 if (bootError !== null) {
+  bootFailed = true;
   showError(bootError, 'Artwork could not start');
 }
 

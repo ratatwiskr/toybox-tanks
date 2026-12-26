@@ -4,7 +4,7 @@ import { KINDS } from '../sim/kinds.ts';
 export interface AssetDef {
   id: string;
   file: string;
-  kind: 'tank' | 'tile' | 'sprite' | 'fx' | 'decal';
+  kind: 'tank' | 'cork' | 'tile' | 'sprite' | 'fx' | 'decal';
   sizeTiles: number;
 }
 
@@ -71,13 +71,13 @@ export const ASSET_MANIFEST = {
     sizeTiles: TANK_SIZE,
   },
   wall: { id: 'wall', file: 'wall.svg', kind: 'tile', sizeTiles: 1 },
-  'cork-3': { id: 'cork-3', file: 'cork-3.svg', kind: 'tile', sizeTiles: 1 },
-  'cork-2': { id: 'cork-2', file: 'cork-2.svg', kind: 'tile', sizeTiles: 1 },
-  'cork-1': { id: 'cork-1', file: 'cork-1.svg', kind: 'tile', sizeTiles: 1 },
+  'cork-3': { id: 'cork-3', file: 'cork-3.svg', kind: 'cork', sizeTiles: 1 },
+  'cork-2': { id: 'cork-2', file: 'cork-2.svg', kind: 'cork', sizeTiles: 1 },
+  'cork-1': { id: 'cork-1', file: 'cork-1.svg', kind: 'cork', sizeTiles: 1 },
   'prop-bumper': {
     id: 'prop-bumper',
     file: 'prop-bumper.svg',
-    kind: 'tile',
+    kind: 'sprite',
     sizeTiles: 1,
   },
   'prop-horde-gate': {

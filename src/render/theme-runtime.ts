@@ -13,47 +13,20 @@ import { createSvgAssetAdapter, isSplitSvgLayers, type SvgDecoder } from './svg-
 import { floorArtworkForTheme, themeSvgSources } from './themes';
 import type { ThemeDefinition } from './theme-validation';
 
-const TANK_ART_IDS = [
-  'tank-p1',
-  'tank-p2',
-  'tank-mortar-p1',
-  'tank-mortar-p2',
-  'tank-bulwark-p1',
-  'tank-bulwark-p2',
-  'tank-sentry',
-  'tank-roamer',
-  'tank-bruiser',
-  'tank-lobber',
-  'tank-prankster',
-] as const satisfies readonly TankArtId[];
+const DEFINITIONS = Object.values(ASSET_MANIFEST);
 
-const CORK_ART_IDS = ['cork-3', 'cork-2', 'cork-1'] as const satisfies readonly CorkImageId[];
+const TANK_ART_IDS = DEFINITIONS.filter((definition) => definition.kind === 'tank').map(
+  (definition) => definition.id,
+) satisfies readonly TankArtId[];
 
-const SPRITE_ART_IDS = [
-  'prop-bumper',
-  'prop-horde-gate',
-  'mine-armed',
-  'mine-unarmed',
-  'pom',
-  'pom-marker',
-  'shell-player',
-  'shell-enemy',
-  'shell-p2',
-  'shell-mortar-p1',
-  'shell-mortar-p2',
-  'fx-spark',
-  'fx-poof',
-  'fx-explosion',
-  'fx-explosion-flash',
-  'fx-explosion-debris',
-  'fx-explosion-smoke',
-  'fx-shell-cancel',
-  'fx-muzzle-flash',
-  'fx-ricochet',
-  'fx-pickup-glow',
-  'decal-scorch',
-  'decal-cork-crumbs',
-] as const satisfies readonly SpriteArtId[];
+const CORK_ART_IDS = DEFINITIONS.filter((definition) => definition.kind === 'cork').map(
+  (definition) => definition.id,
+) satisfies readonly CorkImageId[];
+
+const SPRITE_ART_IDS = DEFINITIONS.filter(
+  (definition) =>
+    definition.kind === 'sprite' || definition.kind === 'fx' || definition.kind === 'decal',
+).map((definition) => definition.id) satisfies readonly SpriteArtId[];
 
 export type PreparedTheme = {
   readonly id: string;

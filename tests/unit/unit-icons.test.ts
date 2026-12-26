@@ -15,7 +15,7 @@ describe('enemy icon markup', () => {
       expect(root, entry.kind).not.toContain('width=');
       expect(root, entry.kind).not.toContain('height=');
       expect(root, entry.kind).toContain('viewBox=');
-      expect(markup, entry.kind).toMatch(/\bid="icon-\d+-/);
+      expect(markup, entry.kind).toContain(`id="icon-${entry.kind}-`);
       expect(markup, entry.kind).not.toMatch(/<script\b/i);
       expect(markup, entry.kind).not.toMatch(/\b(?:xlink:)?href=["'](?!#)/i);
     }
@@ -25,20 +25,23 @@ describe('enemy icon markup', () => {
     expect((sentry.match(/<rect\b/g) ?? []).length).toBeGreaterThan(0);
   });
 
-  it('gives repeated icons unique id scopes and rewrites local references', () => {
+  it('scopes SVG ids deterministically and rewrites local references', () => {
     const first = enemyIconMarkup('sentry');
     const second = enemyIconMarkup('sentry');
-    const firstIds = [...first.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]);
-    const secondIds = [...second.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]);
-    expect(firstIds.length).toBeGreaterThan(0);
-    expect(firstIds.every((id) => !secondIds.includes(id))).toBe(true);
+    expect(second).toBe(first);
+    expect(first).toContain('id="icon-sentry-');
+    expect(enemyIconMarkup('sentry', 'hud')).toContain('id="icon-hud-');
+    expect(enemyIconMarkup('sentry', 'hud')).not.toBe(first);
 
     const scoped = scopeSvgIds(
-      '<svg viewBox="0 0 10 10"><defs><linearGradient id="paint"/><circle id="dot"/></defs><rect fill="url(#paint)" stroke="url(#missing)"/><use href="#dot"/></svg>',
+      `<svg viewBox="0 0 10 10" data-id="keep"><defs><linearGradient id='paint'/><circle id="dot"/></defs><rect fill="url('#paint')" stroke="url(#missing)"/><use xlink:href='#dot'/></svg>`,
+      'slot',
     );
-    expect(scoped).toMatch(/id="icon-\d+-paint"/);
-    expect(scoped).toMatch(/url\(#icon-\d+-paint\)/);
-    expect(scoped).toMatch(/href="#icon-\d+-dot"/);
+    expect(scoped).toContain('data-id="keep"');
+    expect(scoped).toContain("id='icon-slot-paint'");
+    expect(scoped).toContain('id="icon-slot-dot"');
+    expect(scoped).toContain("url('#icon-slot-paint')");
+    expect(scoped).toContain("xlink:href='#icon-slot-dot'");
     expect(scoped).toContain('url(#missing)');
   });
 });
