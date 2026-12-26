@@ -53,6 +53,7 @@ records.
 | [0012](adr/0012-decoy-chassis-lure.md)               | Decoy chassis and lure targeting               |
 | [0013](adr/0013-any-vehicle-triggers-mines.md)       | Any vehicle triggers mines; Prankster clears   |
 | [0014](adr/0014-customizable-controls.md)            | Customizable controls and tank movement scheme |
+| [0015](adr/0015-switchable-themes.md)                | Switchable theme folders and SVG overrides     |
 
 ## Look up current facts in the source
 

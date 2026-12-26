@@ -86,6 +86,7 @@ test.describe('switchable styles', () => {
       if (button === null) throw new Error('Style button missing');
       button.click();
       button.click();
+      button.click();
     });
     await expect(style).toHaveText('Default');
     await expect.poll(() => canvasSignature(page)).toBe(defaultSignature);
@@ -131,6 +132,42 @@ test.describe('switchable styles', () => {
 
     expect(errors, errors.join('\n')).toEqual([]);
   });
+});
+
+test('renders the SVG atlas under default and example styles', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => {
+    errors.push(`pageerror: ${error.message}`);
+  });
+  page.on('console', (message) => {
+    if (message.type() === 'error') {
+      errors.push(`console: ${message.text()}`);
+    }
+  });
+
+  await page.goto('/');
+  await page.waitForFunction(() => window.__TOYBOX_TEST__ !== undefined);
+  const state = await page.evaluate(async () => {
+    const bridge = window.__TOYBOX_TEST__;
+    if (bridge === undefined) throw new Error('Test bridge missing');
+    await bridge.setTheme('default');
+    bridge.loadVisualScene('svg-atlas');
+    bridge.render();
+    return bridge.snapshot();
+  });
+  expect(state.players.length).toBeGreaterThanOrEqual(2);
+  expect(state.effects).toHaveLength(9);
+  const defaultSignature = await canvasSignature(page);
+  expect(defaultSignature).not.toBe(0);
+
+  await page.evaluate(async () => {
+    const bridge = window.__TOYBOX_TEST__;
+    if (bridge === undefined) throw new Error('Test bridge missing');
+    await bridge.setTheme('example');
+    bridge.render();
+  });
+  await expect.poll(() => canvasSignature(page)).not.toBe(defaultSignature);
+  expect(errors, errors.join('\n')).toEqual([]);
 });
 
 test.describe('switchable styles on touch', () => {
