@@ -187,6 +187,20 @@ describe('level select markup', () => {
     expect(html).toContain('fill="#f87171"');
   });
 
+  it('draws rubber bumpers in the selected preview', () => {
+    const index = MAPS.findIndex((map) => map.name === 'Bumper Pinball');
+    const map = MAPS[index];
+    if (map === undefined) {
+      throw new Error('Missing Bumper Pinball map');
+    }
+    const count = (map.grid.match(/O/g) ?? []).length;
+    const html = markup({ selectedRoom: index });
+
+    expect(html.match(/fill="#ec4899"/g)).toHaveLength(count);
+    expect(html).toContain('stroke="#831843"');
+    expect(html).toContain('fill="#fde047"');
+  });
+
   it('uses kind-specific preview colors and smaller co-op-only markers', () => {
     const previewAt = (name: string): string => {
       const index = MAPS.findIndex((map) => map.name === name);

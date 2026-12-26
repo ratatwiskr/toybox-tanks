@@ -28,6 +28,7 @@ interface Harness {
   errors(): string;
   levelSelectMode(): string | null;
   levelSelectRunKind(): string | null;
+  levelSelectRoom(): number | null;
   optionsShown(): boolean;
   tanksShown(): boolean;
   tanksRestartConfirmShown(): boolean;
@@ -45,6 +46,7 @@ function harness(): Harness {
   let errorMessage = '';
   let levelSelectMode: string | null = null;
   let levelSelectRunKind: string | null = null;
+  let levelSelectRoom: number | null = null;
   let options = false;
   let tanks = false;
   let tanksRestartConfirm = false;
@@ -78,9 +80,10 @@ function harness(): Harness {
       theme = id;
       return Promise.resolve();
     },
-    showLevelSelect: (mode, runKind) => {
+    showLevelSelect: (mode, runKind, room) => {
       levelSelectMode = mode;
       levelSelectRunKind = runKind ?? 'campaign';
+      levelSelectRoom = room ?? null;
     },
     showOptions: () => {
       options = true;
@@ -108,6 +111,7 @@ function harness(): Harness {
     errors: () => errorMessage,
     levelSelectMode: () => levelSelectMode,
     levelSelectRunKind: () => levelSelectRunKind,
+    levelSelectRoom: () => levelSelectRoom,
     optionsShown: () => options,
     tanksShown: () => tanks,
     tanksRestartConfirmShown: () => tanksRestartConfirm,
@@ -160,6 +164,10 @@ describe('test bridge', () => {
     expect(horde.runKind).toBe('campaign');
     expect(state.levelSelectMode()).toBe('coop');
     expect(state.levelSelectRunKind()).toBe('horde');
+    expect(state.levelSelectRoom()).toBeNull();
+
+    bridge.loadScenario('level-select', { mode: 'coop', room: 6 });
+    expect(state.levelSelectRoom()).toBe(6);
   });
 
   it('loads the options scenario and asks the host to show the options screen', () => {

@@ -1249,15 +1249,16 @@ function toggleDebug(): void {
   updateHUD();
 }
 
-function openLevelSelect(mode: Mode, runKind: RunKind = 'campaign'): void {
+function openLevelSelect(mode: Mode, runKind: RunKind = 'campaign', preferredRoom?: number): void {
   const maps = mapsForKind(runKind);
   const current =
-    world.runKind === runKind &&
+    preferredRoom ??
+    (world.runKind === runKind &&
     Number.isInteger(world.room) &&
     world.room >= 0 &&
     world.room < maps.length
       ? world.room
-      : 0;
+      : 0);
   const room = validRoomOrFirst(checksForKind(runKind), current);
   selectedRunKind = runKind;
   selectedMode = mode;
@@ -2320,9 +2321,9 @@ if (__TEST_BUILD__) {
     setTheme: async (id) => {
       await switchTheme(id);
     },
-    showLevelSelect: (mode, runKind) => {
+    showLevelSelect: (mode, runKind, room) => {
       levelTriggerAction = null;
-      openLevelSelect(mode, runKind);
+      openLevelSelect(mode, runKind, room);
     },
     showOptions: () => {
       openOptions();
