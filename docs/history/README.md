@@ -49,3 +49,4 @@ deleted; git history keeps them (`git log --all -- <path>`).
 | [horde-mode-2026-12.md](horde-mode-2026-12.md)                                   | Issue #107 horde mode: arenas, gates, wave director, solid vehicles, wave-end revive (PR #108).                        |
 | [ux-improvements-2026-12.md](ux-improvements-2026-12.md)                         | Issue #121 UX improvements: fullscreen menu item, scrolling level select, Tanks confirmation, horde summary (PR #123). |
 | [defeat-review-2026-12.md](defeat-review-2026-12.md)                             | Issue #120 defeat review panel on the frozen field (branch `feat/120-defeat-review`).                                  |
+| [level-preview-bumpers-2026-12.md](level-preview-bumpers-2026-12.md)             | Issue #126 level-select bumper previews and bridge room option (PR #142).                                              |
