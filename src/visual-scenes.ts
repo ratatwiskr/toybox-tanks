@@ -104,6 +104,11 @@ export const VISUAL_SCENES = [
     purpose: 'A max-range charge whose landing point backs off an intact cork.',
   },
   {
+    id: 'mortar-aim-guide',
+    purpose:
+      'Idle Mortar aim guides at a permanent wall and a rubber bumper with no reflected bounce preview.',
+  },
+  {
     id: 'mortar-arc-in-flight',
     purpose: 'A player Mortar arc with ground shadow, lift zoom, and its pulsing landing marker.',
   },
@@ -895,6 +900,24 @@ export function createVisualWorld(name: VisualSceneId): World {
       mortar.angle = 0;
       mortar.fireHeld = MORTAR_WEAPON.groundLock;
       world.corks = [cork('range-clamp', 520, 200, 3)];
+      break;
+    }
+    case 'mortar-aim-guide': {
+      const wallMortar = createTank('p1', 'player', 300, 140, null, 'mortar');
+      wallMortar.angle = 0;
+      const bumperMortar = createTank('p2', 'player', 560, 300, null, 'mortar');
+      bumperMortar.angle = 0;
+      world.players = [wallMortar, bumperMortar];
+      world.enemies = [];
+      world.walls = world.walls.filter(
+        (wall) =>
+          wall.x === 0 ||
+          wall.x === CONFIG.width - CONFIG.tile ||
+          wall.y === CONFIG.gridY ||
+          wall.y === CONFIG.gridY + (CONFIG.rows - 1) * CONFIG.tile,
+      );
+      world.walls.push({ x: 400, y: 120, w: CONFIG.tile, h: CONFIG.tile * 2 });
+      world.bumpers = [{ id: 'o1', x: 680, y: 300, w: CONFIG.tile, h: CONFIG.tile, flash: 0 }];
       break;
     }
     case 'mortar-arc-in-flight': {

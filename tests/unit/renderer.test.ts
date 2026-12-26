@@ -863,6 +863,88 @@ describe('tank body and turret rendering', () => {
     expect(bulwark.arcs.some((arc) => arc.radius === 3.5)).toBe(false);
   });
 
+  it('omits the bounce aim preview for an idle Mortar at walls and rubber bumpers', () => {
+    const renderMortar = (terrain: 'wall' | 'bumper'): RecordingContext => {
+      const world = createWorld(0, 'solo');
+      const tank = createTank('p1', 'player', 300, 300, null, 'mortar');
+      tank.angle = 0;
+      world.players = [tank];
+      world.enemies = [];
+      world.corks = [];
+      world.walls = terrain === 'wall' ? [{ x: 400, y: 200, w: 40, h: 200 }] : [];
+      world.bumpers =
+        terrain === 'bumper'
+          ? [{ id: 'o1', x: 400, y: 300, w: CONFIG.tile, h: CONFIG.tile, flash: 0 }]
+          : [];
+      return renderRecorded(world);
+    };
+    const aimLines = (context: RecordingContext): readonly RecordedPath[] =>
+      context.strokes.filter(
+        (stroke) =>
+          (stroke.style === '#8fe6ff' || stroke.style === '#17688980') &&
+          stroke.points.length === 2,
+      );
+
+    for (const terrain of ['wall', 'bumper'] as const) {
+      const idle = renderMortar(terrain);
+      expect(aimLines(idle)).toHaveLength(1);
+      expect(idle.arcs.some((arc) => arc.radius === 3.5)).toBe(false);
+    }
+  });
+
+  it('keeps the bumper reflection preview for Striker and Bulwark while Mortar has none', () => {
+    const renderBumper = (chassis: 'striker' | 'mortar' | 'bulwark'): RecordingContext => {
+      const world = createWorld(0, 'solo');
+      const tank = createTank('p1', 'player', 300, 300, null, chassis);
+      tank.angle = 0;
+      world.players = [tank];
+      world.enemies = [];
+      world.corks = [];
+      world.walls = [];
+      world.bumpers = [{ id: 'o1', x: 400, y: 300, w: CONFIG.tile, h: CONFIG.tile, flash: 0 }];
+      return renderRecorded(world);
+    };
+    const aimLines = (context: RecordingContext): readonly RecordedPath[] =>
+      context.strokes.filter(
+        (stroke) =>
+          (stroke.style === '#8fe6ff' || stroke.style === '#17688980') &&
+          stroke.points.length === 2,
+      );
+
+    expect(aimLines(renderBumper('striker'))).toHaveLength(2);
+    expect(aimLines(renderBumper('bulwark'))).toHaveLength(2);
+    const mortar = renderBumper('mortar');
+    expect(aimLines(mortar)).toHaveLength(1);
+    expect(mortar.arcs.some((arc) => arc.radius === 3.5)).toBe(false);
+  });
+
+  it('keeps the Mortar charge arc preview instead of an idle bounce preview', () => {
+    const world = createWorld(0, 'solo');
+    const tank = createTank('p1', 'player', 300, 300, null, 'mortar');
+    tank.angle = 0;
+    tank.fireHeld = 0.6;
+    world.players = [tank];
+    world.enemies = [];
+    world.corks = [];
+    world.walls = [{ x: 400, y: 200, w: 40, h: 200 }];
+
+    const context = renderRecorded(world);
+    expect(
+      context.strokes.some(
+        (stroke) =>
+          (stroke.style === '#8fe6ff' || stroke.style === '#17688980') &&
+          stroke.points.length === 2,
+      ),
+    ).toBe(false);
+    expect(
+      context.strokes.some((stroke) => stroke.style === '#378ebb99' && stroke.points.length === 2),
+    ).toBe(true);
+    expect(
+      context.arcs.some((arc) => arc.radius === MORTAR_WEAPON.blast && arc.style === '#378ebbb3'),
+    ).toBe(true);
+    expect(context.arcs.some((arc) => arc.radius === 3.5)).toBe(false);
+  });
+
   it('draws a ready Bulwark bumper arc on hull facing, not turret aim', () => {
     const world = createWorld(0, 'solo');
     const tank = createTank('p1', 'player', 300, 300, null, 'bulwark');

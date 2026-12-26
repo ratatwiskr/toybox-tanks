@@ -225,6 +225,12 @@ describe('curated visual fixtures', () => {
     expect(clamped.players[0]?.fireHeld).toBe(MORTAR_WEAPON.groundLock);
     expect(clamped.corks.some((cell) => cell.x === 520 && cell.y === 200)).toBe(true);
 
+    const guide = createVisualWorld('mortar-aim-guide');
+    expect(guide.players.map((player) => player.chassis)).toEqual(['mortar', 'mortar']);
+    expect(guide.players.every((player) => player.fireHeld === null)).toBe(true);
+    expect(firstTerrain(guide, 300, 140, 350, 0)?.kind).toBe('wall');
+    expect(firstTerrain(guide, 560, 300, 350, 0)?.kind).toBe('bumper');
+
     const flight = createVisualWorld('mortar-arc-in-flight');
     expect(flight.poms).toEqual([
       expect.objectContaining({

@@ -475,9 +475,12 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
     ctx.lineTo(player.x + dx * length, player.y + dy * length);
     strokeAim();
 
+    // Mortar only lobs arcs, which never bounce off walls or bumpers, so its
+    // primary guide never shows reflected bounce help.
     if (
       hit !== null &&
       !hit.ambiguous &&
+      spec.id !== 'mortar' &&
       ((hit.kind === 'wall' && spec.wallBounces > 0) || hit.kind === 'bumper')
     ) {
       const reflected = reflect(dx, dy, hit.nx, hit.ny);
