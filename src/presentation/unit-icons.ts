@@ -1,6 +1,6 @@
 import { CHASSIS, type ChassisId } from '../sim/chassis';
 import type { EnemyKind } from '../sim/types';
-import { rawSvgSource } from '../render/svg-loader';
+import { rawSvgSource } from '../render/themes';
 
 // P1/P2 accents come from the CSS custom properties in styles.css so the
 // palette has one owner.
@@ -14,17 +14,67 @@ const ENEMY_ICON_IDS: Record<EnemyKind, string> = {
   prankster: 'tank-prankster',
 };
 
-/** Inline enemy vehicle SVG without DOM ids so repeated icons stay unique. */
-export function enemyIconMarkup(kind: EnemyKind): string {
+const ID_ATTRIBUTE = /(^|[\s<])id\s*=\s*(["'])([^"']+)\2/g;
+const URL_REFERENCE = /url\(\s*(?:(["'])#([^"']+)\1|#([^\s)"']+))\s*\)/g;
+const HREF_REFERENCE = /((?:^|[\s<])(?:xlink:)?href\s*=\s*)(["'])#([^"']+)\2/g;
+
+function scopePrefix(scope: string): string {
+  const safe = scope.replace(/[^A-Za-z0-9_-]+/g, '-');
+  return `icon-${safe === '' ? 'svg' : safe}-`;
+}
+
+/**
+ * Gives an inline icon a deterministic id scope so gradients and `<use>`
+ * references in themed SVGs stay unique without depending on call order.
+ */
+export function scopeSvgIds(source: string, scope: string): string {
+  const ids = new Set<string>();
+  for (const match of source.matchAll(ID_ATTRIBUTE)) {
+    const id = match[3];
+    if (id !== undefined) {
+      ids.add(id);
+    }
+  }
+  if (ids.size === 0) {
+    return source;
+  }
+  const prefix = scopePrefix(scope);
+  const scopedIds = source.replace(
+    ID_ATTRIBUTE,
+    (_match, boundary: string, quote: string, id: string) =>
+      `${boundary}id=${quote}${prefix}${id}${quote}`,
+  );
+  const scopedUrls = scopedIds.replace(
+    URL_REFERENCE,
+    (
+      match,
+      quote: string | undefined,
+      quotedId: string | undefined,
+      plainId: string | undefined,
+    ) => {
+      const id = quotedId ?? plainId;
+      if (id === undefined || !ids.has(id)) {
+        return match;
+      }
+      return quote === undefined ? `url(#${prefix}${id})` : `url(${quote}#${prefix}${id}${quote})`;
+    },
+  );
+  return scopedUrls.replace(HREF_REFERENCE, (match, lead: string, quote: string, id: string) =>
+    ids.has(id) ? `${lead}${quote}#${prefix}${id}${quote}` : match,
+  );
+}
+
+/** Inline enemy vehicle SVG with a stable id scope for its rendered slot. */
+export function enemyIconMarkup(kind: EnemyKind, scope: string = kind): string {
   const source = rawSvgSource(ENEMY_ICON_IDS[kind]);
   if (source === undefined) {
     return '';
   }
-  return source.replace(/\sid="[^"]*"/g, '').replace(/<svg\b[^>]*>/, (tag) =>
+  return scopeSvgIds(source, scope).replace(/<svg\b[^>]*>/, (tag) =>
     tag
       .replace(/<svg\b/, '<svg class="enemy-icon" aria-hidden="true" focusable="false"')
       // Keep child geometry width/height; only the root icon is CSS-sized.
-      .replace(/\s(width|height)="[^"]*"/g, ''),
+      .replace(/\s(width|height)\s*=\s*(?:"[^"]*"|'[^']*')/g, ''),
   );
 }
 

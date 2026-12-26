@@ -118,6 +118,9 @@ The bridge API and scenario names are typed in `src/test-bridge.ts`:
   `sampleInput` reads the real keyboard/gamepad adapters once per tick.
 - `snapshot()` returns copied gameplay state including room/state/time/ticks,
   entities, effects, and recent events. It never exposes the mutable world.
+- `setTheme(id)` waits for the host to prepare and apply a style, then returns a
+  copied snapshot. Catalogue capture calls it before loading a scene so theme
+  scenes render the requested style.
 - `events()`, `render()`, and `clearInput()` support event assertions, explicit
   drawing, and input reset between scenarios.
 

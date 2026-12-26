@@ -17,6 +17,7 @@ export interface CaptureScene {
   readonly scenario: ScenarioName;
   readonly options: ScenarioOptions;
   readonly fixture?: VisualSceneId;
+  readonly theme?: string;
   readonly viewport: { readonly width: number; readonly height: number };
   readonly mobile?: 'landscape' | 'portrait';
   readonly fullscreen?: boolean;
@@ -128,9 +129,18 @@ export function captureScenes(): CaptureScene[] {
     {
       id: 'ui-options',
       purpose:
-        'Vertical Options rows with a fixed heading, scrollable content, and a bottom Back action on a non-touch viewport.',
+        'Vertical Options rows including the Style toggle, with a fixed heading, scrollable content, and a bottom Back action on a non-touch viewport.',
       scenario: 'options',
       options: {},
+      viewport,
+      views: ['full'],
+    },
+    {
+      id: 'theme-example-options',
+      purpose: 'Options under the Example theme: the Style row shows the Example label.',
+      scenario: 'options',
+      options: {},
+      theme: 'example',
       viewport,
       views: ['full'],
     },
@@ -346,6 +356,25 @@ export function captureScenes(): CaptureScene[] {
       fixture: fixture.id,
       viewport,
     })),
+    {
+      id: 'theme-example-svg-atlas',
+      purpose:
+        'Example theme on the dummy map: every game SVG in one screen so the purple P1 tank and slate wall show against default art.',
+      scenario: 'coop',
+      options: {},
+      fixture: 'svg-atlas',
+      theme: 'example',
+      viewport,
+    },
+    {
+      id: 'theme-example-coop',
+      purpose: 'Example theme in a real co-op room: recolored P1 tank and wall tiles.',
+      scenario: 'coop',
+      options: {},
+      theme: 'example',
+      viewport,
+      views: ['full', 'arena'],
+    },
     {
       id: 'touch-landscape-gameplay',
       purpose:

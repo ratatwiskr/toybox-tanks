@@ -189,6 +189,7 @@ export interface TestBridgeHost {
   render(): void;
   clearInput(): void;
   showError(message: string): void;
+  setTheme?(id: string): Promise<void>;
   showLevelSelect?(mode: Mode, runKind?: RunKind): void;
   showOptions?(): void;
   showControls?(): void;
@@ -201,6 +202,7 @@ export interface TestBridgeHost {
 export interface ToyboxTestBridge {
   loadScenario(name: ScenarioName, options?: ScenarioOptions): TestSnapshot;
   loadVisualScene(name: VisualSceneId): TestSnapshot;
+  setTheme(id: string): Promise<TestSnapshot>;
   advanceTicks(count: number, options?: AdvanceOptions): TestSnapshot;
   snapshot(): TestSnapshot;
   events(): readonly string[];
@@ -698,6 +700,14 @@ export function createTestBridge(host: TestBridgeHost): ToyboxTestBridge {
       host.takeClock();
       host.replaceWorld(world);
       host.sync();
+      return snapshotWorld(host.getWorld());
+    },
+
+    async setTheme(id): Promise<TestSnapshot> {
+      if (host.setTheme === undefined) {
+        throw new Error('Style switching is not available in this host.');
+      }
+      await host.setTheme(id);
       return snapshotWorld(host.getWorld());
     },
 

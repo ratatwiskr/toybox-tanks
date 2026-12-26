@@ -38,10 +38,7 @@ export class AssetLoadError extends Error {
   readonly assetId: string;
 
   constructor(code: AssetErrorCode, assetId: string, detail: string) {
-    super(
-      `Could not load asset "${assetId}" (${code}): ${detail}. ` +
-        'Procedural artwork will be used instead.',
-    );
+    super(`Could not load asset "${assetId}" (${code}): ${detail}.`);
     this.name = 'AssetLoadError';
     this.code = code;
     this.assetId = assetId;
@@ -292,9 +289,9 @@ export type AssetAdapter = {
   prepare(id: string, resolution?: number): Promise<readonly PreparedAssetLayer[]>;
   /** Loads the given assets, collecting failures instead of rejecting the whole batch. */
   preload(ids?: readonly string[]): Promise<AssetPreloadReport>;
-  /** Returns the prepared layers for a synchronous draw, or null when the fallback should run. */
+  /** Returns the prepared layers for a synchronous draw, or null when the asset is unavailable. */
   get(id: string, resolution?: number): readonly PreparedAssetLayer[] | null;
-  /** Draws prepared layers and returns false when the caller must use procedural art. */
+  /** Draws prepared layers and returns false when the asset is unavailable. */
   draw(
     context: CanvasRenderingContext2D,
     id: string,

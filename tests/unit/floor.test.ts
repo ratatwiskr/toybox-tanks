@@ -1,26 +1,35 @@
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
-import type { FloorDefinition } from '../../src/render/floor-data';
-import { FLOOR_WOOD_WARM } from '../../src/render/floor-data';
-import { buildFloorSvg, prepareFloorImage, validateFloorDefinition } from '../../src/render/floor';
+import { buildFloorSvg, prepareFloorImage, validateFloorSvg } from '../../src/render/floor';
+
+const FLOOR_SVG = readFileSync(
+  fileURLToPath(new URL('../../src/assets/svg/floor.svg', import.meta.url)),
+  'utf8',
+);
 
 describe('floor artwork', () => {
-  it('wraps the checked-in tile in a 512 px SVG', () => {
-    expect(validateFloorDefinition(FLOOR_WOOD_WARM)).toEqual([]);
+  it('uses a square tile SVG that can be sized to another tileSize', () => {
+    expect(validateFloorSvg(FLOOR_SVG, 512)).toEqual([]);
 
-    const svg = buildFloorSvg(FLOOR_WOOD_WARM);
-
+    const svg = buildFloorSvg(FLOOR_SVG, 512);
     expect(svg).toContain('width="512"');
     expect(svg).toContain('height="512"');
     expect(svg).toContain('viewBox="0 0 512 512"');
     expect(svg).toContain('fill="#d9bc91"');
+
+    const resized = buildFloorSvg(FLOOR_SVG, 96);
+    expect(resized).toContain('width="96"');
+    expect(resized).toContain('height="96"');
+    expect(resized).toContain('viewBox="0 0 512 512"');
   });
 
   it('decodes the tile once and returns the image', async () => {
     const sources: string[] = [];
     const image = {} as unknown as CanvasImageSource;
 
-    const result = await prepareFloorImage(FLOOR_WOOD_WARM, (source) => {
+    const result = await prepareFloorImage(FLOOR_SVG, 512, (source) => {
       sources.push(source);
       return Promise.resolve(image);
     });
@@ -31,35 +40,37 @@ describe('floor artwork', () => {
     expect(sources[0]).toContain('fill="#d9bc91"');
   });
 
-  it('reports decode failures with the procedural-floor fallback message', async () => {
+  it('reports decode failures without a procedural fallback message', async () => {
     await expect(
-      prepareFloorImage(FLOOR_WOOD_WARM, () => Promise.reject(new Error('decode boom'))),
+      prepareFloorImage(FLOOR_SVG, 512, () => Promise.reject(new Error('decode boom'))),
     ).rejects.toMatchObject({
       name: 'AssetLoadError',
       code: 'decode-failed',
-      assetId: 'wood-warm',
+      assetId: 'floor',
     });
-
     await expect(
-      prepareFloorImage(FLOOR_WOOD_WARM, () => Promise.reject(new Error('decode boom'))),
-    ).rejects.toThrow('Procedural artwork will be used instead');
+      prepareFloorImage(FLOOR_SVG, 512, () => Promise.reject(new Error('decode boom'))),
+    ).rejects.not.toThrow('Procedural artwork');
   });
 
-  it('rejects malformed floor data before decoding', async () => {
-    const invalid: FloorDefinition = {
-      id: 'wood-warm',
-      label: 'Broken',
-      tileSize: 0,
-      svg: '',
-    };
-    let calls = 0;
-
-    await expect(
-      prepareFloorImage(invalid, () => {
-        calls += 1;
-        return Promise.resolve({} as unknown as CanvasImageSource);
-      }),
-    ).rejects.toMatchObject({ code: 'invalid-asset' });
-    expect(calls).toBe(0);
+  it('rejects malformed floor artwork before decoding', async () => {
+    const cases: readonly (readonly [string, number])[] = [
+      ['', 512],
+      ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 32"></svg>', 512],
+      ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 0 64"></svg>', 512],
+      ['<svg xmlns="http://www.w3.org/2000/svg"><rect/></svg>', 512],
+      [FLOOR_SVG, 0],
+      ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><script/></svg>', 64],
+    ];
+    for (const [source, tileSize] of cases) {
+      let calls = 0;
+      await expect(
+        prepareFloorImage(source, tileSize, () => {
+          calls += 1;
+          return Promise.resolve({} as unknown as CanvasImageSource);
+        }),
+      ).rejects.toMatchObject({ code: 'invalid-asset' });
+      expect(calls, source.slice(0, 40)).toBe(0);
+    }
   });
 });

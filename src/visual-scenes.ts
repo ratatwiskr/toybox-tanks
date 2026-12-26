@@ -1,12 +1,17 @@
 import { CONFIG } from './config';
 import { BULWARK_BUMPER, MORTAR_WEAPON } from './sim/chassis';
 import { KINDS, MINE } from './sim/kinds';
-import type { Cork, Effect, World } from './sim/types';
+import type { Cork, Effect, Tank, World } from './sim/types';
 import { createHordeWorld, createTank, createWorld } from './sim/world';
 import { createMotionWorld, isMotionScene, MOTION_SCENES } from './visual-motion-scenes';
 
 // Curated test-build fixtures, never campaign rooms or a second renderer.
 export const VISUAL_SCENES = [
+  {
+    id: 'svg-atlas',
+    purpose:
+      'Every game SVG on one dummy map: floor, walls, gates, corks, bumper, mines, tanks, shells, poms, effects, decals, and pickup glow.',
+  },
   {
     id: 'cork-atlas',
     purpose: 'Left to right: 3, 2, 1, 0 hits; the last slot is intentionally empty.',
@@ -148,6 +153,219 @@ function stagedExplosion(x: number, y: number): Effect[] {
   ];
 }
 
+function createSvgAtlasFixture(): World {
+  const world = createHordeWorld(0, 'coop');
+  const horde = world.horde;
+  if (horde === null) {
+    throw new Error('Style atlas fixture missing horde state');
+  }
+  horde.phase = 'gate-telegraph';
+  horde.wave = 1;
+  horde.activeGates = world.gates.map((gate) => gate.id);
+  world.enemies = [];
+
+  const player = (
+    id: string,
+    x: number,
+    chassis: 'striker' | 'mortar' | 'bulwark',
+    angle: number,
+  ): Tank => {
+    const tank = createTank(id, 'player', x, 95, null, chassis);
+    tank.angle = angle;
+    tank.hullAngle = angle;
+    return tank;
+  };
+  world.players = [
+    player('p1', 80, 'striker', 0),
+    player('p2', 150, 'striker', Math.PI / 2),
+    player('p1', 220, 'mortar', 0),
+    player('p2', 290, 'mortar', Math.PI),
+    player('p1', 360, 'bulwark', 0),
+    player('p2', 430, 'bulwark', Math.PI),
+  ];
+
+  const kinds = ['sentry', 'roamer', 'bruiser', 'lobber', 'prankster'] as const;
+  world.enemies = kinds.map((kind, index) => {
+    const enemy = createTank(
+      `${kind[0] ?? 'e'}${String(index)}`,
+      'enemy',
+      550 + index * 74,
+      95,
+      kind,
+    );
+    enemy.angle = (index % 2 === 0 ? 0 : Math.PI) + index * 0.05;
+    enemy.hullAngle = enemy.angle;
+    return enemy;
+  });
+
+  world.corks = [
+    cork('atlas-3', 80, 165, 3),
+    cork('atlas-2', 120, 165, 2),
+    cork('atlas-1', 160, 165, 1),
+  ];
+  world.bumpers = [
+    { id: 'atlas-bumper', x: 220, y: 165, w: CONFIG.tile, h: CONFIG.tile, flash: 0.06 },
+  ];
+  world.mines = [
+    {
+      id: 1,
+      ownerId: 'p1',
+      x: 300,
+      y: 185,
+      faction: 'player',
+      state: 'arming',
+      age: 0.2,
+      armLeft: MINE.arm / 2,
+      fuseLeft: null,
+      warnLeft: 0,
+      dead: false,
+    },
+    {
+      id: 2,
+      ownerId: 'p2',
+      x: 345,
+      y: 185,
+      faction: 'player',
+      state: 'armed',
+      age: 1,
+      armLeft: 0,
+      fuseLeft: null,
+      warnLeft: 0,
+      dead: false,
+    },
+  ];
+  world.nextMine = 3;
+
+  world.shells = [
+    {
+      id: 1,
+      owner: 'p1',
+      faction: 'player',
+      x: 80,
+      y: 245,
+      vx: 260,
+      vy: 0,
+      bounces: 0,
+      maxBounces: 1,
+      bumperBounces: 0,
+      age: 0.2,
+      dead: false,
+    },
+    {
+      id: 2,
+      owner: 'p2',
+      faction: 'player',
+      x: 125,
+      y: 245,
+      vx: 260,
+      vy: 0,
+      bounces: 1,
+      maxBounces: 1,
+      bumperBounces: 0,
+      age: 0.3,
+      dead: false,
+    },
+    {
+      id: 3,
+      owner: 's0',
+      faction: 'enemy',
+      x: 170,
+      y: 245,
+      vx: -230,
+      vy: 0,
+      bounces: 0,
+      maxBounces: 1,
+      bumperBounces: 0,
+      age: 0.4,
+      dead: false,
+    },
+  ];
+  world.nextShell = 4;
+  world.shots = 3;
+
+  world.poms = [
+    {
+      id: 1,
+      kind: 'arc',
+      faction: 'player',
+      ownerId: 'p1',
+      sx: 220,
+      sy: 245,
+      x: 260,
+      y: 235,
+      tx: 260,
+      ty: 260,
+      flight: 0.2,
+      life: 0.6,
+      blast: 40,
+      dead: false,
+    },
+    {
+      id: 2,
+      kind: 'arc',
+      faction: 'player',
+      ownerId: 'p2',
+      sx: 320,
+      sy: 245,
+      x: 350,
+      y: 235,
+      tx: 350,
+      ty: 260,
+      flight: 0.25,
+      life: 0.6,
+      blast: 40,
+      dead: false,
+    },
+    {
+      id: 3,
+      kind: 'pom',
+      faction: 'enemy',
+      ownerId: 'l0',
+      sx: 420,
+      sy: 245,
+      x: 450,
+      y: 235,
+      tx: 450,
+      ty: 260,
+      flight: 0.3,
+      life: 0.6,
+      blast: 40,
+      dead: false,
+    },
+  ];
+  world.nextPom = 4;
+
+  world.decals = [
+    { x: 540, y: 175, type: 'scorch', angle: 0.3, scale: 1 },
+    { x: 610, y: 175, type: 'cork-crumbs', angle: -0.4, scale: 1 },
+  ];
+
+  const types = [
+    'spark',
+    'poof',
+    'shell-cancel',
+    'muzzle',
+    'ricochet',
+    'explosion-smoke',
+    'explosion-debris',
+    'explosion',
+    'explosion-flash',
+  ] as const;
+  world.effects = types.map((type, index) => ({
+    x: 90 + index * 72,
+    y: 350,
+    type,
+    age: 0.1,
+    life: 0.5,
+    seed: 1.2 + index * 0.4,
+    ...(type === 'muzzle' ? { angle: 0.6 } : {}),
+    ...(type === 'ricochet' ? { angle: -0.9 } : {}),
+  }));
+
+  world.events = ['Synthetic visual fixture: svg-atlas'];
+  return world;
+}
+
 function createHordeGatesFixture(): World {
   const world = createHordeWorld(0, 'coop');
   const horde = world.horde;
@@ -211,6 +429,9 @@ export function createVisualWorld(name: VisualSceneId): World {
   }
   if (isMotionScene(name)) {
     return createMotionWorld(name);
+  }
+  if (name === 'svg-atlas') {
+    return createSvgAtlasFixture();
   }
   if (name === 'horde-gates') {
     return createHordeGatesFixture();

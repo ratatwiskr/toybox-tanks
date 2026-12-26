@@ -301,6 +301,23 @@ describe('svg loader', () => {
     );
   });
 
+  it('rejects style elements in tank SVGs with advice', async () => {
+    const styledTank = TANK_SVG.replace('<defs>', '<style>.paint{fill:#fff}</style><defs>');
+    const adapter = createSvgAssetAdapter({
+      sources: { '/src/assets/svg/tank-p1.svg': styledTank },
+      manifest: {
+        'tank-p1': { id: 'tank-p1', file: 'tank-p1.svg', kind: 'tank', sizeTiles: 1 },
+      },
+      decode: () => Promise.resolve({} as unknown as CanvasImageSource),
+    });
+
+    const report = await adapter.preload();
+
+    expect(report.failed).toHaveLength(1);
+    expect(report.failed[0]?.message).toContain('style elements are not allowed in tank SVGs');
+    expect(report.failed[0]?.message).toContain('presentation attributes or style attributes');
+  });
+
   it('decodes a non-tank asset once and reuses the cached result', async () => {
     const image = {} as unknown as CanvasImageSource;
     const decoded: string[] = [];
@@ -322,7 +339,7 @@ describe('svg loader', () => {
     expect(adapter.get('wall')).toBe(first);
   });
 
-  it('returns a fallback report for a missing SVG file instead of throwing', async () => {
+  it('returns a failure report for a missing SVG file instead of throwing', async () => {
     let decodeCalls = 0;
     const adapter = createSvgAssetAdapter({
       sources: {},
@@ -338,7 +355,7 @@ describe('svg loader', () => {
     expect(report.loaded).toEqual([]);
     expect(report.failed).toHaveLength(1);
     expect(report.failed[0]).toMatchObject({ code: 'missing-source', assetId: 'wall' });
-    expect(report.warning).toBe('Artwork unavailable for wall — procedural drawing will be used.');
+    expect(report.warning).toBe('Artwork unavailable for wall.');
     expect(decodeCalls).toBe(0);
     expect(adapter.get('wall')).toBeNull();
   });
@@ -358,9 +375,7 @@ describe('svg loader', () => {
     expect(report.loaded).toEqual([]);
     expect(report.failed.map((error) => error.assetId).sort()).toEqual(['missing', 'wall']);
     expect(report.failed.every((error) => error instanceof Error)).toBe(true);
-    expect(report.warning).toBe(
-      'Artwork unavailable for wall, missing — procedural drawing will be used.',
-    );
+    expect(report.warning).toBe('Artwork unavailable for wall, missing.');
     expect(adapter.get('wall')).toBeNull();
   });
 

@@ -117,15 +117,15 @@ export type SpriteImages = Partial<Record<SpriteArtId, CanvasImageSource>>;
 export interface Renderer {
   resize(): void;
   render(world: World, debug?: boolean): void;
-  /** Creates the world-anchored floor pattern; false keeps the procedural floor. */
+  /** Creates the world-anchored floor pattern; false leaves the previous pattern. */
   setFloorPattern(image: CanvasImageSource): boolean;
-  /** Supplies the decoded wall SVG; rendering falls back to canvas walls until set. */
+  /** Supplies the decoded wall SVG. */
   setWallImage(image: CanvasImageSource): void;
-  /** Supplies decoded cork SVGs; stages absent here keep procedural drawing. */
+  /** Supplies decoded cork SVGs. */
   setCorkImages(images: CorkImages): void;
-  /** Supplies split tank SVGs; tanks without a full layer set keep procedural drawing. */
+  /** Supplies split tank SVGs. */
   setTankImages(images: TankImages): void;
-  /** Supplies sprite/fx SVGs; each id without an image keeps procedural drawing. */
+  /** Supplies sprite/fx SVGs. */
   setSpriteImages(images: SpriteImages): void;
 }
 
@@ -238,31 +238,6 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
       ctx.fillStyle = floorPattern;
       ctx.fillRect(0, 0, CONFIG.width, CONFIG.height);
       ctx.restore();
-    } else {
-      ctx.fillStyle = '#e6d3ac';
-      ctx.fillRect(0, 0, CONFIG.width, CONFIG.height);
-
-      for (let y = 0; y < CONFIG.height; y += 45) {
-        ctx.fillStyle = (y / 45) % 2 ? '#e4cea5' : '#ead8b6';
-        ctx.fillRect(0, y, CONFIG.width, 44);
-        ctx.strokeStyle = '#c3a16d25';
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(0, y + 0.5);
-        ctx.lineTo(CONFIG.width, y + 0.5);
-        ctx.stroke();
-      }
-
-      ctx.strokeStyle = '#ab89552c';
-      ctx.lineWidth = 0.7;
-      for (let i = 0; i < 38; i += 1) {
-        const x = (i * 151 + 37) % CONFIG.width;
-        const y = (i * 83 + 19) % CONFIG.height;
-        ctx.beginPath();
-        ctx.moveTo(x, y);
-        ctx.bezierCurveTo(x + 20, y - 3, x + 50, y + 4, x + 85, y);
-        ctx.stroke();
-      }
     }
 
     for (const player of world.players) {
@@ -306,33 +281,7 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
           ctx.drawImage(wallImage, wall.x + column * size, wall.y + row * size, size, size);
         }
       }
-      return;
     }
-
-    rounded(wall.x + 2, wall.y + 5, 37, 37, 5, '#6548262a');
-    rounded(wall.x + 1, wall.y + 1, 38, 37, 5, '#b88650', '#9a6d3c');
-    rounded(wall.x + 3, wall.y + 2, 34, 31, 4, '#d4aa70');
-    ctx.strokeStyle = '#eccb92';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.moveTo(wall.x + 7, wall.y + 5);
-    ctx.lineTo(wall.x + 32, wall.y + 5);
-    ctx.stroke();
-
-    ctx.strokeStyle = '#b4864e66';
-    ctx.lineWidth = 0.8;
-    for (let j = 0; j < 3; j += 1) {
-      const y = wall.y + 12 + j * 7;
-      ctx.beginPath();
-      ctx.moveTo(wall.x + 6, y);
-      ctx.bezierCurveTo(wall.x + 15, y - 3, wall.x + 23, y + 3, wall.x + 33, y - 1);
-      ctx.stroke();
-    }
-
-    ctx.fillStyle = '#aa7b4955';
-    ctx.beginPath();
-    ctx.ellipse(wall.x + 25, wall.y + 22, 4, 2, 0, 0, 7);
-    ctx.fill();
   };
 
   const drawBumperProp = (bumper: Bumper): void => {
@@ -346,41 +295,6 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
     ctx.scale(1 + 0.08 * flash, 1 - 0.12 * flash);
     if (image !== undefined) {
       ctx.drawImage(image, -size / 2, -size / 2, size, size);
-    } else {
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.2)';
-      ctx.beginPath();
-      ctx.arc(0, size * 0.03, size * 0.36, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#ec4899';
-      ctx.strokeStyle = '#831843';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.arc(0, 0, size * 0.36, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = '#f472b6';
-      ctx.strokeStyle = '#fbcfe8';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(0, 0, size * 0.27, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = '#fde047';
-      ctx.strokeStyle = '#a16207';
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.arc(0, 0, size * 0.15, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(0, 0, size * 0.23, Math.PI * 1.1, Math.PI * 1.6);
-      ctx.stroke();
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath();
-      ctx.arc(-size * 0.05, -size * 0.05, size * 0.03, 0, Math.PI * 2);
-      ctx.fill();
     }
     if (flash > 0) {
       ctx.globalAlpha = 0.25 * flash;
@@ -405,45 +319,13 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
       const isWarning = warning && active.has(gate.id);
       ctx.save();
       ctx.translate(gate.x, gate.y);
-      if (isWarning) {
-        if (glowImage !== undefined) {
-          drawPickupGlow(ctx, glowImage, 0, 0, world.time * 1.8);
-        } else {
-          ctx.globalAlpha = 0.35 + 0.25 * Math.abs(Math.sin(world.time * 6));
-          ctx.fillStyle = '#fef08a';
-          ctx.beginPath();
-          ctx.arc(0, 0, size * 0.62, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.globalAlpha = 1;
-        }
+      if (isWarning && glowImage !== undefined) {
+        drawPickupGlow(ctx, glowImage, 0, 0, world.time * 1.8);
       }
       ctx.rotate(gate.angle);
       if (gateImage !== undefined) {
         ctx.drawImage(gateImage, -size / 2, -size / 2, size, size);
-        ctx.restore();
-        continue;
       }
-      rounded(
-        -size * 0.42,
-        -size * 0.36,
-        size * 0.84,
-        size * 0.72,
-        size * 0.14,
-        '#d4aa70',
-        '#9a6d3c',
-      );
-      ctx.strokeStyle = '#f59e0b';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(-size * 0.22, -size * 0.2);
-      ctx.lineTo(size * 0.02, 0);
-      ctx.lineTo(-size * 0.22, size * 0.2);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(size * 0.02, -size * 0.2);
-      ctx.lineTo(size * 0.26, 0);
-      ctx.lineTo(size * 0.02, size * 0.2);
-      ctx.stroke();
       ctx.restore();
     }
   };
@@ -452,126 +334,11 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
     const damage = cork.hitsRemaining >= 3 ? 0 : cork.hitsRemaining === 2 ? 1 : 2;
     const imageId: CorkImageId = damage === 0 ? 'cork-3' : damage === 1 ? 'cork-2' : 'cork-1';
     const image = corkImages[imageId];
-
-    if (image !== undefined) {
-      const size = ASSET_MANIFEST[imageId].sizeTiles * CONFIG.tile;
-      ctx.drawImage(image, cork.x, cork.y, size, size);
+    if (image === undefined) {
       return;
     }
-
-    // Cork outlines must not inherit the previous tile's crack stroke width.
-    ctx.lineWidth = 1;
-    rounded(cork.x + 2, cork.y + 5, 37, 37, 5, '#826c472a');
-    rounded(cork.x + 1, cork.y + 1, 38, 37, 5, '#bea374', '#826c47');
-    rounded(cork.x + 3, cork.y + 2, 34, 31, 4, undefined, '#e2cca0');
-
-    ctx.strokeStyle = '#a8845580';
-    ctx.lineWidth = 1.3;
-    for (let index = 0; index < 3; index += 1) {
-      const y = cork.y + 12 + index * 7;
-      ctx.beginPath();
-      ctx.moveTo(cork.x + 8, y);
-      ctx.lineTo(cork.x + 32, y);
-      ctx.stroke();
-    }
-
-    // Damage paths use tile-local 0..1 coordinates so they scale with the cork
-    // cell. Values stay at least half the crack stroke inside the 38x37 face.
-    const tilePoint = (x: number, y: number): readonly [number, number] => [
-      cork.x + x * cork.w,
-      cork.y + y * cork.h,
-    ];
-
-    const trace = (points: readonly (readonly [number, number])[]): void => {
-      const first = points[0];
-      if (first === undefined) {
-        return;
-      }
-      ctx.beginPath();
-      const start = tilePoint(first[0], first[1]);
-      ctx.moveTo(start[0], start[1]);
-      for (let index = 1; index < points.length; index += 1) {
-        const point = points[index];
-        if (point === undefined) {
-          continue;
-        }
-        const [x, y] = tilePoint(point[0], point[1]);
-        ctx.lineTo(x, y);
-      }
-      ctx.stroke();
-    };
-
-    const fillChip = (points: readonly (readonly [number, number])[]): void => {
-      const first = points[0];
-      if (first === undefined) {
-        return;
-      }
-      ctx.beginPath();
-      const start = tilePoint(first[0], first[1]);
-      ctx.moveTo(start[0], start[1]);
-      for (let index = 1; index < points.length; index += 1) {
-        const point = points[index];
-        if (point === undefined) {
-          continue;
-        }
-        const [x, y] = tilePoint(point[0], point[1]);
-        ctx.lineTo(x, y);
-      }
-      ctx.closePath();
-      ctx.fill();
-    };
-
-    if (damage >= 1) {
-      ctx.strokeStyle = '#705a40';
-      ctx.lineWidth = 3;
-      trace([
-        [0.74, 0.28],
-        [0.86, 0.54],
-        [0.68, 0.68],
-        [0.8, 0.84],
-        [0.72, 0.88],
-      ]);
-      trace([
-        [0.86, 0.54],
-        [0.92, 0.34],
-      ]);
-      trace([
-        [0.68, 0.68],
-        [0.42, 0.74],
-      ]);
-    }
-
-    if (damage >= 2) {
-      trace([
-        [0.9, 0.26],
-        [0.82, 0.52],
-        [0.9, 0.68],
-        [0.78, 0.82],
-        [0.88, 0.88],
-      ]);
-      trace([
-        [0.22, 0.64],
-        [0.44, 0.76],
-        [0.34, 0.86],
-      ]);
-      trace([
-        [0.9, 0.24],
-        [0.86, 0.4],
-        [0.92, 0.48],
-      ]);
-
-      ctx.fillStyle = '#a2875e';
-      fillChip([
-        [0.4, 0.74],
-        [0.54, 0.8],
-        [0.44, 0.86],
-      ]);
-      fillChip([
-        [0.74, 0.58],
-        [0.86, 0.62],
-        [0.78, 0.72],
-      ]);
-    }
+    const size = ASSET_MANIFEST[imageId].sizeTiles * CONFIG.tile;
+    ctx.drawImage(image, cork.x, cork.y, size, size);
   };
 
   const drawArcPreview = (world: World, player: Tank): void => {
@@ -831,7 +598,6 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
     const isPlayer = tank.faction === 'player';
     const blue = tank.id === 'p1';
     const spec = tank.kind === null ? null : KINDS[tank.kind];
-    const main = isPlayer ? (blue ? '#378ebb' : '#ed9c40') : (spec?.color ?? '#b86280');
     const dark = isPlayer ? (blue ? '#226080' : '#9d5e27') : (spec?.dark ?? '#78384e');
     const light = isPlayer
       ? blue
@@ -931,161 +697,6 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
         light,
         spec,
       );
-      ctx.restore();
-      return;
-    }
-
-    // The shadow keeps its world-space offset while its footprint turns.
-    ctx.save();
-    ctx.translate(0, 6);
-    ctx.rotate(bodyAngle);
-    rounded(-17, -13, 34, 27, 7, '#53422830');
-    ctx.restore();
-
-    ctx.save();
-    ctx.rotate(bodyAngle);
-    rounded(-17, -13, 9, 27, 4, '#454e50');
-    rounded(8, -13, 9, 27, 4, '#454e50');
-    ctx.strokeStyle = '#87918a';
-    ctx.lineWidth = 1.5;
-    for (let j = -9; j < 12; j += 5) {
-      const offset = tank.track % 5;
-      ctx.beginPath();
-      ctx.moveTo(-15, j + offset - 2);
-      ctx.lineTo(-10, j + offset - 2);
-      ctx.moveTo(10, j + offset - 2);
-      ctx.lineTo(15, j + offset - 2);
-      ctx.stroke();
-    }
-
-    if (isPlayer && tank.chassis === 'bulwark') {
-      rounded(-14, -15, 28, 30, 7, main, dark);
-      rounded(-11, -17, 22, 5, 2, light, dark);
-    } else if (isPlayer) {
-      rounded(-12, -14, 24, 28, 6, main, dark);
-    } else if (tank.kind === 'roamer') {
-      rounded(-13, -13, 26, 26, 7, main, dark);
-      rounded(-8, 2, 16, 6, 3, '#00000022');
-    } else if (tank.kind === 'bruiser') {
-      ctx.fillStyle = main;
-      ctx.strokeStyle = dark;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(0, -18);
-      ctx.lineTo(16, -7);
-      ctx.lineTo(15, 14);
-      ctx.lineTo(0, 16);
-      ctx.lineTo(-15, 14);
-      ctx.lineTo(-16, -7);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-      rounded(-13, -10, 6, 18, 2, dark);
-      rounded(7, -10, 6, 18, 2, dark);
-    } else if (tank.kind === 'lobber') {
-      rounded(-12, -13, 24, 26, 9, main, dark);
-      ctx.fillStyle = '#ffffff55';
-      ctx.beginPath();
-      ctx.ellipse(0, -4, 7, 5, 0, 0, Math.PI * 2);
-      ctx.fill();
-    } else if (tank.kind === 'prankster') {
-      ctx.fillStyle = main;
-      ctx.strokeStyle = dark;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(0, -15);
-      ctx.lineTo(14, 0);
-      ctx.lineTo(0, 15);
-      ctx.lineTo(-14, 0);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-    } else {
-      ctx.fillStyle = main;
-      ctx.strokeStyle = dark;
-      ctx.beginPath();
-      ctx.moveTo(0, -17);
-      ctx.lineTo(14, -5);
-      ctx.lineTo(12, 13);
-      ctx.lineTo(-12, 13);
-      ctx.lineTo(-14, -5);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-    }
-
-    ctx.strokeStyle = light;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(-7, -10);
-    ctx.lineTo(7, -10);
-    ctx.stroke();
-
-    ctx.fillStyle = dark;
-    if (isPlayer && blue) {
-      ctx.beginPath();
-      ctx.arc(-7, 8, 2.5, 0, 7);
-      ctx.fill();
-    } else {
-      ctx.fillRect(-9, 6, 5, 5);
-    }
-    ctx.restore();
-
-    if (armed) {
-      ctx.save();
-      ctx.rotate(tank.angle);
-      rounded(2, -4.5, 21, 9, 3, dark);
-      rounded(7, -3, 17, 6, 2, main);
-      rounded(20, -5, 5, 10, 2, dark);
-      ctx.fillStyle = '#fff4c4';
-      ctx.fillRect(23, -2, 2, 4);
-
-      if (tank.charge > 0) {
-        const telegraph = spec === null || spec.tele <= 0 ? CONFIG.enemyTelegraph : spec.tele;
-        const charge = tank.charge / telegraph;
-        ctx.fillStyle = `rgba(255, 238, 138, ${String(0.35 + charge * 0.65)})`;
-        ctx.beginPath();
-        ctx.arc(25, 0, 5 + charge * 7, 0, 7);
-        ctx.fill();
-        ctx.strokeStyle = '#fff0ad';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.arc(0, 0, 19 + charge * 3, 0, 7);
-        ctx.stroke();
-      }
-
-      ctx.restore();
-
-      ctx.fillStyle = dark;
-      ctx.beginPath();
-      ctx.arc(0, 0, 10, 0, 7);
-      ctx.fill();
-      ctx.fillStyle = main;
-      ctx.beginPath();
-      ctx.arc(0, -1, 8, 0, 7);
-      ctx.fill();
-
-      ctx.save();
-      ctx.rotate(tank.angle);
-      ctx.fillStyle = light;
-      ctx.beginPath();
-      ctx.moveTo(8, 0);
-      ctx.lineTo(2, -3);
-      ctx.lineTo(2, 3);
-      ctx.closePath();
-      ctx.fill();
-      ctx.restore();
-    }
-
-    if (!isPlayer && tank.maxHp > 1) {
-      const pipWidth = 4;
-      const pipGap = 1.5;
-      const totalWidth = tank.maxHp * pipWidth + (tank.maxHp - 1) * pipGap;
-      const start = -totalWidth / 2;
-      for (let index = 0; index < tank.maxHp; index += 1) {
-        ctx.fillStyle = index < tank.hp ? light : dark;
-        ctx.fillRect(start + index * (pipWidth + pipGap), -35, pipWidth, 2.5);
-      }
     }
 
     ctx.restore();
@@ -1139,22 +750,6 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
       if (image !== undefined) {
         const size = spriteSize(artId);
         ctx.drawImage(image, -size / 2, -size / 2, size, size);
-      } else {
-        ctx.fillStyle = '#3f322a44';
-        ctx.beginPath();
-        ctx.ellipse(0, 5, 12, 6, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        rounded(
-          -9,
-          -9,
-          18,
-          18,
-          4,
-          warning ? '#ff8a3a' : armed ? '#e8b23a' : '#8b8578',
-          armed ? '#7c4b0a' : '#5c584e',
-        );
-        rounded(-10, -11, 20, 5, 2, warning ? '#d94a2b' : armed ? '#c43b3b' : '#6f6a5e', '#4d3a24');
       }
 
       if (armed) {
@@ -1309,106 +904,15 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
     const progress = effect.age / effect.life;
     const artId = EFFECT_ART_IDS[effect.type];
     const image = spriteImages[artId];
-    if (image !== undefined) {
-      const size = spriteSize(artId);
-      ctx.save();
-      ctx.globalAlpha = 1 - progress;
-      ctx.translate(effect.x, effect.y);
-      ctx.rotate(effect.angle ?? effect.seed);
-      ctx.drawImage(image, -size / 2, -size / 2, size, size);
-      ctx.restore();
+    if (image === undefined) {
       return;
     }
-
+    const size = spriteSize(artId);
     ctx.save();
     ctx.globalAlpha = 1 - progress;
-
-    if (
-      effect.type === 'spark' ||
-      effect.type === 'ricochet' ||
-      effect.type === 'muzzle' ||
-      effect.type === 'shell-cancel'
-    ) {
-      ctx.strokeStyle = '#fff6b7';
-      ctx.lineWidth = 2;
-      for (let index = 0; index < 5; index += 1) {
-        const angle = index * 1.256 + effect.seed;
-        const radius = 3 + progress * 12;
-        ctx.beginPath();
-        ctx.moveTo(
-          effect.x + Math.cos(angle) * radius * 0.4,
-          effect.y + Math.sin(angle) * radius * 0.4,
-        );
-        ctx.lineTo(effect.x + Math.cos(angle) * radius, effect.y + Math.sin(angle) * radius);
-        ctx.stroke();
-      }
-    } else if (effect.type === 'explosion-flash') {
-      ctx.fillStyle = '#f59e0b';
-      ctx.beginPath();
-      ctx.arc(effect.x, effect.y, 8 + progress * 22, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#fffdf0';
-      ctx.beginPath();
-      ctx.arc(effect.x, effect.y, 4 + progress * 10, 0, Math.PI * 2);
-      ctx.fill();
-    } else if (effect.type === 'explosion') {
-      const colors = ['#ea580c', '#f59e0b', '#fde047'];
-      for (let index = 0; index < 6; index += 1) {
-        const angle = (index * Math.PI) / 3 + effect.seed;
-        const distance = progress * 12;
-        ctx.fillStyle = colors[index % colors.length] ?? '#ea580c';
-        ctx.beginPath();
-        ctx.arc(
-          effect.x + Math.cos(angle) * distance,
-          effect.y + Math.sin(angle) * distance,
-          6 + (1 - progress) * 10,
-          0,
-          Math.PI * 2,
-        );
-        ctx.fill();
-      }
-    } else if (effect.type === 'explosion-debris') {
-      ctx.fillStyle = '#4b423b';
-      for (let index = 0; index < 8; index += 1) {
-        const angle = (index * Math.PI) / 4 + effect.seed;
-        const distance = 4 + progress * 26;
-        ctx.fillRect(
-          effect.x + Math.cos(angle) * distance - 2,
-          effect.y + Math.sin(angle) * distance - 1.5,
-          4,
-          3,
-        );
-      }
-    } else if (effect.type === 'explosion-smoke') {
-      ctx.fillStyle = '#786c63';
-      for (let index = 0; index < 5; index += 1) {
-        const angle = (index * Math.PI) / 2.5 + effect.seed;
-        ctx.beginPath();
-        ctx.arc(
-          effect.x + Math.cos(angle) * progress * 10,
-          effect.y + Math.sin(angle) * progress * 10 - progress * 6,
-          6 + progress * 8,
-          0,
-          Math.PI * 2,
-        );
-        ctx.fill();
-      }
-    } else {
-      ctx.fillStyle = '#fff6df';
-      for (let index = 0; index < 6; index += 1) {
-        const angle = (index * Math.PI) / 3 + effect.seed;
-        ctx.beginPath();
-        ctx.arc(
-          effect.x + Math.cos(angle) * progress * 22,
-          effect.y + Math.sin(angle) * progress * 22,
-          3 + (1 - progress) * 5,
-          0,
-          Math.PI * 2,
-        );
-        ctx.fill();
-      }
-    }
-
+    ctx.translate(effect.x, effect.y);
+    ctx.rotate(effect.angle ?? effect.seed);
+    ctx.drawImage(image, -size / 2, -size / 2, size, size);
     ctx.restore();
   };
 

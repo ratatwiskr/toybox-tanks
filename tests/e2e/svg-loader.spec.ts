@@ -22,7 +22,7 @@ interface SvgLoaderModule {
     clamps: string | null;
   };
   isSplitSvgLayers(layers: unknown): boolean;
-  svgAssets: {
+  createSvgAssetAdapter(): {
     prepare(id: string): Promise<unknown>;
   };
 }
@@ -74,7 +74,7 @@ test.describe('svg loader DOM path', () => {
     const result = await page.evaluate(async () => {
       const moduleUrl = '/src/render/svg-loader.ts';
       const loader = (await import(/* @vite-ignore */ moduleUrl)) as SvgLoaderModule;
-      const layers = await loader.svgAssets.prepare('wall');
+      const layers = await loader.createSvgAssetAdapter().prepare('wall');
       const split = loader.isSplitSvgLayers(layers);
       const full =
         typeof layers === 'object' && layers !== null && 'full' in layers ? layers.full : null;
@@ -94,10 +94,11 @@ test.describe('svg loader DOM path', () => {
     const results = await page.evaluate(async () => {
       const moduleUrl = '/src/render/svg-loader.ts';
       const loader = (await import(/* @vite-ignore */ moduleUrl)) as SvgLoaderModule;
+      const assets = loader.createSvgAssetAdapter();
       const ids = ['cork-3', 'cork-2', 'cork-1'];
       return Promise.all(
         ids.map(async (id) => {
-          const layers = await loader.svgAssets.prepare(id);
+          const layers = await assets.prepare(id);
           const full =
             typeof layers === 'object' && layers !== null && 'full' in layers ? layers.full : null;
           return {
@@ -121,6 +122,7 @@ test.describe('svg loader DOM path', () => {
     const results = await page.evaluate(async () => {
       const moduleUrl = '/src/render/svg-loader.ts';
       const loader = (await import(/* @vite-ignore */ moduleUrl)) as SvgLoaderModule;
+      const assets = loader.createSvgAssetAdapter();
       const ids = [
         'tank-p1',
         'tank-p2',
@@ -136,7 +138,7 @@ test.describe('svg loader DOM path', () => {
         value instanceof HTMLImageElement && value.naturalWidth === 128;
       return Promise.all(
         ids.map(async (id) => {
-          const layers = await loader.svgAssets.prepare(id);
+          const layers = await assets.prepare(id);
           const split = loader.isSplitSvgLayers(layers);
           const splitLayers =
             split && typeof layers === 'object' && layers !== null ? layers : null;
@@ -185,6 +187,7 @@ test.describe('svg loader DOM path', () => {
     const results = await page.evaluate(async () => {
       const moduleUrl = '/src/render/svg-loader.ts';
       const loader = (await import(/* @vite-ignore */ moduleUrl)) as SvgLoaderModule;
+      const assets = loader.createSvgAssetAdapter();
       const ids = [
         'mine-armed',
         'mine-unarmed',
@@ -210,7 +213,7 @@ test.describe('svg loader DOM path', () => {
       ];
       return Promise.all(
         ids.map(async (id) => {
-          const layers = await loader.svgAssets.prepare(id);
+          const layers = await assets.prepare(id);
           const full =
             typeof layers === 'object' && layers !== null && 'full' in layers ? layers.full : null;
           return {

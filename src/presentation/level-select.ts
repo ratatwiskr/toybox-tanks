@@ -38,7 +38,7 @@ export function fallbackMapName(runKind: RunKind, room: number): string {
 function hordeLegendMarkup(): string {
   const items = ENEMY_REGISTRY.map(
     (entry) =>
-      `<span class="level-preview__legend-item" data-kind="${entry.kind}">${enemyIconMarkup(entry.kind)}<span>${escapeHtml(entry.name)}</span></span>`,
+      `<span class="level-preview__legend-item" data-kind="${entry.kind}">${enemyIconMarkup(entry.kind, `legend-${entry.kind}`)}<span>${escapeHtml(entry.name)}</span></span>`,
   ).join('');
   return `<div class="level-preview__legend" aria-label="Enemy types">${items}</div>`;
 }

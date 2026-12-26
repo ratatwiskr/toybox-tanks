@@ -145,7 +145,7 @@ describe('asset adapter', () => {
     expect(fake.decodeCalls()).toBe(0);
     expect(adapter.cacheSize()).toBe(0);
     expect(errors).toHaveLength(1);
-    expect(errors[0]?.message).toContain('Procedural artwork will be used instead');
+    expect(errors[0]?.message).not.toContain('Procedural artwork');
   });
 
   it('reports invalid definitions through the adapter', async () => {

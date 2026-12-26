@@ -6,7 +6,12 @@ import { ASSET_MANIFEST } from '../../src/render/asset-manifest';
 import { arcLandingPoint } from '../../src/sim/ballistics';
 import { MORTAR_WEAPON } from '../../src/sim/chassis';
 import { createRenderer, drawPickupGlow } from '../../src/render/renderer';
-import type { RenderCanvas, RenderContext, TankImages } from '../../src/render/renderer';
+import type {
+  CorkImages,
+  RenderCanvas,
+  RenderContext,
+  TankImages,
+} from '../../src/render/renderer';
 import { KINDS, MINE } from '../../src/sim/kinds';
 import { MAPS } from '../../src/sim/maps';
 import type { Cork, EffectType, Mine, Pom, Tank, World } from '../../src/sim/types';
@@ -286,38 +291,6 @@ class RecordingCanvas extends StubCanvas {
   }
 }
 
-function crackPaths(context: RecordingContext): readonly RecordedPath[] {
-  return context.strokes.filter((path) => path.style === '#705a40');
-}
-
-function chipPaths(context: RecordingContext): readonly RecordedPath[] {
-  return context.fills.filter((path) => path.style === '#a2875e');
-}
-
-function renderDamagedCork(hitsRemaining: 1 | 2): {
-  readonly context: RecordingContext;
-  readonly corkX: number;
-  readonly corkY: number;
-} {
-  const world = createWorld(CORK_KEEP_ROOM, 'coop');
-  const cork = world.corks[0];
-  if (cork === undefined) {
-    throw new Error('Cork Keep cork missing');
-  }
-
-  // Isolate one real Cork Keep tile so the recorded paths belong to it.
-  world.corks = [cork];
-  cork.hitsRemaining = hitsRemaining;
-
-  const before = snapshot(world);
-  const canvas = new RecordingCanvas();
-  createRenderer(canvas).render(world);
-
-  expect(snapshot(world)).toEqual(before);
-
-  return { context: canvas.recording, corkX: cork.x, corkY: cork.y };
-}
-
 function snapshot(world: World): World {
   return {
     room: world.room,
@@ -356,7 +329,10 @@ function corkKeepCorks(states: readonly (1 | 2 | 3)[]): Cork[] {
   }));
 }
 
-function renderCorks(corks: readonly Cork[]): {
+function renderCorks(
+  corks: readonly Cork[],
+  images?: CorkImages,
+): {
   readonly context: RecordingContext;
   readonly corks: readonly Cork[];
 } {
@@ -365,37 +341,26 @@ function renderCorks(corks: readonly Cork[]): {
 
   const before = snapshot(world);
   const canvas = new RecordingCanvas();
-  createRenderer(canvas).render(world);
+  const renderer = createRenderer(canvas);
+  if (images !== undefined) {
+    renderer.setCorkImages(images);
+  }
+  renderer.render(world);
 
   expect(snapshot(world)).toEqual(before);
 
   return { context: canvas.recording, corks: world.corks };
 }
 
-function corkOutlinePaths(context: RecordingContext, cork: Cork): readonly RecordedPath[] {
-  return context.strokes.filter(
-    (path) =>
-      path.rect !== null &&
-      path.rect.x >= cork.x &&
-      path.rect.x <= cork.x + 3 &&
-      path.rect.y >= cork.y &&
-      path.rect.y <= cork.y + 2 &&
-      (path.style === '#826c47' || path.style === '#e2cca0'),
-  );
-}
-
-function outlineSignature(context: RecordingContext, cork: Cork): string {
-  return corkOutlinePaths(context, cork)
-    .map((path) =>
-      JSON.stringify([path.style, path.lineWidth, path.rect?.width, path.rect?.height]),
-    )
-    .join('|');
+function corkImages(): Record<'cork-3' | 'cork-2' | 'cork-1', CanvasImageSource> {
+  return {
+    'cork-3': {} as unknown as CanvasImageSource,
+    'cork-2': {} as unknown as CanvasImageSource,
+    'cork-1': {} as unknown as CanvasImageSource,
+  };
 }
 
 const P1_BLUE = '#378ebb';
-const HULL: RecordedRect = { x: -12, y: -14, width: 24, height: 28 };
-const BARREL: RecordedRect = { x: 7, y: -3, width: 17, height: 6 };
-const SHADOW: RecordedRect = { x: -17, y: -13, width: 34, height: 27 };
 const WRECK: RecordedRect = { x: -17, y: -13, width: 34, height: 30 };
 
 function firstPlayer(world: World): Tank {
@@ -547,26 +512,14 @@ describe('renderer contract', () => {
     );
   });
 
-  it('keeps procedural wall drawing when no SVG image is supplied', () => {
+  it('draws no wall art when no SVG image is supplied', () => {
     const world = createWorld(0, 'coop');
     const canvas = new RecordingCanvas();
 
     createRenderer(canvas).render(world);
 
     expect(canvas.recording.drawImages).toEqual([]);
-    const wall = world.walls[0];
-    if (wall === undefined) {
-      throw new Error('Wall missing');
-    }
-    expect(
-      canvas.recording.fills.some(
-        (path) =>
-          path.style === '#b88650' &&
-          path.rect !== null &&
-          path.rect.x === wall.x + 1 &&
-          path.rect.y === wall.y + 1,
-      ),
-    ).toBe(true);
+    expect(canvas.recording.fills.some((path) => path.style === '#b88650')).toBe(false);
   });
 
   it('draws cork images by remaining hits at manifest tile size', () => {
@@ -614,7 +567,7 @@ describe('renderer contract', () => {
     ]);
   });
 
-  it('falls back procedurally for cork stages without a supplied image', () => {
+  it('draws only supplied cork stages and skips stages without an image', () => {
     const world = createWorld(CORK_KEEP_ROOM, 'coop');
     world.corks = corkKeepCorks([3, 2, 1]);
     const canvas = new RecordingCanvas();
@@ -639,117 +592,110 @@ describe('renderer contract', () => {
         height: CONFIG.tile,
       },
     ]);
-    expect(crackPaths(canvas.recording).length).toBeGreaterThan(0);
-    expect(chipPaths(canvas.recording).length).toBeGreaterThan(0);
+    expect(canvas.recording.strokes.some((path) => path.style === '#705a40')).toBe(false);
+    expect(canvas.recording.fills.some((path) => path.style === '#a2875e')).toBe(false);
   });
 
-  it('keeps crack and chip paths inside the cork face at both damaged stages', () => {
-    const twoHitsRemaining = renderDamagedCork(2);
-    const oneHitRemaining = renderDamagedCork(1);
-
-    for (const render of [twoHitsRemaining, oneHitRemaining]) {
-      const left = render.corkX + 1;
-      const top = render.corkY + 1;
-      const right = render.corkX + 39;
-      const bottom = render.corkY + 38;
-
-      const cracks = crackPaths(render.context);
-      expect(cracks.length).toBeGreaterThan(0);
-      for (const path of cracks) {
-        expect(path.points.length).toBeGreaterThan(1);
-        const margin = path.lineWidth / 2;
-        for (const point of path.points) {
-          expect(point.x).toBeGreaterThanOrEqual(left + margin - 1e-9);
-          expect(point.x).toBeLessThanOrEqual(right - margin + 1e-9);
-          expect(point.y).toBeGreaterThanOrEqual(top + margin - 1e-9);
-          expect(point.y).toBeLessThanOrEqual(bottom - margin + 1e-9);
-        }
-      }
-
-      for (const path of chipPaths(render.context)) {
-        expect(path.points.length).toBeGreaterThanOrEqual(3);
-        for (const point of path.points) {
-          expect(point.x).toBeGreaterThanOrEqual(left - 1e-9);
-          expect(point.x).toBeLessThanOrEqual(right + 1e-9);
-          expect(point.y).toBeGreaterThanOrEqual(top - 1e-9);
-          expect(point.y).toBeLessThanOrEqual(bottom + 1e-9);
-        }
-      }
-    }
-
-    expect(crackPaths(oneHitRemaining.context).length).toBeGreaterThan(
-      crackPaths(twoHitsRemaining.context).length,
-    );
-    expect(chipPaths(twoHitsRemaining.context)).toHaveLength(0);
-    expect(chipPaths(oneHitRemaining.context).length).toBeGreaterThan(0);
+  it('leaves damaged cork faces to SVG art rather than procedural paths', () => {
+    const { context } = renderCorks(corkKeepCorks([3, 2, 1]), corkImages());
+    expect(context.strokes.some((path) => path.style === '#705a40')).toBe(false);
+    expect(context.fills.some((path) => path.style === '#a2875e')).toBe(false);
+    expect(context.strokes.some((path) => path.style === '#826c47')).toBe(false);
   });
 
-  it('draws both cork outlines with an explicit width of 1 in every damage state', () => {
+  it('draws one cork image per tile in every damage state', () => {
     for (const hitsRemaining of [3, 2, 1] as const) {
-      const { context, corks } = renderCorks(corkKeepCorks([hitsRemaining]));
+      const images = corkImages();
+      const { context, corks } = renderCorks(corkKeepCorks([hitsRemaining]), images);
       const cork = corks[0];
       if (cork === undefined) {
         throw new Error('Cork Keep cork missing');
       }
-
-      const outlines = corkOutlinePaths(context, cork);
-      expect(outlines.map((path) => path.style)).toEqual(['#826c47', '#e2cca0']);
-      expect(outlines.map((path) => path.lineWidth)).toEqual([1, 1]);
+      expect(context.drawImages).toEqual([
+        {
+          image: images[`cork-${hitsRemaining}`],
+          x: cork.x,
+          y: cork.y,
+          width: CONFIG.tile,
+          height: CONFIG.tile,
+        },
+      ]);
     }
   });
 
-  it('keeps cork outlines identical regardless of the preceding tile damage', () => {
+  it('keeps each cork image independent of the preceding tile damage', () => {
     for (const targetHits of [3, 2, 1] as const) {
-      const signatures = ([3, 2, 1] as const).map((previousHits) => {
-        const { context, corks } = renderCorks(corkKeepCorks([previousHits, targetHits]));
+      const images = corkImages();
+      for (const previousHits of [3, 2, 1] as const) {
+        const { context, corks } = renderCorks(corkKeepCorks([previousHits, targetHits]), images);
         const target = corks[1];
         if (target === undefined) {
           throw new Error('Cork Keep target cork missing');
         }
-        return outlineSignature(context, target);
-      });
-
-      expect(signatures[1]).toBe(signatures[0]);
-      expect(signatures[2]).toBe(signatures[0]);
+        const drawn = context.drawImages.find(
+          (entry) => entry.x === target.x && entry.y === target.y,
+        );
+        expect(drawn?.image).toBe(images[`cork-${targetHits}`]);
+      }
     }
   });
 
-  it('keeps each cork outline independent of tile render order', () => {
+  it('keeps each cork image independent of tile render order', () => {
+    const images = corkImages();
     const corks = corkKeepCorks([3, 2, 1]);
-    const forward = renderCorks(corks);
-    const reversed = renderCorks([...corks].reverse());
+    const forward = renderCorks(corks, images);
+    const reversed = renderCorks([...corks].reverse(), images);
 
-    const forwardSignatures = new Map(
-      forward.corks.map((cork) => [cork.id, outlineSignature(forward.context, cork)]),
-    );
+    const imageAt = (context: RecordingContext, cork: Cork): CanvasImageSource | undefined =>
+      context.drawImages.find((entry) => entry.x === cork.x && entry.y === cork.y)?.image;
     for (const cork of reversed.corks) {
-      expect(outlineSignature(reversed.context, cork)).toBe(forwardSignatures.get(cork.id));
+      expect(imageAt(reversed.context, cork)).toBe(imageAt(forward.context, cork));
     }
   });
 });
 
 describe('tank body and turret rendering', () => {
-  it('draws a freshly spawned tank without any body rotation', () => {
-    const context = renderRecorded(createWorld(0, 'solo'));
+  it('draws a freshly spawned tank from its SVG layers without procedural body fills', () => {
+    const world = createWorld(0, 'solo');
+    const layers = {
+      hull: {} as unknown as CanvasImageSource,
+      turret: {} as unknown as CanvasImageSource,
+      key: {} as unknown as CanvasImageSource,
+    };
+    const canvas = new RecordingCanvas();
+    const renderer = createRenderer(canvas);
+    renderer.setTankImages({ 'tank-p1': layers });
+    renderer.render(world);
 
-    expect(fillOf(context, HULL, P1_BLUE).rotation).toBe(0);
-    expect(fillOf(context, SHADOW, '#53422830').rotation).toBe(0);
+    expect(imageTransformOf(canvas.recording, layers.hull).rotation).toBeCloseTo(
+      bodyHeading(firstPlayer(world)),
+      9,
+    );
+    expect(canvas.recording.fills.some((path) => path.style === '#53422830')).toBe(false);
   });
 
   it('turns the body by its heading and the barrel by the aim angle only', () => {
     const world = createWorld(0, 'solo');
     const tank = firstPlayer(world);
     tank.angle = 1.2;
-    updateBodyHeading(tank, 1, 0);
+    updateBodyHeading(tank, 0, 1);
+    const heading = bodyHeading(tank);
+    const layers = {
+      hull: {} as unknown as CanvasImageSource,
+      turret: {} as unknown as CanvasImageSource,
+      key: {} as unknown as CanvasImageSource,
+    };
+    const canvas = new RecordingCanvas();
+    const renderer = createRenderer(canvas);
+    renderer.setTankImages({ 'tank-p1': layers });
+    renderer.render(world);
 
-    const context = renderRecorded(world);
-
-    expect(fillOf(context, HULL, P1_BLUE).rotation).toBeCloseTo(Math.PI / 2, 9);
-    expect(fillOf(context, SHADOW, '#53422830').rotation).toBeCloseTo(Math.PI / 2, 9);
-    expect(fillOf(context, BARREL, P1_BLUE).rotation).toBeCloseTo(1.2, 9);
+    expect(imageTransformOf(canvas.recording, layers.hull).rotation).toBeCloseTo(heading, 9);
+    expect(imageTransformOf(canvas.recording, layers.key).rotation).toBeCloseTo(heading, 9);
+    expect(imageTransformOf(canvas.recording, layers.turret).rotation).toBeCloseTo(1.2, 9);
   });
 
-  it('draws a Decoy body procedurally without a turret or aim guide', () => {
+  it('draws a Decoy hull without a turret layer or aim guide', () => {
     const world = createWorld(0, 'solo');
     const tank = createTank('p1', 'player', 300, 300, null, 'decoy');
     tank.angle = 1.2;
@@ -759,23 +705,24 @@ describe('tank body and turret rendering', () => {
     world.enemies = [];
     world.corks = [];
     world.walls = [{ x: 400, y: 200, w: 40, h: 200 }];
+    const layers = {
+      hull: {} as unknown as CanvasImageSource,
+      turret: {} as unknown as CanvasImageSource,
+      key: {} as unknown as CanvasImageSource,
+    };
+    const canvas = new RecordingCanvas();
+    const renderer = createRenderer(canvas);
+    renderer.setTankImages({ 'tank-p1': layers });
+    renderer.render(world);
 
-    const context = renderRecorded(world);
-
-    expect(fillOf(context, HULL, P1_BLUE).rotation).toBeCloseTo(Math.PI / 2, 9);
+    const drawn = canvas.recording.drawImages.map((entry) => entry.image);
+    expect(drawn).toContain(layers.hull);
+    expect(drawn).toContain(layers.key);
+    expect(drawn).not.toContain(layers.turret);
     expect(
-      context.fills.some(
-        (path) =>
-          path.style === P1_BLUE &&
-          path.rect !== null &&
-          path.rect.x === BARREL.x &&
-          path.rect.y === BARREL.y &&
-          path.rect.width === BARREL.width &&
-          path.rect.height === BARREL.height,
+      canvas.recording.strokes.some(
+        (stroke) => stroke.style === '#17688980' && stroke.points.length === 2,
       ),
-    ).toBe(false);
-    expect(
-      context.strokes.some((stroke) => stroke.style === '#17688980' && stroke.points.length === 2),
     ).toBe(false);
   });
 
@@ -854,9 +801,10 @@ describe('tank body and turret rendering', () => {
     expect(squash?.scaleY).toBeLessThan(1);
     expect(hit.arcs.some((arc) => arc.fillStyle === '#ffffff')).toBe(true);
 
-    const procedural = renderBumper(0, false);
-    expect(procedural.arcs.some((arc) => arc.fillStyle === '#ec4899')).toBe(true);
-    expect(procedural.arcs.some((arc) => arc.fillStyle === '#fde047')).toBe(true);
+    const missing = renderBumper(0, false);
+    expect(missing.drawImages).toEqual([]);
+    expect(missing.arcs.some((arc) => arc.fillStyle === '#ec4899')).toBe(false);
+    expect(missing.arcs.some((arc) => arc.fillStyle === '#fde047')).toBe(false);
   });
 
   it('hides the aim guide after the aim-line shot budget is spent', () => {
@@ -961,45 +909,40 @@ describe('tank body and turret rendering', () => {
     ).toBe(false);
   });
 
-  it('draws Bulwark with a distinct procedural hull instead of Striker SVG layers', () => {
+  it('draws Bulwark from its own SVG layers instead of Striker layers', () => {
     const world = createWorld(0, 'solo');
     const tank = createTank('p1', 'player', 300, 300, null, 'bulwark');
     world.players = [tank];
     world.enemies = [];
-    const layers = {
+    const striker = {
+      hull: {} as unknown as CanvasImageSource,
+      turret: {} as unknown as CanvasImageSource,
+      key: {} as unknown as CanvasImageSource,
+    };
+    const bulwark = {
       hull: {} as unknown as CanvasImageSource,
       turret: {} as unknown as CanvasImageSource,
       key: {} as unknown as CanvasImageSource,
     };
     const canvas = new RecordingCanvas();
     const renderer = createRenderer(canvas);
-    renderer.setTankImages({ 'tank-p1': layers });
+    renderer.setTankImages({ 'tank-p1': striker, 'tank-bulwark-p1': bulwark });
 
     renderer.render(world);
 
-    expect(canvas.recording.drawImages).toEqual([]);
+    const drawn = canvas.recording.drawImages.map((entry) => entry.image);
+    expect(drawn).toContain(bulwark.hull);
+    expect(drawn).toContain(bulwark.turret);
+    expect(drawn).not.toContain(striker.hull);
     expect(
       canvas.recording.fills.some(
         (path) =>
           path.style === P1_BLUE &&
           path.rect !== null &&
           path.rect.x === -14 &&
-          path.rect.y === -15 &&
-          path.rect.width === 28 &&
-          path.rect.height === 30,
+          path.rect.y === -15,
       ),
-    ).toBe(true);
-    expect(
-      canvas.recording.fills.some(
-        (path) =>
-          path.style === '#8bd5ec' &&
-          path.rect !== null &&
-          path.rect.x === -11 &&
-          path.rect.y === -17 &&
-          path.rect.width === 22 &&
-          path.rect.height === 5,
-      ),
-    ).toBe(true);
+    ).toBe(false);
   });
 
   it('does not change the body heading or the world when rendering repeatedly', () => {
@@ -1100,7 +1043,7 @@ describe('SVG tank layer rendering', () => {
     expect(imageTransformOf(restingCanvas.recording, restingLayers.key).scaleY).toBe(1);
   });
 
-  it('falls back procedurally when a tank has no turret layer', () => {
+  it('does not draw a tank whose layer set has no turret', () => {
     const world = createWorld(0, 'solo');
     const layers = layerSet();
     const canvas = new RecordingCanvas();
@@ -1112,7 +1055,7 @@ describe('SVG tank layer rendering', () => {
     renderer.render(world);
 
     expect(canvas.recording.drawImages).toEqual([]);
-    expect(fillOf(canvas.recording, HULL, P1_BLUE).rotation).toBe(0);
+    expect(canvas.recording.fills.some((path) => path.style === P1_BLUE)).toBe(false);
   });
 
   it('draws a Decoy with the Striker hull and skips the turret layer', () => {
@@ -1727,7 +1670,7 @@ describe('sprite and effect art rendering', () => {
     expect(imageTransformOf(context, image).rotation).toBeCloseTo(0.3, 9);
   });
 
-  it('falls back procedurally for an effect kind without an image', () => {
+  it('draws only effects that have art and nothing procedurally', () => {
     const world = createWorld(0, 'coop');
     world.players = [];
     world.enemies = [];
@@ -1742,21 +1685,41 @@ describe('sprite and effect art rendering', () => {
     renderer.render(world);
 
     expect(canvas.recording.drawImages).toHaveLength(1);
-    expect(canvas.recording.fills.some((fill) => fill.style === '#ea580c')).toBe(true);
+    expect(canvas.recording.fills.some((fill) => fill.style === '#ea580c')).toBe(false);
+    expect(canvas.recording.fills.some((fill) => fill.style === '#f59e0b')).toBe(false);
   });
 });
 
 describe('enemy kind rendering', () => {
+  const ENEMY_ART = {
+    sentry: 'tank-sentry',
+    roamer: 'tank-roamer',
+    bruiser: 'tank-bruiser',
+    lobber: 'tank-lobber',
+    prankster: 'tank-prankster',
+  } as const;
+
   for (const kind of ['sentry', 'roamer', 'bruiser', 'lobber', 'prankster'] as const) {
-    it(`draws a ${kind} with its own color and no label`, () => {
+    it(`draws a ${kind} from its own SVG layers and no label`, () => {
       const world = createWorld(0, 'coop');
       world.players = [];
       world.enemies = [createTank('e0', 'enemy', 480, 200, kind)];
+      const layers = {
+        hull: {} as unknown as CanvasImageSource,
+        turret: {} as unknown as CanvasImageSource,
+        key: {} as unknown as CanvasImageSource,
+      };
+      const images: TankImages = {};
+      images[ENEMY_ART[kind]] = layers;
+      const canvas = new RecordingCanvas();
+      const renderer = createRenderer(canvas);
+      renderer.setTankImages(images);
+      renderer.render(world);
 
-      const context = renderRecorded(world);
-
-      expect(context.texts).toEqual([]);
-      expect(context.fills.some((path) => path.style === KINDS[kind].color)).toBe(true);
+      expect(canvas.recording.texts).toEqual([]);
+      expect(canvas.recording.drawImages.some((entry) => entry.image === layers.hull)).toBe(true);
+      expect(canvas.recording.drawImages.some((entry) => entry.image === layers.turret)).toBe(true);
+      expect(canvas.recording.fills.some((path) => path.style === KINDS[kind].color)).toBe(false);
     });
   }
 
@@ -2065,8 +2028,8 @@ describe('mine and pom rendering', () => {
 
     const context = renderRecorded(world);
 
-    expect(context.fills.some((path) => path.style === '#e8b23a')).toBe(true);
-    expect(context.fills.some((path) => path.style === '#8b8578')).toBe(true);
+    expect(context.fills.some((path) => path.style === '#e8b23a')).toBe(false);
+    expect(context.fills.some((path) => path.style === '#8b8578')).toBe(false);
     expect(context.arcs.some((arc) => arc.radius === 13 && arc.style === '#c43b3b')).toBe(true);
     expect(context.arcs.some((arc) => arc.radius === 12 && arc.style === '#fff4c4')).toBe(true);
   });
@@ -2101,7 +2064,7 @@ describe('mine and pom rendering', () => {
 });
 
 describe('explosion effect rendering', () => {
-  it('draws each explosion layer procedurally without an image', () => {
+  it('draws nothing for explosion layers without images', () => {
     const world = createWorld(0, 'coop');
     world.players = [];
     world.enemies = [];
@@ -2114,11 +2077,12 @@ describe('explosion effect rendering', () => {
 
     const context = renderRecorded(world);
 
-    expect(context.fills.some((fill) => fill.style === '#786c63')).toBe(true);
-    expect(context.fillRects.some((fill) => fill.style === '#4b423b')).toBe(true);
-    expect(context.fills.some((fill) => fill.style === '#ea580c')).toBe(true);
-    expect(context.fills.some((fill) => fill.style === '#f59e0b')).toBe(true);
-    expect(context.fills.some((fill) => fill.style === '#fffdf0')).toBe(true);
+    expect(context.drawImages).toEqual([]);
+    expect(context.fills.some((fill) => fill.style === '#786c63')).toBe(false);
+    expect(context.fillRects.some((fill) => fill.style === '#4b423b')).toBe(false);
+    expect(context.fills.some((fill) => fill.style === '#ea580c')).toBe(false);
+    expect(context.fills.some((fill) => fill.style === '#f59e0b')).toBe(false);
+    expect(context.fills.some((fill) => fill.style === '#fffdf0')).toBe(false);
   });
 });
 
@@ -2152,17 +2116,22 @@ describe('floor pattern rendering', () => {
     );
   });
 
-  it('keeps the procedural floor when the pattern cannot be created', () => {
+  it('keeps the previous floor pattern when a new pattern cannot be created', () => {
     const world = createWorld(0, 'coop');
     const canvas = new RecordingCanvas();
-    canvas.recording.patternAvailable = false;
     const renderer = createRenderer(canvas);
+    const firstImage = {} as CanvasImageSource;
 
+    expect(renderer.setFloorPattern(firstImage)).toBe(true);
+    canvas.recording.patternAvailable = false;
     expect(renderer.setFloorPattern({} as CanvasImageSource)).toBe(false);
 
     renderer.render(world);
 
-    expect(canvas.recording.fillRects.some((fill) => fill.style === '#e6d3ac')).toBe(true);
+    expect(
+      canvas.recording.fillRects.some((fill) => fill.style === canvas.recording.createdPattern),
+    ).toBe(true);
+    expect(canvas.recording.fillRects.some((fill) => fill.style === '#e6d3ac')).toBe(false);
     expect(canvas.recording.arcs.filter((arc) => arc.radius === 23)).toHaveLength(
       world.players.length,
     );
@@ -2194,18 +2163,20 @@ describe('horde gate rendering', () => {
     });
   });
 
-  it('falls back to procedural chevrons when gate art is missing', () => {
+  it('draws nothing for gate art when the gate image is missing', () => {
     const world = createHordeWorld(0, 'coop');
+    world.enemies = [];
+    world.players = [];
     const canvas = new RecordingCanvas();
     const before = snapshot(world);
 
     createRenderer(canvas).render(world);
 
     expect(snapshot(world)).toEqual(before);
-    const chevrons = canvas.recording.strokes.filter(
-      (path) => path.style === '#f59e0b' && path.points.length >= 3,
-    );
-    expect(chevrons.length).toBeGreaterThanOrEqual(world.gates.length);
+    expect(canvas.recording.drawImages).toEqual([]);
+    expect(
+      canvas.recording.strokes.some((path) => path.style === '#f59e0b' && path.points.length >= 3),
+    ).toBe(false);
   });
 
   it('pulses a glow behind active gates only during gate telegraph', () => {
@@ -2232,10 +2203,11 @@ describe('horde gate rendering', () => {
       canvas.recording.drawImageWorldPositions.filter((draw) => draw.image === glowImage),
     ).toHaveLength(1);
 
-    const fallbackCanvas = new RecordingCanvas();
-    createRenderer(fallbackCanvas).setSpriteImages({ 'prop-horde-gate': gateImage });
-    createRenderer(fallbackCanvas).render(world);
-    expect(fallbackCanvas.recording.arcs.some((arc) => arc.fillStyle === '#fef08a')).toBe(true);
+    const noGlowCanvas = new RecordingCanvas();
+    const noGlowRenderer = createRenderer(noGlowCanvas);
+    noGlowRenderer.setSpriteImages({ 'prop-horde-gate': gateImage });
+    noGlowRenderer.render(world);
+    expect(noGlowCanvas.recording.arcs.some((arc) => arc.fillStyle === '#fef08a')).toBe(false);
 
     horde.phase = 'fighting';
     const idleCanvas = new RecordingCanvas();
