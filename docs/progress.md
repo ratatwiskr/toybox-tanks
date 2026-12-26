@@ -80,6 +80,9 @@ workspace Node `24.11.0` / npm `12.2.0`):
 - `VITE_STARTING_THEME=example npm run build:single` — exit 0; a temporary
   Chromium check (removed after the run) confirmed boot shows `Example` in the
   Options Style row and can switch to `Default`.
+- `npm run dev -- --port 5199` — started without the Vite config-loader
+  warning (stopped by timeout). The Vite config import chain now uses explicit
+  `.ts` extensions, and `tsconfig.base.json` sets `allowImportingTsExtensions`.
 - `npm run build` — exit 0.
 - `npm run build:single` — exit 0; `dist-single/index.html` is 6,164,709 bytes.
   The before/after size and full check list are in `.tmp/github/issue-134.md`.

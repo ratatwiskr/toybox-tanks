@@ -1,5 +1,5 @@
-import { CONFIG } from '../config';
-import { KINDS } from '../sim/kinds';
+import { CONFIG } from '../config.ts';
+import { KINDS } from '../sim/kinds.ts';
 
 export interface AssetDef {
   id: string;

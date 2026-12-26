@@ -8,7 +8,7 @@ import {
   DEFAULT_THEME_ID,
   validateThemeSet,
   type ThemeFolderEntry,
-} from './src/render/theme-validation';
+} from './src/render/theme-validation.ts';
 
 const THEMES_DIR = fileURLToPath(new URL('./content/themes', import.meta.url));
 const DEFAULT_SVG_DIR = fileURLToPath(new URL('./src/assets/svg', import.meta.url));

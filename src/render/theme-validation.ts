@@ -1,11 +1,11 @@
-import { ASSET_MANIFEST, type AssetDef } from './asset-manifest';
+import { ASSET_MANIFEST, type AssetDef } from './asset-manifest.ts';
 import {
   hasDirectLayer,
   svgRootDimensions,
   svgViewBox,
   validateSvg,
   type SvgViewBox,
-} from './svg-validation';
+} from './svg-validation.ts';
 
 export const DEFAULT_THEME_ID = 'default';
 export const FLOOR_FILE = 'floor.svg';
