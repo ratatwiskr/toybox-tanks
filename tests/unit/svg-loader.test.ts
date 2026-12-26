@@ -168,6 +168,20 @@ describe('svg loader', () => {
     expect(read('pom.svg')).toContain('#b86280');
   });
 
+  it('uses the rocket mortar-shell silhouette for all mortar rounds', () => {
+    const read = (file: string): string =>
+      readFileSync(fileURLToPath(new URL(`../../src/assets/svg/${file}`, import.meta.url)), 'utf8');
+
+    for (const file of ['shell-mortar.svg', 'shell-mortar-p2.svg', 'pom.svg']) {
+      const svg = read(file);
+      expect(svg, file).toContain('id="sparkGlow"');
+      expect(svg, file).toContain('id="bodyShade"');
+      expect(svg, file).toContain('M23 9');
+      expect(svg, file).toContain('transform="translate(0 16)"');
+      expect(svg, file).not.toContain('M18 24');
+    }
+  });
+
   it('keeps the two Bulwark tank variants in the P1 blue / P2 amber palettes', () => {
     const read = (file: string): string =>
       readFileSync(fileURLToPath(new URL(`../../src/assets/svg/${file}`, import.meta.url)), 'utf8');
