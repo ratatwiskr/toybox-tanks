@@ -20,6 +20,9 @@ describe('curated visual fixtures', () => {
       expect(second).not.toBe(first);
       if (scene.id === 'svg-atlas') {
         expect(first.players.length).toBeGreaterThanOrEqual(2);
+      } else if (scene.id === 'shell-trails') {
+        expect(first.players).toHaveLength(0);
+        expect(first.shells).toHaveLength(3);
       } else {
         expect(first.players).toHaveLength(2);
       }
@@ -260,6 +263,16 @@ describe('curated visual fixtures', () => {
     expect(world.enemies.length).toBeGreaterThanOrEqual(2);
     expect(world.enemies.every((enemy) => enemy.targetId === 'p1')).toBe(true);
     expect(world.players[0]?.alive).toBe(true);
+  });
+
+  it('stages shell trails with player, bounced player, and enemy shells', () => {
+    const world = createVisualWorld('shell-trails');
+
+    expect(world.players).toEqual([]);
+    expect(world.enemies).toEqual([]);
+    expect(world.shells.map((shell) => shell.owner)).toEqual(['p1', 'p2', 's0']);
+    expect(world.shells.map((shell) => shell.bounces)).toEqual([0, 1, 0]);
+    expect(createVisualWorld('shell-trails')).toEqual(world);
   });
 
   it('shows a real lobber pom in flight with its landing point', () => {

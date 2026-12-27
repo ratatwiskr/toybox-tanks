@@ -17,12 +17,30 @@ describe('themes registry', () => {
     setActiveThemeId('default');
   });
 
-  it('registers default first and the example theme with its label', () => {
+  it('registers default first and the bundled themes with derived labels', () => {
     const themes = getThemes();
     expect(themes[0]?.id).toBe('default');
     expect(themes.find((theme) => theme.id === 'example')?.label).toBe('Example');
+    expect(themes.find((theme) => theme.id === 'night-workbench')?.label).toBe('Night Workbench');
     expect(startingTheme().id).toBe('default');
     expect(getActiveThemeId()).toBe('default');
+  });
+
+  it('keeps the night-workbench floor and full override set available', () => {
+    const theme = getTheme('night-workbench');
+    expect(theme.floor?.tileSize).toBe(160);
+    expect(floorArtworkForTheme(theme).tileSize).toBe(160);
+    const files = new Set(Object.keys(theme.sources));
+    for (const definition of Object.values(ASSET_MANIFEST)) {
+      expect(files.has(definition.file), definition.file).toBe(true);
+    }
+    expect(files.has('floor.svg')).toBe(true);
+    expect(files.has('shell-player-bounced.svg')).toBe(true);
+
+    const defaultTank = rawSvgSource('tank-p1');
+    setActiveThemeId('night-workbench');
+    expect(rawSvgSource('tank-p1')).not.toBe(defaultTank);
+    expect(rawSvgSource('tank-p1')).toContain('turret');
   });
 
   it('overrides only the example tank and wall SVGs and falls back to defaults', () => {

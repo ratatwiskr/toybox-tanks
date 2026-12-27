@@ -116,6 +116,32 @@ test.describe('Toybox Tanks smoke', () => {
     expect(errors, errors.join('\n')).toEqual([]);
   });
 
+  test('visual option toggles switch labels and survive reopening options', async ({ page }) => {
+    const errors = collectErrors(page);
+
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Options', exact: true }).click();
+    const trails = page.getByTestId('trail-toggle');
+    const halos = page.getByTestId('halo-toggle');
+    await expect(trails).toHaveText('Trails on');
+    await expect(trails).toHaveAttribute('aria-pressed', 'true');
+    await expect(halos).toHaveText('Halo guides on');
+    await expect(halos).toHaveAttribute('aria-pressed', 'true');
+    await trails.focus();
+    await trails.press('Enter');
+    await expect(trails).toHaveText('Trails off');
+    await expect(trails).toHaveAttribute('aria-pressed', 'false');
+    await halos.click();
+    await expect(halos).toHaveText('Halo guides off');
+    await expect(halos).toHaveAttribute('aria-pressed', 'false');
+    await page.getByRole('button', { name: 'Back', exact: true }).click();
+    await page.getByRole('button', { name: 'Options', exact: true }).click();
+    await expect(page.getByTestId('trail-toggle')).toHaveText('Trails off');
+    await expect(page.getByTestId('halo-toggle')).toHaveText('Halo guides off');
+
+    expect(errors, errors.join('\n')).toEqual([]);
+  });
+
   test('sound and options share settings across menus', async ({ page }) => {
     const errors = collectErrors(page);
 
@@ -297,8 +323,14 @@ test.describe('Toybox Tanks smoke', () => {
       page.locator('.options-panel').getByRole('button', { name: 'Sound on', exact: true }),
     ).toBeFocused();
     const style = page.getByTestId('style-toggle');
+    const trails = page.getByTestId('trail-toggle');
+    const halos = page.getByTestId('halo-toggle');
     await page.keyboard.press('ArrowDown');
     await expect(style).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await expect(trails).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await expect(halos).toBeFocused();
     const optionMusic = page
       .locator('.options-panel')
       .getByRole('slider', { name: 'Music volume', exact: true });
@@ -311,6 +343,10 @@ test.describe('Toybox Tanks smoke', () => {
     await expect(optionEffects).toBeFocused();
     await page.keyboard.press('ArrowUp');
     await expect(optionMusic).toBeFocused();
+    await page.keyboard.press('ArrowUp');
+    await expect(halos).toBeFocused();
+    await page.keyboard.press('ArrowUp');
+    await expect(trails).toBeFocused();
     await page.keyboard.press('ArrowUp');
     await expect(style).toBeFocused();
     await page.keyboard.press('Escape');

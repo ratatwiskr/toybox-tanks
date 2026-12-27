@@ -40,7 +40,7 @@ export const VISUAL_SCENES = [
   {
     id: 'combat-feedback',
     purpose:
-      'Frozen invulnerability, sentry telegraph, shell factions, bounce ring, spark and poof.',
+      'Frozen invulnerability, sentry telegraph, shell factions, bounced shell art, spark and poof.',
   },
   {
     id: 'effects-atlas',
@@ -111,7 +111,7 @@ export const VISUAL_SCENES = [
   },
   {
     id: 'bulwark-deflect',
-    purpose: 'A deflected shell with the spent-bounce ring, contact ricochet, and cooling bumper.',
+    purpose: 'A deflected shell with bounced shell art, contact ricochet, and cooling bumper.',
   },
   {
     id: 'bulwark-cooldown',
@@ -128,6 +128,11 @@ export const VISUAL_SCENES = [
       'Horde arena gates, mixed wave defenders, floor cork, and a planted teammate for readability.',
   },
   ...MOTION_SCENES,
+  {
+    id: 'shell-trails',
+    purpose:
+      'Moving player and enemy shells with fading owner-colored trails and bounced shell art.',
+  },
 ] as const;
 
 export type VisualSceneId = (typeof VISUAL_SCENES)[number]['id'];
@@ -486,6 +491,64 @@ export function createVisualWorld(name: VisualSceneId): World {
       world.walls.push({ x: 400, y: 250, w: CONFIG.tile, h: CONFIG.tile });
       world.corks = [cork('reflection-target', 320, 330, 3)];
       break;
+    case 'shell-trails': {
+      world.players = [];
+      world.enemies = [];
+      world.corks = [];
+      world.gates = [];
+      world.bumpers = [];
+      world.mines = [];
+      world.poms = [];
+      world.effects = [];
+      world.decals = [];
+      world.shells = [
+        {
+          id: 1,
+          owner: 'p1',
+          faction: 'player',
+          x: 220,
+          y: 170,
+          vx: 330,
+          vy: 0,
+          bounces: 0,
+          maxBounces: 1,
+          bumperBounces: 0,
+          age: 0.3,
+          dead: false,
+        },
+        {
+          id: 2,
+          owner: 'p2',
+          faction: 'player',
+          x: 300,
+          y: 270,
+          vx: 330,
+          vy: 0,
+          bounces: 1,
+          maxBounces: 1,
+          bumperBounces: 0,
+          age: 0.4,
+          dead: false,
+        },
+        {
+          id: 3,
+          owner: 's0',
+          faction: 'enemy',
+          x: 380,
+          y: 370,
+          vx: 200,
+          vy: 0,
+          bounces: 0,
+          maxBounces: 1,
+          bumperBounces: 0,
+          age: 0.5,
+          dead: false,
+        },
+      ];
+      world.nextShell = 4;
+      world.shots = 3;
+      break;
+    }
     case 'combat-feedback':
       first.invuln = 0.6;
       enemy.charge = CONFIG.enemyTelegraph / 2;

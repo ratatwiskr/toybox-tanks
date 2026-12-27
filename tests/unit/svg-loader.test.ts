@@ -39,6 +39,10 @@ describe('svg loader', () => {
         'tank-bulwark-p1',
         'tank-bulwark-p2',
         'shell-p2',
+        'shell-enemy',
+        'shell-player-bounced',
+        'shell-p2-bounced',
+        'shell-enemy-bounced',
         'shell-mortar-p1',
         'shell-mortar-p2',
         'wall',
@@ -163,6 +167,15 @@ describe('svg loader', () => {
     expect(read('shell-player.svg')).toContain('#fff5b1');
     expect(read('shell-p2.svg')).toContain('#ffd89c');
     expect(read('shell-enemy.svg')).toContain('#f589ac');
+    for (const [base, bounced] of [
+      ['shell-player.svg', 'shell-player-bounced.svg'],
+      ['shell-p2.svg', 'shell-p2-bounced.svg'],
+      ['shell-enemy.svg', 'shell-enemy-bounced.svg'],
+    ] as const) {
+      const bouncedSvg = read(bounced);
+      expect(validateSvg(bouncedSvg), bounced).toEqual([]);
+      expect(paletteFree(bouncedSvg), bounced).toBe(paletteFree(read(base)));
+    }
     expect(read('shell-mortar.svg')).toContain('#378ebb');
     expect(read('shell-mortar-p2.svg')).toContain('#ed9c40');
     expect(read('pom.svg')).toContain('#b86280');
@@ -240,6 +253,9 @@ describe('svg loader', () => {
       'shell-player': '0 0 64 64',
       'shell-enemy': '0 0 64 64',
       'shell-p2': '0 0 64 64',
+      'shell-player-bounced': '0 0 64 64',
+      'shell-enemy-bounced': '0 0 64 64',
+      'shell-p2-bounced': '0 0 64 64',
       'shell-mortar': '0 0 64 64',
       'shell-mortar-p2': '0 0 64 64',
       'fx-spark': '0 0 160 160',

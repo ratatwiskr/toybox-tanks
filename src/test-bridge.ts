@@ -33,6 +33,7 @@ import {
   createWorld,
   evaluateOutcome,
 } from './sim/world';
+import type { VisualOptions } from './render/visual-options';
 import { createVisualWorld, type VisualSceneId } from './visual-scenes';
 
 // The typed automation surface exists only in the dedicated test build. It
@@ -190,6 +191,7 @@ export interface TestBridgeHost {
   clearInput(): void;
   showError(message: string): void;
   setTheme?(id: string): Promise<void>;
+  setVisualOptions?(options: Partial<VisualOptions>): void;
   showLevelSelect?(mode: Mode, runKind?: RunKind, room?: number): void;
   showOptions?(): void;
   showControls?(): void;
@@ -203,6 +205,7 @@ export interface ToyboxTestBridge {
   loadScenario(name: ScenarioName, options?: ScenarioOptions): TestSnapshot;
   loadVisualScene(name: VisualSceneId): TestSnapshot;
   setTheme(id: string): Promise<TestSnapshot>;
+  setVisualOptions(options: Partial<VisualOptions>): void;
   advanceTicks(count: number, options?: AdvanceOptions): TestSnapshot;
   snapshot(): TestSnapshot;
   events(): readonly string[];
@@ -709,6 +712,13 @@ export function createTestBridge(host: TestBridgeHost): ToyboxTestBridge {
       }
       await host.setTheme(id);
       return snapshotWorld(host.getWorld());
+    },
+
+    setVisualOptions(options): void {
+      if (host.setVisualOptions === undefined) {
+        throw new Error('Visual options are not available in this host.');
+      }
+      host.setVisualOptions(options);
     },
 
     advanceTicks(count, options = {}): TestSnapshot {

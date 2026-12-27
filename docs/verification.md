@@ -121,6 +121,9 @@ The bridge API and scenario names are typed in `src/test-bridge.ts`:
 - `setTheme(id)` waits for the host to prepare and apply a style, then returns a
   copied snapshot. Catalogue capture calls it before loading a scene so theme
   scenes render the requested style.
+- `setVisualOptions(options)` forwards partial presentation switches (shell
+  trails, halo guides) to the host for catalogue and test scenes; it never
+  changes world state or snapshots.
 - `events()`, `render()`, and `clearInput()` support event assertions, explicit
   drawing, and input reset between scenarios.
 

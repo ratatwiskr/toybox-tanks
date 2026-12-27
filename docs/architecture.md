@@ -146,8 +146,14 @@ completed`, plus `error` for invalid startup maps. `stepWorld` only advances
   floor derives its tile size the same way, and the SVG root is sized before
   decode. `validateFloorGeometry` in `src/render/svg-validation.ts` owns the
   shared floor geometry contract for build-time theme validation and runtime
-  floor loading. The renderer has no procedural artwork fallbacks: missing art draws no
-  artwork while overlays and guides stay canvas-drawn.
+  floor loading. Direct shells also have bounce-state manifest assets
+  (`shell-player-bounced.svg`, `shell-p2-bounced.svg`,
+  `shell-enemy-bounced.svg`) that themes may override like any other built-in
+  filename; the renderer selects bounced art from the shell's bounce state. The
+  renderer has no procedural artwork fallbacks: missing art draws no artwork
+  while overlays and guides stay canvas-drawn. Shell trails and halo overlays
+  are presentation-only switches in `src/render/visual-options.ts`; Options
+  exposes them as session toggles and they never change simulation state.
 - Tank SVGs need a direct child `<g id="turret">` layer; optional `#hull`,
   `#windup-key`, and `#clamps` layers are not required. Tank SVGs must not
   contain `<style>` elements because tank art is also inlined as menu/HUD icons;
@@ -177,7 +183,8 @@ completed`, plus `error` for invalid startup maps. `stepWorld` only advances
 | `src/sim/poms.ts`                                                                                             | Lobber pom and player Mortar arc flight, landing, blast, and cork damage.                                                                |
 | `src/sim/feedback.ts`                                                                                         | Bounded event log plus spark/poof, shell-cancel, and layered explosion effects.                                                          |
 | `src/sim/world.ts`                                                                                            | Entity creation, room loading, shared-revive hold/completion, outcome commits, fixed-step orchestration.                                 |
-| `src/render/renderer.ts`                                                                                      | DPR-aware Canvas rendering, aim/first-bounce guide, effects; read-only canvas surface.                                                   |
+| `src/render/renderer.ts`                                                                                      | DPR-aware Canvas rendering, aim/first-bounce guide, effects, optional shell trails and halo overlays; read-only canvas surface.          |
+| `src/render/visual-options.ts`                                                                                | Presentation-only visual switches (`shellTrails`, `haloGuides`) shared by app, renderer, and test bridge.                                |
 | `src/render/themes.ts`, `theme-runtime.ts`, `theme-validation.ts`, `svg-sources.ts`, `svg-validation.ts`      | Theme registry, eager SVG/theme globs, theme and SVG validation, atomic style preparation, and active-style lookup.                      |
 | `src/render/assets.ts`, `asset-manifest.ts`, `asset-data.ts`, `svg-loader.ts`, `floor.ts`, `canvas-size.ts`   | Bundled asset validation, SVG decode/cache, per-style asset loading, floor pattern, and canvas sizing.                                   |
 | `src/audio/assets.ts`, `events.ts`, `session.ts`, `browser.ts`, `silent.ts`, `controls.ts`, `sound-toggle.ts` | Audio asset mapping, event-to-sound mapping, optional session, controls, and silent build mode.                                          |

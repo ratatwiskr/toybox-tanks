@@ -30,7 +30,9 @@ content/themes/<id>/
   `src/assets/svg/` or look them up in `src/render/asset-manifest.ts`; a few
   filenames differ from the asset id (P1 Mortar uses `tank-mortar.svg`, and P1
   Mortar shells use `shell-mortar.svg`). Anything not supplied comes from the
-  built-in `default` theme.
+  built-in `default` theme. Direct shells also accept bounce-state overrides
+  (`shell-player-bounced.svg`, `shell-p2-bounced.svg`,
+  `shell-enemy-bounced.svg`); omit them to use the built-in bounced art.
 - `floor.svg` is the only filename that is not a built-in asset filename. Add
   `svg/floor.svg` to replace the floor tile. Its root `width` and `height` must
   be equal positive numbers; they set the tile repeat size. Its `viewBox` must

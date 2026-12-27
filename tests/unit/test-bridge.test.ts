@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { CONFIG } from '../../src/config';
+import type { VisualOptions } from '../../src/render/visual-options';
 import { HORDES, MAPS } from '../../src/sim/maps';
 import { createTestBridge } from '../../src/test-bridge';
 import type { TestBridgeHost } from '../../src/test-bridge';
@@ -35,6 +36,7 @@ interface Harness {
   defeatDetailsShown(): boolean;
   primedBest(): number | null;
   theme(): string;
+  visualOptions(): Partial<VisualOptions> | null;
   setCommands(commands: readonly Command[]): void;
 }
 
@@ -53,6 +55,7 @@ function harness(): Harness {
   let defeatDetails = false;
   let primedBest: number | null = null;
   let theme = 'default';
+  let visualOptions: Partial<VisualOptions> | null = null;
   let sampled: readonly Command[] = [neutral(), neutral()];
 
   const host: TestBridgeHost = {
@@ -79,6 +82,9 @@ function harness(): Harness {
     setTheme: (id) => {
       theme = id;
       return Promise.resolve();
+    },
+    setVisualOptions: (options) => {
+      visualOptions = options;
     },
     showLevelSelect: (mode, runKind, room) => {
       levelSelectMode = mode;
@@ -118,6 +124,7 @@ function harness(): Harness {
     defeatDetailsShown: () => defeatDetails,
     primedBest: () => primedBest,
     theme: () => theme,
+    visualOptions: () => visualOptions,
     setCommands: (commands) => {
       sampled = commands;
     },
@@ -191,6 +198,19 @@ describe('test bridge', () => {
 
     delete state.host.setTheme;
     await expect(bridge.setTheme('default')).rejects.toThrow('not available');
+  });
+
+  it('forwards visual options to the host and rejects unsupported hosts', () => {
+    const state = harness();
+    const bridge = createTestBridge(state.host);
+
+    bridge.setVisualOptions({ shellTrails: false, haloGuides: false });
+    expect(state.visualOptions()).toEqual({ shellTrails: false, haloGuides: false });
+
+    delete state.host.setVisualOptions;
+    expect(() => {
+      bridge.setVisualOptions({ shellTrails: true });
+    }).toThrow('not available');
   });
 
   it('loads chassis-aware scenarios for the loadout UI and new weapon states', () => {
