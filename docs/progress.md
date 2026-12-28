@@ -1,6 +1,6 @@
 # Toybox Tanks — current progress
 
-Updated: 2026-12-27
+Updated: 2026-12-28
 
 This file records **current state only**. Do not append a new historical section for
 completed work. When work merges or is superseded, leave one line here and move its
@@ -16,91 +16,98 @@ Branch `feat/146-night-workbench-trails` (based on `main`): issue #146 "Theme:
 night workbench including trails".
 
 - Added the Night Workbench theme folder (`content/themes/night-workbench/svg/`)
-  with its README. It overrides every built-in SVG, including the `160x160` floor
-  and distinct bounced direct-shell art. The C2PA metadata blocks from the
-  prototype SVGs were stripped to avoid bundle bloat.
+  with its README. It overrides every built-in SVG, including the floor tile and
+  distinct bounced direct-shell art. The C2PA metadata blocks from the prototype
+  SVGs were stripped to avoid bundle bloat.
 - Added built-in bounced direct-shell assets (`shell-player-bounced.svg`,
-  `shell-p2-bounced.svg`, `shell-enemy-bounced.svg`), manifest ids at `0.65`
-  tiles, and `SpriteArtId` entries. `drawShell` selects bounced art from
-  `shell.bounces > 0` and no longer draws the old white ring.
+  `shell-p2-bounced.svg`, `shell-enemy-bounced.svg`) with a distinct star-burst
+  bounce cue. `drawShell` selects bounced art from `shell.bounces > 0` and no
+  longer draws the old white ring. Direct-shell and bounce art sizes live in
+  `src/render/asset-manifest.ts`.
 - Added renderer-side shell trails (owner/enemy fire colors, capped history,
-  cleared when off, skipped when shell art is missing) and dark-floor halo
-  overlays for aim guides, Bruiser telegraphs, and wreck labels.
+  cleared when off, skipped when shell art is missing, drawn beneath every shell
+  sprite) and dark-floor halo overlays for aim guides, Bruiser telegraphs, and
+  wreck labels.
 - Added presentation-only `VisualOptions` (`shellTrails`, `haloGuides`, both on
   by default) in `src/render/visual-options.ts`, passed through
   `Renderer.setVisualOptions` and the test bridge.
 - Options now has `Trails` (`data-testid="trail-toggle"`) and `Guide halos`
   (`data-testid="halo-toggle"`) rows. Choices are session-only, survive restart
   and reopen, and do not change paused world state.
-- Added catalogue scenes `theme-night-workbench-options`,
-  `theme-night-workbench-svg-atlas`, `theme-night-workbench-coop`,
-  `theme-night-workbench-trails`, `shell-trails`, and `shell-trails-off`.
-  Catalogue capture supports `visualOptions` and `warmRenderTicks`.
+- Catalogue scenes for the Night Workbench theme, shell trails, trail off, and
+  guide halos on/off live in `tests/visual/catalogue-support.ts`; catalogue
+  capture supports `visualOptions` and warm render ticks. The owner refreshed
+  `docs/visual-catalogue/current/` before this follow-up.
 - Docs updated: `docs/architecture.md`, `docs/verification.md`,
-  `content/themes/README.md`. `.prettierignore` now ignores `prototypes/` so
-  untracked handoff HTML does not fail `format:check`.
+  `content/themes/README.md`. `.prettierignore` ignores `prototypes/` so
+  untracked handoff HTML does not fail `format:check`. The stale prototype
+  implementation plan was removed; git keeps it.
 
 ## Decisions taken (owner can override)
 
 - Visual option toggles are global and default on, not theme metadata. Theme
   folders stay art-only per ADR 0016; theme presets would need a new ADR.
-- Direct shell art is `0.65` tiles for every theme; bounce state uses manifest
-  art, and rubber bumper prop reflections (`bumperBounces`) do not trigger
-  bounced art because only wall/Bulwark bounces increment `bounces`.
+- Bounce state uses manifest art; rubber bumper prop reflections
+  (`bumperBounces`) do not trigger bounced art because only wall/Bulwark bounces
+  increment `bounces`.
 - Trails are renderer-side cosmetic `WeakMap` state, cleared when the option is
-  turned off; missing shell art draws no trail.
-- Halo guides change aim guide, telegraph, and wreck-label colors globally when
-  on; turning the toggle off restores the previous colors.
+  turned off; missing shell art draws no trail. All trails draw before shell
+  sprites so a later trail cannot cover an earlier shell.
+- Halo guides change aim guide, telegraph, and wreck-label colors (including the
+  horde return hint alpha) globally when on; turning the toggle off restores the
+  previous colors.
 - The Night Workbench tank SVGs do not include optional `#windup-key` or
-  `#clamps` layers. Prototype artifacts other than the implementation plan stay
+  `#clamps` layers. Prototype artifacts other than the removed plan stay
   untracked.
+- Theme-owned presentation settings (for example color tokens) are deferred and
+  need a new ADR amending ADR 0016's art-only theme contract.
 
 ## Next action
 
 Owner: review the visual changes, compare affected catalogue scenes (Options,
-shells/trails, bounced shells, aim/telegraph/wreck overlays, Night Workbench
+shells/trails, bounced shells in both themes, guide halos on/off, Night Workbench
 scenes), and extract a fresh screenshot baseline with
 `npm run capture:visual:baseline`. Create the PR and complete GitHub issue/PR
 writes from `.tmp/github/`.
 
 ## Open items
 
-- Visual comparison and the development catalogue refresh were not run. The
-  existing checkpoint in `docs/visual-catalogue/current/` is unchanged and stale.
-- New catalogue scenes and `warmRenderTicks` capture path were typechecked and
-  registered, but the full visual capture command was not run.
+- The owner's catalogue refresh predates the distinct default bounced art, the
+  guide-halos scenes, and the trail draw-order fix. Its `shell-trails` scenes
+  were captured in the defeat state because the fixture had no living tanks;
+  the fixture now keeps a living player and enemy so warm ticks stay in
+  `playing`. Visual comparison and a new catalogue capture were not run in this
+  follow-up.
+- New catalogue scenes and the warm render capture path were typechecked and
+  registered; the full visual capture command was not run.
 - Full `test:e2e`, `verify`, `test:release`, and `test:browsers` were not run.
   CI is authoritative.
 - Live-room readability of trails, larger shell art against the collision radius,
-  and the removed white bounce ring in the default theme need owner playtesting.
-  Physical gamepad and touch hardware checks were not run.
+  and the bounce cue in both themes need owner playtesting. Physical gamepad and
+  touch hardware checks were not run.
 
 ## Verification
 
-Local evidence on 2026-12-27 (working tree on `feat/146-night-workbench-trails`;
-workspace Node `24.11.0` / npm `12.2.0`):
+Local evidence on 2026-12-28 (working tree on `feat/146-night-workbench-trails`;
+workspace Node/npm differ from the Volta pins in `package.json`):
 
-- `npm run verify:fast` — exit 0 (format, lint, typecheck, 756 unit tests across
-  70 files), including new renderer, manifest, theme validation, registry, test
-  bridge, and visual fixture tests.
-- `VITE_STARTING_THEME=night-workbench npm run build:single` — exit 0; single
-  file output 6,273.32 kB.
-- `npm run build` — exit 0; hosted and context artifacts built.
-- `npm run build:single` — exit 0 (default starting theme).
-- Focused Chromium runs used a temporary config (removed after runs) adding
-  `--no-sandbox --use-gl=swiftshader --enable-unsafe-swiftshader` because the
-  sandbox Chromium GPU process crashes before launch:
-  - `tests/e2e/themes.spec.ts` and `tests/e2e/svg-loader.spec.ts` — 10 passed.
-  - `tests/e2e/smoke.spec.ts` and `tests/e2e/menu-layout.spec.ts` filtered to
-    option toggles, sound/options sharing, keyboard focus, options row layout,
-    and bottom Back placement — 5 passed.
-  - `tests/release/single.spec.ts -g "switches style from file"` — 1 passed.
+- `npm run verify:fast` — exit 0 (format, lint, typecheck, unit tests).
+- Focused Chromium smoke tests for both visual-option tests — exit 0 under a
+  temporary config adding
+  `--no-sandbox --use-gl=swiftshader --enable-unsafe-swiftshader`; the temporary
+  config was removed after the run.
+- Earlier evidence on 2026-12-27 (before this follow-up): `npm run build:single`,
+  `npm run build`, and `VITE_STARTING_THEME=night-workbench npm run build:single`
+  exited 0. Focused Chromium runs under a temporary config that added
+  `--no-sandbox --use-gl=swiftshader --enable-unsafe-swiftshader` (removed after
+  the runs) covered the theme and SVG loader specs, the option toggle rows, and
+  the single-file theme switch.
 - Not run: `maps:check` (no map changes), `test:coverage`, full `test:e2e`,
   `test:release`, `test:browsers`, full `verify`, visual capture/compare.
 
 ## Environment
 
-Sandbox has Node `24.11.0` / npm `12.2.0` (not the Volta pins in `package.json`).
-Chromium is available under `PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/toybox-tanks-playwright"`.
+Sandbox Node and npm differ from the Volta pins in `package.json`. Chromium is
+available under `PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/toybox-tanks-playwright"`.
 See `docs/verification.md` and `AGENTS.md` for the durable procedure and
 guardrails.

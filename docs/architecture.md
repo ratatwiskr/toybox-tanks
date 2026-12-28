@@ -149,9 +149,11 @@ completed`, plus `error` for invalid startup maps. `stepWorld` only advances
   floor loading. Direct shells also have bounce-state manifest assets
   (`shell-player-bounced.svg`, `shell-p2-bounced.svg`,
   `shell-enemy-bounced.svg`) that themes may override like any other built-in
-  filename; the renderer selects bounced art from the shell's bounce state. The
-  renderer has no procedural artwork fallbacks: missing art draws no artwork
-  while overlays and guides stay canvas-drawn. Shell trails and halo overlays
+  filename; the built-in bounced art carries a distinct bounce cue, and the
+  renderer selects bounced art from the shell's bounce state. The renderer has
+  no procedural artwork fallbacks: missing art draws no artwork while overlays
+  and guides stay canvas-drawn. Renderer-side shell trails draw beneath shell
+  sprites and skip shells whose art is missing. Shell trails and halo overlays
   are presentation-only switches in `src/render/visual-options.ts`; Options
   exposes them as session toggles and they never change simulation state.
 - Tank SVGs need a direct child `<g id="turret">` layer; optional `#hull`,

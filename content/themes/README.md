@@ -32,7 +32,8 @@ content/themes/<id>/
   Mortar shells use `shell-mortar.svg`). Anything not supplied comes from the
   built-in `default` theme. Direct shells also accept bounce-state overrides
   (`shell-player-bounced.svg`, `shell-p2-bounced.svg`,
-  `shell-enemy-bounced.svg`); omit them to use the built-in bounced art.
+  `shell-enemy-bounced.svg`); omit them to use the built-in bounced art, which
+  carries a distinct bounce cue.
 - `floor.svg` is the only filename that is not a built-in asset filename. Add
   `svg/floor.svg` to replace the floor tile. Its root `width` and `height` must
   be equal positive numbers; they set the tile repeat size. Its `viewBox` must
