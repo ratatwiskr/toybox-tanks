@@ -34,6 +34,9 @@ night workbench including trails".
 - Options now has `Trails` (`data-testid="trail-toggle"`) and `Guide halos`
   (`data-testid="halo-toggle"`) rows. Choices are session-only, survive restart
   and reopen, and do not change paused world state.
+- Tightened short-height compact Options spacing in `src/mobile.css` so the two
+  added rows keep the 844x390 immersive dialog inside the arena and the
+  640x300 Options panel inside the viewport.
 - Catalogue scenes for the Night Workbench theme, shell trails, trail off, and
   guide halos on/off live in `tests/visual/catalogue-support.ts`; catalogue
   capture supports `visualOptions` and warm render ticks. The owner refreshed
@@ -96,6 +99,13 @@ workspace Node/npm differ from the Volta pins in `package.json`):
   temporary config adding
   `--no-sandbox --use-gl=swiftshader --enable-unsafe-swiftshader`; the temporary
   config was removed after the run.
+- After the compact Options spacing fix, focused Chromium runs under a temporary
+  sandbox-flags config (removed after the runs):
+  `tests/e2e/immersive-geometry.spec.ts` and `tests/e2e/mobile-layout.spec.ts`
+  (`expanded fallback` and all `floating zones, resting sticks and gutters`
+  cases) — 7 passed; focused `tests/e2e/menu-layout.spec.ts` options/Back tests
+  and `tests/e2e/smoke.spec.ts` options tests — 13 passed.
+- `npm run verify:fast` after the fix — exit 0.
 - Earlier evidence on 2026-12-27 (before this follow-up): `npm run build:single`,
   `npm run build`, and `VITE_STARTING_THEME=night-workbench npm run build:single`
   exited 0. Focused Chromium runs under a temporary config that added

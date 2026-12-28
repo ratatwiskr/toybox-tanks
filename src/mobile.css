@@ -268,13 +268,18 @@
     padding: 6px 10px;
   }
   .compact .dialog.options-screen .option-rows {
-    gap: 2px;
+    gap: 1px;
   }
   .compact .dialog.options-screen .option-row {
-    min-height: 28px;
+    min-height: 24px;
+  }
+  .compact .dialog.options-screen .option-row input[type='checkbox'] {
+    width: 18px;
+    height: 18px;
+    margin: 0;
   }
   .compact .dialog.options-screen .option-row .wood-btn.wood-btn-small {
-    min-height: 24px;
+    min-height: 20px;
   }
   .compact .dialog.options-screen .buttons .wood-btn {
     padding: 0.25em 0.6em;
