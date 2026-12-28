@@ -150,6 +150,7 @@ class RecordingContext extends StubContext {
   readonly drawImageTransforms: RecordedImageTransform[] = [];
   readonly drawImageWorldPositions: RecordedDrawPosition[] = [];
   readonly createdPattern = {} as unknown as CanvasPattern;
+  readonly operations: string[] = [];
   patternAvailable = true;
   private points: Array<{ x: number; y: number }> = [];
   private rect: RecordedRect | null = null;
@@ -167,6 +168,7 @@ class RecordingContext extends StubContext {
   }
 
   override arc(x: number, y: number, radius: number, start: number, end: number): void {
+    this.operations.push(`arc:${typeof this.fillStyle === 'string' ? this.fillStyle : ''}`);
     this.arcs.push({
       x,
       y,
@@ -193,6 +195,7 @@ class RecordingContext extends StubContext {
     dWidth?: number,
     dHeight?: number,
   ): void {
+    this.operations.push('image');
     this.drawImages.push({
       image,
       x: dx,
@@ -1187,7 +1190,7 @@ describe('SVG tank layer rendering', () => {
 });
 
 describe('sprite and effect art rendering', () => {
-  it('selects shell and bounced shell art by owner and faction without the old ring', () => {
+  it('selects shell and bounced shell art for P1, P2, and enemies without the old ring', () => {
     const world = createWorld(0, 'coop');
     world.players = [];
     world.enemies = [];
@@ -1208,9 +1211,9 @@ describe('sprite and effect art rendering', () => {
       },
       {
         id: 2,
-        owner: 'p2',
+        owner: 'p1',
         faction: 'player',
-        x: 500,
+        x: 420,
         y: 200,
         vx: 330,
         vy: 0,
@@ -1222,6 +1225,20 @@ describe('sprite and effect art rendering', () => {
       },
       {
         id: 3,
+        owner: 'p2',
+        faction: 'player',
+        x: 560,
+        y: 200,
+        vx: 330,
+        vy: 0,
+        bounces: 1,
+        maxBounces: 1,
+        bumperBounces: 0,
+        age: 0,
+        dead: false,
+      },
+      {
+        id: 4,
         owner: 'e1',
         faction: 'enemy',
         x: 700,
@@ -1236,10 +1253,12 @@ describe('sprite and effect art rendering', () => {
       },
     ];
     const playerImage = {} as unknown as CanvasImageSource;
+    const p1Bounced = {} as unknown as CanvasImageSource;
     const p2Bounced = {} as unknown as CanvasImageSource;
     const enemyBounced = {} as unknown as CanvasImageSource;
     const images = {
       'shell-player': playerImage,
+      'shell-player-bounced': p1Bounced,
       'shell-p2-bounced': p2Bounced,
       'shell-enemy-bounced': enemyBounced,
     };
@@ -1254,15 +1273,18 @@ describe('sprite and effect art rendering', () => {
     const half = (ASSET_MANIFEST['shell-player'].sizeTiles * CONFIG.tile) / 2;
     expect(canvas.recording.drawImageWorldPositions).toEqual([
       { image: playerImage, x: 300 - half, y: 200 - half },
-      { image: p2Bounced, x: 500 - half, y: 200 - half },
+      { image: p1Bounced, x: 420 - half, y: 200 - half },
+      { image: p2Bounced, x: 560 - half, y: 200 - half },
       { image: enemyBounced, x: 700 - half, y: 200 - half },
     ]);
     expect(canvas.recording.drawImages).toEqual([
       { image: playerImage, x: -half, y: -half, width: half * 2, height: half * 2 },
+      { image: p1Bounced, x: -half, y: -half, width: half * 2, height: half * 2 },
       { image: p2Bounced, x: -half, y: -half, width: half * 2, height: half * 2 },
       { image: enemyBounced, x: -half, y: -half, width: half * 2, height: half * 2 },
     ]);
     expect(imageTransformOf(canvas.recording, playerImage).rotation).toBeCloseTo(0, 9);
+    expect(imageTransformOf(canvas.recording, p1Bounced).rotation).toBeCloseTo(0, 9);
     expect(imageTransformOf(canvas.recording, p2Bounced).rotation).toBeCloseTo(0, 9);
     expect(imageTransformOf(canvas.recording, enemyBounced).rotation).toBeCloseTo(Math.PI, 9);
     expect(canvas.recording.arcs.some((arc) => arc.style === '#fff' && arc.radius === 5)).toBe(
@@ -1402,6 +1424,60 @@ describe('sprite and effect art rendering', () => {
     shell.x += 10;
     renderer.render(world);
     expect(puffs()).toHaveLength(2);
+  });
+
+  it('draws every shell trail beneath all shell sprites', () => {
+    const world = createWorld(0, 'coop');
+    world.players = [];
+    world.enemies = [];
+    world.shells = [
+      {
+        id: 1,
+        owner: 'p1',
+        faction: 'player',
+        x: 200,
+        y: 150,
+        vx: 330,
+        vy: 0,
+        bounces: 0,
+        maxBounces: 1,
+        bumperBounces: 0,
+        age: 0,
+        dead: false,
+      },
+      {
+        id: 2,
+        owner: 'p2',
+        faction: 'player',
+        x: 200,
+        y: 270,
+        vx: 330,
+        vy: 0,
+        bounces: 0,
+        maxBounces: 1,
+        bumperBounces: 0,
+        age: 0,
+        dead: false,
+      },
+    ];
+    const images = {
+      'shell-player': {} as unknown as CanvasImageSource,
+      'shell-p2': {} as unknown as CanvasImageSource,
+    };
+    const canvas = new RecordingCanvas();
+    const renderer = createRenderer(canvas);
+    renderer.setSpriteImages(images);
+    renderer.render(world);
+    for (const shell of world.shells) {
+      shell.x += 20;
+    }
+    canvas.recording.operations.length = 0;
+    renderer.render(world);
+
+    const firstShell = canvas.recording.operations.indexOf('image');
+    const lastTrail = canvas.recording.operations.lastIndexOf('arc:#c5ceda');
+    expect(lastTrail).toBeGreaterThanOrEqual(0);
+    expect(firstShell).toBeGreaterThan(lastTrail);
   });
 
   it('draws no trail when the shell art is missing', () => {
@@ -2455,7 +2531,8 @@ describe('horde gate rendering', () => {
     const hordeContext = renderRecorded(world);
 
     expect(textOf(hordeContext, 'P2 Out').rotation).toBe(0);
-    expect(hordeContext.texts.some((entry) => entry.text === 'Returns at wave clear')).toBe(true);
+    expect(textOf(hordeContext, 'P2 Out').style).toBe('#e4ebf3');
+    expect(textOf(hordeContext, 'Returns at wave clear').style).toBe('#e4ebf3cc');
     expect(hordeContext.arcs.some((arc) => arc.radius === 26)).toBe(false);
 
     const campaign = createWorld(0, 'coop');

@@ -174,7 +174,7 @@ describe('svg loader', () => {
     ] as const) {
       const bouncedSvg = read(bounced);
       expect(validateSvg(bouncedSvg), bounced).toEqual([]);
-      expect(paletteFree(bouncedSvg), bounced).toBe(paletteFree(read(base)));
+      expect(paletteFree(bouncedSvg), bounced).not.toBe(paletteFree(read(base)));
     }
     expect(read('shell-mortar.svg')).toContain('#378ebb');
     expect(read('shell-mortar-p2.svg')).toContain('#ed9c40');

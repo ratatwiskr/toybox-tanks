@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import type { VisualOptions } from '../../src/render/visual-options';
 import { HORDES, MAPS } from '../../src/sim/maps';
 import type { ScenarioName, ScenarioOptions, TestSnapshot } from '../../src/test-bridge';
-import { VISUAL_SCENES, type VisualSceneId } from '../../src/visual-scenes';
+import { SHELL_TRAIL_WARM_TICKS, VISUAL_SCENES, type VisualSceneId } from '../../src/visual-scenes';
 
 export const catalogueOutput = 'docs/visual-catalogue/current';
 const sourcePaths = ['.', ':(exclude)docs/visual-catalogue/**'];
@@ -366,7 +366,7 @@ export function captureScenes(): CaptureScene[] {
       scenario: 'coop' as const,
       options: {},
       fixture: fixture.id,
-      ...(fixture.id === 'shell-trails' ? { warmRenderTicks: 12 } : {}),
+      ...('warmRenderTicks' in fixture ? { warmRenderTicks: fixture.warmRenderTicks } : {}),
       viewport,
     })),
     {
@@ -418,12 +418,22 @@ export function captureScenes(): CaptureScene[] {
       views: ['full', 'arena'],
     },
     {
+      id: 'guide-halos-off',
+      purpose:
+        'The guide-halos fixture with Guide halos off: plain aim guide, Bruiser telegraph, and wreck label colors.',
+      scenario: 'coop',
+      options: {},
+      fixture: 'guide-halos',
+      visualOptions: { haloGuides: false },
+      viewport,
+    },
+    {
       id: 'shell-trails-off',
       purpose: 'The same shell-trails fixture with the Trails option off: no trail is drawn.',
       scenario: 'coop',
       options: {},
       fixture: 'shell-trails',
-      warmRenderTicks: 12,
+      warmRenderTicks: SHELL_TRAIL_WARM_TICKS,
       visualOptions: { shellTrails: false },
       viewport,
     },
@@ -434,7 +444,7 @@ export function captureScenes(): CaptureScene[] {
       options: {},
       fixture: 'shell-trails',
       theme: 'night-workbench',
-      warmRenderTicks: 12,
+      warmRenderTicks: SHELL_TRAIL_WARM_TICKS,
       viewport,
     },
     {

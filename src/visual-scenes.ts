@@ -5,6 +5,8 @@ import type { Cork, Effect, Tank, World } from './sim/types';
 import { createHordeWorld, createTank, createWorld } from './sim/world';
 import { createMotionWorld, isMotionScene, MOTION_SCENES } from './visual-motion-scenes';
 
+export const SHELL_TRAIL_WARM_TICKS = 12;
+
 // Curated test-build fixtures, never campaign rooms or a second renderer.
 export const VISUAL_SCENES = [
   {
@@ -129,9 +131,15 @@ export const VISUAL_SCENES = [
   },
   ...MOTION_SCENES,
   {
+    id: 'guide-halos',
+    purpose:
+      'P1 aim guide, Bruiser bank telegraph, and disabled P2 wreck label for guide-halo readability.',
+  },
+  {
     id: 'shell-trails',
     purpose:
       'Moving player and enemy shells with fading owner-colored trails and bounced shell art.',
+    warmRenderTicks: SHELL_TRAIL_WARM_TICKS,
   },
 ] as const;
 
@@ -492,8 +500,13 @@ export function createVisualWorld(name: VisualSceneId): World {
       world.corks = [cork('reflection-target', 320, 330, 3)];
       break;
     case 'shell-trails': {
-      world.players = [];
-      world.enemies = [];
+      const sentry = createTank('s0', 'enemy', 840, 430, 'sentry');
+      sentry.cooldown = 999;
+      world.players = [
+        createTank('p1', 'player', 140, 430, null, 'decoy'),
+        createTank('p2', 'player', 240, 430, null, 'decoy'),
+      ];
+      world.enemies = [sentry];
       world.corks = [];
       world.gates = [];
       world.bumpers = [];
@@ -547,6 +560,28 @@ export function createVisualWorld(name: VisualSceneId): World {
       ];
       world.nextShell = 4;
       world.shots = 3;
+      break;
+    }
+    case 'guide-halos': {
+      const dead = world.players[1];
+      if (dead === undefined) {
+        throw new Error('Guide halo fixture player missing');
+      }
+      dead.alive = false;
+      dead.hp = 0;
+      const bruiser = createTank('b0', 'enemy', 760, 200, 'bruiser');
+      bruiser.ai.plan = {
+        solution: {
+          angle: Math.PI,
+          score: 1,
+          segments: [
+            { x1: 775, y1: 200, x2: 560, y2: 200 },
+            { x1: 560, y1: 200, x2: 460, y2: 120 },
+          ],
+        },
+        time: KINDS.bruiser.teleBank / 2,
+      };
+      world.enemies = [bruiser];
       break;
     }
     case 'combat-feedback':

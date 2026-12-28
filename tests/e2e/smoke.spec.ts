@@ -23,6 +23,22 @@ function collectErrors(page: Page): string[] {
   return errors;
 }
 
+async function canvasSignature(page: Page): Promise<number> {
+  return page.locator('#game').evaluate((node) => {
+    const canvas = node as HTMLCanvasElement;
+    const context = canvas.getContext('2d');
+    if (context === null) {
+      throw new Error('Canvas 2D context missing');
+    }
+    const data = context.getImageData(0, 0, canvas.width, canvas.height).data;
+    let hash = 2166136261;
+    for (let index = 0; index < data.length; index += 17) {
+      hash = Math.imul(hash ^ (data[index] ?? 0), 16777619) >>> 0;
+    }
+    return hash;
+  });
+}
+
 async function readTank(page: Page, id: string): Promise<Point> {
   const text = await page.locator('#debug').innerText();
   const match = new RegExp(`${id} \\((-?[\\d.]+), (-?[\\d.]+)\\)`).exec(text);
@@ -138,6 +154,60 @@ test.describe('Toybox Tanks smoke', () => {
     await page.getByRole('button', { name: 'Options', exact: true }).click();
     await expect(page.getByTestId('trail-toggle')).toHaveText('Trails off');
     await expect(page.getByTestId('halo-toggle')).toHaveText('Halo guides off');
+
+    expect(errors, errors.join('\n')).toEqual([]);
+  });
+
+  test('visual options redraw trails and halo overlays without changing world state', async ({
+    page,
+  }) => {
+    const errors = collectErrors(page);
+
+    await page.goto('/');
+    await page.waitForFunction(() => window.__TOYBOX_TEST__ !== undefined);
+    await page.evaluate(() => {
+      const bridge = window.__TOYBOX_TEST__;
+      if (bridge === undefined) throw new Error('Test bridge missing');
+      bridge.loadVisualScene('shell-trails');
+      for (let tick = 0; tick < 12; tick += 1) {
+        bridge.advanceTicks(1);
+        bridge.render();
+      }
+    });
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#dialogTitle')).toContainText('Pause');
+    await page.getByRole('button', { name: 'Options', exact: true }).click();
+    await expect(page.locator('#dialogTitle')).toContainText('Options');
+
+    const readState = (): Promise<unknown> =>
+      page.evaluate(() => window.__TOYBOX_TEST__?.snapshot());
+    const trailState = await readState();
+    const trailsOn = await canvasSignature(page);
+    await page.getByTestId('trail-toggle').click();
+    await expect(page.getByTestId('trail-toggle')).toHaveText('Trails off');
+    await expect.poll(() => canvasSignature(page)).not.toBe(trailsOn);
+    expect(await readState()).toEqual(trailState);
+
+    await page.evaluate(() => {
+      const bridge = window.__TOYBOX_TEST__;
+      if (bridge === undefined) throw new Error('Test bridge missing');
+      bridge.loadVisualScene('guide-halos');
+      bridge.render();
+    });
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#dialogTitle')).toContainText('Pause');
+    await page.getByRole('button', { name: 'Options', exact: true }).click();
+    await expect(page.locator('#dialogTitle')).toContainText('Options');
+
+    const haloState = await readState();
+    const halosOn = await canvasSignature(page);
+    await page.getByTestId('halo-toggle').click();
+    await expect(page.getByTestId('halo-toggle')).toHaveText('Halo guides off');
+    await expect.poll(() => canvasSignature(page)).not.toBe(halosOn);
+    expect(await readState()).toEqual(haloState);
+    await page.getByTestId('halo-toggle').click();
+    await expect.poll(() => canvasSignature(page)).toBe(halosOn);
+    expect(await readState()).toEqual(haloState);
 
     expect(errors, errors.join('\n')).toEqual([]);
   });

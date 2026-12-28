@@ -252,6 +252,9 @@ describe('theme validation', () => {
     }
     expect(files).toContain('floor.svg');
     expect(files).toContain('shell-player-bounced.svg');
+    expect(svgs['shell-player-bounced.svg']).not.toBe(svgs['shell-player.svg']);
+    expect(svgs['shell-p2-bounced.svg']).not.toBe(svgs['shell-p2.svg']);
+    expect(svgs['shell-enemy-bounced.svg']).not.toBe(svgs['shell-enemy.svg']);
     expect(svgs['tank-p1.svg'] ?? '').not.toContain('c2pa');
   });
 });

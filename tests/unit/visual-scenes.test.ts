@@ -1,13 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
 import { CONFIG } from '../../src/config';
+import { advanceWorld } from '../../src/presentation/body-heading';
 import { BULWARK_BUMPER, MORTAR_WEAPON } from '../../src/sim/chassis';
 import { firstTerrain, reflect } from '../../src/sim/collision';
 import { MAPS } from '../../src/sim/maps';
 import { createWorld } from '../../src/sim/world';
 import { snapshotWorld } from '../../src/test-bridge';
 import { MOTION_SCENES } from '../../src/visual-motion-scenes';
-import { createVisualWorld, VISUAL_SCENES } from '../../src/visual-scenes';
+import { createVisualWorld, SHELL_TRAIL_WARM_TICKS, VISUAL_SCENES } from '../../src/visual-scenes';
 import { captureScenes, imageKinds } from '../visual/catalogue-support';
 
 describe('curated visual fixtures', () => {
@@ -21,7 +22,6 @@ describe('curated visual fixtures', () => {
       if (scene.id === 'svg-atlas') {
         expect(first.players.length).toBeGreaterThanOrEqual(2);
       } else if (scene.id === 'shell-trails') {
-        expect(first.players).toHaveLength(0);
         expect(first.shells).toHaveLength(3);
       } else {
         expect(first.players).toHaveLength(2);
@@ -265,14 +265,30 @@ describe('curated visual fixtures', () => {
     expect(world.players[0]?.alive).toBe(true);
   });
 
+  it('stages an aim guide, a Bruiser bank telegraph, and a wreck label for guide halos', () => {
+    const world = createVisualWorld('guide-halos');
+
+    expect(world.players.map((player) => player.alive)).toEqual([true, false]);
+    expect(world.enemies).toHaveLength(1);
+    expect(world.enemies[0]?.kind).toBe('bruiser');
+    expect(world.enemies[0]?.ai.plan?.solution.segments.length).toBeGreaterThan(1);
+  });
+
   it('stages shell trails with player, bounced player, and enemy shells', () => {
     const world = createVisualWorld('shell-trails');
 
-    expect(world.players).toEqual([]);
-    expect(world.enemies).toEqual([]);
+    expect(world.players.map((player) => player.chassis)).toEqual(['decoy', 'decoy']);
+    expect(world.enemies.map((enemy) => enemy.kind)).toEqual(['sentry']);
     expect(world.shells.map((shell) => shell.owner)).toEqual(['p1', 'p2', 's0']);
     expect(world.shells.map((shell) => shell.bounces)).toEqual([0, 1, 0]);
     expect(createVisualWorld('shell-trails')).toEqual(world);
+
+    const stepped = createVisualWorld('shell-trails');
+    for (let tick = 0; tick < SHELL_TRAIL_WARM_TICKS; tick += 1) {
+      advanceWorld(stepped, CONFIG.fixedStep, []);
+    }
+    expect(stepped.state).toBe('playing');
+    expect(stepped.shells).toHaveLength(3);
   });
 
   it('shows a real lobber pom in flight with its landing point', () => {

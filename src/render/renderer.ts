@@ -220,6 +220,17 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
   const TRAIL_MAX_POINTS = 16;
   const TRAIL_MIN_STEP = 3;
   const TRAIL_PUFF_COLOR = '#c5ceda';
+  const TRAIL_FIRE_COLORS = {
+    p1: '#3fd0ff',
+    p2: '#ffb02e',
+    enemy: '#ff7a1f',
+  } as const;
+  const TRAIL_PUFF_ALPHA = 0.22;
+  const TRAIL_LINE_ALPHA = 0.85;
+  const TRAIL_PUFF_RADIUS = 2;
+  const TRAIL_PUFF_RADIUS_SPREAD = 4;
+  const TRAIL_LINE_WIDTH = 1;
+  const TRAIL_LINE_WIDTH_SPREAD = 4;
   const HALO_UNDERLAY = '#0b0f15';
   const AIM_GUIDE_P1 = { halo: '#8fe6ff', plain: '#17688980' } as const;
   const AIM_GUIDE_P2 = { halo: '#ffd58a', plain: '#ae572980' } as const;
@@ -227,6 +238,8 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
   const TELEGRAPH_HALO = '#ff7a86';
   const WRECK_LABEL_PLAIN = '#514e46';
   const WRECK_LABEL_HALO = '#e4ebf3';
+  const WRECK_HINT_PLAIN = '#514e46cc';
+  const WRECK_HINT_HALO = '#e4ebf3cc';
 
   // Dark underlay keeps thin overlays readable on light and dark floors.
   const haloStroke = (color: string, width: number): void => {
@@ -672,7 +685,7 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
       ctx.textAlign = 'center';
       ctx.fillText(`${tank.id.toUpperCase()} Out`, 0, 29);
       if (world.runKind === 'horde' && world.mode === 'coop') {
-        ctx.fillStyle = visualOptions.haloGuides ? WRECK_LABEL_HALO : `${WRECK_LABEL_PLAIN}cc`;
+        ctx.fillStyle = visualOptions.haloGuides ? WRECK_HINT_HALO : WRECK_HINT_PLAIN;
         ctx.font = 'bold 7px system-ui';
         ctx.fillText('Returns at wave clear', 0, 39);
         ctx.font = 'bold 9px system-ui';
@@ -934,6 +947,13 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
     return `${base}-bounced`;
   };
 
+  const shellFireColor = (shell: Shell): string => {
+    if (shell.faction === 'enemy') {
+      return TRAIL_FIRE_COLORS.enemy;
+    }
+    return shell.owner === 'p2' ? TRAIL_FIRE_COLORS.p2 : TRAIL_FIRE_COLORS.p1;
+  };
+
   const drawShellTrail = (shell: Shell): void => {
     let trail = trails.get(shell);
     if (trail === undefined) {
@@ -950,23 +970,29 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
     if (trail.length < 2) {
       return;
     }
-    const fire =
-      shell.faction === 'enemy' ? '#ff7a1f' : shell.owner === 'p2' ? '#ffb02e' : '#3fd0ff';
+    const fire = shellFireColor(shell);
+    const lastIndex = trail.length - 1;
     ctx.save();
     trail.forEach((point, index) => {
-      const age = 1 - index / trail.length;
-      ctx.globalAlpha = 0.22 * (1 - age);
+      const freshness = index / lastIndex;
+      ctx.globalAlpha = TRAIL_PUFF_ALPHA * freshness;
       ctx.fillStyle = TRAIL_PUFF_COLOR;
       ctx.beginPath();
-      ctx.arc(point.x, point.y, 2 + age * 4, 0, Math.PI * 2);
+      ctx.arc(
+        point.x,
+        point.y,
+        TRAIL_PUFF_RADIUS + (1 - freshness) * TRAIL_PUFF_RADIUS_SPREAD,
+        0,
+        Math.PI * 2,
+      );
       ctx.fill();
       const next = trail[index + 1];
       if (next === undefined) {
         return;
       }
-      ctx.globalAlpha = 0.85 * (1 - age);
+      ctx.globalAlpha = TRAIL_LINE_ALPHA * freshness;
       ctx.strokeStyle = fire;
-      ctx.lineWidth = 1 + 4 * (1 - age);
+      ctx.lineWidth = TRAIL_LINE_WIDTH + freshness * TRAIL_LINE_WIDTH_SPREAD;
       ctx.beginPath();
       ctx.moveTo(point.x, point.y);
       ctx.lineTo(next.x, next.y);
@@ -975,14 +1001,22 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
     ctx.restore();
   };
 
+  const drawShellTrails = (world: World): void => {
+    if (!visualOptions.shellTrails) {
+      return;
+    }
+    for (const shell of world.shells) {
+      if (spriteImages[shellArtId(shell)] !== undefined) {
+        drawShellTrail(shell);
+      }
+    }
+  };
+
   const drawShell = (shell: Shell): void => {
     const artId = shellArtId(shell);
     const image = spriteImages[artId];
     if (image === undefined) {
       return;
-    }
-    if (visualOptions.shellTrails) {
-      drawShellTrail(shell);
     }
     ctx.save();
     ctx.translate(shell.x, shell.y);
@@ -1147,6 +1181,7 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
           drawTank(player, world);
         }
       }
+      drawShellTrails(world);
       for (const shell of world.shells) {
         drawShell(shell);
       }
