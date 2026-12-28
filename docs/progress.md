@@ -67,11 +67,11 @@ night workbench including trails".
 
 ## Next action
 
-Owner: review the visual changes, compare affected catalogue scenes (Options,
-shells/trails, bounced shells in both themes, guide halos on/off, Night Workbench
-scenes), and extract a fresh screenshot baseline with
-`npm run capture:visual:baseline`. Create the PR and complete GitHub issue/PR
-writes from `.tmp/github/`.
+Owner: push the branch, including the compact Options layout fix, so CI can
+rerun; post the PR body draft from `.tmp/github/pr-147.md`; review the visual
+changes, compare affected catalogue scenes (Options, shells/trails, bounced shells
+in both themes, guide halos on/off, Night Workbench scenes), and extract a fresh
+screenshot baseline with `npm run capture:visual:baseline`.
 
 ## Open items
 
