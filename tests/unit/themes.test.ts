@@ -21,6 +21,9 @@ describe('themes registry', () => {
     const themes = getThemes();
     expect(themes[0]?.id).toBe('default');
     expect(themes.find((theme) => theme.id === 'example')?.label).toBe('Example');
+    expect(themes.find((theme) => theme.id === 'iron-curtain-steppe')?.label).toBe(
+      'Iron Curtain Steppe',
+    );
     expect(themes.find((theme) => theme.id === 'night-workbench')?.label).toBe('Night Workbench');
     expect(startingTheme().id).toBe('default');
     expect(getActiveThemeId()).toBe('default');
@@ -41,6 +44,51 @@ describe('themes registry', () => {
     setActiveThemeId('night-workbench');
     expect(rawSvgSource('tank-p1')).not.toBe(defaultTank);
     expect(rawSvgSource('tank-p1')).toContain('turret');
+  });
+
+  it('registers the iron-curtain-steppe overrides and falls back to default for omitted art', () => {
+    const theme = getTheme('iron-curtain-steppe');
+    expect(theme.floor).toBeNull();
+    const files = Object.keys(theme.sources).sort();
+    expect(files).toEqual([
+      'decal-cork-crumbs.svg',
+      'decal-scorch.svg',
+      'fx-explosion-debris.svg',
+      'fx-explosion-flash.svg',
+      'fx-explosion-smoke.svg',
+      'fx-explosion.svg',
+      'fx-muzzle-flash.svg',
+      'fx-pickup-glow.svg',
+      'fx-poof.svg',
+      'fx-ricochet.svg',
+      'fx-shell-cancel.svg',
+      'fx-spark.svg',
+      'mine-armed.svg',
+      'mine-unarmed.svg',
+      'pom-marker.svg',
+      'pom.svg',
+      'prop-bumper.svg',
+      'prop-horde-gate.svg',
+      'shell-enemy.svg',
+      'shell-mortar-p2.svg',
+      'shell-mortar.svg',
+      'shell-p2.svg',
+      'shell-player.svg',
+      'tank-bulwark-p1.svg',
+      'tank-bulwark-p2.svg',
+      'tank-lobber.svg',
+      'tank-mortar-p2.svg',
+      'tank-mortar.svg',
+      'tank-roamer.svg',
+      'tank-sentry.svg',
+    ]);
+
+    const defaultWall = rawSvgSource('wall');
+    const defaultMortar = rawSvgSource('tank-mortar-p1');
+    setActiveThemeId('iron-curtain-steppe');
+    expect(rawSvgSource('wall')).toBe(defaultWall);
+    expect(rawSvgSource('tank-mortar-p1')).not.toBe(defaultMortar);
+    expect(rawSvgSource('tank-mortar-p1')).toContain('turret');
   });
 
   it('overrides only the example tank and wall SVGs and falls back to defaults', () => {

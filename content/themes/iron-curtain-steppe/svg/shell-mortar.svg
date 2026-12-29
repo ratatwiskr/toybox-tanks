@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  
+  <ellipse cx="32" cy="32" rx="22" ry="13" fill="#0284c7" opacity="0.35" />
+  
+  <polygon points="8,27 22,32 8,37" fill="#7dd3fc" opacity="0.7" />
+  
+  <path d="M18 22h22c8 0 16 5 18 10-2 5-10 10-18 10H18z" fill="#256fa6" stroke="#0c2d42" stroke-width="2.5" />
+  
+  <rect x="24" y="21" width="6" height="22" fill="#eab308" stroke="#422006" stroke-width="1.2" />
+  
+  <path d="M40 23c7 1 13 5 16 9-3 4-9 8-16 9z" fill="#7ec2f2" />
+  <ellipse cx="36" cy="32" rx="8" ry="4.5" fill="#ffffff" opacity="0.9" />
+</svg>

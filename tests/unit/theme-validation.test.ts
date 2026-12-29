@@ -220,6 +220,44 @@ describe('theme validation', () => {
     ]);
   });
 
+  it('keeps the checked-in iron-curtain-steppe theme valid against the default art', () => {
+    const defaultDir = fileURLToPath(new URL('../../src/assets/svg/', import.meta.url));
+    const defaults: Record<string, string> = {};
+    for (const definition of Object.values(ASSET_MANIFEST)) {
+      defaults[definition.file] = readFileSync(`${defaultDir}${definition.file}`, 'utf8');
+    }
+    const themeDir = fileURLToPath(
+      new URL('../../content/themes/iron-curtain-steppe/svg/', import.meta.url),
+    );
+    const svgs: Record<string, string> = {};
+    for (const file of readdirSync(themeDir)) {
+      if (file.endsWith('.svg')) {
+        svgs[file] = readFileSync(`${themeDir}${file}`, 'utf8');
+      }
+    }
+    const result = validateThemeSet([{ folder: 'iron-curtain-steppe', svgs }], {
+      defaultSvgs: defaults,
+    });
+    expect(result.errors).toEqual([]);
+    expect(result.themes).toHaveLength(1);
+    const theme = result.themes[0];
+    expect(theme).toMatchObject({
+      id: 'iron-curtain-steppe',
+      label: 'Iron Curtain Steppe',
+      floor: null,
+    });
+    const files = Object.keys(theme?.sources ?? {}).sort();
+    expect(files).toHaveLength(30);
+    expect(files).toContain('tank-lobber.svg');
+    expect(files).toContain('tank-mortar.svg');
+    expect(files).toContain('tank-mortar-p2.svg');
+    expect(files).not.toContain('wall.svg');
+    expect(files).not.toContain('floor.svg');
+    expect(files).not.toContain('tank-p1.svg');
+    expect(svgs['fx-spark.svg']?.replace(/\s+/g, ' ')).toContain('viewBox="0 0 160 160"');
+    expect(svgs['fx-poof.svg']?.replace(/\s+/g, ' ')).toContain('viewBox="0 0 160 160"');
+  });
+
   it('keeps the checked-in night-workbench theme valid against the default art', () => {
     const defaultDir = fileURLToPath(new URL('../../src/assets/svg/', import.meta.url));
     const defaults: Record<string, string> = {};

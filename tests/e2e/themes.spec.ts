@@ -67,6 +67,10 @@ test.describe('switchable styles', () => {
     expect(after).toEqual(before);
 
     await style.click();
+    await expect(style).toHaveText('Iron Curtain Steppe');
+    await expect.poll(() => canvasSignature(page)).not.toBe(defaultSignature);
+
+    await style.click();
     await expect(style).toHaveText('Night Workbench');
     await expect.poll(() => canvasSignature(page)).not.toBe(defaultSignature);
 
@@ -78,6 +82,7 @@ test.describe('switchable styles', () => {
     await page.evaluate(() => {
       const button = document.querySelector<HTMLButtonElement>('[data-testid="style-toggle"]');
       if (button === null) throw new Error('Style button missing');
+      button.click();
       button.click();
       button.click();
     });
@@ -135,7 +140,7 @@ test.describe('switchable styles', () => {
   });
 });
 
-test('renders the SVG atlas under default, example, and night workbench styles', async ({
+test('renders the SVG atlas under default, example, iron curtain steppe, and night workbench styles', async ({
   page,
 }) => {
   const errors: string[] = [];
@@ -174,6 +179,14 @@ test('renders the SVG atlas under default, example, and night workbench styles',
   await page.evaluate(async () => {
     const bridge = window.__TOYBOX_TEST__;
     if (bridge === undefined) throw new Error('Test bridge missing');
+    await bridge.setTheme('iron-curtain-steppe');
+    bridge.render();
+  });
+  await expect.poll(() => canvasSignature(page)).not.toBe(defaultSignature);
+
+  await page.evaluate(async () => {
+    const bridge = window.__TOYBOX_TEST__;
+    if (bridge === undefined) throw new Error('Test bridge missing');
     await bridge.setTheme('night-workbench');
     bridge.render();
   });
@@ -196,6 +209,8 @@ test.describe('switchable styles on touch', () => {
     await expect(style).toHaveText('Default');
     await style.tap();
     await expect(style).toHaveText('Example');
+    await style.tap();
+    await expect(style).toHaveText('Iron Curtain Steppe');
     await style.tap();
     await expect(style).toHaveText('Night Workbench');
     await style.tap();
