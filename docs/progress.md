@@ -12,64 +12,57 @@ Live PR, CI and deployment state is authoritative on GitHub.
 
 ## Active work
 
-Branch `fix/125-mortar-bounce-preview` (rebased on `main`; PR #143): issue #125
-"Bug: Mortar shots don't bounce, don't display reflected preview aim help".
+Local branch `feat/149-iron-curtain-steppe` (based on `main`; not pushed): issue
+#149 "Add red alert like theme".
 
-- An idle Mortar aim guide draws only the primary dashed line; it no longer draws
-  a reflected segment or reflection marker at permanent walls or rubber bumper
-  props. `src/render/renderer.ts` gates the reflected preview, and
-  `MORTAR.wallBounces` is 0 in `src/sim/chassis.ts`.
-- Mortar charge preview, landing marker, and aim-line budget are unchanged.
-  Striker keeps wall and bumper reflection previews; Bulwark keeps the bumper
-  preview without wall reflection.
-- New visual fixture `mortar-aim-guide` shows idle P1/P2 Mortars aiming at a
-  permanent wall and a rubber bumper. Renderer, chassis, and visual-fixture unit
-  tests cover the gate.
-- `docs/architecture.md` records the reflected-preview contract. Issue #126
-  evidence is in `docs/history/level-preview-bumpers-2026-12.md`.
+- New theme `content/themes/iron-curtain-steppe/` adds the issue #149 SVG
+  overrides for enemy tanks, Mortar/Bulwark player variants, props, shells,
+  poms, mines, effects, and decals. The later revised Mortar, Mortar P2, Lobber,
+  mortar-shell, pom, and pom-marker art from the issue description is used.
+  Omitted art falls back to `default`; `fx-spark` and `fx-poof` are scaled into
+  the default 160-unit `viewBox` so validation keeps them aligned.
+- Theme README and unit tests cover the derived label, exact override set,
+  default-art fallback, and checked-in validation. Style-cycle expectations in
+  the themes e2e and single-file release specs include the new theme.
+- One new catalogue scene `theme-iron-curtain-steppe-svg-atlas` (standard
+  `svg-atlas` fixture with theme `iron-curtain-steppe`) is registered in
+  `tests/visual/catalogue-support.ts`.
+- Superseded #125 notes moved to
+  `docs/history/issue-125-mortar-bounce-preview-2026-12.md` and indexed.
 
 ## Next action
 
-Owner: force-push the locally rebased PR #143 branch so CI reruns, then review the
-open PR and apply GitHub updates. This is a visual change: compare and review
-`mortar-aim-guide`, then extract a fresh screenshot baseline with
-`npm run capture:visual:baseline` (the saved checkpoint does not include the new
-scene).
+Owner: review the new theme and the `theme-iron-curtain-steppe-svg-atlas`
+captures, then open a PR and apply GitHub updates. No remote changes were made.
 
 ## Open items
 
-- The saved development visual baseline was not refreshed because it lacks the
-  new scene; comparison exited 1 only for that expected missing-scene path and
-  the coverage check.
-- Browser e2e, full `verify`, `test:release`, and `test:browsers` were not run.
-  CI is authoritative. Owner playtesting should confirm the idle Mortar guide
-  reads clearly in live rooms.
-- Follow-up issue draft from the #125 decision: clean up unused legacy Mortar
-  fields (`shellSpeed`, `firingCooldown`, `magazineSize`, `shellRechargeTime`).
+- The baseline refresh also records visual changes already merged on `main` but
+  missing from the saved checkpoint: new `mortar-aim-guide`, `guide-halos`, and
+  `guide-halos-off` scenes, plus updated shell/trail/mortar artwork in existing
+  scenes.
+- Sandbox Chromium closed before opening pages with the default Launch config.
+  Both browser runs used a temporary software-GL/no-sandbox config that was
+  reverted after each run and not committed.
+- Not run: `maps:check` (no map changes), `test:coverage`, full `test:e2e`,
+  `test:release`, `test:browsers`, full `verify`. CI is authoritative.
 
 ## Verification
 
-Local evidence on 2026-12-26 (working tree on
-`fix/125-mortar-bounce-preview`; workspace Node `24.11.0` / npm `12.2.0`):
+Local evidence on 2026-12-29 (branch `feat/149-iron-curtain-steppe`; workspace
+Node `24.11.0` / npm `12.2.0`):
 
-- `npx vitest run tests/unit/renderer.test.ts tests/unit/chassis.test.ts tests/unit/visual-scenes.test.ts`
-  — failed before the fix on the new Mortar wall/bumper preview assertions;
-  passed after the fix (90 tests).
+- `npx vitest run tests/unit/themes.test.ts tests/unit/theme-validation.test.ts tests/unit/visual-scenes.test.ts`
+  — exit 0.
 - `npm run verify:fast` — exit 0 (format, lint, typecheck, all unit tests).
-- `npm run test:coverage` — exit 0; thresholds met.
-- `PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/toybox-tanks-playwright" TOYBOX_REVIEW_SCENES=mortar-aim-guide npm run test:visual:compare`
-  — Chromium GPU process crashed before launch (environment blocker). Retried
-  with a temporary config that added `--no-sandbox --use-gl=swiftshader
---enable-unsafe-swiftshader` (removed after the run): capture succeeded,
-  comparison exited 1 because `mortar-aim-guide` is absent from the saved
-  baseline (expected until baseline refresh). Actual captures are under
-  `test-results/visual-review/`; they show no reflected bounce segment or marker.
-- Not run: `maps:check` (no map changes), `test:e2e`, `test:release`,
-  `test:browsers`, full `verify`.
-- Local rebase onto `main` on 2026-12-29 resolved `docs/progress.md` and
-  `docs/history/README.md` and updated the new renderer tests to match the halo
-  aim-guide style as well as the legacy plain style. `npm run verify:fast` after
-  the rebase — exit 0 (format, lint, typecheck, unit tests).
+- `PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/toybox-tanks-playwright" npx playwright test --project=chromium tests/e2e/themes.spec.ts`
+  with the temporary software-GL launch config — exit 0.
+- `PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/toybox-tanks-playwright" npm run capture:visual:baseline`
+  with the temporary catalogue config — exit 0; saved development checkpoint
+  replaced with a complete capture. `docs/visual-catalogue/current/` is
+  overwriteable development evidence, not approved baselines.
+- Focused inspection of `theme-iron-curtain-steppe-svg-atlas` captures shows the
+  issue art rendered on the dummy atlas map.
 
 ## Environment
 

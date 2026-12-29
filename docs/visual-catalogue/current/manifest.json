@@ -5,15 +5,15 @@
   "complete": true,
   "runError": null,
   "source": {
-    "revision": "c202d9c214a08dc066ff135f8da8d5d9f11fdca0",
-    "sourceStatus": "?? prototypes/26-12-26_dark_theme/night-workbench-theme.zip\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/content/themes/night-workbench/svg/cork-1.svg\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/content/themes/night-workbench/svg/cork-2.svg\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/content/themes/night-workbench/svg/cork-3.svg\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/content/themes/night-workbench/svg/decal-cork-crumbs.svg\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/content/themes/night-workbench/svg/decal-scorch.svg\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/content/themes/night-workbench/svg/floor.svg\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/content/themes/night-workbench/svg/fx-explosion-debris.svg\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/content/themes/night-workbench/svg/fx-explosion-flash.svg\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/content/themes/night-workbench/svg/fx-explosion-smoke.svg\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/content/themes/night-workbench/svg/fx-explosion.svg\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/content/themes/night-workbench/svg/fx-muzzle-flash.svg\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/content/themes/night-workbench/svg/fx-pickup-glow.svg\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/content/themes/night-workbench/svg/fx-poof.svg\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/content/themes/night-workbench/svg/fx-ricochet.svg\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/content/themes/night-workbench/svg/fx-shell-cancel.svg\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/content/themes/night-workbench/svg/fx-spark.svg\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/content/themes/night-workbench/svg/mine-armed.svg\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/content/themes/night-workbench/svg/mine-unarmed.svg\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/content/themes/night-workbench/svg/pom-marker.svg\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/content/themes/night-workbench/svg/pom.svg\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/content/themes/night-workbench/svg/prop-bumper.svg\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/content/themes/night-workbench/svg/prop-horde-gate.svg\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/content/themes/night-workbench/svg/shell-enemy-bounced.svg\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/content/themes/night-workbench/svg/shell-enemy.svg\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/content/themes/night-workbench/svg/shell-mortar-p2.svg\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/content/themes/night-workbench/svg/shell-mortar.svg\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/content/themes/night-workbench/svg/shell-p2-bounced.svg\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/content/themes/night-workbench/svg/shell-p2.svg\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/content/themes/night-workbench/svg/shell-player-bounced.svg\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/content/themes/night-workbench/svg/shell-player.svg\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/content/themes/night-workbench/svg/tank-bruiser.svg\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/content/themes/night-workbench/svg/tank-bulwark-p1.svg\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/content/themes/night-workbench/svg/tank-bulwark-p2.svg\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/content/themes/night-workbench/svg/tank-lobber.svg\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/content/themes/night-workbench/svg/tank-mortar-p2.svg\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/content/themes/night-workbench/svg/tank-mortar.svg\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/content/themes/night-workbench/svg/tank-p1.svg\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/content/themes/night-workbench/svg/tank-p2.svg\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/content/themes/night-workbench/svg/tank-prankster.svg\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/content/themes/night-workbench/svg/tank-roamer.svg\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/content/themes/night-workbench/svg/tank-sentry.svg\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/content/themes/night-workbench/svg/wall.svg\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/renderer-changes.patch\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/src/assets/svg/shell-enemy-bounced.svg\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/src/assets/svg/shell-p2-bounced.svg\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/src/assets/svg/shell-player-bounced.svg\n?? prototypes/26-12-26_dark_theme/sprite-sheet.png\n?? prototypes/26-12-26_dark_theme/toybox-tanks-night-workbench-preview.html\n?? prototypes/26-12-26_png-and-svg/comparison.png\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/allow-png.patch\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/content/themes/night-workbench-png/svg/cork-1.svg\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/content/themes/night-workbench-png/svg/cork-2.svg\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/content/themes/night-workbench-png/svg/cork-3.svg\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/content/themes/night-workbench-png/svg/decal-cork-crumbs.svg\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/content/themes/night-workbench-png/svg/decal-scorch.svg\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/content/themes/night-workbench-png/svg/floor.svg\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/content/themes/night-workbench-png/svg/fx-explosion-debris.svg\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/content/themes/night-workbench-png/svg/fx-explosion-flash.svg\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/content/themes/night-workbench-png/svg/fx-explosion-smoke.svg\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/content/themes/night-workbench-png/svg/fx-explosion.svg\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/content/themes/night-workbench-png/svg/fx-muzzle-flash.svg\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/content/themes/night-workbench-png/svg/fx-pickup-glow.svg\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/content/themes/night-workbench-png/svg/fx-poof.svg\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/content/themes/night-workbench-png/svg/fx-ricochet.svg\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/content/themes/night-workbench-png/svg/fx-shell-cancel.svg\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/content/themes/night-workbench-png/svg/fx-spark.svg\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/content/themes/night-workbench-png/svg/mine-armed.svg\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/content/themes/night-workbench-png/svg/mine-unarmed.svg\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/content/themes/night-workbench-png/svg/pom-marker.svg\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/content/themes/night-workbench-png/svg/pom.svg\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/content/themes/night-workbench-png/svg/prop-bumper.svg\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/content/themes/night-workbench-png/svg/prop-horde-gate.svg\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/content/themes/night-workbench-png/svg/shell-enemy-bounced.svg\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/content/themes/night-workbench-png/svg/shell-enemy.svg\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/content/themes/night-workbench-png/svg/shell-mortar-p2.svg\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/content/themes/night-workbench-png/svg/shell-mortar.svg\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/content/themes/night-workbench-png/svg/shell-p2-bounced.svg\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/content/themes/night-workbench-png/svg/shell-p2.svg\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/content/themes/night-workbench-png/svg/shell-player-bounced.svg\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/content/themes/night-workbench-png/svg/shell-player.svg\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/content/themes/night-workbench-png/svg/tank-bruiser.svg\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/content/themes/night-workbench-png/svg/tank-bulwark-p1.svg\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/content/themes/night-workbench-png/svg/tank-bulwark-p2.svg\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/content/themes/night-workbench-png/svg/tank-lobber.svg\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/content/themes/night-workbench-png/svg/tank-mortar-p2.svg\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/content/themes/night-workbench-png/svg/tank-mortar.svg\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/content/themes/night-workbench-png/svg/tank-p1.svg\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/content/themes/night-workbench-png/svg/tank-p2.svg\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/content/themes/night-workbench-png/svg/tank-prankster.svg\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/content/themes/night-workbench-png/svg/tank-roamer.svg\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/content/themes/night-workbench-png/svg/tank-sentry.svg\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/content/themes/night-workbench-png/svg/wall.svg\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/png-layers/tank-bruiser_None.png\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/png-layers/tank-bruiser_hull.png\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/png-layers/tank-bruiser_turret.png\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/png-layers/tank-bruiser_windup-key.png\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/png-layers/tank-p1_None.png\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/png-layers/tank-p1_hull.png\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/png-layers/tank-p1_turret.png\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/png-layers/tank-p1_windup-key.png\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/png-layers/tank-prankster_None.png\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/png-layers/tank-prankster_hull.png\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/png-layers/tank-prankster_turret.png\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/png-layers/tank-prankster_windup-key.png\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/png-layers/tank-sentry_None.png\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/png-layers/tank-sentry_hull.png\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/png-layers/tank-sentry_turret.png\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/png-layers/tank-sentry_windup-key.png\n?? prototypes/26-12-26_png-and-svg/toybox-tanks-png-preview.html",
-    "sourceTreeSha256": "4053ff9cff5d2b03b56fb9068243a4ec16685f6bff172cc1b1776e25109768ab"
+    "revision": "28c131cebb456daab4ecd0a1f46fee56812f9392",
+    "sourceStatus": " M playwright.catalogue.config.ts\n?? prototypes/26-12-26_dark_theme/night-workbench-theme.zip\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/content/themes/night-workbench/svg/cork-1.svg\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/content/themes/night-workbench/svg/cork-2.svg\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/content/themes/night-workbench/svg/cork-3.svg\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/content/themes/night-workbench/svg/decal-cork-crumbs.svg\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/content/themes/night-workbench/svg/decal-scorch.svg\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/content/themes/night-workbench/svg/floor.svg\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/content/themes/night-workbench/svg/fx-explosion-debris.svg\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/content/themes/night-workbench/svg/fx-explosion-flash.svg\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/content/themes/night-workbench/svg/fx-explosion-smoke.svg\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/content/themes/night-workbench/svg/fx-explosion.svg\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/content/themes/night-workbench/svg/fx-muzzle-flash.svg\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/content/themes/night-workbench/svg/fx-pickup-glow.svg\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/content/themes/night-workbench/svg/fx-poof.svg\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/content/themes/night-workbench/svg/fx-ricochet.svg\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/content/themes/night-workbench/svg/fx-shell-cancel.svg\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/content/themes/night-workbench/svg/fx-spark.svg\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/content/themes/night-workbench/svg/mine-armed.svg\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/content/themes/night-workbench/svg/mine-unarmed.svg\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/content/themes/night-workbench/svg/pom-marker.svg\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/content/themes/night-workbench/svg/pom.svg\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/content/themes/night-workbench/svg/prop-bumper.svg\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/content/themes/night-workbench/svg/prop-horde-gate.svg\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/content/themes/night-workbench/svg/shell-enemy-bounced.svg\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/content/themes/night-workbench/svg/shell-enemy.svg\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/content/themes/night-workbench/svg/shell-mortar-p2.svg\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/content/themes/night-workbench/svg/shell-mortar.svg\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/content/themes/night-workbench/svg/shell-p2-bounced.svg\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/content/themes/night-workbench/svg/shell-p2.svg\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/content/themes/night-workbench/svg/shell-player-bounced.svg\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/content/themes/night-workbench/svg/shell-player.svg\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/content/themes/night-workbench/svg/tank-bruiser.svg\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/content/themes/night-workbench/svg/tank-bulwark-p1.svg\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/content/themes/night-workbench/svg/tank-bulwark-p2.svg\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/content/themes/night-workbench/svg/tank-lobber.svg\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/content/themes/night-workbench/svg/tank-mortar-p2.svg\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/content/themes/night-workbench/svg/tank-mortar.svg\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/content/themes/night-workbench/svg/tank-p1.svg\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/content/themes/night-workbench/svg/tank-p2.svg\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/content/themes/night-workbench/svg/tank-prankster.svg\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/content/themes/night-workbench/svg/tank-roamer.svg\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/content/themes/night-workbench/svg/tank-sentry.svg\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/content/themes/night-workbench/svg/wall.svg\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/renderer-changes.patch\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/src/assets/svg/shell-enemy-bounced.svg\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/src/assets/svg/shell-p2-bounced.svg\n?? prototypes/26-12-26_dark_theme/night-workbench-theme/src/assets/svg/shell-player-bounced.svg\n?? prototypes/26-12-26_dark_theme/sprite-sheet.png\n?? prototypes/26-12-26_dark_theme/toybox-tanks-night-workbench-preview.html\n?? prototypes/26-12-26_png-and-svg/comparison.png\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/allow-png.patch\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/content/themes/night-workbench-png/svg/cork-1.svg\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/content/themes/night-workbench-png/svg/cork-2.svg\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/content/themes/night-workbench-png/svg/cork-3.svg\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/content/themes/night-workbench-png/svg/decal-cork-crumbs.svg\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/content/themes/night-workbench-png/svg/decal-scorch.svg\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/content/themes/night-workbench-png/svg/floor.svg\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/content/themes/night-workbench-png/svg/fx-explosion-debris.svg\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/content/themes/night-workbench-png/svg/fx-explosion-flash.svg\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/content/themes/night-workbench-png/svg/fx-explosion-smoke.svg\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/content/themes/night-workbench-png/svg/fx-explosion.svg\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/content/themes/night-workbench-png/svg/fx-muzzle-flash.svg\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/content/themes/night-workbench-png/svg/fx-pickup-glow.svg\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/content/themes/night-workbench-png/svg/fx-poof.svg\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/content/themes/night-workbench-png/svg/fx-ricochet.svg\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/content/themes/night-workbench-png/svg/fx-shell-cancel.svg\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/content/themes/night-workbench-png/svg/fx-spark.svg\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/content/themes/night-workbench-png/svg/mine-armed.svg\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/content/themes/night-workbench-png/svg/mine-unarmed.svg\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/content/themes/night-workbench-png/svg/pom-marker.svg\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/content/themes/night-workbench-png/svg/pom.svg\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/content/themes/night-workbench-png/svg/prop-bumper.svg\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/content/themes/night-workbench-png/svg/prop-horde-gate.svg\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/content/themes/night-workbench-png/svg/shell-enemy-bounced.svg\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/content/themes/night-workbench-png/svg/shell-enemy.svg\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/content/themes/night-workbench-png/svg/shell-mortar-p2.svg\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/content/themes/night-workbench-png/svg/shell-mortar.svg\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/content/themes/night-workbench-png/svg/shell-p2-bounced.svg\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/content/themes/night-workbench-png/svg/shell-p2.svg\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/content/themes/night-workbench-png/svg/shell-player-bounced.svg\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/content/themes/night-workbench-png/svg/shell-player.svg\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/content/themes/night-workbench-png/svg/tank-bruiser.svg\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/content/themes/night-workbench-png/svg/tank-bulwark-p1.svg\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/content/themes/night-workbench-png/svg/tank-bulwark-p2.svg\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/content/themes/night-workbench-png/svg/tank-lobber.svg\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/content/themes/night-workbench-png/svg/tank-mortar-p2.svg\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/content/themes/night-workbench-png/svg/tank-mortar.svg\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/content/themes/night-workbench-png/svg/tank-p1.svg\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/content/themes/night-workbench-png/svg/tank-p2.svg\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/content/themes/night-workbench-png/svg/tank-prankster.svg\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/content/themes/night-workbench-png/svg/tank-roamer.svg\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/content/themes/night-workbench-png/svg/tank-sentry.svg\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/content/themes/night-workbench-png/svg/wall.svg\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/png-layers/tank-bruiser_None.png\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/png-layers/tank-bruiser_hull.png\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/png-layers/tank-bruiser_turret.png\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/png-layers/tank-bruiser_windup-key.png\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/png-layers/tank-p1_None.png\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/png-layers/tank-p1_hull.png\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/png-layers/tank-p1_turret.png\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/png-layers/tank-p1_windup-key.png\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/png-layers/tank-prankster_None.png\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/png-layers/tank-prankster_hull.png\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/png-layers/tank-prankster_turret.png\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/png-layers/tank-prankster_windup-key.png\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/png-layers/tank-sentry_None.png\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/png-layers/tank-sentry_hull.png\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/png-layers/tank-sentry_turret.png\n?? prototypes/26-12-26_png-and-svg/night-workbench-png-test/png-layers/tank-sentry_windup-key.png\n?? prototypes/26-12-26_png-and-svg/toybox-tanks-png-preview.html",
+    "sourceTreeSha256": "6fda5dd9399fce773afcb3fe1753619f02822ab12190082484ffa95ec37529b5"
   },
   "environment": {
     "os": "linux",
     "osRelease": "6.8.0-155-generic",
     "architecture": "x64",
-    "node": "v24.22.2",
+    "node": "v24.11.0",
     "playwright": "Version 1.64.1",
     "browser": "156.0.8078.4",
     "deviceScaleFactor": 1,
@@ -21,7 +21,7 @@
     "reducedMotion": "reduce",
     "locale": "en-US",
     "timezoneId": "UTC",
-    "baseURL": "http://127.0.0.1:35439",
+    "baseURL": "http://127.0.0.1:37129",
     "headless": "true"
   },
   "comparisonsPerformed": false,
@@ -10367,11 +10367,11 @@
       "images": [
         {
           "file": "ui-horde-defeat.full.png",
-          "sha256": "663236aacb0fdf8a7daa7569ea2531607b30a4e68aa8a8e80c806a0ac47b8c95"
+          "sha256": "f624f341e3e94058de96e6f299ac118813da65aa8942edd69a7e5af7411240ad"
         },
         {
           "file": "ui-horde-defeat.arena.png",
-          "sha256": "63118fb06474929af098e5fdd5e4416d6390b260f8170a6fa2c94bbb55120b96"
+          "sha256": "71dd6bfa05c12b98437df57affdf9867f9437c3a44720df2c106d2febd36cebb"
         }
       ],
       "expectedFiles": ["ui-horde-defeat.full.png", "ui-horde-defeat.arena.png"]
@@ -11028,11 +11028,11 @@
       "images": [
         {
           "file": "ui-horde-defeat-review.full.png",
-          "sha256": "7455ceb8eda5dfd82cb2aa5ecac52582f36a8ee2abceb1fa1978ce3dd870f588"
+          "sha256": "dcfc2ada29e5f324af58bfd93a0ead84624b212dbe7ea553c9e514f5d67e2b36"
         },
         {
           "file": "ui-horde-defeat-review.arena.png",
-          "sha256": "a742544181ee7fdef59169c13b0cc9007ce4b112860eadc921502d7024e5fee3"
+          "sha256": "dda2176063129364835e64d7b92a8ccd8a26c4d18eec8b3005162ea8e36bb205"
         }
       ],
       "expectedFiles": ["ui-horde-defeat-review.full.png", "ui-horde-defeat-review.arena.png"]
@@ -135858,11 +135858,11 @@
       "images": [
         {
           "file": "svg-atlas.full.png",
-          "sha256": "d5f164e47877ba8ac7317d1796d57948f17bd82c17165f35840d34d92462a360"
+          "sha256": "03fba0e6f099e4a846ac3a9a1acd369cda1044468ca4701c761f50878ac5c8ef"
         },
         {
           "file": "svg-atlas.arena.png",
-          "sha256": "7160ab574e1da69a2fade600c6cc8c7d15e46dd8418289fa5f1037834ce9b586"
+          "sha256": "77ab0a115654eb5a368675e2cdeff96e6fa5bc296c0341b876673f40fcb29c89"
         },
         {
           "file": "svg-atlas.detail.png",
@@ -140694,15 +140694,15 @@
       "images": [
         {
           "file": "combat-feedback.full.png",
-          "sha256": "0a269f770293664f987be84d1af4b6ff2df1a4e27fad2978b083d3d8fbd3af45"
+          "sha256": "cd575af9fb64eac3ee8c657a17eb43c0e7ec9dd4fddfe8bc6ddfffecf02c0c35"
         },
         {
           "file": "combat-feedback.arena.png",
-          "sha256": "5ab612bd71fb3152d81107a48edaf95915f9b66cc6f337e9fd7c9fd8c193fe77"
+          "sha256": "0d08bc9a58dfc95f894292f50f5d62129d78f20eb1a42bf007057bbcb3b019c4"
         },
         {
           "file": "combat-feedback.detail.png",
-          "sha256": "22df4da0052eda1e490167e4bceafd97a05fe063d000d23c6ebd7183fc4717d9"
+          "sha256": "d85ed33634b02153e83d13e118380fda03e0f57ecf70ee8dd90cce74e1a7bcbb"
         }
       ],
       "expectedFiles": [
@@ -141969,15 +141969,15 @@
       "images": [
         {
           "file": "tank-kill.full.png",
-          "sha256": "b7be57788261bc578503292207aeb53374fd2b03437f62774f4098f47050162e"
+          "sha256": "dcb31706e2c3e3d6a16443a7c989392f06bf5700cf8e825ecdb76df2c8cbce37"
         },
         {
           "file": "tank-kill.arena.png",
-          "sha256": "c9daa7181c68608054a8650c9a86f95b251056ab6570aaffecea1f7f21cdd851"
+          "sha256": "01cac5ab663fc5a6f80908cb2d81ad64c2aecb54ff73571df07487e2d94a1b70"
         },
         {
           "file": "tank-kill.detail.png",
-          "sha256": "bf7f24bfeb610050844bbacae945fee1bae14ace6dbc36499754115130ead178"
+          "sha256": "f0edc395362a980c98bd5c03e3496c1832d2a9cf0ff6ebd9ca6fa333e0129677"
         }
       ],
       "expectedFiles": ["tank-kill.full.png", "tank-kill.arena.png", "tank-kill.detail.png"]
@@ -143759,15 +143759,15 @@
       "images": [
         {
           "file": "mine-blast.full.png",
-          "sha256": "2d398a3d18604467dbf5c26c2200afb7b7e25da1ad729bcfc5336525dda9b946"
+          "sha256": "d6b30d0b8816c56292a65be8b8238bd23092f0aa84fa38af55c6232ea78f7564"
         },
         {
           "file": "mine-blast.arena.png",
-          "sha256": "f650f7014d2f2a216f654917e22ce38ff5c229d09ec973a2a60c4f33cfcb044f"
+          "sha256": "ea1d61c2773fbd572b65802fd01ae838591e0836ad1a8df0770c37e54fa1513b"
         },
         {
           "file": "mine-blast.detail.png",
-          "sha256": "2386b0ce745bbd5f723cb9100badaf1db8967a9f5664f6d2242d63dbe89231d9"
+          "sha256": "9ec276335f8558886c716919294f4eb84ccbb2744c512091f576ffefa437ae90"
         }
       ],
       "expectedFiles": ["mine-blast.full.png", "mine-blast.arena.png", "mine-blast.detail.png"]
@@ -148750,6 +148750,564 @@
     },
     {
       "scene": {
+        "id": "mortar-aim-guide",
+        "purpose": "Synthetic fixture: Idle Mortar aim guides at a permanent wall and a rubber bumper with no reflected bounce preview.",
+        "scenario": "coop",
+        "options": {},
+        "fixture": "mortar-aim-guide",
+        "viewport": {
+          "width": 1440,
+          "height": 1000
+        }
+      },
+      "status": "captured",
+      "error": null,
+      "state": {
+        "room": 0,
+        "mode": "coop",
+        "state": "playing",
+        "time": 0,
+        "ticks": 0,
+        "nextShell": 0,
+        "nextMine": 0,
+        "nextPom": 0,
+        "shots": 0,
+        "bounces": 0,
+        "walls": [
+          {
+            "x": 0,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 40,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 80,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 120,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 160,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 200,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 240,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 280,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 320,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 360,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 400,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 440,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 480,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 520,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 560,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 600,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 640,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 680,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 720,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 760,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 800,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 840,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 880,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 50,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 50,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 90,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 90,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 130,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 130,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 170,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 170,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 210,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 210,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 250,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 250,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 290,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 290,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 330,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 330,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 370,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 370,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 410,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 410,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 450,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 450,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 40,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 80,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 120,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 160,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 200,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 240,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 280,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 320,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 360,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 400,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 440,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 480,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 520,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 560,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 600,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 640,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 680,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 720,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 760,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 800,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 840,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 880,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 400,
+            "y": 120,
+            "w": 40,
+            "h": 80
+          }
+        ],
+        "corks": [],
+        "players": [
+          {
+            "id": "p1",
+            "faction": "player",
+            "chassis": "mortar",
+            "x": 300,
+            "y": 140,
+            "spawnX": 300,
+            "spawnY": 140,
+            "r": 15,
+            "angle": 0,
+            "hullAngle": -1.5707963267948966,
+            "hp": 1,
+            "alive": true,
+            "invuln": 0,
+            "cooldown": 0,
+            "bumperCooldown": 0,
+            "ammo": 1,
+            "ammoRecharge": 0,
+            "charge": 0,
+            "mines": 2,
+            "fireHeld": null,
+            "targetId": null,
+            "track": 0,
+            "reviveProgress": 0
+          },
+          {
+            "id": "p2",
+            "faction": "player",
+            "chassis": "mortar",
+            "x": 560,
+            "y": 300,
+            "spawnX": 560,
+            "spawnY": 300,
+            "r": 15,
+            "angle": 0,
+            "hullAngle": -1.5707963267948966,
+            "hp": 1,
+            "alive": true,
+            "invuln": 0,
+            "cooldown": 0,
+            "bumperCooldown": 0,
+            "ammo": 1,
+            "ammoRecharge": 0,
+            "charge": 0,
+            "mines": 2,
+            "fireHeld": null,
+            "targetId": null,
+            "track": 0,
+            "reviveProgress": 0
+          }
+        ],
+        "enemies": [],
+        "shells": [],
+        "mines": [],
+        "poms": [],
+        "effects": [],
+        "events": ["Synthetic visual fixture: mortar-aim-guide"],
+        "reviveUsed": false,
+        "runKind": "campaign",
+        "horde": null,
+        "gates": []
+      },
+      "renderContext": {
+        "canvasBounds": {
+          "x": 6,
+          "y": 98.375,
+          "width": 1428,
+          "height": 803.25
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 1000
+        },
+        "mobileContext": null,
+        "fullscreenContext": null,
+        "deviceScaleFactor": 1,
+        "maxTouchPoints": 0,
+        "fonts": "loaded",
+        "focusedElement": "stage",
+        "focusVisible": true,
+        "documentHasFocus": true,
+        "visible": "visible"
+      },
+      "images": [
+        {
+          "file": "mortar-aim-guide.full.png",
+          "sha256": "852bb494ee52e966d89e9acca3145689b0e8c293bfa63eb4aebbf227f6278ae3"
+        },
+        {
+          "file": "mortar-aim-guide.arena.png",
+          "sha256": "d6a4aae46d6d8505fd84d9c7b4f4c199d6c91019a0a83bf90f333d2f1fd6ec03"
+        },
+        {
+          "file": "mortar-aim-guide.detail.png",
+          "sha256": "8792b618a71ff89e49ccd2ca062a19d567817e9b039a3f17f9d93c5adb20a1bf"
+        }
+      ],
+      "expectedFiles": [
+        "mortar-aim-guide.full.png",
+        "mortar-aim-guide.arena.png",
+        "mortar-aim-guide.detail.png"
+      ]
+    },
+    {
+      "scene": {
         "id": "mortar-arc-in-flight",
         "purpose": "Synthetic fixture: A player Mortar arc with ground shadow, lift zoom, and its pulsing landing marker.",
         "scenario": "coop",
@@ -149321,15 +149879,15 @@
       "images": [
         {
           "file": "mortar-arc-in-flight.full.png",
-          "sha256": "c0c9f1dad715acc7858a4df7b0f2f464f6c42762cbce8850c7e2870690f2f85e"
+          "sha256": "5f3bfb03409104464a5502fde9181ab124548dc9c02ca2e619ed228f93ffd208"
         },
         {
           "file": "mortar-arc-in-flight.arena.png",
-          "sha256": "a001fbc35e1da90649c0b6bf97ac74b2629e01901a0fa7244cfc3537b10db167"
+          "sha256": "d73fdd142e72f01255b225af8d737bde22652bf6e50505e337389c1af54dd8eb"
         },
         {
           "file": "mortar-arc-in-flight.detail.png",
-          "sha256": "4fce02dfd4ec91464ac6d7f62006715291ba6e262ac8fba2fe8d31a534f98b0e"
+          "sha256": "c3dac46b3d40efcf7353bf3a47b59d4007316d89ec5b0707d5a140c05b260023"
         }
       ],
       "expectedFiles": [
@@ -150447,15 +151005,15 @@
       "images": [
         {
           "file": "bulwark-deflect.full.png",
-          "sha256": "93f451134638fdc7b79cc8c9e7f90d7389686f2e039071057e9140aeb3369342"
+          "sha256": "5486c6819a7737b803ee0e4e40cbd6f0101cd4cdb20ad7f9299143af3410935d"
         },
         {
           "file": "bulwark-deflect.arena.png",
-          "sha256": "ec3ebb0d031f86b8f21e0de9975d0b10b0bd14c7b886073306688f3d8e7f54ca"
+          "sha256": "0b05ed36cdf7b5f157b4e1c5e23460ff8026eef07523782f19b1ca9cc9950a35"
         },
         {
           "file": "bulwark-deflect.detail.png",
-          "sha256": "a3f7b54d6940cd55af20fbf616ae4d81089e6bf60777d79f2ec401357ae09f79"
+          "sha256": "e5dbadecb99de1e80039be5b83d2d4e81e7c2aa94633d59f2c4cdec6ab70e238"
         }
       ],
       "expectedFiles": [
@@ -156516,6 +157074,580 @@
     },
     {
       "scene": {
+        "id": "guide-halos",
+        "purpose": "Synthetic fixture: P1 aim guide, Bruiser bank telegraph, and disabled P2 wreck label for guide-halo readability.",
+        "scenario": "coop",
+        "options": {},
+        "fixture": "guide-halos",
+        "viewport": {
+          "width": 1440,
+          "height": 1000
+        }
+      },
+      "status": "captured",
+      "error": null,
+      "state": {
+        "room": 0,
+        "mode": "coop",
+        "state": "playing",
+        "time": 0,
+        "ticks": 0,
+        "nextShell": 0,
+        "nextMine": 0,
+        "nextPom": 0,
+        "shots": 0,
+        "bounces": 0,
+        "walls": [
+          {
+            "x": 0,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 40,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 80,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 120,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 160,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 200,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 240,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 280,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 320,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 360,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 400,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 440,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 480,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 520,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 560,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 600,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 640,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 680,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 720,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 760,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 800,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 840,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 880,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 50,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 50,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 90,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 90,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 130,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 130,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 170,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 170,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 210,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 210,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 250,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 250,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 290,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 290,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 330,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 330,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 370,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 370,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 410,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 410,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 450,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 450,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 40,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 80,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 120,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 160,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 200,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 240,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 280,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 320,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 360,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 400,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 440,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 480,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 520,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 560,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 600,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 640,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 680,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 720,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 760,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 800,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 840,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 880,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          }
+        ],
+        "corks": [],
+        "players": [
+          {
+            "id": "p1",
+            "faction": "player",
+            "chassis": "striker",
+            "x": 200,
+            "y": 270,
+            "spawnX": 200,
+            "spawnY": 270,
+            "r": 15,
+            "angle": 0,
+            "hullAngle": -1.5707963267948966,
+            "hp": 1,
+            "alive": true,
+            "invuln": 0,
+            "cooldown": 0,
+            "bumperCooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
+            "charge": 0,
+            "mines": 1,
+            "fireHeld": null,
+            "targetId": null,
+            "track": 0,
+            "reviveProgress": 0
+          },
+          {
+            "id": "p2",
+            "faction": "player",
+            "chassis": "striker",
+            "x": 800,
+            "y": 450,
+            "spawnX": 800,
+            "spawnY": 450,
+            "r": 15,
+            "angle": -1.5707963267948966,
+            "hullAngle": -1.5707963267948966,
+            "hp": 0,
+            "alive": false,
+            "invuln": 0,
+            "cooldown": 0,
+            "bumperCooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
+            "charge": 0,
+            "mines": 1,
+            "fireHeld": null,
+            "targetId": null,
+            "track": 0,
+            "reviveProgress": 0
+          }
+        ],
+        "enemies": [
+          {
+            "id": "b0",
+            "faction": "enemy",
+            "chassis": null,
+            "x": 760,
+            "y": 200,
+            "spawnX": 760,
+            "spawnY": 200,
+            "r": 18,
+            "angle": -1.5707963267948966,
+            "hullAngle": -1.5707963267948966,
+            "hp": 1,
+            "alive": true,
+            "invuln": 0,
+            "cooldown": 0,
+            "bumperCooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
+            "charge": 0,
+            "mines": 0,
+            "fireHeld": null,
+            "targetId": null,
+            "track": 0,
+            "reviveProgress": 0
+          }
+        ],
+        "shells": [],
+        "mines": [],
+        "poms": [],
+        "effects": [],
+        "events": ["Synthetic visual fixture: guide-halos"],
+        "reviveUsed": false,
+        "runKind": "campaign",
+        "horde": null,
+        "gates": []
+      },
+      "renderContext": {
+        "canvasBounds": {
+          "x": 6,
+          "y": 98.375,
+          "width": 1428,
+          "height": 803.25
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 1000
+        },
+        "mobileContext": null,
+        "fullscreenContext": null,
+        "deviceScaleFactor": 1,
+        "maxTouchPoints": 0,
+        "fonts": "loaded",
+        "focusedElement": "stage",
+        "focusVisible": true,
+        "documentHasFocus": true,
+        "visible": "visible"
+      },
+      "images": [
+        {
+          "file": "guide-halos.full.png",
+          "sha256": "e97d3d6fec52bee958e1f9a588eda3c0e08ecc08a3e5ff012d360c5357f35313"
+        },
+        {
+          "file": "guide-halos.arena.png",
+          "sha256": "df37fd8248984c96e53708ad5508ebdf5c971674ca1c55f95441f86f6791fb82"
+        },
+        {
+          "file": "guide-halos.detail.png",
+          "sha256": "0cc8f0145bb7daeedeb413a6d521672c5c9c3aff16a8aaf517b64e8c2b62bf87"
+        }
+      ],
+      "expectedFiles": ["guide-halos.full.png", "guide-halos.arena.png", "guide-halos.detail.png"]
+    },
+    {
+      "scene": {
         "id": "shell-trails",
         "purpose": "Synthetic fixture: Moving player and enemy shells with fading owner-colored trails and bounced shell art.",
         "scenario": "coop",
@@ -156532,9 +157664,9 @@
       "state": {
         "room": 0,
         "mode": "coop",
-        "state": "defeat",
-        "time": 0.008333333333333333,
-        "ticks": 1,
+        "state": "playing",
+        "time": 0.09999999999999999,
+        "ticks": 12,
         "nextShell": 4,
         "nextMine": 0,
         "nextPom": 0,
@@ -156963,13 +158095,127 @@
           }
         ],
         "corks": [],
-        "players": [],
-        "enemies": [],
-        "shells": [],
+        "players": [
+          {
+            "id": "p1",
+            "faction": "player",
+            "chassis": "decoy",
+            "x": 140,
+            "y": 430,
+            "spawnX": 140,
+            "spawnY": 430,
+            "r": 15,
+            "angle": -1.5707963267948966,
+            "hullAngle": -1.5707963267948966,
+            "hp": 1,
+            "alive": true,
+            "invuln": 0,
+            "cooldown": 0,
+            "bumperCooldown": 0,
+            "ammo": 0,
+            "ammoRecharge": 0,
+            "charge": 0,
+            "mines": 0,
+            "fireHeld": null,
+            "targetId": null,
+            "track": 0,
+            "reviveProgress": 0
+          },
+          {
+            "id": "p2",
+            "faction": "player",
+            "chassis": "decoy",
+            "x": 240,
+            "y": 430,
+            "spawnX": 240,
+            "spawnY": 430,
+            "r": 15,
+            "angle": -1.5707963267948966,
+            "hullAngle": -1.5707963267948966,
+            "hp": 1,
+            "alive": true,
+            "invuln": 0,
+            "cooldown": 0,
+            "bumperCooldown": 0,
+            "ammo": 0,
+            "ammoRecharge": 0,
+            "charge": 0,
+            "mines": 0,
+            "fireHeld": null,
+            "targetId": null,
+            "track": 0,
+            "reviveProgress": 0
+          }
+        ],
+        "enemies": [
+          {
+            "id": "s0",
+            "faction": "enemy",
+            "chassis": null,
+            "x": 840,
+            "y": 430,
+            "spawnX": 840,
+            "spawnY": 430,
+            "r": 15,
+            "angle": 3.141592653589793,
+            "hullAngle": -1.5707963267948966,
+            "hp": 1,
+            "alive": true,
+            "invuln": 0,
+            "cooldown": 998.9000000000001,
+            "bumperCooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
+            "charge": 0,
+            "mines": 0,
+            "fireHeld": null,
+            "targetId": "p2",
+            "track": 0,
+            "reviveProgress": 0
+          }
+        ],
+        "shells": [
+          {
+            "id": 1,
+            "owner": "p1",
+            "faction": "player",
+            "x": 253,
+            "y": 170,
+            "vx": 330,
+            "vy": 0,
+            "bounces": 0,
+            "maxBounces": 1,
+            "dead": false
+          },
+          {
+            "id": 2,
+            "owner": "p2",
+            "faction": "player",
+            "x": 333,
+            "y": 270,
+            "vx": 330,
+            "vy": 0,
+            "bounces": 1,
+            "maxBounces": 1,
+            "dead": false
+          },
+          {
+            "id": 3,
+            "owner": "s0",
+            "faction": "enemy",
+            "x": 400.0000000000002,
+            "y": 370,
+            "vx": 200,
+            "vy": 0,
+            "bounces": 0,
+            "maxBounces": 1,
+            "dead": false
+          }
+        ],
         "mines": [],
         "poms": [],
         "effects": [],
-        "events": ["0.01  DEFEAT", "Synthetic visual fixture: shell-trails"],
+        "events": ["Synthetic visual fixture: shell-trails"],
         "reviveUsed": false,
         "runKind": "campaign",
         "horde": null,
@@ -156991,7 +158237,7 @@
         "deviceScaleFactor": 1,
         "maxTouchPoints": 0,
         "fonts": "loaded",
-        "focusedElement": "",
+        "focusedElement": "stage",
         "focusVisible": true,
         "documentHasFocus": true,
         "visible": "visible"
@@ -156999,15 +158245,15 @@
       "images": [
         {
           "file": "shell-trails.full.png",
-          "sha256": "fad46eb27b3cf78066b9d676992d61ae1518328490e8c1c4b55e8096549147fc"
+          "sha256": "ae763b41c997ce4826469974ea030ad646edb63ff0de62da0403220b5f1c34b5"
         },
         {
           "file": "shell-trails.arena.png",
-          "sha256": "cf293db865f57dd83b0e8bf3256cb233160b0c7e15739a7212fa2c58e7e9fabe"
+          "sha256": "08deb3d8605ef62b2d5008e94506504a57b2c7c02260818598db01a170a37951"
         },
         {
           "file": "shell-trails.detail.png",
-          "sha256": "53ffe3c68733592e628fa157da23093790dbf713ecc026b7008857c9f4366dbb"
+          "sha256": "e91dca0524356e99be980db2bace0a6bc981954ac3198bf7d27bd4d1c7f64929"
         }
       ],
       "expectedFiles": [
@@ -158091,11 +159337,11 @@
       "images": [
         {
           "file": "theme-example-svg-atlas.full.png",
-          "sha256": "ed1015473f599b70e55416899e9a6fdbdc4a48569e5484ea391dfc34fc6bb0ab"
+          "sha256": "6ce709c339be4ea5964d5fc9e7d8cbdeca657a65c50ea88b8e135837b291056a"
         },
         {
           "file": "theme-example-svg-atlas.arena.png",
-          "sha256": "86749ca0d60d8088300d8027d52cc64fa4c5787be6e77a13f7a77e12e2f02a43"
+          "sha256": "411cea500b37630303de897104237ac43a69f661a65377ba24ca4a4ef9391044"
         },
         {
           "file": "theme-example-svg-atlas.detail.png",
@@ -158775,6 +160021,1098 @@
         }
       ],
       "expectedFiles": ["theme-example-coop.full.png", "theme-example-coop.arena.png"]
+    },
+    {
+      "scene": {
+        "id": "theme-iron-curtain-steppe-svg-atlas",
+        "purpose": "Iron Curtain Steppe theme on the dummy map: the overridden enemy and player vehicles, props, shells, poms, mines, effects, and decals in one screen.",
+        "scenario": "coop",
+        "options": {},
+        "fixture": "svg-atlas",
+        "theme": "iron-curtain-steppe",
+        "viewport": {
+          "width": 1440,
+          "height": 1000
+        }
+      },
+      "status": "captured",
+      "error": null,
+      "state": {
+        "room": 0,
+        "mode": "coop",
+        "state": "playing",
+        "time": 0,
+        "ticks": 0,
+        "nextShell": 4,
+        "nextMine": 3,
+        "nextPom": 4,
+        "shots": 3,
+        "bounces": 0,
+        "walls": [
+          {
+            "x": 0,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 40,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 80,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 120,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 160,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 200,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 240,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 280,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 320,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 360,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 400,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 440,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 480,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 520,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 560,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 600,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 640,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 680,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 720,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 760,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 800,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 840,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 880,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 50,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 50,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 90,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 90,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 130,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 200,
+            "y": 130,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 240,
+            "y": 130,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 600,
+            "y": 130,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 640,
+            "y": 130,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 130,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 170,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 170,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 210,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 210,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 250,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 250,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 290,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 290,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 330,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 330,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 370,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 200,
+            "y": 370,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 240,
+            "y": 370,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 600,
+            "y": 370,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 640,
+            "y": 370,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 370,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 410,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 410,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 450,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 450,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 40,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 80,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 120,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 160,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 200,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 240,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 280,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 320,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 360,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 400,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 440,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 480,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 520,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 560,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 600,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 640,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 680,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 720,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 760,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 800,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 840,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 880,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          }
+        ],
+        "corks": [
+          {
+            "id": "atlas-3",
+            "x": 80,
+            "y": 165,
+            "w": 40,
+            "h": 40,
+            "hitsRemaining": 3,
+            "destroyed": false
+          },
+          {
+            "id": "atlas-2",
+            "x": 120,
+            "y": 165,
+            "w": 40,
+            "h": 40,
+            "hitsRemaining": 2,
+            "destroyed": false
+          },
+          {
+            "id": "atlas-1",
+            "x": 160,
+            "y": 165,
+            "w": 40,
+            "h": 40,
+            "hitsRemaining": 1,
+            "destroyed": false
+          }
+        ],
+        "players": [
+          {
+            "id": "p1",
+            "faction": "player",
+            "chassis": "striker",
+            "x": 80,
+            "y": 95,
+            "spawnX": 80,
+            "spawnY": 95,
+            "r": 15,
+            "angle": 0,
+            "hullAngle": 0,
+            "hp": 1,
+            "alive": true,
+            "invuln": 0,
+            "cooldown": 0,
+            "bumperCooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
+            "charge": 0,
+            "mines": 1,
+            "fireHeld": null,
+            "targetId": null,
+            "track": 0,
+            "reviveProgress": 0
+          },
+          {
+            "id": "p2",
+            "faction": "player",
+            "chassis": "striker",
+            "x": 150,
+            "y": 95,
+            "spawnX": 150,
+            "spawnY": 95,
+            "r": 15,
+            "angle": 1.5707963267948966,
+            "hullAngle": 1.5707963267948966,
+            "hp": 1,
+            "alive": true,
+            "invuln": 0,
+            "cooldown": 0,
+            "bumperCooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
+            "charge": 0,
+            "mines": 1,
+            "fireHeld": null,
+            "targetId": null,
+            "track": 0,
+            "reviveProgress": 0
+          },
+          {
+            "id": "p1",
+            "faction": "player",
+            "chassis": "mortar",
+            "x": 220,
+            "y": 95,
+            "spawnX": 220,
+            "spawnY": 95,
+            "r": 15,
+            "angle": 0,
+            "hullAngle": 0,
+            "hp": 1,
+            "alive": true,
+            "invuln": 0,
+            "cooldown": 0,
+            "bumperCooldown": 0,
+            "ammo": 1,
+            "ammoRecharge": 0,
+            "charge": 0,
+            "mines": 2,
+            "fireHeld": null,
+            "targetId": null,
+            "track": 0,
+            "reviveProgress": 0
+          },
+          {
+            "id": "p2",
+            "faction": "player",
+            "chassis": "mortar",
+            "x": 290,
+            "y": 95,
+            "spawnX": 290,
+            "spawnY": 95,
+            "r": 15,
+            "angle": 3.141592653589793,
+            "hullAngle": 3.141592653589793,
+            "hp": 1,
+            "alive": true,
+            "invuln": 0,
+            "cooldown": 0,
+            "bumperCooldown": 0,
+            "ammo": 1,
+            "ammoRecharge": 0,
+            "charge": 0,
+            "mines": 2,
+            "fireHeld": null,
+            "targetId": null,
+            "track": 0,
+            "reviveProgress": 0
+          },
+          {
+            "id": "p1",
+            "faction": "player",
+            "chassis": "bulwark",
+            "x": 360,
+            "y": 95,
+            "spawnX": 360,
+            "spawnY": 95,
+            "r": 15,
+            "angle": 0,
+            "hullAngle": 0,
+            "hp": 1,
+            "alive": true,
+            "invuln": 0,
+            "cooldown": 0,
+            "bumperCooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
+            "charge": 0,
+            "mines": 0,
+            "fireHeld": null,
+            "targetId": null,
+            "track": 0,
+            "reviveProgress": 0
+          },
+          {
+            "id": "p2",
+            "faction": "player",
+            "chassis": "bulwark",
+            "x": 430,
+            "y": 95,
+            "spawnX": 430,
+            "spawnY": 95,
+            "r": 15,
+            "angle": 3.141592653589793,
+            "hullAngle": 3.141592653589793,
+            "hp": 1,
+            "alive": true,
+            "invuln": 0,
+            "cooldown": 0,
+            "bumperCooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
+            "charge": 0,
+            "mines": 0,
+            "fireHeld": null,
+            "targetId": null,
+            "track": 0,
+            "reviveProgress": 0
+          }
+        ],
+        "enemies": [
+          {
+            "id": "s0",
+            "faction": "enemy",
+            "chassis": null,
+            "x": 550,
+            "y": 95,
+            "spawnX": 550,
+            "spawnY": 95,
+            "r": 15,
+            "angle": 0,
+            "hullAngle": 0,
+            "hp": 1,
+            "alive": true,
+            "invuln": 0,
+            "cooldown": 0,
+            "bumperCooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
+            "charge": 0,
+            "mines": 0,
+            "fireHeld": null,
+            "targetId": null,
+            "track": 0,
+            "reviveProgress": 0
+          },
+          {
+            "id": "r1",
+            "faction": "enemy",
+            "chassis": null,
+            "x": 624,
+            "y": 95,
+            "spawnX": 624,
+            "spawnY": 95,
+            "r": 15,
+            "angle": 3.191592653589793,
+            "hullAngle": 3.191592653589793,
+            "hp": 1,
+            "alive": true,
+            "invuln": 0,
+            "cooldown": 0,
+            "bumperCooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
+            "charge": 0,
+            "mines": 0,
+            "fireHeld": null,
+            "targetId": null,
+            "track": 0,
+            "reviveProgress": 0
+          },
+          {
+            "id": "b2",
+            "faction": "enemy",
+            "chassis": null,
+            "x": 698,
+            "y": 95,
+            "spawnX": 698,
+            "spawnY": 95,
+            "r": 18,
+            "angle": 0.1,
+            "hullAngle": 0.1,
+            "hp": 1,
+            "alive": true,
+            "invuln": 0,
+            "cooldown": 0,
+            "bumperCooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
+            "charge": 0,
+            "mines": 0,
+            "fireHeld": null,
+            "targetId": null,
+            "track": 0,
+            "reviveProgress": 0
+          },
+          {
+            "id": "l3",
+            "faction": "enemy",
+            "chassis": null,
+            "x": 772,
+            "y": 95,
+            "spawnX": 772,
+            "spawnY": 95,
+            "r": 15,
+            "angle": 3.291592653589793,
+            "hullAngle": 3.291592653589793,
+            "hp": 1,
+            "alive": true,
+            "invuln": 0,
+            "cooldown": 0,
+            "bumperCooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
+            "charge": 0,
+            "mines": 0,
+            "fireHeld": null,
+            "targetId": null,
+            "track": 0,
+            "reviveProgress": 0
+          },
+          {
+            "id": "p4",
+            "faction": "enemy",
+            "chassis": null,
+            "x": 846,
+            "y": 95,
+            "spawnX": 846,
+            "spawnY": 95,
+            "r": 15,
+            "angle": 0.2,
+            "hullAngle": 0.2,
+            "hp": 1,
+            "alive": true,
+            "invuln": 0,
+            "cooldown": 0,
+            "bumperCooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
+            "charge": 0,
+            "mines": 0,
+            "fireHeld": null,
+            "targetId": null,
+            "track": 0,
+            "reviveProgress": 0
+          }
+        ],
+        "shells": [
+          {
+            "id": 1,
+            "owner": "p1",
+            "faction": "player",
+            "x": 80,
+            "y": 245,
+            "vx": 260,
+            "vy": 0,
+            "bounces": 0,
+            "maxBounces": 1,
+            "dead": false
+          },
+          {
+            "id": 2,
+            "owner": "p2",
+            "faction": "player",
+            "x": 125,
+            "y": 245,
+            "vx": 260,
+            "vy": 0,
+            "bounces": 1,
+            "maxBounces": 1,
+            "dead": false
+          },
+          {
+            "id": 3,
+            "owner": "s0",
+            "faction": "enemy",
+            "x": 170,
+            "y": 245,
+            "vx": -230,
+            "vy": 0,
+            "bounces": 0,
+            "maxBounces": 1,
+            "dead": false
+          }
+        ],
+        "mines": [
+          {
+            "id": 1,
+            "owner": "p1",
+            "faction": "player",
+            "x": 300,
+            "y": 185,
+            "state": "arming",
+            "age": 0.2,
+            "armLeft": 0.175,
+            "fuseLeft": null,
+            "warnLeft": 0,
+            "dead": false
+          },
+          {
+            "id": 2,
+            "owner": "p2",
+            "faction": "player",
+            "x": 345,
+            "y": 185,
+            "state": "armed",
+            "age": 1,
+            "armLeft": 0,
+            "fuseLeft": null,
+            "warnLeft": 0,
+            "dead": false
+          }
+        ],
+        "poms": [
+          {
+            "id": 1,
+            "faction": "player",
+            "x": 260,
+            "y": 235,
+            "tx": 260,
+            "ty": 260,
+            "flight": 0.2,
+            "blast": 40,
+            "dead": false
+          },
+          {
+            "id": 2,
+            "faction": "player",
+            "x": 350,
+            "y": 235,
+            "tx": 350,
+            "ty": 260,
+            "flight": 0.25,
+            "blast": 40,
+            "dead": false
+          },
+          {
+            "id": 3,
+            "faction": "enemy",
+            "x": 450,
+            "y": 235,
+            "tx": 450,
+            "ty": 260,
+            "flight": 0.3,
+            "blast": 40,
+            "dead": false
+          }
+        ],
+        "effects": [
+          {
+            "x": 90,
+            "y": 350,
+            "type": "spark",
+            "age": 0.1,
+            "life": 0.5,
+            "seed": 1.2
+          },
+          {
+            "x": 162,
+            "y": 350,
+            "type": "poof",
+            "age": 0.1,
+            "life": 0.5,
+            "seed": 1.6
+          },
+          {
+            "x": 234,
+            "y": 350,
+            "type": "shell-cancel",
+            "age": 0.1,
+            "life": 0.5,
+            "seed": 2
+          },
+          {
+            "x": 306,
+            "y": 350,
+            "type": "muzzle",
+            "age": 0.1,
+            "life": 0.5,
+            "seed": 2.4000000000000004
+          },
+          {
+            "x": 378,
+            "y": 350,
+            "type": "ricochet",
+            "age": 0.1,
+            "life": 0.5,
+            "seed": 2.8
+          },
+          {
+            "x": 450,
+            "y": 350,
+            "type": "explosion-smoke",
+            "age": 0.1,
+            "life": 0.5,
+            "seed": 3.2
+          },
+          {
+            "x": 522,
+            "y": 350,
+            "type": "explosion-debris",
+            "age": 0.1,
+            "life": 0.5,
+            "seed": 3.6000000000000005
+          },
+          {
+            "x": 594,
+            "y": 350,
+            "type": "explosion",
+            "age": 0.1,
+            "life": 0.5,
+            "seed": 4
+          },
+          {
+            "x": 666,
+            "y": 350,
+            "type": "explosion-flash",
+            "age": 0.1,
+            "life": 0.5,
+            "seed": 4.4
+          }
+        ],
+        "events": ["Synthetic visual fixture: svg-atlas"],
+        "reviveUsed": false,
+        "runKind": "horde",
+        "horde": {
+          "phase": "gate-telegraph",
+          "wave": 1,
+          "intermissionLeft": 3,
+          "telegraphLeft": 0,
+          "activeGates": ["north", "south", "west", "east"],
+          "queue": [],
+          "waveEnemyIds": [],
+          "spawned": 0,
+          "alive": 0,
+          "destroyed": 0,
+          "spawnWait": 0,
+          "stats": {
+            "wavesReached": 1,
+            "wavesCleared": 0,
+            "enemiesDestroyed": 0,
+            "playerDowns": 0,
+            "waveRevives": 0,
+            "time": 0,
+            "killsByKind": {
+              "sentry": 0,
+              "roamer": 0,
+              "bruiser": 0,
+              "lobber": 0,
+              "prankster": 0
+            },
+            "playerKills": [0, 0],
+            "downsByPlayer": [0, 0]
+          }
+        },
+        "gates": [
+          {
+            "id": "north",
+            "side": "top",
+            "x": 460,
+            "y": 30,
+            "angle": 1.5707963267948966,
+            "entryX": 460,
+            "entryY": 70
+          },
+          {
+            "id": "south",
+            "side": "bottom",
+            "x": 460,
+            "y": 510,
+            "angle": -1.5707963267948966,
+            "entryX": 460,
+            "entryY": 470
+          },
+          {
+            "id": "west",
+            "side": "left",
+            "x": 20,
+            "y": 230,
+            "angle": 0,
+            "entryX": 60,
+            "entryY": 230
+          },
+          {
+            "id": "east",
+            "side": "right",
+            "x": 940,
+            "y": 230,
+            "angle": 3.141592653589793,
+            "entryX": 900,
+            "entryY": 230
+          }
+        ]
+      },
+      "renderContext": {
+        "canvasBounds": {
+          "x": 6,
+          "y": 98.375,
+          "width": 1428,
+          "height": 803.25
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 1000
+        },
+        "mobileContext": null,
+        "fullscreenContext": null,
+        "deviceScaleFactor": 1,
+        "maxTouchPoints": 0,
+        "fonts": "loaded",
+        "focusedElement": "stage",
+        "focusVisible": true,
+        "documentHasFocus": true,
+        "visible": "visible"
+      },
+      "images": [
+        {
+          "file": "theme-iron-curtain-steppe-svg-atlas.full.png",
+          "sha256": "68071cce34a2aad6c476a5933580a2ba2957bf266a453a86aa77937d98adf2b2"
+        },
+        {
+          "file": "theme-iron-curtain-steppe-svg-atlas.arena.png",
+          "sha256": "bb4e8d83d70973013d085a91010c68418ee2e10c6e6626e64f41ab55993a16d7"
+        },
+        {
+          "file": "theme-iron-curtain-steppe-svg-atlas.detail.png",
+          "sha256": "a8ee2452ebbe651626cc970a63f8fc3b95d2ed9b7574c8de38ff7eb7d13ce024"
+        }
+      ],
+      "expectedFiles": [
+        "theme-iron-curtain-steppe-svg-atlas.full.png",
+        "theme-iron-curtain-steppe-svg-atlas.arena.png",
+        "theme-iron-curtain-steppe-svg-atlas.detail.png"
+      ]
     },
     {
       "scene": {
@@ -160521,11 +162859,11 @@
       "images": [
         {
           "file": "theme-night-workbench-svg-atlas.full.png",
-          "sha256": "08f7e2794298cf6475de694f54ad29b07bb7ffd7bdd275ec52b34f7e6cea66eb"
+          "sha256": "79ad53660b3307f5ed835efd1ffc7bfc437797fe3f756ccaaacc28ab3be3d42f"
         },
         {
           "file": "theme-night-workbench-svg-atlas.arena.png",
-          "sha256": "5dd094f5e1c7de104570178cc15b8bdeb026fa26c5237fcdad0ea65b23aa6a43"
+          "sha256": "528e108dc0b59c23bc0eee31b7e7cbcc70e08864752f9de25b215b5f96990224"
         },
         {
           "file": "theme-night-workbench-svg-atlas.detail.png",
@@ -161211,6 +163549,587 @@
     },
     {
       "scene": {
+        "id": "guide-halos-off",
+        "purpose": "The guide-halos fixture with Guide halos off: plain aim guide, Bruiser telegraph, and wreck label colors.",
+        "scenario": "coop",
+        "options": {},
+        "fixture": "guide-halos",
+        "visualOptions": {
+          "haloGuides": false
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 1000
+        }
+      },
+      "status": "captured",
+      "error": null,
+      "state": {
+        "room": 0,
+        "mode": "coop",
+        "state": "playing",
+        "time": 0,
+        "ticks": 0,
+        "nextShell": 0,
+        "nextMine": 0,
+        "nextPom": 0,
+        "shots": 0,
+        "bounces": 0,
+        "walls": [
+          {
+            "x": 0,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 40,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 80,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 120,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 160,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 200,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 240,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 280,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 320,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 360,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 400,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 440,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 480,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 520,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 560,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 600,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 640,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 680,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 720,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 760,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 800,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 840,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 880,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 50,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 50,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 90,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 90,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 130,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 130,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 170,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 170,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 210,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 210,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 250,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 250,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 290,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 290,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 330,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 330,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 370,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 370,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 410,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 410,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 450,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 450,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 0,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 40,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 80,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 120,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 160,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 200,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 240,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 280,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 320,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 360,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 400,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 440,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 480,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 520,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 560,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 600,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 640,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 680,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 720,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 760,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 800,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 840,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 880,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "x": 920,
+            "y": 490,
+            "w": 40,
+            "h": 40
+          }
+        ],
+        "corks": [],
+        "players": [
+          {
+            "id": "p1",
+            "faction": "player",
+            "chassis": "striker",
+            "x": 200,
+            "y": 270,
+            "spawnX": 200,
+            "spawnY": 270,
+            "r": 15,
+            "angle": 0,
+            "hullAngle": -1.5707963267948966,
+            "hp": 1,
+            "alive": true,
+            "invuln": 0,
+            "cooldown": 0,
+            "bumperCooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
+            "charge": 0,
+            "mines": 1,
+            "fireHeld": null,
+            "targetId": null,
+            "track": 0,
+            "reviveProgress": 0
+          },
+          {
+            "id": "p2",
+            "faction": "player",
+            "chassis": "striker",
+            "x": 800,
+            "y": 450,
+            "spawnX": 800,
+            "spawnY": 450,
+            "r": 15,
+            "angle": -1.5707963267948966,
+            "hullAngle": -1.5707963267948966,
+            "hp": 0,
+            "alive": false,
+            "invuln": 0,
+            "cooldown": 0,
+            "bumperCooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
+            "charge": 0,
+            "mines": 1,
+            "fireHeld": null,
+            "targetId": null,
+            "track": 0,
+            "reviveProgress": 0
+          }
+        ],
+        "enemies": [
+          {
+            "id": "b0",
+            "faction": "enemy",
+            "chassis": null,
+            "x": 760,
+            "y": 200,
+            "spawnX": 760,
+            "spawnY": 200,
+            "r": 18,
+            "angle": -1.5707963267948966,
+            "hullAngle": -1.5707963267948966,
+            "hp": 1,
+            "alive": true,
+            "invuln": 0,
+            "cooldown": 0,
+            "bumperCooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
+            "charge": 0,
+            "mines": 0,
+            "fireHeld": null,
+            "targetId": null,
+            "track": 0,
+            "reviveProgress": 0
+          }
+        ],
+        "shells": [],
+        "mines": [],
+        "poms": [],
+        "effects": [],
+        "events": ["Synthetic visual fixture: guide-halos"],
+        "reviveUsed": false,
+        "runKind": "campaign",
+        "horde": null,
+        "gates": []
+      },
+      "renderContext": {
+        "canvasBounds": {
+          "x": 6,
+          "y": 98.375,
+          "width": 1428,
+          "height": 803.25
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 1000
+        },
+        "mobileContext": null,
+        "fullscreenContext": null,
+        "deviceScaleFactor": 1,
+        "maxTouchPoints": 0,
+        "fonts": "loaded",
+        "focusedElement": "stage",
+        "focusVisible": true,
+        "documentHasFocus": true,
+        "visible": "visible"
+      },
+      "images": [
+        {
+          "file": "guide-halos-off.full.png",
+          "sha256": "ddb08a9d385c3047079c84ba15c5547ef6f91fe4ac19fbfa1b79d814682b7d82"
+        },
+        {
+          "file": "guide-halos-off.arena.png",
+          "sha256": "fafb724282d5e99f00fd4e376b3f0554c61d1902ea1ecf5e0314189fe16e1099"
+        },
+        {
+          "file": "guide-halos-off.detail.png",
+          "sha256": "2114d2fb6a4959f99eca71746dbdfd7fb58582f113e3c8025e858b3f2cd74854"
+        }
+      ],
+      "expectedFiles": [
+        "guide-halos-off.full.png",
+        "guide-halos-off.arena.png",
+        "guide-halos-off.detail.png"
+      ]
+    },
+    {
+      "scene": {
         "id": "shell-trails-off",
         "purpose": "The same shell-trails fixture with the Trails option off: no trail is drawn.",
         "scenario": "coop",
@@ -161230,9 +164149,9 @@
       "state": {
         "room": 0,
         "mode": "coop",
-        "state": "defeat",
-        "time": 0.008333333333333333,
-        "ticks": 1,
+        "state": "playing",
+        "time": 0.09999999999999999,
+        "ticks": 12,
         "nextShell": 4,
         "nextMine": 0,
         "nextPom": 0,
@@ -161661,13 +164580,127 @@
           }
         ],
         "corks": [],
-        "players": [],
-        "enemies": [],
-        "shells": [],
+        "players": [
+          {
+            "id": "p1",
+            "faction": "player",
+            "chassis": "decoy",
+            "x": 140,
+            "y": 430,
+            "spawnX": 140,
+            "spawnY": 430,
+            "r": 15,
+            "angle": -1.5707963267948966,
+            "hullAngle": -1.5707963267948966,
+            "hp": 1,
+            "alive": true,
+            "invuln": 0,
+            "cooldown": 0,
+            "bumperCooldown": 0,
+            "ammo": 0,
+            "ammoRecharge": 0,
+            "charge": 0,
+            "mines": 0,
+            "fireHeld": null,
+            "targetId": null,
+            "track": 0,
+            "reviveProgress": 0
+          },
+          {
+            "id": "p2",
+            "faction": "player",
+            "chassis": "decoy",
+            "x": 240,
+            "y": 430,
+            "spawnX": 240,
+            "spawnY": 430,
+            "r": 15,
+            "angle": -1.5707963267948966,
+            "hullAngle": -1.5707963267948966,
+            "hp": 1,
+            "alive": true,
+            "invuln": 0,
+            "cooldown": 0,
+            "bumperCooldown": 0,
+            "ammo": 0,
+            "ammoRecharge": 0,
+            "charge": 0,
+            "mines": 0,
+            "fireHeld": null,
+            "targetId": null,
+            "track": 0,
+            "reviveProgress": 0
+          }
+        ],
+        "enemies": [
+          {
+            "id": "s0",
+            "faction": "enemy",
+            "chassis": null,
+            "x": 840,
+            "y": 430,
+            "spawnX": 840,
+            "spawnY": 430,
+            "r": 15,
+            "angle": 3.141592653589793,
+            "hullAngle": -1.5707963267948966,
+            "hp": 1,
+            "alive": true,
+            "invuln": 0,
+            "cooldown": 998.9000000000001,
+            "bumperCooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
+            "charge": 0,
+            "mines": 0,
+            "fireHeld": null,
+            "targetId": "p2",
+            "track": 0,
+            "reviveProgress": 0
+          }
+        ],
+        "shells": [
+          {
+            "id": 1,
+            "owner": "p1",
+            "faction": "player",
+            "x": 253,
+            "y": 170,
+            "vx": 330,
+            "vy": 0,
+            "bounces": 0,
+            "maxBounces": 1,
+            "dead": false
+          },
+          {
+            "id": 2,
+            "owner": "p2",
+            "faction": "player",
+            "x": 333,
+            "y": 270,
+            "vx": 330,
+            "vy": 0,
+            "bounces": 1,
+            "maxBounces": 1,
+            "dead": false
+          },
+          {
+            "id": 3,
+            "owner": "s0",
+            "faction": "enemy",
+            "x": 400.0000000000002,
+            "y": 370,
+            "vx": 200,
+            "vy": 0,
+            "bounces": 0,
+            "maxBounces": 1,
+            "dead": false
+          }
+        ],
         "mines": [],
         "poms": [],
         "effects": [],
-        "events": ["0.01  DEFEAT", "Synthetic visual fixture: shell-trails"],
+        "events": ["Synthetic visual fixture: shell-trails"],
         "reviveUsed": false,
         "runKind": "campaign",
         "horde": null,
@@ -161689,7 +164722,7 @@
         "deviceScaleFactor": 1,
         "maxTouchPoints": 0,
         "fonts": "loaded",
-        "focusedElement": "",
+        "focusedElement": "stage",
         "focusVisible": true,
         "documentHasFocus": true,
         "visible": "visible"
@@ -161697,15 +164730,15 @@
       "images": [
         {
           "file": "shell-trails-off.full.png",
-          "sha256": "fad46eb27b3cf78066b9d676992d61ae1518328490e8c1c4b55e8096549147fc"
+          "sha256": "5f1778db707320e6d84da6b6f06451d92e0d41c2d6367f2587e8b9e081052be4"
         },
         {
           "file": "shell-trails-off.arena.png",
-          "sha256": "cf293db865f57dd83b0e8bf3256cb233160b0c7e15739a7212fa2c58e7e9fabe"
+          "sha256": "78a6ffa2689e48736552aaf42e27d6684c1e13f654f3a1556a9d588084081f65"
         },
         {
           "file": "shell-trails-off.detail.png",
-          "sha256": "53ffe3c68733592e628fa157da23093790dbf713ecc026b7008857c9f4366dbb"
+          "sha256": "9a3f2897cc4300368268db3bdc69c1cd6724ecdfb4ed3d6caaebe09539d5d807"
         }
       ],
       "expectedFiles": [
@@ -161733,9 +164766,9 @@
       "state": {
         "room": 0,
         "mode": "coop",
-        "state": "defeat",
-        "time": 0.008333333333333333,
-        "ticks": 1,
+        "state": "playing",
+        "time": 0.09999999999999999,
+        "ticks": 12,
         "nextShell": 4,
         "nextMine": 0,
         "nextPom": 0,
@@ -162164,13 +165197,127 @@
           }
         ],
         "corks": [],
-        "players": [],
-        "enemies": [],
-        "shells": [],
+        "players": [
+          {
+            "id": "p1",
+            "faction": "player",
+            "chassis": "decoy",
+            "x": 140,
+            "y": 430,
+            "spawnX": 140,
+            "spawnY": 430,
+            "r": 15,
+            "angle": -1.5707963267948966,
+            "hullAngle": -1.5707963267948966,
+            "hp": 1,
+            "alive": true,
+            "invuln": 0,
+            "cooldown": 0,
+            "bumperCooldown": 0,
+            "ammo": 0,
+            "ammoRecharge": 0,
+            "charge": 0,
+            "mines": 0,
+            "fireHeld": null,
+            "targetId": null,
+            "track": 0,
+            "reviveProgress": 0
+          },
+          {
+            "id": "p2",
+            "faction": "player",
+            "chassis": "decoy",
+            "x": 240,
+            "y": 430,
+            "spawnX": 240,
+            "spawnY": 430,
+            "r": 15,
+            "angle": -1.5707963267948966,
+            "hullAngle": -1.5707963267948966,
+            "hp": 1,
+            "alive": true,
+            "invuln": 0,
+            "cooldown": 0,
+            "bumperCooldown": 0,
+            "ammo": 0,
+            "ammoRecharge": 0,
+            "charge": 0,
+            "mines": 0,
+            "fireHeld": null,
+            "targetId": null,
+            "track": 0,
+            "reviveProgress": 0
+          }
+        ],
+        "enemies": [
+          {
+            "id": "s0",
+            "faction": "enemy",
+            "chassis": null,
+            "x": 840,
+            "y": 430,
+            "spawnX": 840,
+            "spawnY": 430,
+            "r": 15,
+            "angle": 3.141592653589793,
+            "hullAngle": -1.5707963267948966,
+            "hp": 1,
+            "alive": true,
+            "invuln": 0,
+            "cooldown": 998.9000000000001,
+            "bumperCooldown": 0,
+            "ammo": 2,
+            "ammoRecharge": 0,
+            "charge": 0,
+            "mines": 0,
+            "fireHeld": null,
+            "targetId": "p2",
+            "track": 0,
+            "reviveProgress": 0
+          }
+        ],
+        "shells": [
+          {
+            "id": 1,
+            "owner": "p1",
+            "faction": "player",
+            "x": 253,
+            "y": 170,
+            "vx": 330,
+            "vy": 0,
+            "bounces": 0,
+            "maxBounces": 1,
+            "dead": false
+          },
+          {
+            "id": 2,
+            "owner": "p2",
+            "faction": "player",
+            "x": 333,
+            "y": 270,
+            "vx": 330,
+            "vy": 0,
+            "bounces": 1,
+            "maxBounces": 1,
+            "dead": false
+          },
+          {
+            "id": 3,
+            "owner": "s0",
+            "faction": "enemy",
+            "x": 400.0000000000002,
+            "y": 370,
+            "vx": 200,
+            "vy": 0,
+            "bounces": 0,
+            "maxBounces": 1,
+            "dead": false
+          }
+        ],
         "mines": [],
         "poms": [],
         "effects": [],
-        "events": ["0.01  DEFEAT", "Synthetic visual fixture: shell-trails"],
+        "events": ["Synthetic visual fixture: shell-trails"],
         "reviveUsed": false,
         "runKind": "campaign",
         "horde": null,
@@ -162192,7 +165339,7 @@
         "deviceScaleFactor": 1,
         "maxTouchPoints": 0,
         "fonts": "loaded",
-        "focusedElement": "",
+        "focusedElement": "stage",
         "focusVisible": true,
         "documentHasFocus": true,
         "visible": "visible"
@@ -162200,15 +165347,15 @@
       "images": [
         {
           "file": "theme-night-workbench-trails.full.png",
-          "sha256": "2f27ba33c972e8e8e3efd21d25f565a48dd223a0b58f87ca59c77d85844ac3a4"
+          "sha256": "14a045bcf64fe57129375b16d475aef7a4cbd8f4c7a578927556e0342666c2b9"
         },
         {
           "file": "theme-night-workbench-trails.arena.png",
-          "sha256": "ea58a41d7de7c12c543c3be60d6a8f1adfa3d7fc868cdf3c5456b3f6eb1a56d0"
+          "sha256": "5efc767bd5c66e15819798ed1836e9ca4d50e29fb235474345f671747bf449fb"
         },
         {
           "file": "theme-night-workbench-trails.detail.png",
-          "sha256": "a8d738da0e7e4d5b1a2a7b9183f2b2a5c6a72d29080981cf561514af471eeece"
+          "sha256": "b4fdf9517ba7eb0a6417bb8750d7ce434f0febc23fdcce6530c34ae44e1462e1"
         }
       ],
       "expectedFiles": [
