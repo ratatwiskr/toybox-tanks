@@ -44,7 +44,7 @@ export const MORTAR: ChassisSpec = {
   shellRechargeTime: 1.0,
   mineStock: 2,
   mineLayCooldown: 0.5,
-  wallBounces: 1,
+  wallBounces: 0,
   armed: true,
   lure: false,
 };

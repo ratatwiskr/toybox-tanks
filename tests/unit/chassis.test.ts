@@ -53,6 +53,7 @@ describe('chassis table', () => {
     expect(STRIKER.armed).toBe(true);
     expect(STRIKER.lure).toBe(false);
     expect(CHASSIS.mortar.lure).toBe(false);
+    expect(CHASSIS.mortar.wallBounces).toBe(0);
     expect(CHASSIS.bulwark.lure).toBe(false);
     expect(CHASSIS.decoy).toBe(DECOY);
   });
