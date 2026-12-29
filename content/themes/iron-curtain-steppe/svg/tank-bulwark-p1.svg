@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <g id="hull">
+    <rect x="16" y="24" width="102" height="86" rx="6" fill="#1b1f18" opacity="0.5" />
+    <rect x="14" y="18" width="94" height="22" rx="4" fill="#22272a" stroke="#111417" stroke-width="3" />
+    <rect x="14" y="88" width="94" height="22" rx="4" fill="#22272a" stroke="#111417" stroke-width="3" />
+    <polygon points="18,34 96,34 104,44 104,84 96,94 18,94" fill="#2a7cb8" stroke="#112b3d" stroke-width="3" />
+    
+    <polygon points="98,20 120,38 120,90 98,108 106,88 106,40" fill="#7ec2f2" stroke="#112b3d" stroke-width="3" />
+  </g>
+  <g id="windup-key" />
+  <g id="turret">
+    <rect x="58" y="59" width="46" height="10" rx="2" fill="#3b4c57" stroke="#131c21" stroke-width="2.5" />
+    <polygon points="38,44 70,44 80,54 80,74 70,84 38,84 32,74 32,54" fill="#348fd1" stroke="#112b3d" stroke-width="3" />
+    <circle cx="54" cy="64" r="8.5" fill="#1f5e8c" stroke="#112b3d" stroke-width="2" />
+  </g>
+</svg>

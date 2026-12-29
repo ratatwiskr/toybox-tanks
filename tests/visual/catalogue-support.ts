@@ -389,6 +389,16 @@ export function captureScenes(): CaptureScene[] {
       views: ['full', 'arena'],
     },
     {
+      id: 'theme-iron-curtain-steppe-svg-atlas',
+      purpose:
+        'Iron Curtain Steppe theme on the dummy map: the overridden enemy and player vehicles, props, shells, poms, mines, effects, and decals in one screen.',
+      scenario: 'coop',
+      options: {},
+      fixture: 'svg-atlas',
+      theme: 'iron-curtain-steppe',
+      viewport,
+    },
+    {
       id: 'theme-night-workbench-options',
       purpose:
         'Options under the Night Workbench theme: the Style row shows the Night Workbench label next to the Trails and Guide halos toggles.',

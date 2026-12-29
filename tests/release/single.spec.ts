@@ -77,6 +77,10 @@ test.describe('single-file release smoke', () => {
     await expect.poll(() => canvasSignature(page)).not.toBe(defaultSignature);
 
     await style.click();
+    await expect(style).toHaveText('Iron Curtain Steppe');
+    await expect.poll(() => canvasSignature(page)).not.toBe(defaultSignature);
+
+    await style.click();
     await expect(style).toHaveText('Night Workbench');
     await expect.poll(() => canvasSignature(page)).not.toBe(defaultSignature);
 

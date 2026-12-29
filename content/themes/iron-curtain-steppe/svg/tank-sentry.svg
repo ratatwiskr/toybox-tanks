@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <g id="hull">
+    <circle cx="66" cy="68" r="46" fill="#1b1f18" opacity="0.45" />
+    
+    <rect x="14" y="14" width="24" height="24" rx="4" fill="#3a4045" stroke="#14171a" stroke-width="3" />
+    <rect x="90" y="14" width="24" height="24" rx="4" fill="#3a4045" stroke="#14171a" stroke-width="3" />
+    <rect x="14" y="90" width="24" height="24" rx="4" fill="#3a4045" stroke="#14171a" stroke-width="3" />
+    <rect x="90" y="90" width="24" height="24" rx="4" fill="#3a4045" stroke="#14171a" stroke-width="3" />
+    <g fill="#7a8288">
+      <circle cx="26" cy="26" r="3" /><circle cx="102" cy="26" r="3" />
+      <circle cx="26" cy="102" r="3" /><circle cx="102" cy="102" r="3" />
+    </g>
+    
+    <polygon points="34,26 94,26 112,64 94,102 34,102 16,64" fill="#464d52" stroke="#1a1e21" stroke-width="3.5" />
+    <circle cx="64" cy="64" r="32" fill="#2c3135" stroke="#14171a" stroke-width="3" />
+  </g>
+  <g id="windup-key" />
+  <g id="turret">
+    
+    <rect x="64" y="59" width="56" height="10" rx="2" fill="#33383d" stroke="#111417" stroke-width="2.5" />
+    <rect x="112" y="56" width="9" height="16" rx="1.5" fill="#c93838" stroke="#111417" stroke-width="2" />
+    
+    <polygon points="44,44 76,44 88,56 88,72 76,84 44,84 36,72 36,56" fill="#c93838" stroke="#360e0e" stroke-width="3" />
+    <circle cx="60" cy="64" r="9" fill="#25292d" stroke="#111417" stroke-width="2" />
+    <circle cx="60" cy="64" r="4" fill="#ff6b6b" />
+  </g>
+</svg>
