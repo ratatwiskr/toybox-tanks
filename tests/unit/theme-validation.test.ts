@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
@@ -218,5 +218,43 @@ describe('theme validation', () => {
       'tank-p1.svg',
       'wall.svg',
     ]);
+  });
+
+  it('keeps the checked-in night-workbench theme valid against the default art', () => {
+    const defaultDir = fileURLToPath(new URL('../../src/assets/svg/', import.meta.url));
+    const defaults: Record<string, string> = {};
+    for (const definition of Object.values(ASSET_MANIFEST)) {
+      defaults[definition.file] = readFileSync(`${defaultDir}${definition.file}`, 'utf8');
+    }
+    const themeDir = fileURLToPath(
+      new URL('../../content/themes/night-workbench/svg/', import.meta.url),
+    );
+    const svgs: Record<string, string> = {};
+    for (const file of readdirSync(themeDir)) {
+      if (file.endsWith('.svg')) {
+        svgs[file] = readFileSync(`${themeDir}${file}`, 'utf8');
+      }
+    }
+    const result = validateThemeSet([{ folder: 'night-workbench', svgs }], {
+      defaultSvgs: defaults,
+    });
+    expect(result.errors).toEqual([]);
+    expect(result.themes).toHaveLength(1);
+    const theme = result.themes[0];
+    expect(theme).toMatchObject({
+      id: 'night-workbench',
+      label: 'Night Workbench',
+      floor: { tileSize: 160 },
+    });
+    const files = Object.keys(theme?.sources ?? {});
+    for (const definition of Object.values(ASSET_MANIFEST)) {
+      expect(files, definition.file).toContain(definition.file);
+    }
+    expect(files).toContain('floor.svg');
+    expect(files).toContain('shell-player-bounced.svg');
+    expect(svgs['shell-player-bounced.svg']).not.toBe(svgs['shell-player.svg']);
+    expect(svgs['shell-p2-bounced.svg']).not.toBe(svgs['shell-p2.svg']);
+    expect(svgs['shell-enemy-bounced.svg']).not.toBe(svgs['shell-enemy.svg']);
+    expect(svgs['tank-p1.svg'] ?? '').not.toContain('c2pa');
   });
 });

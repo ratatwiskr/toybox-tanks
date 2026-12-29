@@ -6,6 +6,7 @@ import { ASSET_MANIFEST } from '../../src/render/asset-manifest';
 import { arcLandingPoint } from '../../src/sim/ballistics';
 import { MORTAR_WEAPON } from '../../src/sim/chassis';
 import { createRenderer, drawPickupGlow } from '../../src/render/renderer';
+import { DEFAULT_VISUAL_OPTIONS } from '../../src/render/visual-options';
 import type {
   CorkImages,
   RenderCanvas,
@@ -100,6 +101,7 @@ interface RecordedPath {
 interface RecordedText {
   readonly text: string;
   readonly rotation: number;
+  readonly style: string;
 }
 
 interface RecordedFillRect extends RecordedRect {
@@ -148,6 +150,7 @@ class RecordingContext extends StubContext {
   readonly drawImageTransforms: RecordedImageTransform[] = [];
   readonly drawImageWorldPositions: RecordedDrawPosition[] = [];
   readonly createdPattern = {} as unknown as CanvasPattern;
+  readonly operations: string[] = [];
   patternAvailable = true;
   private points: Array<{ x: number; y: number }> = [];
   private rect: RecordedRect | null = null;
@@ -165,6 +168,7 @@ class RecordingContext extends StubContext {
   }
 
   override arc(x: number, y: number, radius: number, start: number, end: number): void {
+    this.operations.push(`arc:${typeof this.fillStyle === 'string' ? this.fillStyle : ''}`);
     this.arcs.push({
       x,
       y,
@@ -191,6 +195,7 @@ class RecordingContext extends StubContext {
     dWidth?: number,
     dHeight?: number,
   ): void {
+    this.operations.push('image');
     this.drawImages.push({
       image,
       x: dx,
@@ -259,7 +264,11 @@ class RecordingContext extends StubContext {
   }
 
   override fillText(text: string): void {
-    this.texts.push({ text, rotation: this.rotation });
+    this.texts.push({
+      text,
+      rotation: this.rotation,
+      style: typeof this.fillStyle === 'string' ? this.fillStyle : '',
+    });
   }
 
   override stroke(): void {
@@ -721,7 +730,9 @@ describe('tank body and turret rendering', () => {
     expect(drawn).not.toContain(layers.turret);
     expect(
       canvas.recording.strokes.some(
-        (stroke) => stroke.style === '#17688980' && stroke.points.length === 2,
+        (stroke) =>
+          (stroke.style === '#8fe6ff' || stroke.style === '#17688980') &&
+          stroke.points.length === 2,
       ),
     ).toBe(false);
   });
@@ -820,9 +831,7 @@ describe('tank body and turret rendering', () => {
       return renderRecorded(world);
     };
     const aimLines = (context: RecordingContext): readonly RecordedPath[] =>
-      context.strokes.filter(
-        (stroke) => stroke.style === '#17688980' && stroke.points.length === 2,
-      );
+      context.strokes.filter((stroke) => stroke.style === '#8fe6ff' && stroke.points.length === 2);
 
     expect(aimLines(renderAim(1))).toHaveLength(2);
     const spent = renderAim(0);
@@ -843,9 +852,7 @@ describe('tank body and turret rendering', () => {
     };
 
     const aimLines = (context: RecordingContext): readonly RecordedPath[] =>
-      context.strokes.filter(
-        (stroke) => stroke.style === '#17688980' && stroke.points.length === 2,
-      );
+      context.strokes.filter((stroke) => stroke.style === '#8fe6ff' && stroke.points.length === 2);
 
     const striker = renderAim('striker');
     expect(aimLines(striker)).toHaveLength(2);
@@ -1183,7 +1190,7 @@ describe('SVG tank layer rendering', () => {
 });
 
 describe('sprite and effect art rendering', () => {
-  it('draws shell art by faction at manifest size and keeps the bounce ring', () => {
+  it('selects shell and bounced shell art for P1, P2, and enemies without the old ring', () => {
     const world = createWorld(0, 'coop');
     world.players = [];
     world.enemies = [];
@@ -1204,9 +1211,37 @@ describe('sprite and effect art rendering', () => {
       },
       {
         id: 2,
+        owner: 'p1',
+        faction: 'player',
+        x: 420,
+        y: 200,
+        vx: 330,
+        vy: 0,
+        bounces: 1,
+        maxBounces: 1,
+        bumperBounces: 0,
+        age: 0,
+        dead: false,
+      },
+      {
+        id: 3,
+        owner: 'p2',
+        faction: 'player',
+        x: 560,
+        y: 200,
+        vx: 330,
+        vy: 0,
+        bounces: 1,
+        maxBounces: 1,
+        bumperBounces: 0,
+        age: 0,
+        dead: false,
+      },
+      {
+        id: 4,
         owner: 'e1',
         faction: 'enemy',
-        x: 500,
+        x: 700,
         y: 200,
         vx: -200,
         vy: 0,
@@ -1217,9 +1252,15 @@ describe('sprite and effect art rendering', () => {
         dead: false,
       },
     ];
+    const playerImage = {} as unknown as CanvasImageSource;
+    const p1Bounced = {} as unknown as CanvasImageSource;
+    const p2Bounced = {} as unknown as CanvasImageSource;
+    const enemyBounced = {} as unknown as CanvasImageSource;
     const images = {
-      'shell-player': {} as unknown as CanvasImageSource,
-      'shell-enemy': {} as unknown as CanvasImageSource,
+      'shell-player': playerImage,
+      'shell-player-bounced': p1Bounced,
+      'shell-p2-bounced': p2Bounced,
+      'shell-enemy-bounced': enemyBounced,
     };
     const canvas = new RecordingCanvas();
     const renderer = createRenderer(canvas);
@@ -1231,33 +1272,291 @@ describe('sprite and effect art rendering', () => {
     expect(snapshot(world)).toEqual(before);
     const half = (ASSET_MANIFEST['shell-player'].sizeTiles * CONFIG.tile) / 2;
     expect(canvas.recording.drawImageWorldPositions).toEqual([
-      { image: images['shell-player'], x: 300 - half, y: 200 - half },
-      { image: images['shell-enemy'], x: 500 - half, y: 200 - half },
+      { image: playerImage, x: 300 - half, y: 200 - half },
+      { image: p1Bounced, x: 420 - half, y: 200 - half },
+      { image: p2Bounced, x: 560 - half, y: 200 - half },
+      { image: enemyBounced, x: 700 - half, y: 200 - half },
     ]);
     expect(canvas.recording.drawImages).toEqual([
-      {
-        image: images['shell-player'],
-        x: -half,
-        y: -half,
-        width: half * 2,
-        height: half * 2,
-      },
-      {
-        image: images['shell-enemy'],
-        x: -half,
-        y: -half,
-        width: half * 2,
-        height: half * 2,
-      },
+      { image: playerImage, x: -half, y: -half, width: half * 2, height: half * 2 },
+      { image: p1Bounced, x: -half, y: -half, width: half * 2, height: half * 2 },
+      { image: p2Bounced, x: -half, y: -half, width: half * 2, height: half * 2 },
+      { image: enemyBounced, x: -half, y: -half, width: half * 2, height: half * 2 },
     ]);
-    expect(imageTransformOf(canvas.recording, images['shell-player']).rotation).toBeCloseTo(0, 9);
-    expect(imageTransformOf(canvas.recording, images['shell-enemy']).rotation).toBeCloseTo(
-      Math.PI,
-      9,
-    );
+    expect(imageTransformOf(canvas.recording, playerImage).rotation).toBeCloseTo(0, 9);
+    expect(imageTransformOf(canvas.recording, p1Bounced).rotation).toBeCloseTo(0, 9);
+    expect(imageTransformOf(canvas.recording, p2Bounced).rotation).toBeCloseTo(0, 9);
+    expect(imageTransformOf(canvas.recording, enemyBounced).rotation).toBeCloseTo(Math.PI, 9);
     expect(canvas.recording.arcs.some((arc) => arc.style === '#fff' && arc.radius === 5)).toBe(
-      true,
+      false,
     );
+  });
+
+  it('draws owner-colored shell trails across frames without mutating the world', () => {
+    const world = createWorld(0, 'coop');
+    world.players = [];
+    world.enemies = [];
+    world.shells = [
+      {
+        id: 1,
+        owner: 'p1',
+        faction: 'player',
+        x: 200,
+        y: 150,
+        vx: 330,
+        vy: 0,
+        bounces: 0,
+        maxBounces: 1,
+        bumperBounces: 0,
+        age: 0,
+        dead: false,
+      },
+      {
+        id: 2,
+        owner: 'p2',
+        faction: 'player',
+        x: 200,
+        y: 270,
+        vx: 330,
+        vy: 0,
+        bounces: 0,
+        maxBounces: 1,
+        bumperBounces: 0,
+        age: 0,
+        dead: false,
+      },
+      {
+        id: 3,
+        owner: 'e1',
+        faction: 'enemy',
+        x: 200,
+        y: 390,
+        vx: 200,
+        vy: 0,
+        bounces: 0,
+        maxBounces: 1,
+        bumperBounces: 0,
+        age: 0,
+        dead: false,
+      },
+    ];
+    const images = {
+      'shell-player': {} as unknown as CanvasImageSource,
+      'shell-p2': {} as unknown as CanvasImageSource,
+      'shell-enemy': {} as unknown as CanvasImageSource,
+    };
+    const canvas = new RecordingCanvas();
+    const renderer = createRenderer(canvas);
+    renderer.setSpriteImages(images);
+    const before = snapshot(world);
+
+    renderer.render(world);
+    expect(snapshot(world)).toEqual(before);
+    for (const shell of world.shells) {
+      shell.x += 20;
+    }
+    renderer.render(world);
+    for (const shell of world.shells) {
+      shell.x += 20;
+    }
+    renderer.render(world);
+
+    expect(canvas.recording.fills.some((path) => path.style === '#c5ceda')).toBe(true);
+    for (const style of ['#3fd0ff', '#ffb02e', '#ff7a1f']) {
+      expect(
+        canvas.recording.strokes.some((path) => path.style === style && path.points.length === 2),
+        style,
+      ).toBe(true);
+    }
+    const beforeStatic = snapshot(world);
+    renderer.render(world);
+    expect(snapshot(world)).toEqual(beforeStatic);
+  });
+
+  it('caps shell trails and clears them when the Trails option is off', () => {
+    const world = createWorld(0, 'coop');
+    world.players = [];
+    world.enemies = [];
+    const shell = {
+      id: 1,
+      owner: 'p1',
+      faction: 'player' as const,
+      x: 100,
+      y: 200,
+      vx: 330,
+      vy: 0,
+      bounces: 0,
+      maxBounces: 1,
+      bumperBounces: 0,
+      age: 0,
+      dead: false,
+    };
+    world.shells = [shell];
+    const canvas = new RecordingCanvas();
+    const renderer = createRenderer(canvas);
+    renderer.setSpriteImages({ 'shell-player': {} as unknown as CanvasImageSource });
+    const puffs = (): readonly RecordedArc[] =>
+      canvas.recording.arcs.filter((arc) => arc.fillStyle === '#c5ceda');
+
+    renderer.render(world);
+    for (let step = 0; step < 24; step += 1) {
+      shell.x += 10;
+      renderer.render(world);
+    }
+    canvas.recording.arcs.length = 0;
+    shell.x += 10;
+    renderer.render(world);
+    expect(puffs()).toHaveLength(16);
+
+    renderer.setVisualOptions({ ...DEFAULT_VISUAL_OPTIONS, shellTrails: false });
+    canvas.recording.arcs.length = 0;
+    canvas.recording.strokes.length = 0;
+    shell.x += 10;
+    renderer.render(world);
+    expect(puffs()).toHaveLength(0);
+    expect(canvas.recording.strokes.some((path) => path.style === '#3fd0ff')).toBe(false);
+
+    renderer.setVisualOptions({ ...DEFAULT_VISUAL_OPTIONS });
+    canvas.recording.arcs.length = 0;
+    shell.x += 10;
+    renderer.render(world);
+    expect(puffs()).toHaveLength(0);
+    shell.x += 10;
+    renderer.render(world);
+    expect(puffs()).toHaveLength(2);
+  });
+
+  it('draws every shell trail beneath all shell sprites', () => {
+    const world = createWorld(0, 'coop');
+    world.players = [];
+    world.enemies = [];
+    world.shells = [
+      {
+        id: 1,
+        owner: 'p1',
+        faction: 'player',
+        x: 200,
+        y: 150,
+        vx: 330,
+        vy: 0,
+        bounces: 0,
+        maxBounces: 1,
+        bumperBounces: 0,
+        age: 0,
+        dead: false,
+      },
+      {
+        id: 2,
+        owner: 'p2',
+        faction: 'player',
+        x: 200,
+        y: 270,
+        vx: 330,
+        vy: 0,
+        bounces: 0,
+        maxBounces: 1,
+        bumperBounces: 0,
+        age: 0,
+        dead: false,
+      },
+    ];
+    const images = {
+      'shell-player': {} as unknown as CanvasImageSource,
+      'shell-p2': {} as unknown as CanvasImageSource,
+    };
+    const canvas = new RecordingCanvas();
+    const renderer = createRenderer(canvas);
+    renderer.setSpriteImages(images);
+    renderer.render(world);
+    for (const shell of world.shells) {
+      shell.x += 20;
+    }
+    canvas.recording.operations.length = 0;
+    renderer.render(world);
+
+    const firstShell = canvas.recording.operations.indexOf('image');
+    const lastTrail = canvas.recording.operations.lastIndexOf('arc:#c5ceda');
+    expect(lastTrail).toBeGreaterThanOrEqual(0);
+    expect(firstShell).toBeGreaterThan(lastTrail);
+  });
+
+  it('draws no trail when the shell art is missing', () => {
+    const world = createWorld(0, 'coop');
+    world.players = [];
+    world.enemies = [];
+    const shell = {
+      id: 1,
+      owner: 'p1',
+      faction: 'player' as const,
+      x: 200,
+      y: 200,
+      vx: 330,
+      vy: 0,
+      bounces: 0,
+      maxBounces: 1,
+      bumperBounces: 0,
+      age: 0,
+      dead: false,
+    };
+    world.shells = [shell];
+    const canvas = new RecordingCanvas();
+    const renderer = createRenderer(canvas);
+
+    renderer.render(world);
+    shell.x += 20;
+    renderer.render(world);
+
+    expect(canvas.recording.drawImages).toEqual([]);
+    expect(canvas.recording.fills.some((path) => path.style === '#c5ceda')).toBe(false);
+    expect(canvas.recording.strokes.some((path) => path.style === '#3fd0ff')).toBe(false);
+  });
+
+  it('switches guide halos off to the legacy overlay colors', () => {
+    const renderGuides = (haloGuides: boolean): RecordingContext => {
+      const world = createWorld(0, 'coop');
+      const p1 = createTank('p1', 'player', 300, 300);
+      p1.aimLineShots = 3;
+      p1.angle = 0;
+      const p2 = createTank('p2', 'player', 700, 400);
+      p2.alive = false;
+      p2.hp = 0;
+      const bruiser = createTank('b0', 'enemy', 200, 200, 'bruiser');
+      bruiser.ai.plan = {
+        solution: {
+          angle: 0,
+          score: 1,
+          segments: [
+            { x1: 215, y1: 200, x2: 400, y2: 200 },
+            { x1: 400, y1: 200, x2: 520, y2: 300 },
+          ],
+        },
+        time: KINDS.bruiser.teleBank / 2,
+      };
+      world.players = [p1, p2];
+      world.enemies = [bruiser];
+      world.corks = [];
+      const canvas = new RecordingCanvas();
+      const renderer = createRenderer(canvas);
+      renderer.setVisualOptions({ ...DEFAULT_VISUAL_OPTIONS, haloGuides });
+      renderer.render(world);
+      return canvas.recording;
+    };
+
+    const halo = renderGuides(true);
+    expect(
+      halo.strokes.some((stroke) => stroke.style === '#8fe6ff' && stroke.points.length === 2),
+    ).toBe(true);
+    expect(halo.strokes.some((stroke) => stroke.style === '#ff7a86')).toBe(true);
+    expect(textOf(halo, 'P2 Out').style).toBe('#e4ebf3');
+
+    const plain = renderGuides(false);
+    expect(
+      plain.strokes.some((stroke) => stroke.style === '#17688980' && stroke.points.length === 2),
+    ).toBe(true);
+    expect(
+      plain.strokes.some((stroke) => stroke.style === '#d61f3f' && stroke.points.length === 4),
+    ).toBe(true);
+    expect(textOf(plain, 'P2 Out').style).toBe('#514e46');
   });
 
   it('uses mortar-round art for arcs and lobbed poms, distinct from direct tank shells', () => {
@@ -1770,7 +2069,7 @@ describe('enemy kind rendering', () => {
 
     const context = renderRecorded(world);
     const telegraphs = context.strokes.filter(
-      (path) => path.style === '#d61f3f' && path.points.length === 4,
+      (path) => path.style === '#ff7a86' && path.points.length === 4,
     );
 
     expect(telegraphs).toHaveLength(1);
@@ -2232,7 +2531,8 @@ describe('horde gate rendering', () => {
     const hordeContext = renderRecorded(world);
 
     expect(textOf(hordeContext, 'P2 Out').rotation).toBe(0);
-    expect(hordeContext.texts.some((entry) => entry.text === 'Returns at wave clear')).toBe(true);
+    expect(textOf(hordeContext, 'P2 Out').style).toBe('#e4ebf3');
+    expect(textOf(hordeContext, 'Returns at wave clear').style).toBe('#e4ebf3cc');
     expect(hordeContext.arcs.some((arc) => arc.radius === 26)).toBe(false);
 
     const campaign = createWorld(0, 'coop');

@@ -34,12 +34,20 @@ export async function captureScene(
       const bridge = window.__TOYBOX_TEST__;
       if (bridge === undefined) throw new Error('Test bridge missing');
       await bridge.setTheme(entry.theme ?? 'default');
+      if (entry.visualOptions !== undefined) {
+        bridge.setVisualOptions(entry.visualOptions);
+      }
       if (entry.fixture === undefined) {
         bridge.loadScenario(entry.scenario, entry.options);
       } else {
         bridge.loadVisualScene(entry.fixture);
       }
       await document.fonts.ready;
+      const warmTicks = entry.warmRenderTicks ?? 0;
+      for (let index = 0; index < warmTicks; index += 1) {
+        bridge.advanceTicks(1);
+        bridge.render();
+      }
       await new Promise<void>((resolve) => {
         requestAnimationFrame(() =>
           requestAnimationFrame(() => {

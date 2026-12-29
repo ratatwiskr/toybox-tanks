@@ -67,6 +67,10 @@ test.describe('switchable styles', () => {
     expect(after).toEqual(before);
 
     await style.click();
+    await expect(style).toHaveText('Night Workbench');
+    await expect.poll(() => canvasSignature(page)).not.toBe(defaultSignature);
+
+    await style.click();
     await expect(style).toHaveText('Default');
     await expect.poll(() => canvasSignature(page)).toBe(defaultSignature);
 
@@ -76,16 +80,13 @@ test.describe('switchable styles', () => {
       if (button === null) throw new Error('Style button missing');
       button.click();
       button.click();
-      button.click();
     });
-    await expect(style).toHaveText('Example');
+    await expect(style).toHaveText('Night Workbench');
     await expect.poll(() => canvasSignature(page)).not.toBe(defaultSignature);
 
     await page.evaluate(() => {
       const button = document.querySelector<HTMLButtonElement>('[data-testid="style-toggle"]');
       if (button === null) throw new Error('Style button missing');
-      button.click();
-      button.click();
       button.click();
     });
     await expect(style).toHaveText('Default');
@@ -134,7 +135,9 @@ test.describe('switchable styles', () => {
   });
 });
 
-test('renders the SVG atlas under default and example styles', async ({ page }) => {
+test('renders the SVG atlas under default, example, and night workbench styles', async ({
+  page,
+}) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => {
     errors.push(`pageerror: ${error.message}`);
@@ -167,6 +170,14 @@ test('renders the SVG atlas under default and example styles', async ({ page }) 
     bridge.render();
   });
   await expect.poll(() => canvasSignature(page)).not.toBe(defaultSignature);
+
+  await page.evaluate(async () => {
+    const bridge = window.__TOYBOX_TEST__;
+    if (bridge === undefined) throw new Error('Test bridge missing');
+    await bridge.setTheme('night-workbench');
+    bridge.render();
+  });
+  await expect.poll(() => canvasSignature(page)).not.toBe(defaultSignature);
   expect(errors, errors.join('\n')).toEqual([]);
 });
 
@@ -185,6 +196,8 @@ test.describe('switchable styles on touch', () => {
     await expect(style).toHaveText('Default');
     await style.tap();
     await expect(style).toHaveText('Example');
+    await style.tap();
+    await expect(style).toHaveText('Night Workbench');
     await style.tap();
     await expect(style).toHaveText('Default');
   });

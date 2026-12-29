@@ -44,6 +44,7 @@ import { formatHudStatus, hudAimText, hudDisabledStatus } from './presentation/h
 import { hordeHudModel, hordeSummaryMarkup, sessionBestTransition } from './presentation/horde-hud';
 import { stepRoomSelection, visibleRowCount } from './presentation/level-list';
 import { createRenderer } from './render/renderer';
+import { DEFAULT_VISUAL_OPTIONS, type VisualOptions } from './render/visual-options';
 import {
   getActiveThemeId,
   getTheme,
@@ -171,6 +172,8 @@ let levelTriggerAction: string | null = null;
 let levelWindowRows = 1;
 let levelPreviewKey = '';
 let selectedThemeId = getActiveThemeId();
+let visualOptions: VisualOptions = DEFAULT_VISUAL_OPTIONS;
+renderer.setVisualOptions(visualOptions);
 let bootFailed = false;
 let errorTitle = 'This map needs a fix';
 let returnFocusAction: string | null = null;
@@ -512,7 +515,7 @@ function optionsContent(): OverlayContent {
     head: '<h1 id="dialogTitle">Options</h1>',
     actions: button('Back', 'back', true),
     className: 'options-screen',
-    body: `<div class="options-panel"><div class="option-rows" data-options-rows><div class="option-row"><span>Sound</span><button type="button" data-action="sound" class="wood-btn wood-btn-small">Sound on</button></div><div class="option-row"><span>Style</span><button type="button" data-action="style" data-testid="style-toggle" class="wood-btn wood-btn-small">Default</button></div></div></div>`,
+    body: `<div class="options-panel"><div class="option-rows" data-options-rows><div class="option-row"><span>Sound</span><button type="button" data-action="sound" class="wood-btn wood-btn-small">Sound on</button></div><div class="option-row"><span>Style</span><button type="button" data-action="style" data-testid="style-toggle" class="wood-btn wood-btn-small">Default</button></div><div class="option-row"><span>Trails</span><button type="button" data-action="trails" data-testid="trail-toggle" class="wood-btn wood-btn-small" aria-pressed="true">Trails on</button></div><div class="option-row"><span>Guide halos</span><button type="button" data-action="halo-guides" data-testid="halo-toggle" class="wood-btn wood-btn-small" aria-pressed="true">Halo guides on</button></div></div></div>`,
   };
 }
 
@@ -905,9 +908,11 @@ function mountOptions(): void {
   if (rows === null) {
     return;
   }
-  // The static sound and style rows live in the markup above; append only the
-  // mounted control rows. setOverlay resets dialog HTML when Options opens.
+  // The static sound, style, and visual option rows live in the markup above;
+  // append only the mounted control rows. setOverlay resets dialog HTML when
+  // Options opens.
   updateStyleButton();
+  updateVisualOptionButtons();
   rows.append(audioControls.musicRow, audioControls.effectsRow);
   if (mobile.touchCapable) {
     const row = document.createElement('label');
@@ -1745,6 +1750,10 @@ function act(action: string, actionButton?: HTMLButtonElement): void {
     void sound.toggle().then(() => {
       audioControls.sync();
     });
+  } else if (action === 'trails') {
+    setVisualOptions({ ...visualOptions, shellTrails: !visualOptions.shellTrails });
+  } else if (action === 'halo-guides') {
+    setVisualOptions({ ...visualOptions, haloGuides: !visualOptions.haloGuides });
   } else if (action === 'resume') {
     resumeGame();
   } else if (action === 'defeat-details') {
@@ -2214,6 +2223,35 @@ function updateStyleButton(label = getTheme(selectedThemeId).label): void {
   }
 }
 
+function updateVisualOptionButton(testId: string, label: string, pressed: boolean): void {
+  const button = dialog.querySelector<HTMLButtonElement>(`[data-testid="${testId}"]`);
+  if (button === null) {
+    return;
+  }
+  button.textContent = label;
+  button.setAttribute('aria-pressed', String(pressed));
+}
+
+function updateVisualOptionButtons(): void {
+  updateVisualOptionButton(
+    'trail-toggle',
+    visualOptions.shellTrails ? 'Trails on' : 'Trails off',
+    visualOptions.shellTrails,
+  );
+  updateVisualOptionButton(
+    'halo-toggle',
+    visualOptions.haloGuides ? 'Halo guides on' : 'Halo guides off',
+    visualOptions.haloGuides,
+  );
+}
+
+function setVisualOptions(next: VisualOptions): void {
+  visualOptions = next;
+  renderer.setVisualOptions(next);
+  updateVisualOptionButtons();
+  renderer.render(world, debugEnabled);
+}
+
 function refreshThemeDependentUi(): void {
   levelPreviewKey = '';
   waveIcons.innerHTML = '';
@@ -2320,6 +2358,9 @@ if (__TEST_BUILD__) {
     showError,
     setTheme: async (id) => {
       await switchTheme(id);
+    },
+    setVisualOptions: (options) => {
+      setVisualOptions({ ...visualOptions, ...options });
     },
     showLevelSelect: (mode, runKind, room) => {
       levelTriggerAction = null;

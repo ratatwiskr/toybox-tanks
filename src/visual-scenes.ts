@@ -5,6 +5,8 @@ import type { Cork, Effect, Tank, World } from './sim/types';
 import { createHordeWorld, createTank, createWorld } from './sim/world';
 import { createMotionWorld, isMotionScene, MOTION_SCENES } from './visual-motion-scenes';
 
+export const SHELL_TRAIL_WARM_TICKS = 12;
+
 // Curated test-build fixtures, never campaign rooms or a second renderer.
 export const VISUAL_SCENES = [
   {
@@ -40,7 +42,7 @@ export const VISUAL_SCENES = [
   {
     id: 'combat-feedback',
     purpose:
-      'Frozen invulnerability, sentry telegraph, shell factions, bounce ring, spark and poof.',
+      'Frozen invulnerability, sentry telegraph, shell factions, bounced shell art, spark and poof.',
   },
   {
     id: 'effects-atlas',
@@ -111,7 +113,7 @@ export const VISUAL_SCENES = [
   },
   {
     id: 'bulwark-deflect',
-    purpose: 'A deflected shell with the spent-bounce ring, contact ricochet, and cooling bumper.',
+    purpose: 'A deflected shell with bounced shell art, contact ricochet, and cooling bumper.',
   },
   {
     id: 'bulwark-cooldown',
@@ -128,6 +130,17 @@ export const VISUAL_SCENES = [
       'Horde arena gates, mixed wave defenders, floor cork, and a planted teammate for readability.',
   },
   ...MOTION_SCENES,
+  {
+    id: 'guide-halos',
+    purpose:
+      'P1 aim guide, Bruiser bank telegraph, and disabled P2 wreck label for guide-halo readability.',
+  },
+  {
+    id: 'shell-trails',
+    purpose:
+      'Moving player and enemy shells with fading owner-colored trails and bounced shell art.',
+    warmRenderTicks: SHELL_TRAIL_WARM_TICKS,
+  },
 ] as const;
 
 export type VisualSceneId = (typeof VISUAL_SCENES)[number]['id'];
@@ -486,6 +499,91 @@ export function createVisualWorld(name: VisualSceneId): World {
       world.walls.push({ x: 400, y: 250, w: CONFIG.tile, h: CONFIG.tile });
       world.corks = [cork('reflection-target', 320, 330, 3)];
       break;
+    case 'shell-trails': {
+      const sentry = createTank('s0', 'enemy', 840, 430, 'sentry');
+      sentry.cooldown = 999;
+      world.players = [
+        createTank('p1', 'player', 140, 430, null, 'decoy'),
+        createTank('p2', 'player', 240, 430, null, 'decoy'),
+      ];
+      world.enemies = [sentry];
+      world.corks = [];
+      world.gates = [];
+      world.bumpers = [];
+      world.mines = [];
+      world.poms = [];
+      world.effects = [];
+      world.decals = [];
+      world.shells = [
+        {
+          id: 1,
+          owner: 'p1',
+          faction: 'player',
+          x: 220,
+          y: 170,
+          vx: 330,
+          vy: 0,
+          bounces: 0,
+          maxBounces: 1,
+          bumperBounces: 0,
+          age: 0.3,
+          dead: false,
+        },
+        {
+          id: 2,
+          owner: 'p2',
+          faction: 'player',
+          x: 300,
+          y: 270,
+          vx: 330,
+          vy: 0,
+          bounces: 1,
+          maxBounces: 1,
+          bumperBounces: 0,
+          age: 0.4,
+          dead: false,
+        },
+        {
+          id: 3,
+          owner: 's0',
+          faction: 'enemy',
+          x: 380,
+          y: 370,
+          vx: 200,
+          vy: 0,
+          bounces: 0,
+          maxBounces: 1,
+          bumperBounces: 0,
+          age: 0.5,
+          dead: false,
+        },
+      ];
+      world.nextShell = 4;
+      world.shots = 3;
+      break;
+    }
+    case 'guide-halos': {
+      const dead = world.players[1];
+      if (dead === undefined) {
+        throw new Error('Guide halo fixture player missing');
+      }
+      dead.alive = false;
+      dead.hp = 0;
+      const bruiser = createTank('b0', 'enemy', 760, 200, 'bruiser');
+      bruiser.ai.plan = {
+        solution: {
+          angle: Math.PI,
+          score: 1,
+          segments: [
+            { x1: 775, y1: 200, x2: 560, y2: 200 },
+            { x1: 560, y1: 200, x2: 460, y2: 120 },
+          ],
+        },
+        time: KINDS.bruiser.teleBank / 2,
+      };
+      world.enemies = [bruiser];
+      break;
+    }
     case 'combat-feedback':
       first.invuln = 0.6;
       enemy.charge = CONFIG.enemyTelegraph / 2;

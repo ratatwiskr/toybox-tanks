@@ -19,6 +19,7 @@ import type {
 import { reviveCandidate } from '../sim/world';
 import { ASSET_MANIFEST } from './asset-manifest';
 import { computeCanvasSize } from './canvas-size';
+import { DEFAULT_VISUAL_OPTIONS, type VisualOptions } from './visual-options';
 
 // Rendering only needs this narrow slice of the Canvas API. Keeping the surface
 // explicit lets unit tests prove rendering is read-only without a DOM.
@@ -95,6 +96,9 @@ export type SpriteArtId =
   | 'shell-player'
   | 'shell-p2'
   | 'shell-enemy'
+  | 'shell-player-bounced'
+  | 'shell-p2-bounced'
+  | 'shell-enemy-bounced'
   | 'shell-mortar-p1'
   | 'shell-mortar-p2'
   | 'fx-spark'
@@ -127,6 +131,8 @@ export interface Renderer {
   setTankImages(images: TankImages): void;
   /** Supplies sprite/fx SVGs. */
   setSpriteImages(images: SpriteImages): void;
+  /** Switches presentation-only effects without touching world state. */
+  setVisualOptions(options: VisualOptions): void;
 }
 
 const EFFECT_ART_IDS = {
@@ -208,6 +214,42 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
   let corkImages: CorkImages = {};
   let tankImages: TankImages = {};
   let spriteImages: SpriteImages = {};
+  let visualOptions: VisualOptions = DEFAULT_VISUAL_OPTIONS;
+  let trails = new WeakMap<Shell, { x: number; y: number }[]>();
+
+  const TRAIL_MAX_POINTS = 16;
+  const TRAIL_MIN_STEP = 3;
+  const TRAIL_PUFF_COLOR = '#c5ceda';
+  const TRAIL_FIRE_COLORS = {
+    p1: '#3fd0ff',
+    p2: '#ffb02e',
+    enemy: '#ff7a1f',
+  } as const;
+  const TRAIL_PUFF_ALPHA = 0.22;
+  const TRAIL_LINE_ALPHA = 0.85;
+  const TRAIL_PUFF_RADIUS = 2;
+  const TRAIL_PUFF_RADIUS_SPREAD = 4;
+  const TRAIL_LINE_WIDTH = 1;
+  const TRAIL_LINE_WIDTH_SPREAD = 4;
+  const HALO_UNDERLAY = '#0b0f15';
+  const AIM_GUIDE_P1 = { halo: '#8fe6ff', plain: '#17688980' } as const;
+  const AIM_GUIDE_P2 = { halo: '#ffd58a', plain: '#ae572980' } as const;
+  const TELEGRAPH_PLAIN = '#d61f3f';
+  const TELEGRAPH_HALO = '#ff7a86';
+  const WRECK_LABEL_PLAIN = '#514e46';
+  const WRECK_LABEL_HALO = '#e4ebf3';
+  const WRECK_HINT_PLAIN = '#514e46cc';
+  const WRECK_HINT_HALO = '#e4ebf3cc';
+
+  // Dark underlay keeps thin overlays readable on light and dark floors.
+  const haloStroke = (color: string, width: number): void => {
+    ctx.strokeStyle = HALO_UNDERLAY;
+    ctx.lineWidth = width + 2.5;
+    ctx.stroke();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.stroke();
+  };
 
   const spriteSize = (id: SpriteArtId): number => ASSET_MANIFEST[id].sizeTiles * CONFIG.tile;
 
@@ -417,13 +459,21 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
     const hit = firstTerrain(world, player.x, player.y, dx * 350, dy * 350);
     const length = hit === null ? 110 : 350 * hit.t;
 
-    ctx.strokeStyle = player.id === 'p1' ? '#17688980' : '#ae572980';
-    ctx.lineWidth = 1.25;
+    const aimStyle = player.id === 'p1' ? AIM_GUIDE_P1 : AIM_GUIDE_P2;
+    const strokeAim = (): void => {
+      if (visualOptions.haloGuides) {
+        haloStroke(aimStyle.halo, 1.5);
+      } else {
+        ctx.strokeStyle = aimStyle.plain;
+        ctx.lineWidth = 1.25;
+        ctx.stroke();
+      }
+    };
     ctx.setLineDash([4, 6]);
     ctx.beginPath();
     ctx.moveTo(player.x + dx * 27, player.y + dy * 27);
     ctx.lineTo(player.x + dx * length, player.y + dy * length);
-    ctx.stroke();
+    strokeAim();
 
     if (
       hit !== null &&
@@ -439,11 +489,11 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
       ctx.beginPath();
       ctx.moveTo(x, y);
       ctx.lineTo(x + reflected.x * secondLength, y + reflected.y * secondLength);
-      ctx.stroke();
+      strokeAim();
       ctx.setLineDash([]);
       ctx.beginPath();
       ctx.arc(x, y, 3.5, 0, Math.PI * 2);
-      ctx.stroke();
+      strokeAim();
     }
 
     ctx.setLineDash([]);
@@ -630,12 +680,12 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
       ctx.lineTo(-6, 6);
       ctx.stroke();
       ctx.restore();
-      ctx.fillStyle = '#514e46';
+      ctx.fillStyle = visualOptions.haloGuides ? WRECK_LABEL_HALO : WRECK_LABEL_PLAIN;
       ctx.font = 'bold 9px system-ui';
       ctx.textAlign = 'center';
       ctx.fillText(`${tank.id.toUpperCase()} Out`, 0, 29);
       if (world.runKind === 'horde' && world.mode === 'coop') {
-        ctx.fillStyle = '#514e46cc';
+        ctx.fillStyle = visualOptions.haloGuides ? WRECK_HINT_HALO : WRECK_HINT_PLAIN;
         ctx.font = 'bold 7px system-ui';
         ctx.fillText('Returns at wave clear', 0, 39);
         ctx.font = 'bold 9px system-ui';
@@ -712,24 +762,32 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
         continue;
       }
 
+      const strokeTelegraph = (): void => {
+        if (visualOptions.haloGuides) {
+          haloStroke(TELEGRAPH_HALO, 2.5);
+        } else {
+          ctx.strokeStyle = TELEGRAPH_PLAIN;
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+        }
+      };
+
       ctx.save();
       ctx.globalAlpha = 0.7;
-      ctx.strokeStyle = '#d61f3f';
-      ctx.lineWidth = 2.5;
       ctx.setLineDash([8, 6]);
       ctx.beginPath();
       for (const segment of segments) {
         ctx.moveTo(segment.x1, segment.y1);
         ctx.lineTo(segment.x2, segment.y2);
       }
-      ctx.stroke();
+      strokeTelegraph();
       ctx.setLineDash([]);
 
       const last = segments[segments.length - 1];
       if (last !== undefined) {
         ctx.beginPath();
         ctx.arc(last.x2, last.y2, 6, 0, Math.PI * 2);
-        ctx.stroke();
+        strokeTelegraph();
       }
       ctx.restore();
     }
@@ -876,27 +934,95 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
     }
   };
 
-  const drawShell = (shell: Shell): void => {
-    const artId: SpriteArtId =
+  const shellArtId = (shell: Shell): SpriteArtId => {
+    const base =
       shell.faction === 'enemy'
         ? 'shell-enemy'
         : shell.owner === 'p2'
           ? 'shell-p2'
           : 'shell-player';
+    if (shell.bounces <= 0) {
+      return base;
+    }
+    return `${base}-bounced`;
+  };
+
+  const shellFireColor = (shell: Shell): string => {
+    if (shell.faction === 'enemy') {
+      return TRAIL_FIRE_COLORS.enemy;
+    }
+    return shell.owner === 'p2' ? TRAIL_FIRE_COLORS.p2 : TRAIL_FIRE_COLORS.p1;
+  };
+
+  const drawShellTrail = (shell: Shell): void => {
+    let trail = trails.get(shell);
+    if (trail === undefined) {
+      trail = [];
+      trails.set(shell, trail);
+    }
+    const last = trail[trail.length - 1];
+    if (last === undefined || Math.hypot(last.x - shell.x, last.y - shell.y) > TRAIL_MIN_STEP) {
+      trail.push({ x: shell.x, y: shell.y });
+      if (trail.length > TRAIL_MAX_POINTS) {
+        trail.shift();
+      }
+    }
+    if (trail.length < 2) {
+      return;
+    }
+    const fire = shellFireColor(shell);
+    const lastIndex = trail.length - 1;
+    ctx.save();
+    trail.forEach((point, index) => {
+      const freshness = index / lastIndex;
+      ctx.globalAlpha = TRAIL_PUFF_ALPHA * freshness;
+      ctx.fillStyle = TRAIL_PUFF_COLOR;
+      ctx.beginPath();
+      ctx.arc(
+        point.x,
+        point.y,
+        TRAIL_PUFF_RADIUS + (1 - freshness) * TRAIL_PUFF_RADIUS_SPREAD,
+        0,
+        Math.PI * 2,
+      );
+      ctx.fill();
+      const next = trail[index + 1];
+      if (next === undefined) {
+        return;
+      }
+      ctx.globalAlpha = TRAIL_LINE_ALPHA * freshness;
+      ctx.strokeStyle = fire;
+      ctx.lineWidth = TRAIL_LINE_WIDTH + freshness * TRAIL_LINE_WIDTH_SPREAD;
+      ctx.beginPath();
+      ctx.moveTo(point.x, point.y);
+      ctx.lineTo(next.x, next.y);
+      ctx.stroke();
+    });
+    ctx.restore();
+  };
+
+  const drawShellTrails = (world: World): void => {
+    if (!visualOptions.shellTrails) {
+      return;
+    }
+    for (const shell of world.shells) {
+      if (spriteImages[shellArtId(shell)] !== undefined) {
+        drawShellTrail(shell);
+      }
+    }
+  };
+
+  const drawShell = (shell: Shell): void => {
+    const artId = shellArtId(shell);
     const image = spriteImages[artId];
+    if (image === undefined) {
+      return;
+    }
     ctx.save();
     ctx.translate(shell.x, shell.y);
     ctx.rotate(Math.atan2(shell.vy, shell.vx));
-    if (image !== undefined) {
-      const size = spriteSize(artId);
-      ctx.drawImage(image, -size / 2, -size / 2, size, size);
-    }
-    if (shell.bounces > 0) {
-      ctx.strokeStyle = '#fff';
-      ctx.beginPath();
-      ctx.arc(0, 0, 5, 0, 7);
-      ctx.stroke();
-    }
+    const size = spriteSize(artId);
+    ctx.drawImage(image, -size / 2, -size / 2, size, size);
     ctx.restore();
   };
 
@@ -1009,6 +1135,13 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
       spriteImages = { ...images };
     },
 
+    setVisualOptions(options: VisualOptions): void {
+      visualOptions = options;
+      if (!options.shellTrails) {
+        trails = new WeakMap();
+      }
+    },
+
     render(world: World, debug = false): void {
       ctx.setTransform(scaleX, 0, 0, scaleY, 0, 0);
       ctx.clearRect(0, 0, CONFIG.width, CONFIG.height);
@@ -1048,6 +1181,7 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
           drawTank(player, world);
         }
       }
+      drawShellTrails(world);
       for (const shell of world.shells) {
         drawShell(shell);
       }

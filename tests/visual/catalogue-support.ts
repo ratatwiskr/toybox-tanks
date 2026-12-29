@@ -4,9 +4,10 @@ import { lstat, mkdir, readFile, readdir, rename, unlink, writeFile } from 'node
 import { arch, platform, release } from 'node:os';
 import { join } from 'node:path';
 
+import type { VisualOptions } from '../../src/render/visual-options';
 import { HORDES, MAPS } from '../../src/sim/maps';
 import type { ScenarioName, ScenarioOptions, TestSnapshot } from '../../src/test-bridge';
-import { VISUAL_SCENES, type VisualSceneId } from '../../src/visual-scenes';
+import { SHELL_TRAIL_WARM_TICKS, VISUAL_SCENES, type VisualSceneId } from '../../src/visual-scenes';
 
 export const catalogueOutput = 'docs/visual-catalogue/current';
 const sourcePaths = ['.', ':(exclude)docs/visual-catalogue/**'];
@@ -18,6 +19,8 @@ export interface CaptureScene {
   readonly options: ScenarioOptions;
   readonly fixture?: VisualSceneId;
   readonly theme?: string;
+  readonly visualOptions?: Partial<VisualOptions>;
+  readonly warmRenderTicks?: number;
   readonly viewport: { readonly width: number; readonly height: number };
   readonly mobile?: 'landscape' | 'portrait';
   readonly fullscreen?: boolean;
@@ -363,6 +366,7 @@ export function captureScenes(): CaptureScene[] {
       scenario: 'coop' as const,
       options: {},
       fixture: fixture.id,
+      ...('warmRenderTicks' in fixture ? { warmRenderTicks: fixture.warmRenderTicks } : {}),
       viewport,
     })),
     {
@@ -383,6 +387,65 @@ export function captureScenes(): CaptureScene[] {
       theme: 'example',
       viewport,
       views: ['full', 'arena'],
+    },
+    {
+      id: 'theme-night-workbench-options',
+      purpose:
+        'Options under the Night Workbench theme: the Style row shows the Night Workbench label next to the Trails and Guide halos toggles.',
+      scenario: 'options',
+      options: {},
+      theme: 'night-workbench',
+      viewport,
+    },
+    {
+      id: 'theme-night-workbench-svg-atlas',
+      purpose:
+        'Night Workbench theme on the dummy map: every redrawn game SVG in one screen against the dark workbench floor.',
+      scenario: 'coop',
+      options: {},
+      fixture: 'svg-atlas',
+      theme: 'night-workbench',
+      viewport,
+    },
+    {
+      id: 'theme-night-workbench-coop',
+      purpose:
+        'Night Workbench theme in a real co-op room: dark workbench floor, slate walls, and redrawn vehicles.',
+      scenario: 'coop',
+      options: {},
+      theme: 'night-workbench',
+      viewport,
+      views: ['full', 'arena'],
+    },
+    {
+      id: 'guide-halos-off',
+      purpose:
+        'The guide-halos fixture with Guide halos off: plain aim guide, Bruiser telegraph, and wreck label colors.',
+      scenario: 'coop',
+      options: {},
+      fixture: 'guide-halos',
+      visualOptions: { haloGuides: false },
+      viewport,
+    },
+    {
+      id: 'shell-trails-off',
+      purpose: 'The same shell-trails fixture with the Trails option off: no trail is drawn.',
+      scenario: 'coop',
+      options: {},
+      fixture: 'shell-trails',
+      warmRenderTicks: SHELL_TRAIL_WARM_TICKS,
+      visualOptions: { shellTrails: false },
+      viewport,
+    },
+    {
+      id: 'theme-night-workbench-trails',
+      purpose: 'Night Workbench theme with shell trails over the dark workbench floor.',
+      scenario: 'coop',
+      options: {},
+      fixture: 'shell-trails',
+      theme: 'night-workbench',
+      warmRenderTicks: SHELL_TRAIL_WARM_TICKS,
+      viewport,
     },
     {
       id: 'touch-landscape-gameplay',
