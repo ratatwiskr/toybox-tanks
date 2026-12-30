@@ -71,7 +71,24 @@ import {
   type ChassisId,
   type PlayerLoadout,
 } from './sim/chassis';
-import type { Command, GameState, Mode, RunKind, Tank, World } from './sim/types';
+import {
+  DEFAULT_RULES,
+  applyRulesToWorld,
+  cloneRules,
+  nextEasyModeSetting,
+  nextFriendlyFireMode,
+} from './sim/rules';
+import type {
+  Command,
+  EasyModeSetting,
+  FriendlyFireMode,
+  GameState,
+  Mode,
+  RuleSettings,
+  RunKind,
+  Tank,
+  World,
+} from './sim/types';
 import {
   canTriggerSharedRetry,
   createEmptyWorld,
@@ -173,6 +190,7 @@ let levelWindowRows = 1;
 let levelPreviewKey = '';
 let selectedThemeId = getActiveThemeId();
 let visualOptions: VisualOptions = DEFAULT_VISUAL_OPTIONS;
+let ruleSettings: RuleSettings = cloneRules(DEFAULT_RULES);
 renderer.setVisualOptions(visualOptions);
 let bootFailed = false;
 let errorTitle = 'This map needs a fix';
@@ -197,7 +215,7 @@ let loadout: PlayerLoadout = parseLoadout(bootParams.get('tanks'));
 
 let world: World;
 try {
-  world = createWorld(0, bootMode, loadout);
+  world = createWorld(0, bootMode, loadout, ruleSettings);
   world.state = 'menu';
 } catch (error) {
   world = createEmptyWorld('coop');
@@ -509,6 +527,20 @@ interface OverlayContent {
   readonly className?: string;
   readonly body?: string;
 }
+
+const FRIENDLY_FIRE_LABELS: Record<FriendlyFireMode, string> = {
+  on: 'On',
+  off: 'Off',
+  self: 'Self-hit',
+  freeze: 'Freeze',
+};
+
+const EASY_MODE_LABELS: Record<EasyModeSetting, string> = {
+  off: 'Off',
+  '2': '2 hits',
+  '3': '3 hits',
+  invulnerable: 'Invulnerable',
+};
 
 function optionsContent(): OverlayContent {
   return {
@@ -903,6 +935,59 @@ function setOverlay(): void {
   }
 }
 
+function ruleOptionRow(
+  labelText: string,
+  buttonText: string,
+  action: string,
+  testId: string,
+  ariaLabel: string,
+): HTMLElement {
+  const row = document.createElement('div');
+  row.className = 'option-row';
+  const label = document.createElement('span');
+  label.textContent = labelText;
+  const control = document.createElement('button');
+  control.type = 'button';
+  control.className = 'wood-btn wood-btn-small';
+  control.dataset.action = action;
+  control.dataset.testid = testId;
+  control.textContent = buttonText;
+  control.setAttribute('aria-label', ariaLabel);
+  row.append(label, control);
+  return row;
+}
+
+function updateRuleButtons(): void {
+  const set = (testId: string, text: string, ariaLabel: string): void => {
+    const control = dialog.querySelector<HTMLButtonElement>(`[data-testid="${testId}"]`);
+    if (control === null) return;
+    control.textContent = text;
+    control.setAttribute('aria-label', ariaLabel);
+  };
+  set(
+    'friendly-fire-toggle',
+    FRIENDLY_FIRE_LABELS[ruleSettings.friendlyFire],
+    `Friendly fire: ${FRIENDLY_FIRE_LABELS[ruleSettings.friendlyFire]}`,
+  );
+  set(
+    'easy-p1-toggle',
+    EASY_MODE_LABELS[ruleSettings.easyMode[0]],
+    `P1 help: ${EASY_MODE_LABELS[ruleSettings.easyMode[0]]}`,
+  );
+  set(
+    'easy-p2-toggle',
+    EASY_MODE_LABELS[ruleSettings.easyMode[1]],
+    `P2 help: ${EASY_MODE_LABELS[ruleSettings.easyMode[1]]}`,
+  );
+}
+
+function setRuleSettings(next: RuleSettings): void {
+  ruleSettings = cloneRules(next);
+  applyRulesToWorld(world, ruleSettings);
+  updateRuleButtons();
+  updateHUD();
+}
+
 function mountOptions(): void {
   const rows = dialog.querySelector<HTMLElement>('[data-options-rows]');
   if (rows === null) {
@@ -914,6 +999,29 @@ function mountOptions(): void {
   updateStyleButton();
   updateVisualOptionButtons();
   rows.append(audioControls.musicRow, audioControls.effectsRow);
+  rows.append(
+    ruleOptionRow(
+      'Friendly fire',
+      FRIENDLY_FIRE_LABELS[ruleSettings.friendlyFire],
+      'friendly-fire',
+      'friendly-fire-toggle',
+      `Friendly fire: ${FRIENDLY_FIRE_LABELS[ruleSettings.friendlyFire]}`,
+    ),
+    ruleOptionRow(
+      'P1 help',
+      EASY_MODE_LABELS[ruleSettings.easyMode[0]],
+      'easy-p1',
+      'easy-p1-toggle',
+      `P1 help: ${EASY_MODE_LABELS[ruleSettings.easyMode[0]]}`,
+    ),
+    ruleOptionRow(
+      'P2 help',
+      EASY_MODE_LABELS[ruleSettings.easyMode[1]],
+      'easy-p2',
+      'easy-p2-toggle',
+      `P2 help: ${EASY_MODE_LABELS[ruleSettings.easyMode[1]]}`,
+    ),
+  );
   if (mobile.touchCapable) {
     const row = document.createElement('label');
     row.className = 'option-row';
@@ -1062,7 +1170,7 @@ function loadRoom(index: number, mode: Mode = world.mode, runKind: RunKind = wor
   selectedRoom = index;
   menuScreen = 'modes';
   try {
-    world = createWorldForRun(runKind, index, mode, loadout);
+    world = createWorldForRun(runKind, index, mode, loadout, ruleSettings);
     clearInputs();
     accumulator = 0;
     lastShownState = '';
@@ -1103,6 +1211,7 @@ function replaceWorld(next: World): void {
     loadout = [first.chassis ?? loadout[0], next.players[1]?.chassis ?? loadout[1]];
     mobile.setPlayerChassis(loadout[0]);
   }
+  ruleSettings = cloneRules(next.rules);
   menuScreen = 'modes';
   clearInputs();
   accumulator = 0;
@@ -1232,7 +1341,7 @@ function showMenu(): void {
   selectedRunKind = 'campaign';
   selectedRoom = 0;
   try {
-    world = createWorld(0, 'coop', loadout);
+    world = createWorld(0, 'coop', loadout, ruleSettings);
     world.state = 'menu';
     pauseReason = '';
   } catch (error) {
@@ -1754,6 +1863,21 @@ function act(action: string, actionButton?: HTMLButtonElement): void {
     setVisualOptions({ ...visualOptions, shellTrails: !visualOptions.shellTrails });
   } else if (action === 'halo-guides') {
     setVisualOptions({ ...visualOptions, haloGuides: !visualOptions.haloGuides });
+  } else if (action === 'friendly-fire') {
+    setRuleSettings({
+      ...ruleSettings,
+      friendlyFire: nextFriendlyFireMode(ruleSettings.friendlyFire),
+    });
+  } else if (action === 'easy-p1') {
+    setRuleSettings({
+      ...ruleSettings,
+      easyMode: [nextEasyModeSetting(ruleSettings.easyMode[0]), ruleSettings.easyMode[1]],
+    });
+  } else if (action === 'easy-p2') {
+    setRuleSettings({
+      ...ruleSettings,
+      easyMode: [ruleSettings.easyMode[0], nextEasyModeSetting(ruleSettings.easyMode[1])],
+    });
   } else if (action === 'resume') {
     resumeGame();
   } else if (action === 'defeat-details') {

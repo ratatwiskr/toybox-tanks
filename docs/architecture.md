@@ -94,6 +94,14 @@ completed`, plus `error` for invalid startup maps. `stepWorld` only advances
   committing an outcome clears combat shells. After defeat, the arena stays
   frozen and visible behind a compact review panel; the full defeat dialog or
   horde summary opens only on explicit request.
+- Session rule options live in `World.rules` (`src/sim/rules.ts`): per-player
+  easy mode (extra hits or full invulnerability with hit feedback) and friendly
+  fire (On, Off, self-hit redirect, or a short shooter freeze). Defaults stay
+  ADR 0006. World creation applies the options to player tanks; changing Options
+  during a paused session updates the live world without replacing it; restart
+  resets world state while keeping the session rules. `shellContactEffect`
+  shares same-faction contact rules between shell sweeps and shell priority.
+  Freeze blocks movement, aim, and fire as sim state, not in `Command`.
 - Each player's dashed aim guide is limited to the configured shot budget per
   room (`Tank.aimLineShots`); a new world or restart resets it, and Mortar charge
   previews still draw. The dashed guide's reflected bounce preview is shown only
@@ -175,6 +183,7 @@ completed`, plus `error` for invalid startup maps. `stepWorld` only advances
 | `src/sim/bulwark.ts`                                                                                          | Hull-heading updates, front-arc bumper qualification, readiness, and reflection normal.                                                  |
 | `src/sim/types.ts`                                                                                            | Shared plain-data types for factions, commands, tanks, shells, mines, poms, world.                                                       |
 | `src/sim/enemy-registry.ts`                                                                                   | Declarative enemy symbol and definition registry.                                                                                        |
+| `src/sim/rules.ts`                                                                                            | Session easy-mode and friendly-fire settings, live world updates, and shooter freeze helper.                                             |
 | `src/sim/maps.ts`                                                                                             | Map validation, reachability, spawn and enemy-kind placement rules, and map exports.                                                     |
 | `src/sim/map-data.ts`                                                                                         | Authored campaign grids and horde arenas as plain data ordered by difficulty.                                                            |
 | `src/sim/rng.ts`                                                                                              | Deterministic world RNG advanced in place.                                                                                               |

@@ -9,8 +9,11 @@ small testable systems over extra complexity.
 
 - Preserve local two-player co-op; solo has exactly one actual player.
 - Preserve free 2D movement, normalized diagonals, and independent turret aim.
-- All shells and blasts can hurt every living tank, including the shooter after
-  the 0.15 s owner grace and allies of the same faction.
+- With the default friendly-fire option (On), all shells and blasts can hurt
+  every living tank, including the shooter after the 0.15 s owner grace and
+  allies of the same faction. Options can switch friendly fire off, redirect a
+  friendly hit to the shooter, or freeze the shooter. Options also give each
+  player two more hits or invulnerability in easy mode.
 - Ordinary shells receive one permanent-wall bounce; the next contact removes them.
 - Preserve fixed-step simulation, explicit world state, and bounded catch-up work.
 - Preserve pause, focus-loss handling, retry, room transitions, and complete reset.

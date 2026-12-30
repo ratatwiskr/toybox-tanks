@@ -187,6 +187,21 @@ describe('test bridge', () => {
     expect(state.optionsShown()).toBe(true);
   });
 
+  it('applies scenario rule options to worlds and snapshots', () => {
+    const state = harness();
+    const bridge = createTestBridge(state.host);
+
+    const snapshot = bridge.loadScenario('coop', {
+      rules: { friendlyFire: 'freeze', easyMode: ['3', 'invulnerable'] },
+    });
+
+    expect(snapshot.rules).toEqual({ friendlyFire: 'freeze', easyMode: ['3', 'invulnerable'] });
+    expect(snapshot.players.map((player) => player.maxHp)).toEqual([3, CONFIG.playerHealth]);
+    expect(snapshot.players.map((player) => player.invulnerable)).toEqual([false, true]);
+    expect(snapshot.players.every((player) => player.freeze === 0)).toBe(true);
+    expect(state.world().rules.friendlyFire).toBe('freeze');
+  });
+
   it('switches style through the host and rejects unsupported hosts', async () => {
     const state = harness();
     const bridge = createTestBridge(state.host);

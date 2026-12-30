@@ -1,6 +1,6 @@
 # Toybox Tanks — current progress
 
-Updated: 2026-12-29
+Updated: 2026-12-30
 
 This file records **current state only**. Do not append a new historical section for
 completed work. When work merges or is superseded, leave one line here and move its
@@ -12,64 +12,62 @@ Live PR, CI and deployment state is authoritative on GitHub.
 
 ## Active work
 
-Branch `fix/125-mortar-bounce-preview` (rebased on `main`; PR #143): issue #125
-"Bug: Mortar shots don't bounce, don't display reflected preview aim help".
+Branch `feat/139-136-easy-mode-friendly-fire` (local branch from `main`):
+issues #139 "Add easy mode" and #136 "Friendly fire toggle in options",
+implemented together.
 
-- An idle Mortar aim guide draws only the primary dashed line; it no longer draws
-  a reflected segment or reflection marker at permanent walls or rubber bumper
-  props. `src/render/renderer.ts` gates the reflected preview, and
-  `MORTAR.wallBounces` is 0 in `src/sim/chassis.ts`.
-- Mortar charge preview, landing marker, and aim-line budget are unchanged.
-  Striker keeps wall and bumper reflection previews; Bulwark keeps the bumper
-  preview without wall reflection.
-- New visual fixture `mortar-aim-guide` shows idle P1/P2 Mortars aiming at a
-  permanent wall and a rubber bumper. Renderer, chassis, and visual-fixture unit
-  tests cover the gate.
-- `docs/architecture.md` records the reflected-preview contract. Issue #126
-  evidence is in `docs/history/level-preview-bumpers-2026-12.md`.
+- New `src/sim/rules.ts` owns session rule settings: per-player easy mode and
+  friendly-fire mode defaults, cycling helpers, live world updates, and the
+  shooter freeze helper. `World.rules` carries the settings; ADR 0017 records the
+  decision.
+- Options has new session rows: Friendly fire (`On`, `Off`, `Self-hit`,
+  `Freeze`), P1 help and P2 help (`Off`, `2 hits`, `3 hits`, `Invulnerable`).
+  Changing rules while paused updates the live world in place; new rooms and
+  restarts keep the session rules.
+- Easy mode gives extra hits with spark feedback or full invulnerability with
+  hit feedback. `damage()` keeps assisted tanks alive and only the final hit
+  disables a multi-hit tank; horde downs count only on destruction.
+- Friendly fire off lets same-faction shells pass and protects same-faction
+  blasts. Self-hit redirects a teammate shell or blast hit to the shooter.
+  Freeze redirects it to a short shooter lock that blocks movement, aim, and
+  fire in the sim.
+- Renderer shows remaining-hit pips for multi-hit tanks, an invulnerability ring,
+  and a freeze ring. Test bridge scenario options accept `rules`, and snapshots
+  include rules, `maxHp`, `invulnerable`, and `freeze`.
 
 ## Next action
 
-Owner: force-push the locally rebased PR #143 branch so CI reruns, then review the
-open PR and apply GitHub updates. This is a visual change: compare and review
-`mortar-aim-guide`, then extract a fresh screenshot baseline with
-`npm run capture:visual:baseline` (the saved checkpoint does not include the new
-scene).
+Owner review: compare screenshots for Options and gameplay with easy mode and
+freeze cues, then extract a fresh screenshot baseline with
+`npm run capture:visual:baseline`; review the new menu labels and playtest the
+easy modes and friendly-fire variants. Add a PR after review.
 
 ## Open items
 
-- The saved development visual baseline was not refreshed because it lacks the
-  new scene; comparison exited 1 only for that expected missing-scene path and
-  the coverage check.
 - Browser e2e, full `verify`, `test:release`, and `test:browsers` were not run.
-  CI is authoritative. Owner playtesting should confirm the idle Mortar guide
-  reads clearly in live rooms.
-- Follow-up issue draft from the #125 decision: clean up unused legacy Mortar
-  fields (`shellSpeed`, `firingCooldown`, `magazineSize`, `shellRechargeTime`).
+  CI is authoritative. Owner playtesting should confirm freeze feel, easy-mode
+  hit feedback, and Options layout on touch devices.
+- Visual baseline was not refreshed because this branch adds visible Options
+  rows and new overlay cues.
 
 ## Verification
 
-Local evidence on 2026-12-26 (working tree on
-`fix/125-mortar-bounce-preview`; workspace Node `24.11.0` / npm `12.2.0`):
+Local evidence on 2026-12-30 (working tree on
+`feat/139-136-easy-mode-friendly-fire`; workspace Node `24.11.0` / npm `12.2.0`):
 
-- `npx vitest run tests/unit/renderer.test.ts tests/unit/chassis.test.ts tests/unit/visual-scenes.test.ts`
-  — failed before the fix on the new Mortar wall/bumper preview assertions;
-  passed after the fix (90 tests).
-- `npm run verify:fast` — exit 0 (format, lint, typecheck, all unit tests).
-- `npm run test:coverage` — exit 0; thresholds met.
-- `PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/toybox-tanks-playwright" TOYBOX_REVIEW_SCENES=mortar-aim-guide npm run test:visual:compare`
-  — Chromium GPU process crashed before launch (environment blocker). Retried
-  with a temporary config that added `--no-sandbox --use-gl=swiftshader
---enable-unsafe-swiftshader` (removed after the run): capture succeeded,
-  comparison exited 1 because `mortar-aim-guide` is absent from the saved
-  baseline (expected until baseline refresh). Actual captures are under
-  `test-results/visual-review/`; they show no reflected bounce segment or marker.
-- Not run: `maps:check` (no map changes), `test:e2e`, `test:release`,
-  `test:browsers`, full `verify`.
-- Local rebase onto `main` on 2026-12-29 resolved `docs/progress.md` and
-  `docs/history/README.md` and updated the new renderer tests to match the halo
-  aim-guide style as well as the legacy plain style. `npm run verify:fast` after
-  the rebase — exit 0 (format, lint, typecheck, unit tests).
+- `npm run verify:fast` — exit 0 (format check, lint, typecheck, all unit tests;
+  71 files / 776 tests), including new `tests/unit/rules.test.ts` and test-bridge
+  scenario rule coverage.
+- Focused browser checks passed with a temporary Playwright config that added
+  `--no-sandbox --use-gl=swiftshader --enable-unsafe-swiftshader` (removed after
+  the run; the default config crashed the Chromium GPU process before launch):
+  - `tests/e2e/smoke.spec.ts -g "rule option toggles" --workers=1` — exit 0.
+  - `tests/e2e/menu-layout.spec.ts -g "options fits without scrolling|options rows stack" --workers=1`
+    — exit 0 (8 tests).
+  - `tests/e2e/smoke.spec.ts -g "keyboard focus wraps|visual option toggles" --workers=1`
+    — exit 0 (2 tests).
+- Not run: `maps:check` (no map changes), full `test:e2e`, `test:release`,
+  `test:browsers`, full `verify`, coverage, visual catalogue comparison/capture.
 
 ## Environment
 

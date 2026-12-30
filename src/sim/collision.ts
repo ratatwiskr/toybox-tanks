@@ -1,5 +1,5 @@
 import { CONFIG } from '../config';
-import type { Bumper, Cork, Shell, Tank, Wall, World } from './types';
+import type { Bumper, Cork, FriendlyFireMode, Shell, Tank, Wall, World } from './types';
 
 // Geometry-only slice used by sight, aim, and map authoring checks.
 export type Terrain = Pick<World, 'walls' | 'corks' | 'bumpers'>;
@@ -212,22 +212,57 @@ export function rayCircle(
 export interface FriendlyFireRules {
   readonly friendlyFire: boolean;
   readonly ownerGrace: number;
+  readonly friendlyFireMode?: FriendlyFireMode;
+}
+
+export type ShellTankEffect = 'none' | 'damage' | 'self-damage' | 'freeze';
+
+// Contact outcome for one shell/tank pair under the active friendly-fire mode.
+// Opposing-faction contact always damages the target. 'self' and 'freeze' keep
+// the ally safe and apply the consequence to the shooter instead; the owner
+// grace still protects the shooter from its fresh shell in every mode.
+export function shellContactEffect(
+  shell: Pick<Shell, 'owner' | 'faction' | 'age'>,
+  tank: Pick<Tank, 'id' | 'faction' | 'alive'>,
+  mode: FriendlyFireMode,
+  ownerGrace: number = CONFIG.ownerGrace,
+): ShellTankEffect {
+  if (!tank.alive) {
+    return 'none';
+  }
+  if (tank.faction !== shell.faction) {
+    return 'damage';
+  }
+  const isOwner = tank.id === shell.owner;
+  if (mode === 'on') {
+    if (isOwner) {
+      return shell.age >= ownerGrace ? 'damage' : 'none';
+    }
+    return 'damage';
+  }
+  if (mode === 'off') {
+    return 'none';
+  }
+  if (isOwner && shell.age < ownerGrace) {
+    return 'none';
+  }
+  return mode === 'self' ? 'self-damage' : 'freeze';
+}
+
+export function shellRulesForWorld(world: Pick<World, 'rules'>): FriendlyFireRules {
+  return {
+    friendlyFire: world.rules.friendlyFire === 'on',
+    ownerGrace: CONFIG.ownerGrace,
+    friendlyFireMode: world.rules.friendlyFire,
+  };
 }
 
 // Damage eligibility is shared by shell sweeps and shell/shell priority checks.
 // The shooter's own shell is inert until its owner grace has elapsed; every
 // other living tank is a valid target when friendly fire is enabled.
 export function canHit(shell: Shell, tank: Tank, cfg: FriendlyFireRules = CONFIG): boolean {
-  if (!tank.alive) {
-    return false;
-  }
-  if (tank.id === shell.owner) {
-    return cfg.friendlyFire && shell.age >= cfg.ownerGrace;
-  }
-  if (tank.faction === shell.faction) {
-    return cfg.friendlyFire;
-  }
-  return true;
+  const mode = cfg.friendlyFireMode ?? (cfg.friendlyFire ? 'on' : 'off');
+  return shellContactEffect(shell, tank, mode, cfg.ownerGrace) === 'damage';
 }
 
 export function reflect(

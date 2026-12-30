@@ -40,12 +40,14 @@ import {
 } from './maps';
 import { updatePoms } from './poms';
 import { nextRandom } from './rng';
+import { DEFAULT_RULES, applyEasyMode, cloneRules } from './rules';
 import type {
   Command,
   EnemyKind,
   Faction,
   Gate,
   Mode,
+  RuleSettings,
   RunKind,
   SimulationEvent,
   Tank,
@@ -91,6 +93,8 @@ export function createTank(
     hp,
     alive: true,
     invuln: 0,
+    invulnerable: false,
+    freeze: 0,
     cooldown: 0,
     bumperCooldown: 0,
     ammo: playerSpec?.magazineSize ?? CONFIG.magazineSize,
@@ -126,10 +130,11 @@ export function createTank(
   };
 }
 
-export function createEmptyWorld(mode: Mode): World {
+export function createEmptyWorld(mode: Mode, rules: RuleSettings = DEFAULT_RULES): World {
   return {
     room: 0,
     mode,
+    rules: cloneRules(rules),
     state: 'playing',
     time: 0,
     walls: [],
@@ -182,16 +187,16 @@ function populateFromRows(
       if (cell === '1' || (cell === '2' && mode === 'coop')) {
         const slot = cell === '1' ? 0 : 1;
         const chassis = loadout[slot];
-        world.players.push(
-          createTank(
-            `p${cell}`,
-            'player',
-            px + CONFIG.tile / 2,
-            py + CONFIG.tile / 2,
-            null,
-            chassis,
-          ),
+        const player = createTank(
+          `p${cell}`,
+          'player',
+          px + CONFIG.tile / 2,
+          py + CONFIG.tile / 2,
+          null,
+          chassis,
         );
+        applyEasyMode(player, world.rules.easyMode[slot]);
+        world.players.push(player);
       } else if (withEnemies && ENEMY_SYMBOL_KIND.has(cell)) {
         const kind = ENEMY_SYMBOL_KIND.get(cell);
         if (kind === undefined) continue;
@@ -240,13 +245,14 @@ export function createWorld(
   index: number,
   mode: Mode,
   loadout: PlayerLoadout = DEFAULT_LOADOUT,
+  rules: RuleSettings = DEFAULT_RULES,
 ): World {
   const data = MAPS[index];
   if (data === undefined) {
     throw new Error(`Unknown room ${String(index)}`);
   }
 
-  const world = createEmptyWorld(mode);
+  const world = createEmptyWorld(mode, rules);
   world.room = index;
   world.rngState = 1234 + index;
   populateWorldFromMap(world, data, mode, loadout);
@@ -261,6 +267,7 @@ export function createHordeWorld(
   index: number,
   mode: Mode,
   loadout: PlayerLoadout = DEFAULT_LOADOUT,
+  rules: RuleSettings = DEFAULT_RULES,
 ): World {
   const data = HORDES[index];
   if (data === undefined) {
@@ -271,7 +278,7 @@ export function createHordeWorld(
     throw new Error(`${data.name}:\n${checked.errors.join('\n')}`);
   }
 
-  const world = createEmptyWorld(mode);
+  const world = createEmptyWorld(mode, rules);
   world.room = index;
   world.rngState = 1234 + index;
   world.runKind = 'horde';
@@ -286,10 +293,11 @@ export function createWorldForRun(
   index: number,
   mode: Mode,
   loadout: PlayerLoadout = DEFAULT_LOADOUT,
+  rules: RuleSettings = DEFAULT_RULES,
 ): World {
   return runKind === 'horde'
-    ? createHordeWorld(index, mode, loadout)
-    : createWorld(index, mode, loadout);
+    ? createHordeWorld(index, mode, loadout, rules)
+    : createWorld(index, mode, loadout, rules);
 }
 
 export function canTriggerSharedRetry(world: Pick<World, 'state'>): boolean {
@@ -352,6 +360,7 @@ function restoreTank(world: World, dead: Tank): void {
   dead.fireBlocked = false;
   dead.altPrev = false;
   dead.hurt = 0;
+  dead.freeze = 0;
   dead.invuln = CONFIG.reviveProtection;
   resetReviveProgress(world);
 }
@@ -560,11 +569,13 @@ export function stepWorld(
     tank.cooldown = Math.max(0, tank.cooldown - dt);
     tank.bumperCooldown = Math.max(0, tank.bumperCooldown - dt);
     tank.invuln = Math.max(0, tank.invuln - dt);
+    tank.freeze = Math.max(0, tank.freeze - dt);
     tank.groundLock = Math.max(0, tank.groundLock - dt);
     if (tank.groundLock < 1e-8) {
       tank.groundLock = 0;
     }
     if (tank.faction === 'player') {
+      tank.hurt = Math.max(0, tank.hurt - dt);
       tank.mineCooldown = Math.max(0, tank.mineCooldown - dt);
       const spec = CHASSIS[tank.chassis ?? STRIKER.id];
       const hasLiveMine = world.mines.some((mine) => mine.ownerId === tank.id && !mine.dead);
@@ -605,6 +616,23 @@ export function stepWorld(
     }
 
     const command = commands[index] ?? NEUTRAL_COMMAND;
+    if (player.freeze > 0) {
+      // Friendly-fire freeze: brief control lock with no movement or firing.
+      player.vx = 0;
+      player.vy = 0;
+      if (player.fireHeld !== null) {
+        events.push({ type: 'arc', action: 'canceled', faction: player.faction });
+        player.fireHeld = null;
+      }
+      if (hordeIntermission) {
+        player.fireBlocked = true;
+      } else if (player.fireBlocked && !command.fire) {
+        player.fireBlocked = false;
+      }
+      player.altPrev = command.alt === true;
+      player.firePrev = command.fire;
+      return;
+    }
     if (player.groundLock > 0) {
       // Artillery is locked to the floor while it recovers. A button held
       // through the lock must not become a fresh press when it ends.
@@ -720,6 +748,11 @@ export function stepWorld(
   updateRevive(world, dt, events);
 
   for (const enemy of world.enemies) {
+    if (enemy.freeze > 0) {
+      enemy.vx = 0;
+      enemy.vy = 0;
+      continue;
+    }
     updateEnemy(world, enemy, dt, events);
   }
   separateTanks(world);

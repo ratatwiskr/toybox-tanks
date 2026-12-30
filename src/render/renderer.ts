@@ -568,7 +568,7 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
       ctx.restore();
     }
 
-    if (!isPlayer && tank.maxHp > 1) {
+    if (tank.maxHp > 1) {
       const pipWidth = 4;
       const pipGap = 1.5;
       const totalWidth = tank.maxHp * pipWidth + (tank.maxHp - 1) * pipGap;
@@ -707,6 +707,24 @@ export function createRenderer(canvas: RenderCanvas): Renderer {
       ctx.arc(0, 0, 21, 0, 7);
       ctx.stroke();
       ctx.setLineDash([]);
+    }
+
+    if (tank.invulnerable) {
+      ctx.strokeStyle = '#ffe58a';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([3, 4]);
+      ctx.beginPath();
+      ctx.arc(0, 0, 21, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    if (tank.freeze > 0) {
+      ctx.strokeStyle = '#bfe9ff';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(0, 0, 22, 0, Math.PI * 2);
+      ctx.stroke();
     }
 
     if (tank.chassis === 'mortar' && (tank.cooldown > 0 || tank.groundLock > 0)) {

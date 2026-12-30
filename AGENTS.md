@@ -60,8 +60,12 @@ history. Never infer merge state from a branch name, handoff title, or this file
 - Default ruleset is the one-hit ruleset (ADR 0006): every tank dies in one hit,
   teammate fire is lethal, magazine/recharge rules come from `src/config.ts` and
   chassis definitions, no post-hit invulnerability or active-shell cap, shared
-  retry including one survivor, and defeat wins a same-step final trade. Use git
-  history and closed issues for A/B comparison.
+  retry including one survivor, and defeat wins a same-step final trade. Session
+  Options can still choose per-player easy mode (extra hits or invulnerability
+  with hit feedback) and a friendly-fire mode (On, Off, self-hit, or shooter
+  freeze); defaults stay one-hit and lethal, and restart keeps session rules
+  while resetting world state. Use git history and closed issues for A/B
+  comparison.
 - Chassis rules live in `src/sim/chassis.ts` and ADRs 0007/0009/0012 (default
   loadout and solo player there). Decoy is faster than Striker with no turret or
   weapons; enemy targeting prefers an eligible visible lure over other players
