@@ -9,16 +9,20 @@ import {
 } from './sim/chassis';
 import { makeMine } from './sim/combat';
 import { MINE } from './sim/kinds';
+import { DEFAULT_RULES, cloneRules, isEasyModeSetting, isFriendlyFireMode } from './sim/rules';
 import { HORDES, MAPS } from './sim/maps';
 import type {
   Command,
   Cork,
+  EasyModeSetting,
   Effect,
+  FriendlyFireMode,
   Gate,
   HordeState,
   Mine,
   Mode,
   Pom,
+  RuleSettings,
   RunKind,
   Shell,
   SimulationEvent,
@@ -67,12 +71,18 @@ export type ScenarioName =
   | 'horde-revive'
   | 'horde-defeat';
 
+export interface ScenarioRuleOptions {
+  readonly friendlyFire?: FriendlyFireMode;
+  readonly easyMode?: string | readonly [string, string];
+}
+
 export interface ScenarioOptions {
   readonly room?: number;
   readonly mode?: Mode;
   readonly runKind?: RunKind;
   readonly chassis?: PlayerLoadout | string;
   readonly defeatDetails?: boolean;
+  readonly rules?: ScenarioRuleOptions;
 }
 
 export interface AdvanceOptions {
@@ -91,9 +101,12 @@ export interface TankSnapshot {
   readonly r: number;
   readonly angle: number;
   readonly hullAngle: number;
+  readonly maxHp: number;
   readonly hp: number;
   readonly alive: boolean;
   readonly invuln: number;
+  readonly invulnerable: boolean;
+  readonly freeze: number;
   readonly cooldown: number;
   readonly bumperCooldown: number;
   readonly ammo: number;
@@ -157,6 +170,7 @@ export interface PomSnapshot {
 export interface TestSnapshot {
   readonly room: number;
   readonly mode: Mode;
+  readonly rules: RuleSettings;
   readonly state: World['state'];
   readonly time: number;
   readonly ticks: number;
@@ -234,9 +248,12 @@ function snapshotTank(tank: Tank): TankSnapshot {
     r: tank.r,
     angle: tank.angle,
     hullAngle: tank.hullAngle,
+    maxHp: tank.maxHp,
     hp: tank.hp,
     alive: tank.alive,
     invuln: tank.invuln,
+    invulnerable: tank.invulnerable,
+    freeze: tank.freeze,
     cooldown: tank.cooldown,
     bumperCooldown: tank.bumperCooldown,
     ammo: tank.ammo,
@@ -310,6 +327,7 @@ export function snapshotWorld(world: World): TestSnapshot {
   return {
     room: world.room,
     mode: world.mode,
+    rules: cloneRules(world.rules),
     state: world.state,
     time: world.time,
     ticks: Math.round(world.time / CONFIG.fixedStep),
@@ -376,33 +394,60 @@ function resolveLoadout(options: ScenarioOptions): PlayerLoadout {
   return [a, b];
 }
 
+function easyModeValue(value: string | undefined, fallback: EasyModeSetting): EasyModeSetting {
+  if (value === undefined) return fallback;
+  const normalized = value.trim().toLowerCase();
+  return isEasyModeSetting(normalized) ? normalized : fallback;
+}
+
+function resolveRules(options: ScenarioOptions): RuleSettings {
+  const raw = options.rules;
+  if (raw === undefined) return cloneRules(DEFAULT_RULES);
+  const friendlyFire =
+    raw.friendlyFire !== undefined && isFriendlyFireMode(raw.friendlyFire)
+      ? raw.friendlyFire
+      : DEFAULT_RULES.friendlyFire;
+  let p1 = DEFAULT_RULES.easyMode[0];
+  let p2 = DEFAULT_RULES.easyMode[1];
+  if (typeof raw.easyMode === 'string') {
+    const parts = raw.easyMode.split(',');
+    p1 = easyModeValue(parts[0], p1);
+    p2 = easyModeValue(parts[1], p2);
+  } else if (raw.easyMode !== undefined) {
+    p1 = easyModeValue(raw.easyMode[0], p1);
+    p2 = easyModeValue(raw.easyMode[1], p2);
+  }
+  return { friendlyFire, easyMode: [p1, p2] };
+}
+
 function scenarioWorld(name: ScenarioName, options: ScenarioOptions): World {
   const loadout = resolveLoadout(options);
+  const rules = resolveRules(options);
   switch (name) {
     case 'menu': {
-      const world = createWorld(0, 'coop', loadout);
+      const world = createWorld(0, 'coop', loadout, rules);
       world.state = 'menu';
       return world;
     }
     case 'level-select': {
-      const world = createWorld(0, resolveMode(options), loadout);
+      const world = createWorld(0, resolveMode(options), loadout, rules);
       world.state = 'menu';
       return world;
     }
     case 'options':
     case 'controls': {
-      const world = createWorld(0, 'coop', loadout);
+      const world = createWorld(0, 'coop', loadout, rules);
       world.state = 'menu';
       return world;
     }
     case 'coop':
-      return createWorld(resolveRoom(options), 'coop', loadout);
+      return createWorld(resolveRoom(options), 'coop', loadout, rules);
     case 'solo':
-      return createWorld(resolveRoom(options), 'solo', loadout);
+      return createWorld(resolveRoom(options), 'solo', loadout, rules);
     case 'room':
-      return createWorld(resolveRoom(options), resolveMode(options), loadout);
+      return createWorld(resolveRoom(options), resolveMode(options), loadout, rules);
     case 'active-shot': {
-      const world = createWorld(resolveRoom(options), resolveMode(options), loadout);
+      const world = createWorld(resolveRoom(options), resolveMode(options), loadout, rules);
       const player = world.players[0];
       if (player !== undefined) {
         player.angle = 0;
@@ -414,7 +459,7 @@ function scenarioWorld(name: ScenarioName, options: ScenarioOptions): World {
       return world;
     }
     case 'disabled-player': {
-      const world = createWorld(resolveRoom(options), 'coop', loadout);
+      const world = createWorld(resolveRoom(options), 'coop', loadout, rules);
       const player = world.players[1];
       if (player !== undefined) {
         player.alive = false;
@@ -423,7 +468,7 @@ function scenarioWorld(name: ScenarioName, options: ScenarioOptions): World {
       return world;
     }
     case 'revive-progress': {
-      const world = createWorld(resolveRoom(options), 'coop', loadout);
+      const world = createWorld(resolveRoom(options), 'coop', loadout, rules);
       const [alive, dead] = world.players;
       if (alive === undefined || dead === undefined) {
         throw new Error('Revive scenario players missing');
@@ -436,7 +481,7 @@ function scenarioWorld(name: ScenarioName, options: ScenarioOptions): World {
       return world;
     }
     case 'revive-protected': {
-      const world = createWorld(resolveRoom(options), 'coop', loadout);
+      const world = createWorld(resolveRoom(options), 'coop', loadout, rules);
       const player = world.players[1];
       if (player === undefined) {
         throw new Error('Revive protection scenario player missing');
@@ -446,12 +491,12 @@ function scenarioWorld(name: ScenarioName, options: ScenarioOptions): World {
       return world;
     }
     case 'paused': {
-      const world = createWorld(resolveRoom(options), resolveMode(options), loadout);
+      const world = createWorld(resolveRoom(options), resolveMode(options), loadout, rules);
       world.state = 'paused';
       return world;
     }
     case 'cleared': {
-      const world = createWorld(0, resolveMode(options), loadout);
+      const world = createWorld(0, resolveMode(options), loadout, rules);
       for (const enemy of world.enemies) {
         enemy.alive = false;
       }
@@ -459,7 +504,7 @@ function scenarioWorld(name: ScenarioName, options: ScenarioOptions): World {
       return world;
     }
     case 'defeat': {
-      const world = createWorld(0, resolveMode(options), loadout);
+      const world = createWorld(0, resolveMode(options), loadout, rules);
       for (const player of world.players) {
         player.alive = false;
         player.hp = 0;
@@ -468,7 +513,7 @@ function scenarioWorld(name: ScenarioName, options: ScenarioOptions): World {
       return world;
     }
     case 'completed': {
-      const world = createWorld(MAPS.length - 1, 'coop', loadout);
+      const world = createWorld(MAPS.length - 1, 'coop', loadout, rules);
       for (const enemy of world.enemies) {
         enemy.alive = false;
       }
@@ -476,7 +521,7 @@ function scenarioWorld(name: ScenarioName, options: ScenarioOptions): World {
       return world;
     }
     case 'error': {
-      const world = createEmptyWorld(resolveMode(options));
+      const world = createEmptyWorld(resolveMode(options), rules);
       world.state = 'error';
       world.events = [ERROR_MESSAGE];
       return world;
@@ -487,18 +532,19 @@ function scenarioWorld(name: ScenarioName, options: ScenarioOptions): World {
         0,
         resolveMode(options),
         options.chassis === undefined ? defaultMixed : loadout,
+        rules,
       );
       world.state = 'menu';
       return world;
     }
     case 'tanks-restart-confirm': {
       const current: PlayerLoadout = ['striker', 'striker'];
-      const world = createWorld(resolveRoom(options), resolveMode(options), current);
+      const world = createWorld(resolveRoom(options), resolveMode(options), current, rules);
       world.state = 'paused';
       return world;
     }
     case 'mine-chain': {
-      const world = createWorld(resolveRoom(options), 'coop', loadout);
+      const world = createWorld(resolveRoom(options), 'coop', loadout, rules);
       const player = world.players[0];
       if (player !== undefined) {
         const mine = makeMine(world, player, player.x + 90, player.y, {
@@ -516,6 +562,7 @@ function scenarioWorld(name: ScenarioName, options: ScenarioOptions): World {
         resolveRoom(options),
         resolveMode(options),
         options.chassis === undefined ? defaultMortar : loadout,
+        rules,
       );
       const fire: Command = { x: 0, y: 0, turn: 0, fire: true };
       const idle: Command = { x: 0, y: 0, turn: 0, fire: false };
@@ -528,7 +575,7 @@ function scenarioWorld(name: ScenarioName, options: ScenarioOptions): World {
       return world;
     }
     case 'bulwark-deflect': {
-      const world = createEmptyWorld('coop');
+      const world = createEmptyWorld('coop', rules);
       const bulwark = createTank('p1', 'player', 300, 270, null, 'bulwark');
       bulwark.hullAngle = 0;
       bulwark.angle = 0;
@@ -563,7 +610,12 @@ function scenarioWorld(name: ScenarioName, options: ScenarioOptions): World {
     case 'horde-fighting':
     case 'horde-revive':
     case 'horde-defeat': {
-      const world = createHordeWorld(resolveRoom(options, 'horde'), resolveMode(options), loadout);
+      const world = createHordeWorld(
+        resolveRoom(options, 'horde'),
+        resolveMode(options),
+        loadout,
+        rules,
+      );
       const horde = world.horde;
       if (horde === null) {
         throw new Error('Horde scenario missing horde state');
@@ -611,7 +663,7 @@ function scenarioWorld(name: ScenarioName, options: ScenarioOptions): World {
       return world;
     }
     case 'bulwark-cooldown': {
-      const world = createEmptyWorld('coop');
+      const world = createEmptyWorld('coop', rules);
       const bulwark = createTank('p1', 'player', 300, 270, null, 'bulwark');
       bulwark.hullAngle = 0;
       bulwark.angle = 0;

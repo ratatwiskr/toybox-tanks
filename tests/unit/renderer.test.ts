@@ -304,6 +304,7 @@ function snapshot(world: World): World {
   return {
     room: world.room,
     mode: world.mode,
+    rules: structuredClone(world.rules),
     state: world.state,
     time: world.time,
     walls: world.walls.map((wall) => ({ ...wall })),

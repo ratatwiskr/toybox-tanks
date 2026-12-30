@@ -34,6 +34,18 @@ export type Mode = 'coop' | 'solo';
 
 export type RunKind = 'campaign' | 'horde';
 
+// Per-player assistance chosen in Options. 'off' is the default one-hit rule.
+export type EasyModeSetting = 'off' | '2' | '3' | 'invulnerable';
+
+// Session friendly-fire policy. 'off', 'self', and 'freeze' stop same-faction
+// damage; 'self' and 'freeze' redirect a friendly shell or blast to the shooter.
+export type FriendlyFireMode = 'on' | 'off' | 'self' | 'freeze';
+
+export interface RuleSettings {
+  readonly friendlyFire: FriendlyFireMode;
+  readonly easyMode: readonly [EasyModeSetting, EasyModeSetting];
+}
+
 export type HordePhase = 'intermission' | 'gate-telegraph' | 'spawning' | 'fighting';
 
 export type GateSide = 'top' | 'bottom' | 'left' | 'right';
@@ -162,7 +174,7 @@ export interface Tank {
   readonly faction: Faction;
   readonly kind: EnemyKind | null;
   readonly chassis: ChassisId | null;
-  readonly maxHp: number;
+  maxHp: number;
   x: number;
   y: number;
   readonly spawnX: number;
@@ -174,6 +186,10 @@ export interface Tank {
   hp: number;
   alive: boolean;
   invuln: number;
+  // Easy-mode full invulnerability: hits show feedback but never lower HP.
+  invulnerable: boolean;
+  // Friendly-fire freeze duration in seconds; blocks movement and fire.
+  freeze: number;
   cooldown: number;
   bumperCooldown: number;
   ammo: number;
@@ -286,6 +302,7 @@ export interface Decal {
 export interface World {
   room: number;
   mode: Mode;
+  rules: RuleSettings;
   state: GameState;
   time: number;
   walls: Wall[];

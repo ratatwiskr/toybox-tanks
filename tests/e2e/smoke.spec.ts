@@ -132,6 +132,34 @@ test.describe('Toybox Tanks smoke', () => {
     expect(errors, errors.join('\n')).toEqual([]);
   });
 
+  test('rule option toggles switch labels and survive reopening options', async ({ page }) => {
+    const errors = collectErrors(page);
+
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Options', exact: true }).click();
+    const friendlyFire = page.getByTestId('friendly-fire-toggle');
+    const p1Help = page.getByTestId('easy-p1-toggle');
+    const p2Help = page.getByTestId('easy-p2-toggle');
+    await expect(friendlyFire).toHaveText('On');
+    await expect(p1Help).toHaveText('Off');
+    await expect(p2Help).toHaveText('Off');
+    await friendlyFire.click();
+    await expect(friendlyFire).toHaveText('Off');
+    await p1Help.click();
+    await expect(p1Help).toHaveText('2 hits');
+    await p2Help.click();
+    await p2Help.click();
+    await p2Help.click();
+    await expect(p2Help).toHaveText('Invulnerable');
+    await page.getByRole('button', { name: 'Back', exact: true }).click();
+    await page.getByRole('button', { name: 'Options', exact: true }).click();
+    await expect(page.getByTestId('friendly-fire-toggle')).toHaveText('Off');
+    await expect(page.getByTestId('easy-p1-toggle')).toHaveText('2 hits');
+    await expect(page.getByTestId('easy-p2-toggle')).toHaveText('Invulnerable');
+
+    expect(errors, errors.join('\n')).toEqual([]);
+  });
+
   test('visual option toggles switch labels and survive reopening options', async ({ page }) => {
     const errors = collectErrors(page);
 

@@ -2,14 +2,21 @@ import { CONFIG } from '../config';
 import { BULWARK_BUMPER, CHASSIS, MORTAR_WEAPON, STRIKER } from './chassis';
 import { arcLandingPoint } from './ballistics';
 import { canDeflectShell, resolveBumperDeflection } from './bulwark';
-import { canHit, firstTerrain, rayCircle, reflect } from './collision';
-import type { TerrainHit, WallHit } from './collision';
+import {
+  firstTerrain,
+  rayCircle,
+  reflect,
+  shellContactEffect,
+  shellRulesForWorld,
+} from './collision';
+import type { ShellTankEffect, TerrainHit, WallHit } from './collision';
 import { addDecal, poof, record, spawnExplosion } from './feedback';
 import { recordHordeDamage } from './horde';
 import { KINDS, MINE } from './kinds';
 import { cellOf, passable } from './nav';
+import { freezeTank } from './rules';
 import { firstShellContact } from './shell-contact';
-import type { Faction, Mine, Shell, SimulationEvent, Tank, World } from './types';
+import type { Faction, FriendlyFireMode, Mine, Shell, SimulationEvent, Tank, World } from './types';
 
 // Owner / teammate / enemy contact matrix for current projectile and blast sources.
 // - Player direct shell: hurts enemy + teammate after ownerGrace; hurts shooter after
@@ -36,19 +43,25 @@ export function activeShells(world: World, owner: string): number {
   return world.shells.filter((shell) => !shell.dead && shell.owner === owner).length;
 }
 
+function friendlyFireMode(value: boolean | FriendlyFireMode): FriendlyFireMode {
+  return typeof value === 'string' ? value : value ? 'on' : 'off';
+}
+
 // Shared by mines and poms: blasts can hurt every living tank when friendly
-// fire is on, and only the opposing faction when it is off.
+// fire is on, and only the opposing faction otherwise.
 export function blastCanHurt(
   tank: Tank,
   sourceFaction: Faction,
-  cfg: { readonly friendlyFire: boolean } = CONFIG,
+  cfg: { readonly friendlyFire: boolean | FriendlyFireMode } = CONFIG,
 ): boolean {
-  return tank.alive && (cfg.friendlyFire || tank.faction !== sourceFaction);
+  const mode = friendlyFireMode(cfg.friendlyFire);
+  return tank.alive && (mode === 'on' || tank.faction !== sourceFaction);
 }
 
-// PR 3 default: one qualifying hit disables a tank. PR 5 adds revive-only
-// protection: only an active revive `invuln` timer blocks damage. Normal hits
-// never grant invuln.
+// One qualifying hit disables a tank in the default one-hit ruleset. Easy mode
+// can raise HP for multiple hits or make the tank fully invulnerable; every hit
+// still shows feedback. Only an active revive `invuln` timer blocks damage
+// entirely.
 export function damage(
   world: World,
   tank: Tank,
@@ -57,6 +70,23 @@ export function damage(
 ): boolean {
   if (!tank.alive || tank.invuln > 0) {
     return false;
+  }
+
+  if (tank.invulnerable) {
+    tank.hurt = 0.25;
+    poof(world, tank.x, tank.y, 'spark');
+    record(world, `Hit · ${tank.id} · blocked`);
+    events?.push({ type: 'damage', faction: tank.faction, destroyed: false });
+    return true;
+  }
+
+  if (tank.hp > 1) {
+    tank.hp -= 1;
+    tank.hurt = 0.25;
+    poof(world, tank.x, tank.y, 'spark');
+    record(world, `Hit · ${tank.id} · HP ${String(tank.hp)}`);
+    events?.push({ type: 'damage', faction: tank.faction, destroyed: false });
+    return true;
   }
 
   if (tank.chassis === 'mortar' && tank.fireHeld !== null) {
@@ -179,18 +209,52 @@ export function explodeBlast(world: World, blast: BlastSource, events?: Simulati
   const blastBlocks = (ax: number, ay: number, bx: number, by: number): boolean =>
     firstTerrain(snapshotWorld, ax, ay, bx - ax, by - ay) !== null;
 
-  for (const tank of [...world.players, ...world.enemies]) {
-    if (!blastCanHurt(tank, blast.faction)) {
-      continue;
+  const blastHits = (tank: Tank): boolean => {
+    if (!tank.alive) {
+      return false;
     }
     if (Math.hypot(tank.x - blast.x, tank.y - blast.y) >= blast.radius + tank.r * 0.4) {
-      continue;
+      return false;
     }
     // The ground blast is blocked by permanent walls and solid corks present at blast time.
-    if (blastBlocks(blast.x, blast.y, tank.x, tank.y)) {
+    return !blastBlocks(blast.x, blast.y, tank.x, tank.y);
+  };
+  const mode = world.rules.friendlyFire;
+  const redirectsFriendly = mode === 'self' || mode === 'freeze';
+  let friendlyTrigger = false;
+  for (const tank of [...world.players, ...world.enemies]) {
+    if (!tank.alive) {
+      continue;
+    }
+    if (tank.faction === blast.faction && mode !== 'on') {
+      if (!redirectsFriendly) {
+        continue;
+      }
+      // The owner is resolved once after the loop so a blast cannot hurt the
+      // same tank twice when both the owner and an ally stand in the radius.
+      if (tank.id !== blast.ownerId && blastHits(tank)) {
+        friendlyTrigger = true;
+      }
+      continue;
+    }
+    if (!blastHits(tank)) {
       continue;
     }
     damage(world, tank, events, { ownerId: blast.ownerId });
+  }
+
+  if (redirectsFriendly) {
+    const owner = ownerFromId(world, blast.ownerId);
+    if (owner !== undefined && owner.alive && owner.faction === blast.faction) {
+      if (blastHits(owner) || friendlyTrigger) {
+        if (mode === 'self') {
+          damage(world, owner, events, { ownerId: blast.ownerId });
+        } else {
+          freezeTank(owner);
+          record(world, `Frozen · ${owner.id}`);
+        }
+      }
+    }
   }
 
   for (const cork of world.corks) {
@@ -480,7 +544,8 @@ export function resolveShellCollisions(world: World, dt: number, events?: Simula
     return;
   }
 
-  const friendlyFireRules = CONFIG;
+  const friendlyFireRules = shellRulesForWorld(world);
+  const friendlyFireMode = friendlyFireRules.friendlyFireMode ?? 'on';
 
   // Terrain/tank fractions and pair fractions use the same normalized step.
   // Infinity distinguishes no obstacle from an obstacle exactly at step end.
@@ -494,7 +559,9 @@ export function resolveShellCollisions(world: World, dt: number, events?: Simula
       limit = terrain.t;
     }
     for (const tank of [...world.players, ...world.enemies]) {
-      if (!canHit(shell, tank, friendlyFireRules)) {
+      if (
+        shellContactEffect(shell, tank, friendlyFireMode, friendlyFireRules.ownerGrace) === 'none'
+      ) {
         continue;
       }
       const hit = rayCircle(shell.x, shell.y, dx, dy, tank);
@@ -638,6 +705,37 @@ function shellTerrainContact(
   return false;
 }
 
+function resolveShellTankContact(
+  world: World,
+  shell: Shell,
+  tank: Tank,
+  effect: ShellTankEffect,
+  hitX: number,
+  hitY: number,
+  events?: SimulationEvent[],
+): void {
+  if (effect === 'damage') {
+    damage(world, tank, events, { ownerId: shell.owner });
+    return;
+  }
+  poof(world, hitX, hitY, 'spark');
+  if (effect === 'self-damage') {
+    const owner = ownerFromId(world, shell.owner);
+    record(world, `Self-hit · ${shell.owner}`);
+    if (owner !== undefined && owner.alive) {
+      damage(world, owner, events, { ownerId: shell.owner });
+    }
+    return;
+  }
+  if (effect === 'freeze') {
+    const owner = ownerFromId(world, shell.owner);
+    record(world, `Frozen · ${shell.owner}`);
+    if (owner !== undefined && owner.alive) {
+      freezeTank(owner);
+    }
+  }
+}
+
 export function advanceShell(
   world: World,
   shell: Shell,
@@ -646,7 +744,8 @@ export function advanceShell(
 ): void {
   let remaining = distance;
   let contacts = 0;
-  const friendlyFireRules = CONFIG;
+  const friendlyFireRules = shellRulesForWorld(world);
+  const friendlyFireMode = friendlyFireRules.friendlyFireMode ?? 'on';
 
   while (remaining > 1e-7 && !shell.dead && contacts < CONFIG.maxProjectileContacts) {
     contacts += 1;
@@ -662,10 +761,17 @@ export function advanceShell(
     const terrain = firstTerrain(world, shell.x, shell.y, dx, dy);
 
     let hitTank: Tank | null = null;
+    let hitEffect: ShellTankEffect = 'none';
     let tankHitT = Infinity;
 
     for (const tank of [...world.players, ...world.enemies]) {
-      if (!canHit(shell, tank, friendlyFireRules)) {
+      const effect = shellContactEffect(
+        shell,
+        tank,
+        friendlyFireMode,
+        friendlyFireRules.ownerGrace,
+      );
+      if (effect === 'none') {
         continue;
       }
 
@@ -673,6 +779,7 @@ export function advanceShell(
       if (hit !== null && hit < tankHitT) {
         tankHitT = hit;
         hitTank = tank;
+        hitEffect = effect;
       }
     }
 
@@ -720,8 +827,8 @@ export function advanceShell(
       }
       shell.x = hitX;
       shell.y = hitY;
-      damage(world, hitTank, events, { ownerId: shell.owner });
       shell.dead = true;
+      resolveShellTankContact(world, shell, hitTank, hitEffect, hitX, hitY, events);
       break;
     }
 

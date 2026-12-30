@@ -37,24 +37,25 @@ Frozen records in `docs/history/` are exceptions.
 ADRs record decisions. Do not rewrite accepted ADRs; add a new ADR and link both
 records.
 
-| ADR                                                  | Topic                                          |
-| ---------------------------------------------------- | ---------------------------------------------- |
-| [0001](adr/0001-visual-gate-pending.md)              | Visual regression gate stays pending           |
-| [0002](adr/0002-destructible-cork.md)                | Destructible cork and its gameplay contract    |
-| [0003](adr/0003-shell-shell-collision.md)            | Shell-shell collision neutralizes both shells  |
-| [0004](adr/0004-asset-integration-approach.md)       | Asset integration approach                     |
-| [0005](adr/0005-svg-art-for-walls-and-cork.md)       | SVG wall and cork artwork                      |
-| [0006](adr/0006-one-hit-default-ruleset.md)          | One-hit default ruleset                        |
-| [0007](adr/0007-chassis-shootable-mines-and-arcs.md) | Chassis, shootable mines, and Mortar arcs      |
-| [0008](adr/0008-shared-revive.md)                    | Shared revive                                  |
-| [0009](adr/0009-bulwark-bumper.md)                   | Bulwark chassis and hull-facing bumper         |
-| [0010](adr/0010-current-state-clarifications.md)     | Status corrections for earlier ADRs            |
-| [0011](adr/0011-bulwark-deflection-clearance.md)     | Bulwark deflection clears the tank circle      |
-| [0012](adr/0012-decoy-chassis-lure.md)               | Decoy chassis and lure targeting               |
-| [0013](adr/0013-any-vehicle-triggers-mines.md)       | Any vehicle triggers mines; Prankster clears   |
-| [0014](adr/0014-customizable-controls.md)            | Customizable controls and tank movement scheme |
-| [0015](adr/0015-switchable-themes.md)                | Switchable theme folders and SVG overrides     |
-| [0016](adr/0016-file-discovered-themes.md)           | Themes discovered from folders and files       |
+| ADR                                                     | Topic                                          |
+| ------------------------------------------------------- | ---------------------------------------------- |
+| [0001](adr/0001-visual-gate-pending.md)                 | Visual regression gate stays pending           |
+| [0002](adr/0002-destructible-cork.md)                   | Destructible cork and its gameplay contract    |
+| [0003](adr/0003-shell-shell-collision.md)               | Shell-shell collision neutralizes both shells  |
+| [0004](adr/0004-asset-integration-approach.md)          | Asset integration approach                     |
+| [0005](adr/0005-svg-art-for-walls-and-cork.md)          | SVG wall and cork artwork                      |
+| [0006](adr/0006-one-hit-default-ruleset.md)             | One-hit default ruleset                        |
+| [0007](adr/0007-chassis-shootable-mines-and-arcs.md)    | Chassis, shootable mines, and Mortar arcs      |
+| [0008](adr/0008-shared-revive.md)                       | Shared revive                                  |
+| [0009](adr/0009-bulwark-bumper.md)                      | Bulwark chassis and hull-facing bumper         |
+| [0010](adr/0010-current-state-clarifications.md)        | Status corrections for earlier ADRs            |
+| [0011](adr/0011-bulwark-deflection-clearance.md)        | Bulwark deflection clears the tank circle      |
+| [0012](adr/0012-decoy-chassis-lure.md)                  | Decoy chassis and lure targeting               |
+| [0013](adr/0013-any-vehicle-triggers-mines.md)          | Any vehicle triggers mines; Prankster clears   |
+| [0014](adr/0014-customizable-controls.md)               | Customizable controls and tank movement scheme |
+| [0015](adr/0015-switchable-themes.md)                   | Switchable theme folders and SVG overrides     |
+| [0016](adr/0016-file-discovered-themes.md)              | Themes discovered from folders and files       |
+| [0017](adr/0017-easy-mode-and-friendly-fire-options.md) | Session easy mode and friendly-fire options    |
 
 ## Look up current facts in the source
 
@@ -64,6 +65,7 @@ records.
 | Player chassis, tuning, loadout, locks       | `src/sim/chassis.ts`, `src/sim/bulwark.ts`                     |
 | Enemy kinds and tuning                       | `src/sim/kinds.ts`, `src/sim/enemy-registry.ts`                |
 | Gameplay constants                           | `src/config.ts`                                                |
+| Easy mode and friendly-fire session rules    | `src/sim/rules.ts`, ADR 0017                                   |
 | Screenshot scenes and view kinds             | `tests/visual/catalogue-support.ts`                            |
 | Audio assets and event mapping               | `src/audio/assets.ts`, `src/audio/events.ts`                   |
 | Test-bridge scenarios and API                | `src/test-bridge.ts`                                           |
