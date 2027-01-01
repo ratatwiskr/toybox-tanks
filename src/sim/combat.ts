@@ -7,7 +7,7 @@ import type { TerrainHit, WallHit } from './collision';
 import { addDecal, poof, record, spawnExplosion } from './feedback';
 import { recordHordeDamage } from './horde';
 import { KINDS, MINE } from './kinds';
-import { cellOf, passable } from './nav';
+import { cellOf, passable, updateNavCell } from './nav';
 import { firstShellContact } from './shell-contact';
 import type { Faction, Mine, Shell, SimulationEvent, Tank, World } from './types';
 
@@ -213,6 +213,7 @@ export function explodeBlast(world: World, blast: BlastSource, events?: Simulati
     }
     cork.destroyed = cork.hitsRemaining === 0;
     if (cork.destroyed) {
+      updateNavCell(world, cellOf(cork.x, cork.y));
       addDecal(world, cork.x + cork.w / 2, cork.y + cork.h / 2, 'cork-crumbs', 1);
       events?.push({ type: 'terrain', kind: 'corkBreak' });
     }
@@ -631,6 +632,7 @@ function shellTerrainContact(
     hit.cork.hitsRemaining = Math.max(0, hit.cork.hitsRemaining - 1);
     hit.cork.destroyed = hit.cork.hitsRemaining === 0;
     if (hit.cork.destroyed) {
+      updateNavCell(world, cellOf(hit.cork.x, hit.cork.y));
       addDecal(world, hit.cork.x + hit.cork.w / 2, hit.cork.y + hit.cork.h / 2, 'cork-crumbs', 1);
       events?.push({ type: 'terrain', kind: 'corkBreak' });
     }

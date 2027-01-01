@@ -3,11 +3,11 @@ import { CHASSIS } from './chassis';
 import { firstTerrain, hasLOS, moveTank } from './collision';
 import { layMine, shoot } from './combat';
 import { HORDE } from './horde';
-import { KINDS, MINE } from './kinds';
+import { ENEMY_NAV, KINDS, MINE } from './kinds';
 import { solveBank } from './ballistics';
-import { cellOf, fleePath, planPatrol, pathTo } from './nav';
+import { cellOf, fleePath, passable, planPatrol, pathTo } from './nav';
 import { spawnPom } from './poms';
-import type { Mine, Point, SimulationEvent, Tank, World } from './types';
+import type { EnemyAi, Mine, Point, SimulationEvent, Tank, World } from './types';
 
 export function angleDelta(a: number, b: number): number {
   return Math.atan2(Math.sin(b - a), Math.cos(b - a));
@@ -16,6 +16,63 @@ export function angleDelta(a: number, b: number): number {
 export function turnToward(a: number, b: number, max: number): number {
   const delta = angleDelta(a, b);
   return a + Math.max(-max, Math.min(max, delta));
+}
+
+// Deterministic per-enemy offset so timed replans do not land on one tick.
+export function staggeredReplanDelay(index: number): number {
+  const slot = index >= 0 ? index % 4 : 0;
+  return ENEMY_NAV.replanInterval * (1 - slot / 16);
+}
+
+function planStaleForEmpty(ai: EnemyAi, here: Point, target: Point): boolean {
+  if (here.x === target.x && here.y === target.y) return true;
+  const goal = ai.goalCell;
+  const from = ai.planCell;
+  return (
+    goal !== null &&
+    from !== null &&
+    goal.x === target.x &&
+    goal.y === target.y &&
+    from.x === here.x &&
+    from.y === here.y
+  );
+}
+
+// Reuse a chase path until a trigger fires: target cell change, empty or
+// blocked path, no progress, or the timed replan interval. Aiming stays outside.
+function chasePath(world: World, enemy: Tank, goalX: number, goalY: number, dt: number): void {
+  const ai = enemy.ai;
+  const here = cellOf(enemy.x, enemy.y);
+  const targetCell = cellOf(goalX, goalY);
+  ai.repath -= dt;
+  const goalChanged =
+    ai.goalCell === null || ai.goalCell.x !== targetCell.x || ai.goalCell.y !== targetCell.y;
+  let replan = goalChanged || ai.repath <= 0;
+  if (ai.path.length > 0) {
+    const next = ai.path[0];
+    if (next !== undefined && !passable(world, cellOf(next.x, next.y))) replan = true;
+  } else if (!planStaleForEmpty(ai, here, targetCell)) {
+    replan = true;
+  }
+  ai.stuck += dt;
+  if (ai.stuck >= ENEMY_NAV.stuckWindow) {
+    const moved = Math.hypot(enemy.x - ai.stuckX, enemy.y - ai.stuckY);
+    if (ai.path.length > 0 && moved < ENEMY_NAV.stuckMinMove) replan = true;
+    ai.stuck = 0;
+    ai.stuckX = enemy.x;
+    ai.stuckY = enemy.y;
+  }
+  if (!replan) return;
+  const path = pathTo(world, here, targetCell);
+  ai.path = path;
+  ai.goalCell = { x: targetCell.x, y: targetCell.y };
+  ai.planCell = { x: here.x, y: here.y };
+  ai.repath = staggeredReplanDelay(world.enemies.indexOf(enemy));
+}
+
+function clearChasePlan(enemy: Tank): void {
+  enemy.ai.goalCell = null;
+  enemy.ai.planCell = null;
 }
 
 function isLure(player: Tank): boolean {
@@ -212,11 +269,7 @@ function updateRoamer(world: World, enemy: Tank, dt: number, events?: Simulation
     const tx = target.x + target.vx * lead;
     const ty = target.y + target.vy * lead;
     const aim = Math.atan2(ty - enemy.y, tx - enemy.x);
-    const to = cellOf(target.x, target.y);
-    enemy.ai.path = pathTo(world, cellOf(enemy.x, enemy.y), to);
-    if (enemy.ai.path.length <= 1) {
-      enemy.ai.path = [];
-    }
+    chasePath(world, enemy, target.x, target.y, dt);
     followPath(world, enemy, enemy.ai.path, spec.speed, dt);
     enemy.angle = aim;
     const canFire = (): boolean =>
@@ -241,17 +294,14 @@ function updateRoamer(world: World, enemy: Tank, dt: number, events?: Simulation
   enemy.charge = 0;
   enemy.targetId = null;
   if (enemy.ai.mode === 'chase' && enemy.ai.lost < 2 && enemy.ai.last !== null) {
-    enemy.ai.path = pathTo(
-      world,
-      cellOf(enemy.x, enemy.y),
-      cellOf(enemy.ai.last.x, enemy.ai.last.y),
-    );
+    chasePath(world, enemy, enemy.ai.last.x, enemy.ai.last.y, dt);
     if (enemy.ai.path.length > 0) {
       followPath(world, enemy, enemy.ai.path, spec.speed, dt);
       return;
     }
   }
   enemy.ai.mode = 'patrol';
+  clearChasePlan(enemy);
   if (enemy.ai.path.length === 0) {
     enemy.ai.wait -= dt;
     if (enemy.ai.wait <= 0) {
@@ -289,9 +339,7 @@ function updateBruiser(world: World, enemy: Tank, dt: number, events?: Simulatio
     enemy.targetId = nearest.id;
 
     // movement/chase toward nearest in vision
-    const to = cellOf(nearest.x, nearest.y);
-    enemy.ai.path = pathTo(world, cellOf(enemy.x, enemy.y), to);
-    if (enemy.ai.path.length <= 1) enemy.ai.path = [];
+    chasePath(world, enemy, nearest.x, nearest.y, dt);
     followPath(world, enemy, enemy.ai.path, speed, dt);
 
     // if currently telegraphing a bank plan, continue it
@@ -359,17 +407,14 @@ function updateBruiser(world: World, enemy: Tank, dt: number, events?: Simulatio
   enemy.ai.plan = null;
   enemy.targetId = null;
   if (enemy.ai.mode === 'chase' && enemy.ai.lost < 2 && enemy.ai.last !== null) {
-    enemy.ai.path = pathTo(
-      world,
-      cellOf(enemy.x, enemy.y),
-      cellOf(enemy.ai.last.x, enemy.ai.last.y),
-    );
+    chasePath(world, enemy, enemy.ai.last.x, enemy.ai.last.y, dt);
     if (enemy.ai.path.length > 0) {
       followPath(world, enemy, enemy.ai.path, speed, dt);
       return;
     }
   }
   enemy.ai.mode = 'patrol';
+  clearChasePlan(enemy);
   if (enemy.ai.path.length === 0) {
     enemy.ai.wait -= dt;
     if (enemy.ai.wait <= 0) {

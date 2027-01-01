@@ -4,8 +4,8 @@ import { CONFIG } from '../../src/config';
 import { solveBank } from '../../src/sim/ballistics';
 import { hasLOS } from '../../src/sim/collision';
 import { layMine } from '../../src/sim/combat';
-import { updateEnemy } from '../../src/sim/enemies';
-import { KINDS, MINE } from '../../src/sim/kinds';
+import { staggeredReplanDelay, updateEnemy } from '../../src/sim/enemies';
+import { ENEMY_NAV, KINDS, MINE } from '../../src/sim/kinds';
 import { createEmptyWorld, createTank, stepWorld } from '../../src/sim/world';
 
 function stepEnemy(
@@ -211,6 +211,54 @@ describe('roamer behaviour', () => {
     expect(world.shots).toBe(0);
     stepEnemy(world, enemy, 0.03);
     expect(world.shots).toBe(1);
+  });
+
+  it('follows a reused chase path across tile centres', () => {
+    const world = createEmptyWorld('coop');
+    const enemy = createTank('r0', 'enemy', 220, 190, 'roamer');
+    const player = createTank('p1', 'player', 500, 190);
+    world.enemies = [enemy];
+    world.players = [player];
+
+    for (let step = 0; step < 120; step += 1) {
+      updateEnemy(world, enemy, 1 / 120);
+    }
+
+    expect(enemy.x).toBeGreaterThan(240);
+  });
+
+  it('reuses a chase path until the target changes cell or the timer expires', () => {
+    const world = createEmptyWorld('coop');
+    const enemy = createTank('r0', 'enemy', 200, 200, 'roamer');
+    const player = createTank('p1', 'player', 400, 200);
+    world.enemies = [enemy];
+    world.players = [player];
+
+    updateEnemy(world, enemy, 1 / 120);
+    const first = enemy.ai.path;
+    expect(first.length).toBeGreaterThan(0);
+
+    updateEnemy(world, enemy, 1 / 120);
+    expect(enemy.ai.path).toBe(first);
+
+    player.x = 520;
+    updateEnemy(world, enemy, 1 / 120);
+    expect(enemy.ai.path).not.toBe(first);
+    const second = enemy.ai.path;
+
+    for (let step = 0; step < 36; step += 1) {
+      updateEnemy(world, enemy, 1 / 120);
+    }
+    expect(enemy.ai.path).not.toBe(second);
+  });
+
+  it('staggers timed replan delays by enemy index', () => {
+    const delays = [0, 1, 2, 3].map((index) => staggeredReplanDelay(index));
+    expect(new Set(delays).size).toBe(delays.length);
+    for (const delay of delays) {
+      expect(delay).toBeGreaterThan(0);
+      expect(delay).toBeLessThanOrEqual(ENEMY_NAV.replanInterval);
+    }
   });
 });
 
