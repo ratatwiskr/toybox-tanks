@@ -137,6 +137,13 @@ export const KINDS: Record<
 // it cannot drive, turn, aim or fire. Shared by player Mortars and Lobbers.
 export const GROUND_LOCK_TIME = 1.25;
 
+// Timed path replanning for chasing enemies. Checks stay in simulated time.
+export const ENEMY_NAV = {
+  replanInterval: 0.25,
+  stuckWindow: 0.5,
+  stuckMinMove: 1,
+} as const;
+
 export const MINE = {
   r: 9,
   blast: 72,

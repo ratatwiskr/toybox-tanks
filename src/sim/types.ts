@@ -132,10 +132,13 @@ export interface EnemyAi {
   wait: number;
   last: Point | null;
   lost: number;
-  scan: number;
+  repath: number;
+  goalCell: Point | null;
+  planCell: Point | null;
   plan: BankPlan | null;
-  srch: number | null;
   stuck: number;
+  stuckX: number;
+  stuckY: number;
   mineEscape: number;
 }
 
@@ -283,6 +286,17 @@ export interface Decal {
   readonly scale: number;
 }
 
+export interface NavGrid {
+  blocked: Uint8Array;
+  corkAt: Array<Cork | null>;
+  walls: readonly Wall[];
+  bumpers: readonly Bumper[];
+  corks: readonly Cork[];
+  wallCount: number;
+  bumperCount: number;
+  corkCount: number;
+}
+
 export interface World {
   room: number;
   mode: Mode;
@@ -291,6 +305,7 @@ export interface World {
   walls: Wall[];
   corks: Cork[];
   bumpers: Bumper[];
+  nav: NavGrid;
   players: Tank[];
   enemies: Tank[];
   shells: Shell[];

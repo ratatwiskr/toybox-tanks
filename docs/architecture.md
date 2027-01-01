@@ -77,7 +77,11 @@ restricted properties. See `tsconfig.sim.json` and the ESLint config.
   lobbers arc poms to predicted landing points, and pranksters flee and lay mines.
   Pranksters retreat after laying and keep their patrol and flee paths clear of
   their own live mines. All use bounded turning, telegraphs, and no ambient
-  decisions. Enemy player
+  decisions. Chasing enemies reuse their path until the target changes cell,
+  the path is empty or blocked, the tank stops making progress, or a staggered
+  simulated timer expires; aiming and mine escape stay immediate. Navigation
+  uses a tile occupancy grid kept current when cork changes, with numeric cell
+  indices. Enemy player
   targeting prefers an eligible lure chassis (Decoy) over other players, then
   nearest as before; existing vision, line-of-sight, bank, ally-blocking, and
   friendly-fire rules are unchanged, and dead lures do not attract.

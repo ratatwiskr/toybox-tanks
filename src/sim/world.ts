@@ -17,7 +17,7 @@ import {
   shoot,
   updateMines,
 } from './combat';
-import { updateEnemy } from './enemies';
+import { staggeredReplanDelay, updateEnemy } from './enemies';
 import { record } from './feedback';
 import { ENEMY_REGISTRY, isCoopOnlySymbol } from './enemy-registry';
 import {
@@ -38,10 +38,13 @@ import {
   validateMap,
   type MapData,
 } from './maps';
+import { buildNavGrid } from './nav';
 import { updatePoms } from './poms';
 import { nextRandom } from './rng';
 import type {
+  Bumper,
   Command,
+  Cork,
   EnemyKind,
   Faction,
   Gate,
@@ -49,6 +52,7 @@ import type {
   RunKind,
   SimulationEvent,
   Tank,
+  Wall,
   World,
 } from './types';
 
@@ -117,24 +121,31 @@ export function createTank(
       wait: 0,
       last: null,
       lost: 99,
-      scan: 0.1,
+      repath: 0,
+      goalCell: null,
+      planCell: null,
       plan: null,
-      srch: null,
       stuck: 0,
+      stuckX: x,
+      stuckY: y,
       mineEscape: 0,
     },
   };
 }
 
 export function createEmptyWorld(mode: Mode): World {
+  const walls: Wall[] = [];
+  const corks: Cork[] = [];
+  const bumpers: Bumper[] = [];
   return {
     room: 0,
     mode,
     state: 'playing',
     time: 0,
-    walls: [],
-    corks: [],
-    bumpers: [],
+    walls,
+    corks,
+    bumpers,
+    nav: buildNavGrid({ walls, corks, bumpers }),
     players: [],
     enemies: [],
     shells: [],
@@ -168,6 +179,7 @@ function populateFromRows(
   world.walls = terrain.walls;
   world.corks = terrain.corks;
   world.bumpers = terrain.bumpers;
+  world.nav = buildNavGrid(world);
 
   addMapBorder(rows).forEach((row, y) => {
     for (let x = 0; x < row.length; x += 1) {
@@ -214,6 +226,7 @@ function populateFromRows(
         enemy.mineCooldown = 1.5;
         enemy.phase = nextRandom(world) * 6;
         enemy.ai.wait = nextRandom(world) * 0.8;
+        enemy.ai.repath = staggeredReplanDelay(indexInWorld);
         world.enemies.push(enemy);
       }
     }
@@ -499,6 +512,7 @@ const spawnHordeEnemy: HordeSpawnFactory = (world, kind, gate: Gate, id): Tank =
   enemy.mineCooldown = 1.5;
   enemy.phase = nextRandom(world) * 6;
   enemy.ai.wait = nextRandom(world) * 0.8;
+  enemy.ai.repath = staggeredReplanDelay(world.enemies.length);
   world.enemies.push(enemy);
   return enemy;
 };
